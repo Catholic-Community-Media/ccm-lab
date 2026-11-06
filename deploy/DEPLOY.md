@@ -29,15 +29,9 @@ MoonUnitAlpha facts:
    `~/apps/ccm-lab/.env.production` on the host **without printing them**, add `COOKIE_SECURE=false`, and `chmod 600` it.
    It needs `DATABASE_URI` (Neon production, pooled), `PAYLOAD_SECRET`, `JOBS_SECRET`, `LAB_PASSCODE`, the `R2_*` keys,
    and optionally `RESEND_API_KEY` / `EMAIL_FROM`.
-3. `deploy/deploy.sh` (copies the code, `npm ci`, migrates, builds). The first run fails at the restart step because
-   the agent isn't loaded yet; that's expected.
-4. Install and load the agents (one SSH session):
-   ```
-   ssh moonunitalpha 'cp ~/apps/ccm-lab/deploy/com.cdecker.ccm-lab*.plist ~/Library/LaunchAgents/ &&
-     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cdecker.ccm-lab.plist &&
-     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cdecker.ccm-lab-cron.plist'
-   ```
-5. Verify from Prometheus: http://10.10.2.249:4177/ shows the lab gate, the passcode works, `/admin` login works
+3. `deploy/deploy.sh` copies the code, runs `npm ci`, migrates, builds, and on the first run installs and loads both
+   launch agents.
+4. Verify from Prometheus: http://10.10.2.249:4177/ shows the lab gate, the passcode works, `/admin` login works
    over http, and after 30 minutes `logs/cron.log` shows `cron heartbeat: 200`.
 
 ## Redeploy
