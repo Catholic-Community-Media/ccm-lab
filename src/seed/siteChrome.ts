@@ -36,8 +36,7 @@ await payload.updateGlobal({
       { label: 'WPYR', href: 'https://publicfiles.fcc.gov/am-profile/wpyr' },
       { label: 'WQNO', href: 'https://publicfiles.fcc.gov/am-profile/wqno' },
     ],
-    // Terms of Service: add the URL in Admin → Site settings → Footer legal line (eCatholic page URL still to confirm).
-    legalLinks: [],
+    legalLinks: [{ label: 'Terms of Use', href: '/terms' }],
   },
 })
 

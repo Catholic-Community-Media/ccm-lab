@@ -36,3 +36,12 @@ test('footer lists radio frequencies and the station legal details', async ({ pa
   await expect(footer.getByRole('link', { name: 'WPYR', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
   await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
 })
+
+test('footer links to the Terms of Use page', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Use' }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of Use' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prohibited Activities' })).toBeVisible()
+  await expect(page.getByRole('main').locator('ol').first().locator('li')).toHaveCount(24)
+})
