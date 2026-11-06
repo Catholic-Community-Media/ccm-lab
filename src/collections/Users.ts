@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { ROLES, adminFieldOnly, hasRole, isAdmin } from '@/access/roles'
+import { cookieSecure } from '@/lib/cookieSecure'
 
 const selfOrAdmin = ({ req }: { req: { user?: unknown } }) => {
   const user = req.user as { id?: number | string; role?: string } | undefined
@@ -15,7 +16,7 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 24 * 30,
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000,
-    cookies: { secure: process.env.NODE_ENV === 'production' },
+    cookies: { secure: cookieSecure() },
   },
   access: {
     create: isAdmin,

@@ -1,0 +1,53 @@
+# CCM lab on MoonUnitAlpha (until Netlify is back in December)
+
+The lab runs on **MoonUnitAlpha** (macOS, Apple Silicon) at **http://10.10.2.249:4177**, reachable on the
+Rectory network only. Netlify is locked out until December and staff don't need the lab before then.
+Neon (production branch) and R2 are unchanged.
+
+MoonUnitAlpha facts:
+
+- **launchd, not systemd.** Agents: `com.cdecker.ccm-lab` (server) and `com.cdecker.ccm-lab-cron` (jobs every 30 min).
+- SSH alias `moonunitalpha`, user `decker`. Homebrew isn't on PATH in non-interactive SSH; scripts prefix `/opt/homebrew/bin`.
+- **Batch remote commands into one SSH session.** Rapid back-to-back connections trip sshd's penalty lockout
+  (wait a few minutes if it happens; don't retry fast).
+- Ports 4173–4176 belong to other services (Dashboard, WeatherStar, Ordo, Guest-room TV). The lab uses 4177.
+
+## First install (once)
+
+1. Check Node 22 on the host and the port: `ssh moonunitalpha 'export PATH=/opt/homebrew/bin:$PATH; node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'`
+2. Secrets: copy the production values (from `.netlify/prod.env` on Prometheus) into
+   `~/apps/ccm-lab/.env.production` on the host **without printing them**, add `COOKIE_SECURE=false`, and `chmod 600` it.
+   It needs `DATABASE_URI` (Neon production, pooled), `PAYLOAD_SECRET`, `JOBS_SECRET`, `LAB_PASSCODE`, the `R2_*` keys,
+   and optionally `RESEND_API_KEY` / `EMAIL_FROM`.
+3. `deploy/deploy.sh` (copies the code, `npm ci`, migrates, builds). The first run fails at the restart step because
+   the agent isn't loaded yet; that's expected.
+4. Install and load the agents (one SSH session):
+   ```
+   ssh moonunitalpha 'cp ~/apps/ccm-lab/deploy/com.cdecker.ccm-lab*.plist ~/Library/LaunchAgents/ &&
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cdecker.ccm-lab.plist &&
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.cdecker.ccm-lab-cron.plist'
+   ```
+5. Verify from Prometheus: http://10.10.2.249:4177/ shows the lab gate, the passcode works, `/admin` login works
+   over http, and after 30 minutes `logs/cron.log` shows `cron heartbeat: 200`.
+
+## Redeploy
+
+Commit, then run `deploy/deploy.sh`. It refuses a dirty tree, and prints the deployed commit
+(also in `~/apps/ccm-lab/DEPLOYED_COMMIT`).
+
+## Logs and restart
+
+- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log`.
+- Restart: `ssh moonunitalpha 'launchctl kickstart -k gui/$(id -u)/com.cdecker.ccm-lab'`
+- Status: `ssh moonunitalpha 'launchctl print gui/$(id -u)/com.cdecker.ccm-lab | head -20'`
+
+## Rollback
+
+`git checkout <sha>` then `deploy/deploy.sh` (a detached HEAD is fine; the tree must be clean). Migrations don't roll
+back automatically. If a bad migration ran, use `npx payload migrate:down` against production deliberately.
+
+## Back to Netlify in December
+
+1. `ssh moonunitalpha 'launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab; launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab-cron'`
+2. Push `main`; Netlify's build runs migrations as before. Production data stays on Neon, so nothing moves.
+3. `COOKIE_SECURE` is never set on Netlify (it stays https with Secure cookies).

@@ -1,0 +1,40 @@
+#!/bin/zsh
+# Deploy the CCM lab to MoonUnitAlpha (Rectory LAN, http://10.10.2.249:4177). Run from the repo on Prometheus.
+# One rsync + ONE ssh session: rapid back-to-back SSH connections trip MoonUnitAlpha's sshd penalty lockout.
+set -euo pipefail
+HOST="${CCM_LAB_HOST:-moonunitalpha}"
+cd "$(dirname "$0")/.."
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "Refusing to deploy a dirty working tree. Commit or stash first." >&2
+  exit 1
+fi
+SHA=$(git rev-parse --short HEAD)
+echo "Deploying $SHA to $HOST…"
+
+rsync -a --delete \
+  --exclude node_modules --exclude .next --exclude '.env*' --exclude .netlify \
+  --exclude test-results --exclude playwright-report --exclude logs --exclude .git \
+  ./ "$HOST:apps/ccm-lab/"
+
+ssh "$HOST" "SHA=$SHA zsh -s" <<'REMOTE'
+set -euo pipefail
+export PATH=/opt/homebrew/bin:$PATH
+cd ~/apps/ccm-lab
+mkdir -p logs
+[[ -f .env.production ]] || { echo ".env.production missing (see deploy/DEPLOY.md)" >&2; exit 1; }
+echo "$SHA" > DEPLOYED_COMMIT
+npm ci --include=dev --no-audit --no-fund
+# Replaces Netlify's `npm run ci`: apply migrations to the Neon production branch, then build.
+NODE_ENV=production NODE_OPTIONS=--no-deprecation npx payload migrate
+NODE_ENV=production npm run build
+launchctl kickstart -k "gui/$(id -u)/com.cdecker.ccm-lab"
+for i in {1..30}; do
+  CODE=$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4177/lab-access || true)
+  [[ "$CODE" == 200 ]] && break
+  sleep 2
+done
+echo "lab-access: $CODE"
+[[ "$CODE" == 200 ]]
+echo "Deployed $SHA"
+REMOTE

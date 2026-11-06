@@ -19,3 +19,7 @@ cp .env.example .env   # then fill in the values
 ## Docs
 
 Specs and plans live in `~/Projects/superpowers-docs`.
+
+## Lab host (until December)
+
+The lab runs on MoonUnitAlpha at http://10.10.2.249:4177 (Rectory network only) while Netlify is locked out. Deploy with `deploy/deploy.sh`; first install, logs, rollback and the move back to Netlify are in [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
