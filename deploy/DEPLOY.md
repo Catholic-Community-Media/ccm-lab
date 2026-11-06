@@ -39,6 +39,18 @@ MoonUnitAlpha facts:
 Commit, then run `deploy/deploy.sh`. It refuses a dirty tree, and prints the deployed commit
 (also in `~/apps/ccm-lab/DEPLOYED_COMMIT`).
 
+## Seeding production
+
+Run seeds on the host so secrets never leave it, then **redeploy**: a seed runs outside Next, so the pages built before it
+keep the old data until the next build.
+
+```
+ssh moonunitalpha 'cd ~/apps/ccm-lab && export PATH=$HOME/apps/node22/bin:/usr/bin:/bin NODE_ENV=production && npx payload run src/seed/siteChrome.ts'
+deploy/deploy.sh
+```
+
+Admin edits don't need this; they refresh the site straight away.
+
 ## Logs and restart
 
 - Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log`.
