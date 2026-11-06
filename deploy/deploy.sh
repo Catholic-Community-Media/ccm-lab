@@ -2,7 +2,8 @@
 # Deploy the CCM lab to MoonUnitAlpha (Rectory LAN, http://10.10.2.249:4177). Run from the repo on Prometheus.
 # One rsync + ONE ssh session: rapid back-to-back SSH connections trip MoonUnitAlpha's sshd penalty lockout.
 set -euo pipefail
-HOST="${CCM_LAB_HOST:-moonunitalpha}"
+# Braces matter: in zsh "$VAR:a…" applies the :a path modifier (it once turned the rsync target into a local path).
+LAB_HOST="${CCM_LAB_HOST:-moonunitalpha}"
 cd "$(dirname "$0")/.."
 
 if [[ -n "$(git status --porcelain)" ]]; then
@@ -10,19 +11,21 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 1
 fi
 SHA=$(git rev-parse --short HEAD)
-echo "Deploying $SHA to $HOST…"
+echo "Deploying $SHA to ${LAB_HOST}…"
 
-rsync -a --delete \
+rsync -a --delete --stats \
   --exclude node_modules --exclude .next --exclude '.env*' --exclude .netlify \
   --exclude test-results --exclude playwright-report --exclude logs --exclude .git \
-  ./ "$HOST:apps/ccm-lab/"
+  ./ "${LAB_HOST}:apps/ccm-lab/"
 
-ssh "$HOST" "SHA=$SHA zsh -s" <<'REMOTE'
+ssh "${LAB_HOST}" "SHA=$SHA zsh -s" <<'REMOTE'
 set -euo pipefail
 # Official nodejs.org Node 22 in ~/apps/node22 (self-contained). Never brew-install a second node on this host:
 # it upgrades shared dylibs and breaks the default node the other services use.
 export PATH=$HOME/apps/node22/bin:/usr/bin:/bin:/usr/sbin:/sbin
 cd ~/apps/ccm-lab
+# Never let npm walk up to ~/package.json (npm ci there would reinstall the home folder's node_modules).
+[[ -f package.json && -f package-lock.json ]] || { echo "code missing in ~/apps/ccm-lab (rsync failed?)" >&2; exit 1; }
 mkdir -p logs
 [[ -f .env.production ]] || { echo ".env.production missing (see deploy/DEPLOY.md)" >&2; exit 1; }
 echo "$SHA" > DEPLOYED_COMMIT
