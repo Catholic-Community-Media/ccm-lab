@@ -14,7 +14,7 @@ MoonUnitAlpha facts:
 
 ## First install (once)
 
-1. Check Node 22 on the host and the port: `ssh moonunitalpha 'export PATH=/opt/homebrew/bin:$PATH; node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'`
+1. Install Node 22 alongside the host's default node (keg-only, so other services are untouched) and check the port: `ssh moonunitalpha 'export PATH=/opt/homebrew/bin:$PATH; brew install node@22; /opt/homebrew/opt/node@22/bin/node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'`
 2. Secrets: copy the production values (from `.netlify/prod.env` on Prometheus) into
    `~/apps/ccm-lab/.env.production` on the host **without printing them**, add `COOKIE_SECURE=false`, and `chmod 600` it.
    It needs `DATABASE_URI` (Neon production, pooled), `PAYLOAD_SECRET`, `JOBS_SECRET`, `LAB_PASSCODE`, the `R2_*` keys,

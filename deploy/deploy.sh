@@ -19,7 +19,8 @@ rsync -a --delete \
 
 ssh "$HOST" "SHA=$SHA zsh -s" <<'REMOTE'
 set -euo pipefail
-export PATH=/opt/homebrew/bin:$PATH
+# node@22 is keg-only, so the other services on this host keep the default (newer) node.
+export PATH=/opt/homebrew/opt/node@22/bin:/opt/homebrew/bin:$PATH
 cd ~/apps/ccm-lab
 mkdir -p logs
 [[ -f .env.production ]] || { echo ".env.production missing (see deploy/DEPLOY.md)" >&2; exit 1; }

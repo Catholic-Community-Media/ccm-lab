@@ -6,7 +6,7 @@
     <string>com.cdecker.ccm-lab</string>
     <key>ProgramArguments</key>
     <array>
-        <string>/opt/homebrew/bin/node</string>
+        <string>/opt/homebrew/opt/node@22/bin/node</string>
         <string>node_modules/next/dist/bin/next</string>
         <string>start</string>
         <string>-p</string>
@@ -20,7 +20,7 @@
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>
-        <string>/opt/homebrew/bin:/usr/bin:/bin</string>
+        <string>/opt/homebrew/opt/node@22/bin:/opt/homebrew/bin:/usr/bin:/bin</string>
         <key>NODE_ENV</key>
         <string>production</string>
         <key>NODE_OPTIONS</key>
