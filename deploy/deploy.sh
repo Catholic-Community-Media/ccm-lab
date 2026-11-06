@@ -19,8 +19,9 @@ rsync -a --delete \
 
 ssh "$HOST" "SHA=$SHA zsh -s" <<'REMOTE'
 set -euo pipefail
-# node@22 is keg-only, so the other services on this host keep the default (newer) node.
-export PATH=/opt/homebrew/opt/node@22/bin:/opt/homebrew/bin:$PATH
+# Official nodejs.org Node 22 in ~/apps/node22 (self-contained). Never brew-install a second node on this host:
+# it upgrades shared dylibs and breaks the default node the other services use.
+export PATH=$HOME/apps/node22/bin:/usr/bin:/bin:/usr/sbin:/sbin
 cd ~/apps/ccm-lab
 mkdir -p logs
 [[ -f .env.production ]] || { echo ".env.production missing (see deploy/DEPLOY.md)" >&2; exit 1; }

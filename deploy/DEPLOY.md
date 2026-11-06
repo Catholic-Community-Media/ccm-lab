@@ -14,7 +14,17 @@ MoonUnitAlpha facts:
 
 ## First install (once)
 
-1. Install Node 22 alongside the host's default node (keg-only, so other services are untouched) and check the port: `ssh moonunitalpha 'export PATH=/opt/homebrew/bin:$PATH; brew install node@22; /opt/homebrew/opt/node@22/bin/node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'`
+1. Install Node 22 as the official nodejs.org build in `~/apps/node22` (self-contained, links no Homebrew
+   libraries), check the port, and create the app folder. **Don't `brew install node@22`**: on 2026-11-06 that
+   upgraded the shared `simdjson` library and broke the host's default Node 26, which the Dashboard, WeatherStar,
+   Ordo and Guest-room TV agents run on.
+   ```
+   ssh moonunitalpha 'set -e; cd /tmp; B=https://nodejs.org/dist/latest-v22.x
+     L=$(curl -fsSL $B/SHASUMS256.txt | grep -E "darwin-arm64\.tar\.xz$"); F=${L##* }
+     curl -fsSLO $B/$F && echo "${L%% *}  $F" | shasum -a 256 -c - &&
+     mkdir -p ~/apps/node22 && tar -xJf $F -C ~/apps/node22 --strip-components 1 && rm $F
+     ~/apps/node22/bin/node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'
+   ```
 2. Secrets: copy the production values (from `.netlify/prod.env` on Prometheus) into
    `~/apps/ccm-lab/.env.production` on the host **without printing them**, add `COOKIE_SECURE=false`, and `chmod 600` it.
    It needs `DATABASE_URI` (Neon production, pooled), `PAYLOAD_SECRET`, `JOBS_SECRET`, `LAB_PASSCODE`, the `R2_*` keys,
