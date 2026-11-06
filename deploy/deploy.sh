@@ -32,7 +32,9 @@ echo "$SHA" > DEPLOYED_COMMIT
 npm ci --include=dev --no-audit --no-fund
 # Replaces Netlify's `npm run ci`: apply migrations to the Neon production branch, then build.
 NODE_ENV=production NODE_OPTIONS=--no-deprecation npx payload migrate
-# Clean build: a reused .next/cache would keep serving data cached before a seed or admin edit.
+# Stop the server first: while running it writes its (old-format) data into .next/cache, which the new build
+# would then read. Then build clean, so a seed or admin edit isn't masked by stale cached data.
+launchctl bootout "gui/$(id -u)/com.cdecker.ccm-lab" 2>/dev/null || true
 rm -rf .next
 NODE_ENV=production npm run build
 # Install/refresh the launch agents on first run; afterwards just restart the server.
