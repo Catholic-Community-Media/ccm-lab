@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { SiteChrome } from '@/lib/siteChromeModel'
 import { ChromeLink } from './ChromeLink'
-import { Icon, SOCIAL_LABEL } from './icons'
+import { Icon, SOCIAL_LABEL } from '@/components/icons'
 
 export function SiteFooter({ chrome }: { chrome: SiteChrome }) {
   const { contact } = chrome

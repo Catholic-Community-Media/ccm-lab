@@ -81,3 +81,61 @@
     transition: none !important;
   }
 }
+
+/* Signal bar details */
+.player__toggle { display: grid; place-items: center; flex: none; }
+.player__toggle .icon { width: 1.4rem; height: 1.4rem; }
+.player__title { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.15; }
+.player__market select {
+  min-height: 2.75rem; padding: 0 var(--space-3); border-radius: 999px; font: inherit; font-weight: 600;
+  background: rgb(255 255 255 / 0.12); color: var(--color-player-text); border: 1px solid rgb(255 255 255 / 0.5);
+}
+.player__market option { color: var(--color-text); }
+.player__donate { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--font-heading); }
+.player__popout { min-height: 2.75rem; }
+
+/* Phones: compact bar (play, title → sheet, Donate). Desktop: static title, market select, pop out. */
+.player__title-btn {
+  display: flex; flex-direction: column; justify-content: center; min-height: 2.75rem; min-width: 0;
+  padding: 0; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer;
+}
+.player__title--static { display: none; }
+@media (max-width: 767px) {
+  .player--bar .player__market { display: none; }
+}
+@media (min-width: 768px) {
+  .player__title-btn { display: none; }
+  .player__title--static { display: block; }
+}
+
+/* Full-screen player sheet (phones). Shares .sheet / .sheet__top / .sheet__close from chrome.css. */
+.player-sheet { align-items: stretch; }
+.player-sheet__art {
+  align-self: center; width: min(52vw, 15rem, 32vh); height: auto; aspect-ratio: 1; object-fit: cover;
+  border-radius: var(--radius-lg); box-shadow: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
+}
+.player-sheet__status { text-align: center; display: grid; gap: var(--space-1); }
+.player-sheet__status h3 { margin: 0; font-size: var(--step-2); }
+.player-sheet__status p { margin: 0; }
+.player-sheet__controls { display: grid; gap: var(--space-4); justify-items: center; margin-top: auto; }
+.player-sheet__play {
+  width: 5rem; height: 5rem; display: grid; place-items: center; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--color-live); color: var(--color-live-contrast);
+}
+.player-sheet__play .icon { width: 2.5rem; height: 2.5rem; }
+.player-sheet__give { width: 100%; max-width: 24rem; font-family: var(--font-heading); font-size: var(--step-1); min-height: 3.25rem; }
+.player-sheet__give .icon { width: 1.25rem; height: 1.25rem; }
+
+.seg-control {
+  display: inline-flex; margin: 0; padding: var(--space-1); border: 0; border-radius: 999px;
+  background: var(--color-surface); max-width: 100%;
+}
+.seg-control label { position: relative; display: block; }
+.seg-control input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.seg-control span {
+  display: flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4); border-radius: 999px;
+  color: var(--color-text); font-family: var(--font-heading); font-weight: 800;
+}
+.seg-control input:checked + span { background: var(--color-brand); color: var(--color-brand-contrast); }
+.seg-control input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+.seg-control input:checked:focus-visible + span { outline-color: var(--color-player-focus); }

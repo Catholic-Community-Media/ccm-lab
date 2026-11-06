@@ -137,6 +137,12 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     if (!a) return
     const handlers: Array<[string, () => void]> = [
       ['playing', () => { clearStall(); dispatch({ type: 'playing' }) }],
+      // Only one source at a time: starting the main player pauses any other <audio> on the page (e.g. the basic-player fallback).
+      ['play', () => {
+        document.querySelectorAll('audio').forEach((other) => {
+          if (other !== a && !other.paused) other.pause()
+        })
+      }],
       // `waiting` itself moves playing -> loading, so it may arm from `playing` (the ref lags the dispatch).
       ['waiting', () => { dispatch({ type: 'waiting' }); if (!stallTimer.current && !a.paused) armStall() }],
       // iOS Safari fires spurious `stalled` during healthy playback: only watch a connection still waiting for data.

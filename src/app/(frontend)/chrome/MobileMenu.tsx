@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom'
 import type { SiteChrome } from '@/lib/siteChromeModel'
 import { useSheetDialog } from '@/lib/useSheetDialog'
 import { ChromeLink } from './ChromeLink'
-import { Icon } from './icons'
+import { Icon } from '@/components/icons'
 
 export function MobileMenu({ chrome }: { chrome: SiteChrome }) {
   const { open, setOpen, close, opener, sheet, initialFocus } = useSheetDialog()

@@ -1,6 +1,7 @@
 // Icon paths from the Signal mockup (public/design/c-signal); X and mail drawn to match.
 const PATHS = {
   play: 'M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z',
+  pause: 'M6 4h4v16H6zM14 4h4v16h-4z',
   heart: 'M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 8.6 5c1.4 0 2.6.7 3.4 1.9C12.8 5.7 14 5 15.4 5A4.6 4.6 0 0 1 20 9.8C20 15.8 12 21 12 21z',
   tv: 'M3 5h18a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-6.5l1.5 2.5v.5H8v-.5L9.5 18H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm1 2v9h16V7z',
   phone:
