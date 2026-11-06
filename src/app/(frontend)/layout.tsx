@@ -1,5 +1,7 @@
-import './styles.css'
+import '@/styles/tokens.css'
+import '@/styles/base.css'
 import '@/player/player.css'
+import { fontVariables } from '@/styles/fonts'
 import { getMarkets } from '@/lib/getMarkets'
 import { PlayerProvider } from '@/player/PlayerProvider'
 import { PlayerBar } from '@/player/PlayerBar'
@@ -15,7 +17,7 @@ export const revalidate = 3600
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
   const markets = await getMarkets()
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>
         <PlayerProvider markets={markets}>
           <SiteHeader />

@@ -17,11 +17,13 @@ export default async function LabAccessPage({
           That passcode didn&apos;t match. Please try again.
         </p>
       ) : null}
-      <form method="post" action="/lab-access/submit">
+      <form method="post" action="/lab-access/submit" className="lab-form">
         <input type="hidden" name="next" value={safeNextPath(next)} />
         <label htmlFor="passcode">Lab passcode</label>
         <input id="passcode" name="passcode" type="password" autoComplete="current-password" required autoFocus />
-        <button type="submit">Enter</button>
+        <button type="submit" className="btn btn--brand">
+          Enter
+        </button>
       </form>
     </main>
   )
