@@ -5,7 +5,9 @@ import { fontVariables } from '@/styles/fonts'
 import { getMarkets } from '@/lib/getMarkets'
 import { PlayerProvider } from '@/player/PlayerProvider'
 import { PlayerBar } from '@/player/PlayerBar'
-import { SiteHeader } from './SiteHeader'
+import { getSiteChrome } from '@/lib/siteChrome'
+import { SiteFooter } from './chrome/SiteFooter'
+import { SiteHeader } from './chrome/SiteHeader'
 
 export const metadata = {
   title: 'Catholic Community Media — Lab',
@@ -15,13 +17,14 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
-  const markets = await getMarkets()
+  const [markets, chrome] = await Promise.all([getMarkets(), getSiteChrome()])
   return (
     <html lang="en" className={fontVariables}>
       <body>
         <PlayerProvider markets={markets}>
-          <SiteHeader />
+          <SiteHeader chrome={chrome} />
           {children}
+          <SiteFooter chrome={chrome} />
           <PlayerBar />
         </PlayerProvider>
       </body>

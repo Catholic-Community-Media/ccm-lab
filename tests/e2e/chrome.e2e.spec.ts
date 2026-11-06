@@ -1,0 +1,27 @@
+import { expect, test } from '@playwright/test'
+import { addLabCookie } from './helpers'
+
+test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
+
+test('desktop header shows the main nav, a Give button and the logo', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link', { name: 'Listen' })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Give' })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('img', { name: /Catholic Community Media/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+})
+
+test('footer shows the org and legal names and social links', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toContainText('Catholic Community Media')
+  await expect(footer).toContainText('Catholic Community Radio')
+  await expect(footer.getByRole('link', { name: /YouTube/i })).toHaveAttribute('href', /youtube\.com/)
+})
+
+test('external nav links open safely', async ({ page }) => {
+  await page.goto('/')
+  const ext = page.getByRole('navigation', { name: 'Main' }).locator('a[target="_blank"]').first()
+  await expect(ext).toHaveAttribute('rel', /noopener/)
+})

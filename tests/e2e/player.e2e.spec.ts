@@ -18,7 +18,7 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.5)).toBe(true)
   const instance = await audio.getAttribute('data-instance')
 
-  await page.getByRole('link', { name: 'Listen Live' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Listen', exact: true }).click()
   await expect(page).toHaveURL(/\/listen$/)
 
   expect(await audio.getAttribute('data-instance')).toBe(instance)
