@@ -18,3 +18,22 @@ test('pop-out page renders a full player without site chrome', async ({ page }) 
   await expect(page.getByRole('button', { name: 'Play live radio' })).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0)
 })
+
+test('listen page has a large on-page player with a market switch', async ({ page }) => {
+  await page.goto('/listen')
+  const hero = page.getByRole('region', { name: 'Listen live' })
+  await expect(hero.getByRole('button', { name: 'Play live radio' })).toBeVisible()
+  const box = await hero.getByRole('button', { name: 'Play live radio' }).boundingBox()
+  expect(box!.height).toBeGreaterThanOrEqual(56)
+  await hero.getByRole('radio', { name: 'New Orleans' }).check()
+  await expect(page.getByRole('region', { name: 'Radio player' })).toContainText('New Orleans')
+})
+
+test('basic player has one source per market and a working backup link', async ({ page }) => {
+  await page.goto('/listen')
+  await page.getByText('Having trouble? Use the basic player').click()
+  const audios = page.locator('details audio[controls]')
+  await expect(audios).toHaveCount(2)
+  for (let i = 0; i < 2; i++) await expect(audios.nth(i)).toHaveAttribute('src', /^https:\/\//)
+  await expect(page.getByRole('link', { name: /StreamGuys player/ })).toHaveAttribute('href', /^https:\/\//)
+})

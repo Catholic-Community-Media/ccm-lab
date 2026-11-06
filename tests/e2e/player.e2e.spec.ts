@@ -24,7 +24,7 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
   expect(await audio.getAttribute('data-instance')).toBe(instance)
   const t1 = await audio.evaluate((a: HTMLAudioElement) => a.currentTime)
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(t1 + 0.5)
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
 })
 
 test('market choice is remembered', async ({ page }) => {
