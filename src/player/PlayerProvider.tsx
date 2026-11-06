@@ -63,7 +63,9 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   useEffect(() => {
     setMarketKey(readStoredMarket())
     const a = audioRef.current
-    if (a && !a.dataset.instance) a.dataset.instance = crypto.randomUUID()
+    // crypto.randomUUID only exists in secure contexts; the LAN lab is plain http.
+    if (a && !a.dataset.instance)
+      a.dataset.instance = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Math.random().toString(36).slice(2)
   }, [])
 
   // Only an autoplay block is a user-level pause. Other rejections (AbortError when the
