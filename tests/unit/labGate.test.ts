@@ -30,6 +30,10 @@ describe('isExemptPath', () => {
     (p) => expect(isExemptPath(p)).toBe(true),
   )
   it.each(['/', '/listen', '/player', '/administrator'])('gates %s', (p) => expect(isExemptPath(p)).toBe(false))
+  it('exempts /favicon.ico only, not other /favicon paths', () => {
+    expect(isExemptPath('/favicon.ico')).toBe(true)
+    expect(isExemptPath('/favicon-anything')).toBe(false)
+  })
 })
 
 describe('safeNextPath', () => {

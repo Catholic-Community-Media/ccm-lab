@@ -27,3 +27,9 @@ test('responses carry noindex', async ({ request }) => {
   const res = await request.get('/lab-access')
   expect(res.headers()['x-robots-tag']).toContain('noindex')
 })
+
+test('the gate page does not render the player bar', async ({ page }) => {
+  await page.goto('/lab-access')
+  await expect(page.getByLabel('Lab passcode')).toBeVisible()
+  await expect(page.locator('[aria-label="Radio player"]')).toHaveCount(0)
+})
