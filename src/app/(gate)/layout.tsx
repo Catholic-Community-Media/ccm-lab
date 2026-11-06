@@ -12,7 +12,7 @@ export default function GateLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={fontVariables}>
       <body style={{ paddingBottom: 0 }}>
-        <div className="page narrow gate">
+        <div className="gate">
           <img src="/brand/ccm-logo-horizontal-black.svg" alt="Catholic Community Media" width={244} height={40} className="gate__logo" />
           {children}
         </div>

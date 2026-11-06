@@ -51,6 +51,7 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 
 /* Lab gate page */
-.gate { padding-top: var(--space-6); }
-.gate__logo { display: block; width: auto; height: 2.5rem; margin-bottom: var(--space-5); }
+.gate { max-width: 30rem; margin: 0 auto; padding: var(--space-6) var(--space-4) 0; }
+.gate .page { padding-inline: 0; }
+.gate__logo { display: block; width: auto; height: 2.5rem; }
 .gate h1 { font-size: var(--step-3); }
