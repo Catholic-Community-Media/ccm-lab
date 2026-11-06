@@ -27,6 +27,17 @@ await payload.updateGlobal({
       { platform: 'email', url: 'mailto:info@catholiccommunityradio.org' },
     ],
     contactEmail: 'info@catholiccommunityradio.org',
+    contactPhone: '(225) 448-3754',
+    contactAddress: '11924 Sunray Avenue\nBaton Rouge, LA 70816',
+    footerNote:
+      'Catholic Community Media is a 501(c)(3) media apostolate operating within the Archdiocese of New Orleans, the Diocese of Baton Rouge, and the Diocese of Houma-Thibodaux. We are dedicated to bringing the Gospel of Jesus Christ to terrestrial broadcasting and the digital continent.',
+    ein: '16-1769732',
+    fccPublicFiles: [
+      { label: 'WPYR', href: 'https://publicfiles.fcc.gov/am-profile/wpyr' },
+      { label: 'WQNO', href: 'https://publicfiles.fcc.gov/am-profile/wqno' },
+    ],
+    // Terms of Service: add the URL in Admin → Site settings → Footer legal line (eCatholic page URL still to confirm).
+    legalLinks: [],
   },
 })
 

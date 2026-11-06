@@ -9,6 +9,9 @@ export type SiteChrome = {
   footerNote: string
   socials: { platform: 'facebook' | 'instagram' | 'x' | 'youtube' | 'email'; url: string }[]
   contact: { email?: string; phone?: string; address?: string }
+  ein: string
+  fccPublicFiles: NavLink[]
+  legalLinks: NavLink[]
 }
 
 export const SITE_CHROME_TAG = 'site-chrome'
@@ -49,5 +52,8 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
       .filter((x: any) => x?.platform && /^https?:\/\/|^mailto:/i.test(x?.url ?? ''))
       .map((x: any) => ({ platform: x.platform, url: x.url })),
     contact: { email: s.contactEmail || undefined, phone: s.contactPhone || undefined, address: s.contactAddress || undefined },
+    ein: (s.ein ?? '').trim(),
+    fccPublicFiles: links(s.fccPublicFiles),
+    legalLinks: links(s.legalLinks),
   }
 }

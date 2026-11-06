@@ -24,7 +24,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         <PlayerProvider markets={markets}>
           <SiteHeader chrome={chrome} />
           {children}
-          <SiteFooter chrome={chrome} />
+          <SiteFooter chrome={chrome} markets={markets} />
           <PlayerBar />
         </PlayerProvider>
       </body>

@@ -1,9 +1,10 @@
 import Link from 'next/link'
+import type { Market } from '@/lib/markets'
 import type { SiteChrome } from '@/lib/siteChromeModel'
 import { ChromeLink } from './ChromeLink'
 import { Icon, SOCIAL_LABEL } from '@/components/icons'
 
-export function SiteFooter({ chrome }: { chrome: SiteChrome }) {
+export function SiteFooter({ chrome, markets }: { chrome: SiteChrome; markets: Market[] }) {
   const { contact } = chrome
   const year = new Date().getFullYear()
   return (
@@ -53,6 +54,20 @@ export function SiteFooter({ chrome }: { chrome: SiteChrome }) {
           ) : null}
         </div>
 
+        {markets.length ? (
+          <section className="site-footer__radio" aria-labelledby="footer-radio-h">
+            <h2 id="footer-radio-h">On your radio</h2>
+            <ul>
+              {markets.map((m) => (
+                <li key={m.key}>
+                  <b>{m.name}</b>
+                  <span>{m.frequencies.join(' · ')}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
+
         {chrome.footerColumns.length ? (
           <div className="site-footer__columns">
             {chrome.footerColumns.map((col) => (
@@ -71,10 +86,29 @@ export function SiteFooter({ chrome }: { chrome: SiteChrome }) {
         ) : null}
 
         <div className="site-footer__legal">
-          {chrome.footerNote ? <p>{chrome.footerNote}</p> : null}
-          <p>
-            © {year} {chrome.legalName}
-          </p>
+          {chrome.footerNote ? <p className="site-footer__mission">{chrome.footerNote}</p> : null}
+          <ul className="site-footer__fineprint">
+            <li>
+              © {year} {chrome.legalName}
+            </li>
+            {chrome.ein ? <li>EIN {chrome.ein}</li> : null}
+            {chrome.fccPublicFiles.length ? (
+              <li>
+                FCC Public File:{' '}
+                {chrome.fccPublicFiles.map((l, i) => (
+                  <span key={l.href}>
+                    {i ? ' · ' : ''}
+                    <ChromeLink link={l} />
+                  </span>
+                ))}
+              </li>
+            ) : null}
+            {chrome.legalLinks.map((l) => (
+              <li key={l.href}>
+                <ChromeLink link={l} />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </footer>

@@ -517,6 +517,27 @@ export interface SiteSetting {
   appRokuUrl?: string | null;
   appFireTvUrl?: string | null;
   footerNote?: string | null;
+  ein?: string | null;
+  fccPublicFiles?:
+    | {
+        /**
+         * Call sign, e.g. WPYR
+         */
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  legalLinks?:
+    | {
+        /**
+         * e.g. Terms of Service
+         */
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
   socials?:
     | {
         platform: 'facebook' | 'instagram' | 'x' | 'youtube' | 'email';
@@ -617,6 +638,21 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   appRokuUrl?: T;
   appFireTvUrl?: T;
   footerNote?: T;
+  ein?: T;
+  fccPublicFiles?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
   socials?:
     | T
     | {

@@ -30,7 +30,34 @@ export const SiteSettings: GlobalConfig = {
         { name: 'appFireTvUrl', label: 'Fire TV', type: 'text' },
       ],
     },
-    { name: 'footerNote', type: 'textarea' },
+    { name: 'footerNote', label: 'Footer note (mission statement)', type: 'textarea' },
+    {
+      type: 'collapsible',
+      label: 'Footer legal line',
+      fields: [
+        { name: 'ein', label: 'EIN', type: 'text' },
+        {
+          name: 'fccPublicFiles',
+          label: 'FCC public files',
+          type: 'array',
+          maxRows: 6,
+          fields: [
+            { name: 'label', type: 'text', required: true, admin: { description: 'Call sign, e.g. WPYR' } },
+            { name: 'href', type: 'text', required: true },
+          ],
+        },
+        {
+          name: 'legalLinks',
+          label: 'Legal links',
+          type: 'array',
+          maxRows: 4,
+          fields: [
+            { name: 'label', type: 'text', required: true, admin: { description: 'e.g. Terms of Service' } },
+            { name: 'href', type: 'text', required: true },
+          ],
+        },
+      ],
+    },
     {
       name: 'socials',
       type: 'array',

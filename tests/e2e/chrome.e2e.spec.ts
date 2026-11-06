@@ -25,3 +25,14 @@ test('external nav links open safely', async ({ page }) => {
   const ext = page.getByRole('navigation', { name: 'Main' }).locator('a[target="_blank"]').first()
   await expect(ext).toHaveAttribute('rel', /noopener/)
 })
+
+test('footer lists radio frequencies and the station legal details', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  const radio = footer.getByRole('region', { name: 'On your radio' })
+  await expect(radio).toContainText('Baton Rouge')
+  await expect(radio).toContainText('New Orleans')
+  await expect(footer).toContainText('EIN 16-1769732')
+  await expect(footer.getByRole('link', { name: 'WPYR', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+  await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+})

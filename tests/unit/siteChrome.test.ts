@@ -38,4 +38,28 @@ describe('normalizeSiteChrome', () => {
     const c = normalizeSiteChrome(null, { primary: [{ label: 'Bad', href: 'javascript:alert(1)' }, { label: 'Bad2', href: '//evil.example' }] })
     expect(c.primary).toEqual([])
   })
+
+  it('carries EIN, FCC public file and legal links, dropping bad rows', () => {
+    const c = normalizeSiteChrome(
+      {
+        ein: ' 16-1769732 ',
+        fccPublicFiles: [
+          { label: 'WPYR', href: 'https://publicfiles.fcc.gov/am-profile/wpyr' },
+          { label: 'Bad', href: 'javascript:x' },
+        ],
+        legalLinks: [{ label: 'Terms of Service', href: '' }],
+      },
+      null,
+    )
+    expect(c.ein).toBe('16-1769732')
+    expect(c.fccPublicFiles).toEqual([{ label: 'WPYR', href: 'https://publicfiles.fcc.gov/am-profile/wpyr', external: true }])
+    expect(c.legalLinks).toEqual([])
+  })
+  it('defaults the new footer fields to empty', () => {
+    const c = normalizeSiteChrome(null, null)
+    expect(c.ein).toBe('')
+    expect(c.fccPublicFiles).toEqual([])
+    expect(c.legalLinks).toEqual([])
+  })
 })
+
