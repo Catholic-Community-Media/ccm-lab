@@ -12,6 +12,7 @@ export type SiteChrome = {
   ein: string
   fccPublicFiles: NavLink[]
   legalLinks: NavLink[]
+  affiliate: { src: string; alt: string; width: number; height: number; href?: string } | null
 }
 
 export const SITE_CHROME_TAG = 'site-chrome'
@@ -29,6 +30,14 @@ function toLink(raw: RawLink | null | undefined): NavLink | null {
 }
 
 const links = (rows: RawLink[] | null | undefined) => (rows ?? []).map(toLink).filter((l): l is NavLink => l !== null)
+
+/** The upload must be populated (depth ≥ 1); a bare id means the media doc wasn't loaded. */
+function toAffiliate(media: unknown, href: unknown): SiteChrome['affiliate'] {
+  const m = media as { url?: string; alt?: string; width?: number; height?: number } | null
+  if (!m || typeof m !== 'object' || !m.url || !m.width || !m.height) return null
+  const link = typeof href === 'string' ? toLink({ label: 'x', href }) : null
+  return { src: m.url, alt: m.alt || 'We are an EWTN Radio Affiliate', width: m.width, height: m.height, href: link?.href }
+}
 
 export function normalizeSiteChrome(settings: unknown, navigation: unknown): SiteChrome {
   const s = (settings ?? {}) as Record<string, any>
@@ -55,5 +64,6 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
     ein: (s.ein ?? '').trim(),
     fccPublicFiles: links(s.fccPublicFiles),
     legalLinks: links(s.legalLinks),
+    affiliate: toAffiliate(s.affiliateBadge, s.affiliateHref),
   }
 }

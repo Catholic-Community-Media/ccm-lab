@@ -61,5 +61,13 @@ describe('normalizeSiteChrome', () => {
     expect(c.fccPublicFiles).toEqual([])
     expect(c.legalLinks).toEqual([])
   })
+
+  it('exposes the affiliate badge only when the upload is populated', () => {
+    const media = { url: '/api/media/file/ewtn-white.png', alt: 'We are an EWTN Radio Affiliate', width: 4529, height: 1282 }
+    const c = normalizeSiteChrome({ affiliateBadge: media, affiliateHref: 'https://www.ewtn.com/radio' }, null)
+    expect(c.affiliate).toEqual({ src: media.url, alt: media.alt, width: 4529, height: 1282, href: 'https://www.ewtn.com/radio' })
+    expect(normalizeSiteChrome({ affiliateBadge: 3 }, null).affiliate).toBeNull()
+    expect(normalizeSiteChrome({ affiliateBadge: media, affiliateHref: 'javascript:x' }, null).affiliate?.href).toBeUndefined()
+  })
 })
 

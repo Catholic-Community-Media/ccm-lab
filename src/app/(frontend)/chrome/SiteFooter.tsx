@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import type { Market } from '@/lib/markets'
 import type { SiteChrome } from '@/lib/siteChromeModel'
@@ -65,6 +66,7 @@ export function SiteFooter({ chrome, markets }: { chrome: SiteChrome; markets: M
                 </li>
               ))}
             </ul>
+            {chrome.affiliate ? <AffiliateBadge badge={chrome.affiliate} /> : null}
           </section>
         ) : null}
 
@@ -112,5 +114,24 @@ export function SiteFooter({ chrome, markets }: { chrome: SiteChrome; markets: M
         </div>
       </div>
     </footer>
+  )
+}
+
+function AffiliateBadge({ badge }: { badge: NonNullable<SiteChrome['affiliate']> }) {
+  // The source PNG is ~4.5k px wide; next/image serves a footer-sized copy.
+  const width = 220
+  const img = (
+    <Image src={badge.src} alt={badge.alt} width={width} height={Math.round((width * badge.height) / badge.width)} sizes="220px" />
+  )
+  return (
+    <div className="site-footer__affiliate">
+      {badge.href ? (
+        <a href={badge.href} target="_blank" rel="noopener noreferrer">
+          {img}
+        </a>
+      ) : (
+        img
+      )}
+    </div>
   )
 }

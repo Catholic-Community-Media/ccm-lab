@@ -103,6 +103,8 @@
 .site-footer__radio h2 { margin: 0; font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; }
 .site-footer__radio ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2) var(--space-6); }
 .site-footer__radio li { display: grid; gap: var(--space-1); }
+.site-footer__affiliate a { display: inline-flex; border-radius: var(--radius-sm); }
+.site-footer__affiliate img { display: block; width: 13.75rem; max-width: 100%; height: auto; }
 .site-footer__radio b { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); }
 .site-footer__legal {
   display: grid; gap: var(--space-3); padding-top: var(--space-4);
@@ -118,7 +120,7 @@
   .site-header__nav { display: block; }
   .menu-btn { display: none; }
   .site-footer__top { grid-template-columns: 1.4fr 1.2fr 1.4fr auto; align-items: start; }
-  .site-footer__radio { grid-template-columns: auto 1fr; align-items: center; column-gap: var(--space-6); }
+  .site-footer__radio { grid-template-columns: auto 1fr auto; align-items: center; column-gap: var(--space-6); }
   .site-footer__radio ul { grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
 }
 @media (min-width: 768px) and (max-width: 1099px) {

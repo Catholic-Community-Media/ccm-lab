@@ -33,6 +33,20 @@ export const SiteSettings: GlobalConfig = {
     { name: 'footerNote', label: 'Footer note (mission statement)', type: 'textarea' },
     {
       type: 'collapsible',
+      label: 'Affiliate badge (footer, "On your radio")',
+      fields: [
+        {
+          name: 'affiliateBadge',
+          label: 'Badge image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { description: 'Use the white transparent PNG; the footer is navy.' },
+        },
+        { name: 'affiliateHref', label: 'Badge link', type: 'text', defaultValue: 'https://www.ewtn.com/radio' },
+      ],
+    },
+    {
+      type: 'collapsible',
       label: 'Footer legal line',
       fields: [
         { name: 'ein', label: 'EIN', type: 'text' },

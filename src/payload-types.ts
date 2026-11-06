@@ -517,6 +517,11 @@ export interface SiteSetting {
   appRokuUrl?: string | null;
   appFireTvUrl?: string | null;
   footerNote?: string | null;
+  /**
+   * Use the white transparent PNG; the footer is navy.
+   */
+  affiliateBadge?: (number | null) | Media;
+  affiliateHref?: string | null;
   ein?: string | null;
   fccPublicFiles?:
     | {
@@ -638,6 +643,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   appRokuUrl?: T;
   appFireTvUrl?: T;
   footerNote?: T;
+  affiliateBadge?: T;
+  affiliateHref?: T;
   ein?: T;
   fccPublicFiles?:
     | T
