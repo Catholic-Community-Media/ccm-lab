@@ -24,7 +24,13 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   }
 
   return (
-    <section className={`player player--${variant}`} aria-label="Radio player" data-attempt={state.attempt}>
+    <section
+      className={`player player--${variant}`}
+      aria-label="Radio player"
+      data-attempt={state.attempt}
+      data-playing={state.status === 'playing' ? 'true' : undefined}
+      data-live={state.source?.kind === 'live' && state.status === 'playing' ? 'true' : undefined}
+    >
       <button type="button" className="player__toggle" onClick={toggle} aria-label={label}>
         <Icon name={active ? 'pause' : 'play'} />
       </button>
@@ -41,10 +47,16 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
             aria-expanded={sheet.open}
             onClick={() => sheet.setOpen(true)}
           >
-            <strong className="player__title">{title}</strong>
+            <strong className="player__title">
+              <span className="player__onair" aria-hidden="true" />
+              {title}
+            </strong>
           </button>
         ) : null}
-        <strong className={variant === 'bar' ? 'player__title player__title--static' : 'player__title'}>{title}</strong>
+        <strong className={variant === 'bar' ? 'player__title player__title--static' : 'player__title'}>
+          <span className="player__onair" aria-hidden="true" />
+          {title}
+        </strong>
         <span className="player__status" aria-live="polite">
           {state.status === 'loading' && 'Connecting…'}
           {state.status === 'reconnecting' && 'Reconnecting…'}

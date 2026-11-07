@@ -120,3 +120,12 @@ test('while an episode plays, choosing a market switches to that market live', a
   await market.getByRole('radio', { name: other }).check()
   await expect(bar.locator('.player__title--static')).toHaveText(`Live · ${other}`)
 })
+
+test('an episode pulses but shows no on-air light', async ({ page }) => {
+  await page.goto('/shows/wake-up')
+  await page.getByRole('button', { name: /^Play / }).first().click()
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  await expect(bar).toHaveAttribute('data-playing', 'true')
+  await expect(bar).not.toHaveAttribute('data-live', 'true')
+  await expect(bar.locator('.player__title--static .player__onair')).toBeHidden()
+})

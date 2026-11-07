@@ -141,3 +141,16 @@ test('the bar has one market toggle with both markets', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' })).toHaveCount(1)
   await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio')).toHaveCount(2)
 })
+
+test('while live radio plays, the bar pulses and shows the red on-air light', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  await expect(bar.locator('.player__title--static .player__onair')).toBeHidden()
+  await bar.getByRole('button', { name: 'Play live radio' }).click()
+  await expect(bar).toHaveAttribute('data-playing', 'true')
+  await expect(bar).toHaveAttribute('data-live', 'true')
+  await expect(bar.locator('.player__title--static .player__onair')).toBeVisible()
+  await bar.getByRole('button', { name: 'Pause' }).click()
+  await expect(bar).not.toHaveAttribute('data-playing', 'true')
+  await expect(bar.locator('.player__title--static .player__onair')).toBeHidden()
+})

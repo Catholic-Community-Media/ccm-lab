@@ -26,7 +26,15 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
   const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
 
   return createPortal(
-    <div ref={sheetRef} className="sheet player-sheet" role="dialog" aria-modal="true" aria-label="Player">
+    <div
+      ref={sheetRef}
+      className="sheet player-sheet"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Player"
+      data-playing={state.status === 'playing' ? 'true' : undefined}
+      data-live={state.source?.kind === 'live' && state.status === 'playing' ? 'true' : undefined}
+    >
       <div className="sheet__top">
         <h2>Now playing</h2>
         <button ref={closeRef} type="button" className="btn sheet__close" onClick={onClose}>
@@ -36,7 +44,10 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
       </div>
       <img className="player-sheet__art" src={artwork ?? '/icons/ccr-logo-blue-bg-512x512.png'} alt="" width={512} height={512} />
       <div className="player-sheet__status">
-        <h3>{title}</h3>
+        <h3>
+          <span className="player__onair" aria-hidden="true" />
+          {title}
+        </h3>
         <p aria-live="polite">{status || 'Catholic Community Radio'}</p>
         <SeekControls className="player-sheet__seek" />
         <BackToLive />
