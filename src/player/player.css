@@ -86,11 +86,7 @@
 .player__toggle { display: grid; place-items: center; flex: none; }
 .player__toggle .icon { width: 1.4rem; height: 1.4rem; }
 .player__title { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); line-height: 1.15; }
-.player__market select {
-  min-height: 2.75rem; padding: 0 var(--space-3); border-radius: 999px; font: inherit; font-weight: 600;
-  background: rgb(255 255 255 / 0.12); color: var(--color-player-text); border: 1px solid rgb(255 255 255 / 0.5);
-}
-.player__market option { color: var(--color-text); }
+.player__market { flex: none; }
 .player__donate { display: inline-flex; align-items: center; min-height: 2.75rem; font-family: var(--font-heading); }
 .player__popout { min-height: 2.75rem; }
 
@@ -111,7 +107,7 @@
 /* Full-screen player sheet (phones). Shares .sheet / .sheet__top / .sheet__close from chrome.css. */
 .player-sheet { align-items: stretch; }
 .player-sheet__art {
-  align-self: center; width: min(52vw, 15rem, 32vh); height: auto; aspect-ratio: 1; object-fit: cover;
+  align-self: center; width: min(52vw, 15rem, 26vh); height: auto; aspect-ratio: 1; object-fit: cover;
   border-radius: var(--radius-lg); box-shadow: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
 }
 .player-sheet__status { text-align: center; display: grid; gap: var(--space-1); }
@@ -144,3 +140,59 @@
    market selector can't squeeze it (Safari shrank it to ~5px; found in the device matrix 2026-11-06). */
 .player--full .player__info { flex: 1 1 100%; order: -1; align-items: center; text-align: center; }
 .player--full .player__title { white-space: normal; }
+
+/* On-demand: artwork + seek controls */
+.player__art { flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 6px; object-fit: cover; }
+.seek { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.seek__time { font-size: 0.8rem; font-variant-numeric: tabular-nums; flex: none; min-inline-size: 2.5rem; text-align: center; }
+.seek__range { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; margin: 0; accent-color: var(--c-sky); cursor: pointer; }
+.seek__range:disabled { cursor: default; opacity: 0.6; }
+.seek__skip {
+  flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0 var(--space-2); border-radius: 999px; cursor: pointer;
+  background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; font-family: var(--font-heading); font-weight: 800;
+}
+.player .seek__range:focus-visible { outline: 3px solid var(--color-player-focus); outline-offset: 2px; }
+/* Phones: the compact bar stays compact; scrubbing lives in the player sheet. */
+@media (max-width: 767px) {
+  .player--bar .player__art, .player--bar .player__seek { display: none; }
+}
+.player-sheet__seek { inline-size: 100%; max-inline-size: 24rem; justify-self: center; }
+
+/* Market toggle in the bar: compact two-segment pill (Baton Rouge | New Orleans) */
+.player--bar .seg-control span, .player--full .seg-control span { min-height: 2.75rem; padding: 0 var(--space-3); font-size: var(--step--1); }
+
+/* Back to live (episode loaded): red with white text (brand rule) */
+.player__live {
+  display: inline-flex; align-items: center; gap: var(--space-2); flex: none;
+  min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--color-live); color: var(--color-live-contrast);
+  font: inherit; font-family: var(--font-heading); font-weight: 800;
+}
+.player__live-dot { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: currentColor; }
+.player-sheet__status .player__live { justify-self: center; margin-top: var(--space-2); }
+@media (max-width: 767px) {
+  .player--bar .player__live { padding: 0 var(--space-2); font-size: var(--step--1); }
+}
+
+/* Playing indicator: a gentle sky ring breathing out from the play/pause button (bar + sheet). */
+.player__toggle, .player-sheet__play { position: relative; }
+[data-playing='true'] .player__toggle, [data-playing='true'] .player-sheet__play {
+  box-shadow: 0 0 0 0.25rem rgb(108 199 254 / 0.35);
+  animation: player-pulse 2.4s ease-out infinite;
+}
+@keyframes player-pulse {
+  0% { box-shadow: 0 0 0 0 rgb(108 199 254 / 0.55); }
+  70% { box-shadow: 0 0 0 0.75rem rgb(108 199 254 / 0); }
+  100% { box-shadow: 0 0 0 0 rgb(108 199 254 / 0); }
+}
+
+/* On-air light: red lamp beside the title only while the live stream plays. */
+.player__onair { display: none; }
+[data-live='true'] .player__onair {
+  display: inline-block; width: 0.625rem; height: 0.625rem; margin: 0 0.5rem 0 0.2rem; vertical-align: 0.12em;
+  border-radius: 50%; background: var(--color-live);
+  box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.85), 0 0 0.5rem 0.125rem rgb(209 50 57 / 0.8);
+  animation: player-onair 2s ease-in-out infinite;
+}
+@keyframes player-onair { 50% { box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.85), 0 0 0.125rem 0 rgb(209 50 57 / 0.4); } }
+/* Reduced motion (base.css stops all animation): the ring and lamp stay visible, just still. */

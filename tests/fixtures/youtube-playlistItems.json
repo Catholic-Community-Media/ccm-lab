@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "snippet": {
+        "publishedAt": "2026-11-03T15:00:00Z",
+        "title": "Fall Pledge Drive | The Knights of Columbus",
+        "description": "Thank you to the Knights.",
+        "thumbnails": { "high": { "url": "https://i.ytimg.com/vi/abc123DEF45/hqdefault.jpg" } },
+        "resourceId": { "kind": "youtube#video", "videoId": "abc123DEF45" }
+      }
+    },
+    {
+      "snippet": {
+        "publishedAt": "2026-10-01T15:00:00Z",
+        "title": "Private video",
+        "description": "This video is private.",
+        "thumbnails": {},
+        "resourceId": { "kind": "youtube#video", "videoId": "zzzzzzzzzzz" }
+      }
+    }
+  ]
+}

@@ -35,7 +35,7 @@ test('footer lists radio frequencies and the station legal details', async ({ pa
   await expect(footer).toContainText('EIN 16-1769732')
   const badge = radio.getByRole('img', { name: 'We are an EWTN Radio Affiliate' })
   await expect(badge).toBeVisible()
-  expect(await badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await expect(radio.getByRole('link', { name: 'We are an EWTN Radio Affiliate' })).toHaveAttribute('href', /ewtn\.com/)
   await expect(footer.getByRole('link', { name: 'WPYR', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
   await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)

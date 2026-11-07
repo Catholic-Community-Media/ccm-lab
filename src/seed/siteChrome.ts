@@ -2,7 +2,6 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 
 const ECATHOLIC = 'https://catholiccommunityradio.org'
-const WATCH = 'https://catholiccommunity-media.lightcast.com/'
 
 const payload = await getPayload({ config })
 
@@ -12,7 +11,7 @@ await payload.updateGlobal({
     orgName: 'Catholic Community Media',
     legalName: 'Catholic Community Radio',
     quickListenHref: '/listen',
-    quickWatchHref: WATCH,
+    quickWatchHref: '/watch',
     quickGiveHref: `${ECATHOLIC}/donate`,
     appIosUrl: 'https://apps.apple.com/us/app/catholic-community-radio/id1218829801',
     appAndroidUrl: 'https://play.google.com/store/apps/details?id=com.lightcast.catholiccommunitymedia',
@@ -47,8 +46,8 @@ await payload.updateGlobal({
     primary: [
       { label: 'Home', href: '/' },
       { label: 'Listen', href: '/listen' },
-      { label: 'Watch', href: WATCH },
-      { label: 'Programming', href: `${ECATHOLIC}/programming` },
+      { label: 'Watch', href: '/watch' },
+      { label: 'Shows', href: '/shows' },
       { label: 'Events', href: `${ECATHOLIC}/calendar` },
       { label: 'About', href: `${ECATHOLIC}/about-us` },
       { label: 'Ambassadors', href: `${ECATHOLIC}/ambassador-1` },
@@ -58,8 +57,8 @@ await payload.updateGlobal({
         heading: 'Listen & watch',
         links: [
           { label: 'Listen Live', href: '/listen' },
-          { label: 'Watch', href: WATCH },
-          { label: 'Programming', href: `${ECATHOLIC}/programming` },
+          { label: 'Watch', href: '/watch' },
+          { label: 'Shows', href: '/shows' },
         ],
       },
       {

@@ -1,8 +1,12 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
 import type { PlayerState } from './state'
 
-export function useMediaSession(state: PlayerState, handlers: { resume(): void; pause(): void; stop(): void }) {
+type Handlers = { resume(): void; pause(): void; stop(): void; seekBy(delta: number): void; seekTo(sec: number): void }
+
+export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>) {
+  const isEpisode = state.source?.kind === 'episode'
+
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
     if (!state.source) {
@@ -33,4 +37,34 @@ export function useMediaSession(state: PlayerState, handlers: { resume(): void; 
       ms.setActionHandler('stop', null)
     }
   }, [handlers.resume, handlers.pause, handlers.stop])
+
+  // Seek actions and the lock-screen scrubber exist only for on-demand episodes.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !isEpisode) return
+    const ms = navigator.mediaSession
+    const { seekBy, seekTo } = handlers
+    // Unsupported actions throw a TypeError; that must never unmount the player.
+    const setAction = (action: MediaSessionAction, fn: MediaSessionActionHandler | null) => {
+      try { ms.setActionHandler(action, fn) } catch {}
+    }
+    setAction('seekbackward', () => seekBy(-15))
+    setAction('seekforward', () => seekBy(30))
+    setAction('seekto', (d) => { if (typeof d.seekTime === 'number') seekTo(d.seekTime) })
+    const a = audioRef.current
+    const update = () => {
+      if (!a || !('setPositionState' in ms)) return
+      if (!Number.isFinite(a.duration) || a.duration <= 0 || !Number.isFinite(a.currentTime)) return
+      try {
+        ms.setPositionState({ duration: a.duration, position: Math.min(a.currentTime, a.duration), playbackRate: 1 })
+      } catch {}
+    }
+    a?.addEventListener('timeupdate', update)
+    return () => {
+      a?.removeEventListener('timeupdate', update)
+      setAction('seekbackward', null)
+      setAction('seekforward', null)
+      setAction('seekto', null)
+      try { if ('setPositionState' in ms) ms.setPositionState() } catch {}
+    }
+  }, [isEpisode, handlers.seekBy, handlers.seekTo, audioRef])
 }

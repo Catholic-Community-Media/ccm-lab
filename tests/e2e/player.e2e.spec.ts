@@ -29,9 +29,9 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
 
 test('market choice is remembered', async ({ page }) => {
   await page.goto('/')
-  await page.getByLabel('Market').selectOption('nola')
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' }).check()
   await page.reload()
-  await expect(page.getByLabel('Market')).toHaveValue('nola')
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' })).toBeChecked()
 })
 
 test('a live stream that ends goes to reconnecting, not paused', async ({ page }) => {
@@ -74,8 +74,8 @@ test('switching market while paused resumes the newly selected market', async ({
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByRole('button', { name: 'Play live radio' })).toBeVisible()
-  const nolaName = (await page.getByLabel('Market', { exact: true }).locator('option[value="nola"]').textContent())!.trim()
-  await page.getByLabel('Market').selectOption('nola')
+  const nolaName = 'New Orleans'
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: nolaName }).check()
   await page.getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.locator('.player__title--static')).toHaveText(`Live · ${nolaName}`)
 })
@@ -88,7 +88,7 @@ test('switching market while playing with a failing stream still reconnects', as
   // From now on every stream request fails.
   await page.unroute((url) => url.hostname !== 'localhost' && /\.(mp3|aac)$|stream|icecast|streamguys/i.test(url.href)).catch(() => {})
   await page.route((url) => url.hostname !== 'localhost' && /\.(mp3|aac)$|stream|icecast|streamguys/i.test(url.href), (route) => route.abort())
-  await page.getByLabel('Market').selectOption('nola')
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' }).check()
   await expect(page.getByText('Reconnecting…')).toBeVisible({ timeout: 5_000 })
 })
 
@@ -136,8 +136,21 @@ test('starting the main player pauses a basic-player fallback that is playing', 
   await expect.poll(() => fallback.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true)
 })
 
-test('market select keeps exactly one accessible name', async ({ page }) => {
+test('the bar has one market toggle with both markets', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByLabel('Market', { exact: true })).toHaveCount(1)
-  await expect(page.getByLabel('Market', { exact: true })).not.toHaveAttribute('aria-label')
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' })).toHaveCount(1)
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio')).toHaveCount(2)
+})
+
+test('while live radio plays, the bar pulses and shows the red on-air light', async ({ page }) => {
+  await page.goto('/')
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  await expect(bar.locator('.player__title--static .player__onair')).toBeHidden()
+  await bar.getByRole('button', { name: 'Play live radio' }).click()
+  await expect(bar).toHaveAttribute('data-playing', 'true')
+  await expect(bar).toHaveAttribute('data-live', 'true')
+  await expect(bar.locator('.player__title--static .player__onair')).toBeVisible()
+  await bar.getByRole('button', { name: 'Pause' }).click()
+  await expect(bar).not.toHaveAttribute('data-playing', 'true')
+  await expect(bar.locator('.player__title--static .player__onair')).toBeHidden()
 })
