@@ -37,3 +37,15 @@ test('basic player has one source per market and a working backup link', async (
   for (let i = 0; i < 2; i++) await expect(audios.nth(i)).toHaveAttribute('src', /^https:\/\//)
   await expect(page.getByRole('link', { name: /StreamGuys player/ })).toHaveAttribute('href', /^https:\/\//)
 })
+
+test('pop-out player shows the full title without the market selector covering it', async ({ page }) => {
+  await page.setViewportSize({ width: 380, height: 600 })
+  await page.goto('/player')
+  const title = page.locator('.player__title')
+  await expect(title).toHaveText(/^Live · /)
+  const t = (await title.boundingBox())!
+  const m = (await page.getByLabel('Market', { exact: true }).boundingBox())!
+  const overlaps = t.x < m.x + m.width && m.x < t.x + t.width && t.y < m.y + m.height && m.y < t.y + t.height
+  expect(overlaps).toBe(false)
+  expect(t.width).toBeGreaterThan(100)
+})

@@ -139,3 +139,8 @@
 .seg-control input:checked + span { background: var(--color-brand); color: var(--color-brand-contrast); }
 .seg-control input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: -4px; }
 .seg-control input:checked:focus-visible + span { outline-color: var(--color-player-focus); }
+
+/* Pop-out (/player, variant "full"): title gets its own full-width row above the controls, so the
+   market selector can't squeeze it (Safari shrank it to ~5px; found in the device matrix 2026-11-06). */
+.player--full .player__info { flex: 1 1 100%; order: -1; align-items: center; text-align: center; }
+.player--full .player__title { white-space: normal; }
