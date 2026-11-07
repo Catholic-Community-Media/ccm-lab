@@ -172,7 +172,8 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
       storeMarket(key)
       const next = pickMarket(markets, key)
       const active = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting'
-      if (next && state.source?.kind === 'live' && active) start(liveSourceFor(next))
+      // Live: switch streams only while playing. Episode loaded: choosing a market means "back to live" there.
+      if (next && ((state.source?.kind === 'live' && active) || state.source?.kind === 'episode')) start(liveSourceFor(next))
     },
     [markets, state.source, state.status, start],
   )

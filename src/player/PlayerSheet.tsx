@@ -3,8 +3,8 @@
 import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '@/components/icons'
-import type { MarketKey } from '@/lib/markets'
 import { DONATE_URL, isActive, statusText, toggleLabel } from './labels'
+import { BackToLive, MarketToggle } from './MarketToggle'
 import { usePlayer } from './PlayerProvider'
 import { SeekControls } from './SeekControls'
 
@@ -17,7 +17,7 @@ type Props = {
 
 /** Full-screen player for phones, opened from the bar title. Dialog behavior comes from useSheetDialog in PlayerBar. */
 export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
-  const { state, markets, market, setMarket, toggle } = usePlayer()
+  const { state, market, toggle } = usePlayer()
   if (!open || !market) return null
 
   const active = isActive(state)
@@ -39,26 +39,13 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
         <h3>{title}</h3>
         <p aria-live="polite">{status || 'Catholic Community Radio'}</p>
         <SeekControls className="player-sheet__seek" />
+        <BackToLive />
       </div>
       <div className="player-sheet__controls">
         <button type="button" className="player-sheet__play" onClick={toggle} aria-label={toggleLabel(state)}>
           <Icon name={active ? 'pause' : 'play'} />
         </button>
-        <fieldset className="seg-control">
-          <legend className="visually-hidden">Market</legend>
-          {markets.map((m) => (
-            <label key={m.key}>
-              <input
-                type="radio"
-                name="player-sheet-market"
-                value={m.key}
-                checked={m.key === market.key}
-                onChange={() => setMarket(m.key as MarketKey)}
-              />
-              <span>{m.name}</span>
-            </label>
-          ))}
-        </fieldset>
+        <MarketToggle />
         <a className="btn btn--give player-sheet__give" href={DONATE_URL} target="_blank" rel="noopener">
           <Icon name="heart" />
           Give

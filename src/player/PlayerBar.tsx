@@ -1,17 +1,15 @@
 'use client'
-import { useId } from 'react'
 import { Icon } from '@/components/icons'
-import type { MarketKey } from '@/lib/markets'
 import { useSheetDialog } from '@/lib/useSheetDialog'
 import { DONATE_URL, isActive, toggleLabel } from './labels'
+import { BackToLive, MarketToggle } from './MarketToggle'
 import { PlayerSheet } from './PlayerSheet'
 import { usePlayer } from './PlayerProvider'
 import { SeekControls } from './SeekControls'
 
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
-  const { state, markets, market, setMarket, toggle, stop } = usePlayer()
+  const { state, market, toggle, stop } = usePlayer()
   const sheet = useSheetDialog()
-  const marketId = useId()
   if (!market) return <div className={`player player--${variant}`}>Live radio isn&apos;t configured yet.</div>
 
   const active = isActive(state)
@@ -61,19 +59,8 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
         </span>
         {variant === 'bar' ? <SeekControls className="player__seek" /> : null}
       </div>
-      <div className="player__market">
-        {/* Not wrapped: a wrapping label would fold the selected option into the name ("Market Baton Rouge"). */}
-        <label htmlFor={marketId} className="visually-hidden">
-          Market
-        </label>
-        <select id={marketId} value={market.key} onChange={(e) => setMarket(e.target.value as MarketKey)}>
-          {markets.map((m) => (
-            <option key={m.key} value={m.key}>
-              {m.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      <BackToLive />
+      <MarketToggle className="player__market" />
       {variant === 'bar' ? (
         <button type="button" className="player__popout" onClick={popOut}>
           Pop out

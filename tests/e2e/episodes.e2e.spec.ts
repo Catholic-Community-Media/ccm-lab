@@ -91,3 +91,32 @@ test('a failed episode reloads from near its old position when played again', as
   await expect.poll(() => audio.evaluate((a: Audio) => !a.paused && a.readyState >= 2), { timeout: 10_000 }).toBe(true)
   expect(await audio.evaluate((a: Audio) => a.currentTime)).toBeGreaterThanOrEqual(before - 1)
 })
+
+test('while an episode plays, Live radio returns to the live stream', async ({ page }) => {
+  await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) =>
+    route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
+  )
+  await page.goto('/shows/wake-up')
+  await page.getByRole('button', { name: /^Play / }).first().click()
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  const audio = page.locator('audio[data-ccm-audio]')
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.3)).toBe(true)
+  await bar.getByRole('button', { name: 'Back to live radio' }).click()
+  await expect(bar.locator('.player__title--static')).toHaveText(/^Live · /)
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => /streamguys/i.test(a.currentSrc) && !a.paused)).toBe(true)
+  await expect(bar.getByRole('button', { name: 'Back to live radio' })).toHaveCount(0)
+})
+
+test('while an episode plays, choosing a market switches to that market live', async ({ page }) => {
+  await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) =>
+    route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
+  )
+  await page.goto('/shows/wake-up')
+  await page.getByRole('button', { name: /^Play / }).first().click()
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  await expect(bar.getByRole('button', { name: 'Back to live radio' })).toBeVisible()
+  const market = bar.getByRole('group', { name: 'Market' })
+  const other = (await market.getByRole('radio', { name: 'Baton Rouge' }).isChecked()) ? 'New Orleans' : 'Baton Rouge'
+  await market.getByRole('radio', { name: other }).check()
+  await expect(bar.locator('.player__title--static')).toHaveText(`Live · ${other}`)
+})
