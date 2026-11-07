@@ -144,3 +144,21 @@
    market selector can't squeeze it (Safari shrank it to ~5px; found in the device matrix 2026-11-06). */
 .player--full .player__info { flex: 1 1 100%; order: -1; align-items: center; text-align: center; }
 .player--full .player__title { white-space: normal; }
+
+/* On-demand: artwork + seek controls */
+.player__art { flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 6px; object-fit: cover; }
+.seek { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+.seek__time { font-size: 0.8rem; font-variant-numeric: tabular-nums; flex: none; min-inline-size: 2.5rem; text-align: center; }
+.seek__range { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; margin: 0; accent-color: var(--c-sky); cursor: pointer; }
+.seek__range:disabled { cursor: default; opacity: 0.6; }
+.seek__skip {
+  flex: none; min-inline-size: 2.75rem; min-block-size: 2.75rem; padding: 0 var(--space-2); border-radius: 999px; cursor: pointer;
+  background: transparent; color: inherit; border: 1px solid currentColor; font: inherit; font-family: var(--font-heading); font-weight: 800;
+}
+.player .seek__range:focus-visible { outline: 3px solid var(--color-player-focus); outline-offset: 2px; }
+/* Phones: the compact bar stays compact; scrubbing lives in the player sheet. */
+@media (max-width: 767px) {
+  .player--bar .player__art, .player--bar .player__seek { display: none; }
+}
+.player-sheet__seek { inline-size: 100%; max-inline-size: 24rem; justify-self: center; }
+.player-sheet__seek .seek__range { accent-color: var(--c-sky); }

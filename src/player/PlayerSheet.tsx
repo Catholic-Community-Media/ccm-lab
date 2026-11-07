@@ -6,6 +6,7 @@ import { Icon } from '@/components/icons'
 import type { MarketKey } from '@/lib/markets'
 import { DONATE_URL, isActive, statusText, toggleLabel } from './labels'
 import { usePlayer } from './PlayerProvider'
+import { SeekControls } from './SeekControls'
 
 type Props = {
   open: boolean
@@ -22,6 +23,7 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
   const active = isActive(state)
   const title = state.source?.title ?? `Live · ${market.name}`
   const status = statusText(state)
+  const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
 
   return createPortal(
     <div ref={sheetRef} className="sheet player-sheet" role="dialog" aria-modal="true" aria-label="Player">
@@ -32,10 +34,11 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
           Close
         </button>
       </div>
-      <img className="player-sheet__art" src="/icons/ccr-logo-blue-bg-512x512.png" alt="" width={512} height={512} />
+      <img className="player-sheet__art" src={artwork ?? '/icons/ccr-logo-blue-bg-512x512.png'} alt="" width={512} height={512} />
       <div className="player-sheet__status">
         <h3>{title}</h3>
         <p aria-live="polite">{status || 'Catholic Community Radio'}</p>
+        <SeekControls className="player-sheet__seek" />
       </div>
       <div className="player-sheet__controls">
         <button type="button" className="player-sheet__play" onClick={toggle} aria-label={toggleLabel(state)}>

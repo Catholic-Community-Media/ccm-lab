@@ -1,5 +1,5 @@
 'use client'
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react'
 import { pickMarket, type Market, type MarketKey } from '@/lib/markets'
 import { STALL_TIMEOUT_MS, initialState, reducer, retryDelayMs, type EpisodeSource, type LiveSource, type PlayerState, type Source } from './state'
 import { readStoredMarket, storeMarket } from './storage'
@@ -16,6 +16,9 @@ export type PlayerApi = {
   resume(): void
   pause(): void
   stop(): void
+  seekBy(deltaSec: number): void
+  seekTo(sec: number): void
+  audioRef: RefObject<HTMLAudioElement | null>
 }
 
 const PlayerContext = createContext<PlayerApi | null>(null)
@@ -74,15 +77,35 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     if ((err as { name?: string } | null)?.name === 'NotAllowedError') dispatch({ type: 'userPause' })
   }, [])
 
+  // Last known playback position of the current episode, so a reconnect can resume near it instead of at 0.
+  const lastPos = useRef(0)
+  const sourceRef = useRef<Source | null>(null)
+  sourceRef.current = state.source
+  const pendingRestore = useRef<(() => void) | null>(null)
+  const cancelRestore = useCallback(() => {
+    if (pendingRestore.current) audioRef.current?.removeEventListener('loadedmetadata', pendingRestore.current)
+    pendingRestore.current = null
+  }, [])
+  const restorePosition = useCallback((a: HTMLAudioElement) => {
+    cancelRestore()
+    if (sourceRef.current?.kind !== 'episode' || lastPos.current <= 1) return
+    const pos = lastPos.current
+    const fn = () => { pendingRestore.current = null; a.currentTime = pos }
+    pendingRestore.current = fn
+    a.addEventListener('loadedmetadata', fn, { once: true })
+  }, [cancelRestore])
+
   const start = useCallback((source: Source) => {
     const a = audioRef.current
     if (!a) return
+    lastPos.current = 0
+    cancelRestore()
     dispatch({ type: 'load', source })
     armStall()
     a.src = source.url
     a.load()
     a.play().catch(onPlayRejected)
-  }, [onPlayRejected, armStall])
+  }, [onPlayRejected, armStall, cancelRestore])
 
   const playLive = useCallback(() => {
     if (market) start(liveSourceFor(market))
@@ -98,8 +121,16 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     if (!state.source) return playLive()
     // Live streams rejoin the live edge of the CURRENTLY selected market.
     if (state.source.kind === 'live') return playLive()
+    if (state.status === 'failed') {
+      // A failed episode has given up on its connection: reload it, near where it stopped.
+      dispatch({ type: 'load', source: state.source })
+      armStall()
+      a.src = state.source.url
+      a.load()
+      restorePosition(a)
+    }
     a.play().catch(onPlayRejected)
-  }, [isActive, state.source, playLive, onPlayRejected])
+  }, [isActive, state.source, state.status, playLive, onPlayRejected, armStall, restorePosition])
 
   const pause = useCallback(() => {
     const a = audioRef.current
@@ -108,6 +139,17 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     clearStall()
     dispatch({ type: 'userPause' })
   }, [isActive, clearStall])
+
+  const seekTo = useCallback((sec: number) => {
+    const a = audioRef.current
+    if (!a || sourceRef.current?.kind !== 'episode' || !Number.isFinite(sec)) return
+    const max = Number.isFinite(a.duration) ? a.duration : Infinity
+    a.currentTime = Math.min(Math.max(sec, 0), max)
+  }, [])
+  const seekBy = useCallback((delta: number) => {
+    const a = audioRef.current
+    if (a) seekTo(a.currentTime + delta)
+  }, [seekTo])
 
   const toggle = useCallback(() => (isActive ? pause() : resume()), [isActive, pause, resume])
 
@@ -119,8 +161,9 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
       a.load()
     }
     clearStall()
+    cancelRestore()
     dispatch({ type: 'stop' })
-  }, [clearStall])
+  }, [clearStall, cancelRestore])
 
   const setMarket = useCallback(
     (key: MarketKey) => {
@@ -138,6 +181,8 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     const a = audioRef.current
     if (!a) return
     const handlers: Array<[string, () => void]> = [
+      // load() resets the position to 0 and fires timeupdate; only trust it once metadata is known.
+      ['timeupdate', () => { if (sourceRef.current?.kind === 'episode' && a.readyState >= 1) lastPos.current = a.currentTime }],
       ['playing', () => { clearStall(); dispatch({ type: 'playing' }) }],
       // Only one source at a time: starting the main player pauses any other <audio> on the page (e.g. the basic-player fallback).
       ['play', () => {
@@ -171,21 +216,22 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
       armStall()
       a.src = src.url
       a.load()
+      restorePosition(a)
       a.play().catch(onPlayRejected)
     }, retryDelayMs(state.attempt))
     return () => clearTimeout(timer)
-  }, [state.status, state.attempt, state.source, onPlayRejected, armStall])
+  }, [state.status, state.attempt, state.source, onPlayRejected, armStall, restorePosition])
 
   // Anything but `loading` cancels the watchdog (a reconnect retry re-arms its own).
   useEffect(() => {
     if (state.status !== 'loading') clearStall()
   }, [state.status, clearStall])
 
-  useMediaSession(state, { resume, pause, stop })
+  useMediaSession(state, { resume, pause, stop, seekBy, seekTo }, audioRef)
 
   const api = useMemo<PlayerApi>(
-    () => ({ state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop }),
-    [state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop],
+    () => ({ state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo, audioRef }),
+    [state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo],
   )
 
   return (

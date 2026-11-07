@@ -1,8 +1,12 @@
 'use client'
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
 import type { PlayerState } from './state'
 
-export function useMediaSession(state: PlayerState, handlers: { resume(): void; pause(): void; stop(): void }) {
+type Handlers = { resume(): void; pause(): void; stop(): void; seekBy(delta: number): void; seekTo(sec: number): void }
+
+export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>) {
+  const isEpisode = state.source?.kind === 'episode'
+
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
     if (!state.source) {
@@ -33,4 +37,29 @@ export function useMediaSession(state: PlayerState, handlers: { resume(): void; 
       ms.setActionHandler('stop', null)
     }
   }, [handlers.resume, handlers.pause, handlers.stop])
+
+  // Seek actions and the lock-screen scrubber exist only for on-demand episodes.
+  useEffect(() => {
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !isEpisode) return
+    const ms = navigator.mediaSession
+    const { seekBy, seekTo } = handlers
+    ms.setActionHandler('seekbackward', () => seekBy(-15))
+    ms.setActionHandler('seekforward', () => seekBy(30))
+    ms.setActionHandler('seekto', (d) => { if (typeof d.seekTime === 'number') seekTo(d.seekTime) })
+    const a = audioRef.current
+    const update = () => {
+      if (!a || !('setPositionState' in ms)) return
+      if (!Number.isFinite(a.duration) || a.duration <= 0 || !Number.isFinite(a.currentTime)) return
+      try {
+        ms.setPositionState({ duration: a.duration, position: Math.min(a.currentTime, a.duration), playbackRate: 1 })
+      } catch {}
+    }
+    a?.addEventListener('timeupdate', update)
+    return () => {
+      a?.removeEventListener('timeupdate', update)
+      ms.setActionHandler('seekbackward', null)
+      ms.setActionHandler('seekforward', null)
+      ms.setActionHandler('seekto', null)
+    }
+  }, [isEpisode, handlers.seekBy, handlers.seekTo, audioRef])
 }

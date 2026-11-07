@@ -6,6 +6,7 @@ import { useSheetDialog } from '@/lib/useSheetDialog'
 import { DONATE_URL, isActive, toggleLabel } from './labels'
 import { PlayerSheet } from './PlayerSheet'
 import { usePlayer } from './PlayerProvider'
+import { SeekControls } from './SeekControls'
 
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   const { state, markets, market, setMarket, toggle, stop } = usePlayer()
@@ -16,6 +17,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   const active = isActive(state)
   const label = toggleLabel(state)
   const title = state.source?.title ?? `Live · ${market.name}`
+  const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
   const backupUrl = state.source?.kind === 'live' ? state.source.backupPlayerUrl : market.backupPlayerUrl
 
   const popOut = () => {
@@ -28,6 +30,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
       <button type="button" className="player__toggle" onClick={toggle} aria-label={label}>
         <Icon name={active ? 'pause' : 'play'} />
       </button>
+      {artwork ? <img className="player__art" src={artwork} alt="" width={40} height={40} /> : null}
       <div className="player__info">
         {variant === 'bar' ? (
           // Phones: the title opens the full-screen player sheet. Desktop: plain text (CSS hides the button).
@@ -56,6 +59,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
             </>
           )}
         </span>
+        {variant === 'bar' ? <SeekControls className="player__seek" /> : null}
       </div>
       <div className="player__market">
         {/* Not wrapped: a wrapping label would fold the selected option into the name ("Market Baton Rouge"). */}
