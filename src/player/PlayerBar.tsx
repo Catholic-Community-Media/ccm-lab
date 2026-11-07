@@ -1,15 +1,20 @@
 'use client'
+import { useId } from 'react'
+import { Icon } from '@/components/icons'
 import type { MarketKey } from '@/lib/markets'
+import { useSheetDialog } from '@/lib/useSheetDialog'
+import { DONATE_URL, isActive, toggleLabel } from './labels'
+import { PlayerSheet } from './PlayerSheet'
 import { usePlayer } from './PlayerProvider'
-
-const DONATE_URL = 'https://catholiccommunityradio.org/donate'
 
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   const { state, markets, market, setMarket, toggle, stop } = usePlayer()
+  const sheet = useSheetDialog()
+  const marketId = useId()
   if (!market) return <div className={`player player--${variant}`}>Live radio isn&apos;t configured yet.</div>
 
-  const active = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting'
-  const label = active ? 'Pause' : !state.source || state.source.kind === 'live' ? 'Play live radio' : 'Play'
+  const active = isActive(state)
+  const label = toggleLabel(state)
   const title = state.source?.title ?? `Live · ${market.name}`
   const backupUrl = state.source?.kind === 'live' ? state.source.backupPlayerUrl : market.backupPlayerUrl
 
@@ -21,10 +26,24 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   return (
     <section className={`player player--${variant}`} aria-label="Radio player" data-attempt={state.attempt}>
       <button type="button" className="player__toggle" onClick={toggle} aria-label={label}>
-        <span aria-hidden="true">{active ? '❚❚' : '▶'}</span>
+        <Icon name={active ? 'pause' : 'play'} />
       </button>
       <div className="player__info">
-        <strong className="player__title">{title}</strong>
+        {variant === 'bar' ? (
+          // Phones: the title opens the full-screen player sheet. Desktop: plain text (CSS hides the button).
+          <button
+            ref={sheet.opener}
+            type="button"
+            className="player__title-btn"
+            aria-label={`Open player: ${title}`}
+            aria-haspopup="dialog"
+            aria-expanded={sheet.open}
+            onClick={() => sheet.setOpen(true)}
+          >
+            <strong className="player__title">{title}</strong>
+          </button>
+        ) : null}
+        <strong className={variant === 'bar' ? 'player__title player__title--static' : 'player__title'}>{title}</strong>
         <span className="player__status" aria-live="polite">
           {state.status === 'loading' && 'Connecting…'}
           {state.status === 'reconnecting' && 'Reconnecting…'}
@@ -38,16 +57,19 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
           )}
         </span>
       </div>
-      <label className="player__market">
-        <span className="visually-hidden">Market</span>
-        <select aria-label="Market" value={market.key} onChange={(e) => setMarket(e.target.value as MarketKey)}>
+      <div className="player__market">
+        {/* Not wrapped: a wrapping label would fold the selected option into the name ("Market Baton Rouge"). */}
+        <label htmlFor={marketId} className="visually-hidden">
+          Market
+        </label>
+        <select id={marketId} value={market.key} onChange={(e) => setMarket(e.target.value as MarketKey)}>
           {markets.map((m) => (
             <option key={m.key} value={m.key}>
               {m.name}
             </option>
           ))}
         </select>
-      </label>
+      </div>
       {variant === 'bar' ? (
         <button type="button" className="player__popout" onClick={popOut}>
           Pop out
@@ -56,6 +78,9 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
       <a className="player__donate" href={DONATE_URL} target="_blank" rel="noopener">
         Donate
       </a>
+      {variant === 'bar' ? (
+        <PlayerSheet open={sheet.open} onClose={sheet.close} sheetRef={sheet.sheet} closeRef={sheet.initialFocus} />
+      ) : null}
     </section>
   )
 }

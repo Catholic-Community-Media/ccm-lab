@@ -51,3 +51,7 @@ node_modules/
 
 # Netlify CLI link state
 .netlify
+
+# MoonUnitAlpha lab host
+logs/
+DEPLOYED_COMMIT

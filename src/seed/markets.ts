@@ -23,7 +23,7 @@ await payload.updateGlobal({
       {
         key: 'nola',
         name: 'New Orleans',
-        frequencies: [{ label: '690 AM' }, { label: '101.5 FM' }],
+        frequencies: [{ label: 'WQNO 690 AM' }, { label: '101.5 FM' }],
         streamUrl: need('STREAM_URL_NOLA'),
         metadataUrl: process.env.METADATA_URL_NOLA || undefined,
         backupPlayerUrl: 'https://player.streamguys.com/ccr/sgplayer3/player.php?l=layout-standard',

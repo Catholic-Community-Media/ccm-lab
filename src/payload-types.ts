@@ -92,10 +92,14 @@ export interface Config {
   globals: {
     labStatus: LabStatus;
     markets: Market;
+    siteSettings: SiteSetting;
+    navigation: Navigation;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
     markets: MarketsSelect<false> | MarketsSelect<true>;
+    siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    navigation: NavigationSelect<false> | NavigationSelect<true>;
   };
   locale: null;
   widgets: {
@@ -499,6 +503,96 @@ export interface Market {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings".
+ */
+export interface SiteSetting {
+  id: number;
+  orgName?: string | null;
+  legalName?: string | null;
+  quickListenHref?: string | null;
+  quickWatchHref?: string | null;
+  quickGiveHref?: string | null;
+  appIosUrl?: string | null;
+  appAndroidUrl?: string | null;
+  appRokuUrl?: string | null;
+  appFireTvUrl?: string | null;
+  footerNote?: string | null;
+  /**
+   * Use the white transparent PNG; the footer is navy.
+   */
+  affiliateBadge?: (number | null) | Media;
+  affiliateHref?: string | null;
+  ein?: string | null;
+  fccPublicFiles?:
+    | {
+        /**
+         * Call sign, e.g. WPYR
+         */
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  legalLinks?:
+    | {
+        /**
+         * e.g. Terms of Service
+         */
+        label: string;
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  socials?:
+    | {
+        platform: 'facebook' | 'instagram' | 'x' | 'youtube' | 'email';
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  contactEmail?: string | null;
+  contactPhone?: string | null;
+  contactAddress?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation".
+ */
+export interface Navigation {
+  id: number;
+  primary?:
+    | {
+        label: string;
+        /**
+         * A site path like /listen, or a full https:// URL
+         */
+        href: string;
+        id?: string | null;
+      }[]
+    | null;
+  footerColumns?:
+    | {
+        heading: string;
+        links?:
+          | {
+              label: string;
+              /**
+               * A site path like /listen, or a full https:// URL
+               */
+              href: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -528,6 +622,81 @@ export interface MarketsSelect<T extends boolean = true> {
         metadataUrl?: T;
         backupPlayerUrl?: T;
         pledgePhone?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteSettings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  orgName?: T;
+  legalName?: T;
+  quickListenHref?: T;
+  quickWatchHref?: T;
+  quickGiveHref?: T;
+  appIosUrl?: T;
+  appAndroidUrl?: T;
+  appRokuUrl?: T;
+  appFireTvUrl?: T;
+  footerNote?: T;
+  affiliateBadge?: T;
+  affiliateHref?: T;
+  ein?: T;
+  fccPublicFiles?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  legalLinks?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  socials?:
+    | T
+    | {
+        platform?: T;
+        url?: T;
+        id?: T;
+      };
+  contactEmail?: T;
+  contactPhone?: T;
+  contactAddress?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "navigation_select".
+ */
+export interface NavigationSelect<T extends boolean = true> {
+  primary?:
+    | T
+    | {
+        label?: T;
+        href?: T;
+        id?: T;
+      };
+  footerColumns?:
+    | T
+    | {
+        heading?: T;
+        links?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+              id?: T;
+            };
         id?: T;
       };
   updatedAt?: T;

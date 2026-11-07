@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import { LAB_COOKIE, LAB_COOKIE_MAX_AGE, passcodeToken, safeNextPath } from '@/lib/labGate'
+import { cookieSecure } from '@/lib/cookieSecure'
 
 // Relative Location so the visitor stays on the host they used: behind Netlify, req.url carries the
 // internal branch-deploy host (main--ccm-lab.netlify.app), which would move them off the canonical URL.
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
   const res = relativeRedirect(next)
   res.cookies.set(LAB_COOKIE, await passcodeToken(expected), {
     httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
+    secure: cookieSecure(),
     sameSite: 'lax',
     path: '/',
     maxAge: LAB_COOKIE_MAX_AGE,

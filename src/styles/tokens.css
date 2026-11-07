@@ -1,0 +1,50 @@
+/* CCM lab design tokens — generated from public/design/c-signal/index.html (see docs/design/decision.md).
+   Contract: src/styles/tokenContract.ts. Colors must stay #rrggbb (tests parse them). */
+:root {
+  --color-bg: #f5f9ff;
+  --color-surface: #ffffff;
+  --color-surface-2: #e6f4ff;
+  --color-text: #0b1220;
+  --color-text-muted: #4a5a73;
+  --color-border: #d3e2f3;
+  --color-brand: #3954a5;
+  --color-brand-contrast: #ffffff;
+  --color-accent: #299cd9;
+  --color-accent-contrast: #0b1220;
+  --color-live: #d13239;
+  --color-live-contrast: #ffffff;
+  --color-give: #ffbd00;
+  --color-give-contrast: #0b1220;
+  --color-success: #74aa21;
+  --color-success-contrast: #0b1220;
+  --color-focus: #d13239;
+  --color-player-bg: #3954a5;
+  --color-player-text: #ffffff;
+  --color-player-focus: #ffbd00;
+  --font-heading: var(--font-heading-src), "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-body-src), "Nunito Sans", "Avenir Next", Avenir, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2.5rem;
+  --step--1: clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+  --step-2: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
+  --step-3: clamp(2.25rem, 1.8rem + 2vw, 3.25rem);
+  --step-4: clamp(3.25rem, 2.4rem + 4vw, 5.5rem);
+  --shadow-1: 0 0.375rem 1.25rem rgb(57 84 165 / 0.14);
+  --header-h: 4rem;
+  --player-h: 4.5rem;
+}
+
+/* Signal helper outside the contract (public/design/c-signal "Mockup-local helpers"):
+   sky carries ink text only — player play button, chips, the player bar's top rule. */
+:root {
+  --c-sky: #6cc7fe;
+}

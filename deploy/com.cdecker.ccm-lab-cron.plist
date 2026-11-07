@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <!-- Replaces netlify/functions/cron-heartbeat.mts while the lab runs on MoonUnitAlpha. -->
+    <key>Label</key>
+    <string>com.cdecker.ccm-lab-cron</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/zsh</string>
+        <string>/Users/decker/apps/ccm-lab/deploy/cron.sh</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>1800</integer>
+    <key>StandardOutPath</key>
+    <string>/Users/decker/apps/ccm-lab/logs/cron.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/decker/apps/ccm-lab/logs/cron.log</string>
+</dict>
+</plist>

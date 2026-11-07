@@ -18,13 +18,13 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.5)).toBe(true)
   const instance = await audio.getAttribute('data-instance')
 
-  await page.getByRole('link', { name: 'Listen Live' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Listen', exact: true }).click()
   await expect(page).toHaveURL(/\/listen$/)
 
   expect(await audio.getAttribute('data-instance')).toBe(instance)
   const t1 = await audio.evaluate((a: HTMLAudioElement) => a.currentTime)
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(t1 + 0.5)
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
 })
 
 test('market choice is remembered', async ({ page }) => {
@@ -74,10 +74,10 @@ test('switching market while paused resumes the newly selected market', async ({
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByRole('button', { name: 'Play live radio' })).toBeVisible()
-  const nolaName = (await page.locator('select[aria-label="Market"] option[value="nola"]').textContent())!.trim()
+  const nolaName = (await page.getByLabel('Market', { exact: true }).locator('option[value="nola"]').textContent())!.trim()
   await page.getByLabel('Market').selectOption('nola')
   await page.getByRole('button', { name: 'Play live radio' }).click()
-  await expect(page.locator('.player__title')).toHaveText(`Live · ${nolaName}`)
+  await expect(page.locator('.player__title--static')).toHaveText(`Live · ${nolaName}`)
 })
 
 test('switching market while playing with a failing stream still reconnects', async ({ page }) => {
@@ -124,4 +124,20 @@ test('a spurious stalled event during healthy playback does not force a reconnec
   await expect(page.getByText('Reconnecting…')).toHaveCount(0)
   await expect(bar).toHaveAttribute('data-attempt', '0')
   expect(await page.evaluate(() => (window as unknown as { __attempts: string[] }).__attempts)).toEqual(['0'])
+})
+
+test('starting the main player pauses a basic-player fallback that is playing', async ({ page }) => {
+  await page.goto('/listen')
+  await page.getByText('Having trouble? Use the basic player').click()
+  const fallback = page.locator('details audio[controls]').first()
+  await fallback.evaluate((a: HTMLAudioElement) => a.play())
+  await expect.poll(() => fallback.evaluate((a: HTMLAudioElement) => !a.paused)).toBe(true)
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
+  await expect.poll(() => fallback.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true)
+})
+
+test('market select keeps exactly one accessible name', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByLabel('Market', { exact: true })).toHaveCount(1)
+  await expect(page.getByLabel('Market', { exact: true })).not.toHaveAttribute('aria-label')
 })

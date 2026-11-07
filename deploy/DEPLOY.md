@@ -1,0 +1,69 @@
+# CCM lab on MoonUnitAlpha (until Netlify is back in December)
+
+The lab runs on **MoonUnitAlpha** (macOS, Apple Silicon) at **http://10.10.2.249:4177**, reachable on the
+Rectory network only. Netlify is locked out until December and staff don't need the lab before then.
+Neon (production branch) and R2 are unchanged.
+
+MoonUnitAlpha facts:
+
+- **launchd, not systemd.** Agents: `com.cdecker.ccm-lab` (server) and `com.cdecker.ccm-lab-cron` (jobs every 30 min).
+- SSH alias `moonunitalpha`, user `decker`. Homebrew isn't on PATH in non-interactive SSH; scripts prefix `/opt/homebrew/bin`.
+- **Batch remote commands into one SSH session.** Rapid back-to-back connections trip sshd's penalty lockout
+  (wait a few minutes if it happens; don't retry fast).
+- Ports 4173–4176 belong to other services (Dashboard, WeatherStar, Ordo, Guest-room TV). The lab uses 4177.
+
+## First install (once)
+
+1. Install Node 22 as the official nodejs.org build in `~/apps/node22` (self-contained, links no Homebrew
+   libraries), check the port, and create the app folder. **Don't `brew install node@22`**: on 2026-11-06 that
+   upgraded the shared `simdjson` library and broke the host's default Node 26, which the Dashboard, WeatherStar,
+   Ordo and Guest-room TV agents run on.
+   ```
+   ssh moonunitalpha 'set -e; cd /tmp; B=https://nodejs.org/dist/latest-v22.x
+     L=$(curl -fsSL $B/SHASUMS256.txt | grep -E "darwin-arm64\.tar\.xz$"); F=${L##* }
+     curl -fsSLO $B/$F && echo "${L%% *}  $F" | shasum -a 256 -c - &&
+     mkdir -p ~/apps/node22 && tar -xJf $F -C ~/apps/node22 --strip-components 1 && rm $F
+     ~/apps/node22/bin/node -v; lsof -nP -iTCP:4177 -sTCP:LISTEN || echo clear; mkdir -p ~/apps/ccm-lab/logs'
+   ```
+2. Secrets: copy the production values (from `.netlify/prod.env` on Prometheus) into
+   `~/apps/ccm-lab/.env.production` on the host **without printing them**, add `COOKIE_SECURE=false`, and `chmod 600` it.
+   It needs `DATABASE_URI` (Neon production, pooled), `PAYLOAD_SECRET`, `JOBS_SECRET`, `LAB_PASSCODE`, the `R2_*` keys,
+   and optionally `RESEND_API_KEY` / `EMAIL_FROM`.
+3. `deploy/deploy.sh` copies the code, runs `npm ci`, migrates, builds, and on the first run installs and loads both
+   launch agents.
+4. Verify from Prometheus: http://10.10.2.249:4177/ shows the lab gate, the passcode works, `/admin` login works
+   over http, and after 30 minutes `logs/cron.log` shows `cron heartbeat: 200`.
+
+## Redeploy
+
+Commit, then run `deploy/deploy.sh`. It refuses a dirty tree, and prints the deployed commit
+(also in `~/apps/ccm-lab/DEPLOYED_COMMIT`).
+
+## Seeding production
+
+Run seeds on the host so secrets never leave it, then **redeploy**: a seed runs outside Next, so the pages built before it
+keep the old data until the next build.
+
+```
+ssh moonunitalpha 'cd ~/apps/ccm-lab && export PATH=$HOME/apps/node22/bin:/usr/bin:/bin NODE_ENV=production && npx payload run src/seed/siteChrome.ts'
+deploy/deploy.sh
+```
+
+Admin edits don't need this; they refresh the site straight away.
+
+## Logs and restart
+
+- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log`.
+- Restart: `ssh moonunitalpha 'launchctl kickstart -k gui/$(id -u)/com.cdecker.ccm-lab'`
+- Status: `ssh moonunitalpha 'launchctl print gui/$(id -u)/com.cdecker.ccm-lab | head -20'`
+
+## Rollback
+
+`git checkout <sha>` then `deploy/deploy.sh` (a detached HEAD is fine; the tree must be clean). Migrations don't roll
+back automatically. If a bad migration ran, use `npx payload migrate:down` against production deliberately.
+
+## Back to Netlify in December
+
+1. `ssh moonunitalpha 'launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab; launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab-cron'`
+2. Push `main`; Netlify's build runs migrations as before. Production data stays on Neon, so nothing moves.
+3. `COOKIE_SECURE` is never set on Netlify (it stays https with Secure cookies).

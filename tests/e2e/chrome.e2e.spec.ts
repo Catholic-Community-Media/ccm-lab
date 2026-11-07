@@ -1,0 +1,51 @@
+import { expect, test } from '@playwright/test'
+import { addLabCookie } from './helpers'
+
+test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
+
+test('desktop header shows the main nav, a Give button and the logo', async ({ page }) => {
+  await page.goto('/')
+  const nav = page.getByRole('navigation', { name: 'Main' })
+  await expect(nav.getByRole('link', { name: 'Listen' })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Give' })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('img', { name: /Catholic Community Media/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+})
+
+test('footer shows the org and legal names and social links', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  await expect(footer).toContainText('Catholic Community Media')
+  await expect(footer).toContainText('Catholic Community Radio')
+  await expect(footer.getByRole('link', { name: /YouTube/i })).toHaveAttribute('href', /youtube\.com/)
+})
+
+test('external nav links open safely', async ({ page }) => {
+  await page.goto('/')
+  const ext = page.getByRole('navigation', { name: 'Main' }).locator('a[target="_blank"]').first()
+  await expect(ext).toHaveAttribute('rel', /noopener/)
+})
+
+test('footer lists radio frequencies and the station legal details', async ({ page }) => {
+  await page.goto('/')
+  const footer = page.getByRole('contentinfo')
+  const radio = footer.getByRole('region', { name: 'On your radio' })
+  await expect(radio).toContainText('Baton Rouge')
+  await expect(radio).toContainText('New Orleans')
+  await expect(footer).toContainText('EIN 16-1769732')
+  const badge = radio.getByRole('img', { name: 'We are an EWTN Radio Affiliate' })
+  await expect(badge).toBeVisible()
+  expect(await badge.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+  await expect(radio.getByRole('link', { name: 'We are an EWTN Radio Affiliate' })).toHaveAttribute('href', /ewtn\.com/)
+  await expect(footer.getByRole('link', { name: 'WPYR', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+  await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+})
+
+test('footer links to the Terms of Use page', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Use' }).click()
+  await expect(page).toHaveURL(/\/terms$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of Use' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Prohibited Activities' })).toBeVisible()
+  await expect(page.getByRole('main').locator('ol').first().locator('li')).toHaveCount(24)
+})

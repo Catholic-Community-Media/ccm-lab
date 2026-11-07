@@ -1,0 +1,14 @@
+#!/bin/zsh
+# Scheduled jobs for the MoonUnitAlpha lab (same call as netlify/functions/cron-heartbeat.mts).
+# Run by launchd every 30 minutes; exits non-zero on a non-2xx so failures show in logs/cron.log.
+set -u
+APP="${CCM_LAB_DIR:-$HOME/apps/ccm-lab}"
+SECRET=$(grep -E '^JOBS_SECRET=' "$APP/.env.production" | head -1 | cut -d= -f2- | tr -d '"'"'")
+if [[ -z "$SECRET" ]]; then
+  echo "$(date '+%F %T') cron: JOBS_SECRET missing from .env.production" >&2
+  exit 1
+fi
+CODE=$(curl -sS -o /tmp/ccm-lab-cron.out -w '%{http_code}' -X POST \
+  -H "authorization: Bearer $SECRET" "http://127.0.0.1:4177/api/lab/cron?task=heartbeat")
+echo "$(date '+%F %T') cron heartbeat: $CODE $(head -c 200 /tmp/ccm-lab-cron.out)"
+[[ "$CODE" == 2* ]]

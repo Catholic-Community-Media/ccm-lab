@@ -4,7 +4,13 @@ import type { PlayerState } from './state'
 
 export function useMediaSession(state: PlayerState, handlers: { resume(): void; pause(): void; stop(): void }) {
   useEffect(() => {
-    if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !state.source) return
+    if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
+    if (!state.source) {
+      // Stopped: clear the lock-screen / notification entry.
+      navigator.mediaSession.metadata = null
+      navigator.mediaSession.playbackState = 'none'
+      return
+    }
     const src = state.source
     navigator.mediaSession.metadata = new MediaMetadata({
       title: src.title,
