@@ -67,3 +67,4 @@ back automatically. If a bad migration ran, use `npx payload migrate:down` again
 1. `ssh moonunitalpha 'launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab; launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab-cron'`
 2. Push `main`; Netlify's build runs migrations as before. Production data stays on Neon, so nothing moves.
 3. `COOKIE_SECURE` is never set on Netlify (it stays https with Secure cookies).
+4. `fetchEpisodes` and Netlify limits: on a first import or backfill the job can exceed Netlify's function limits (about 50 s for 100 episode creates; steady state is about 2.5 s). A Background Function that merely calls `/api/lab/cron` would still hit the synchronous endpoint's request timeout. So in December either run the job inside a Netlify Background Function (calling `payload.jobs` directly) or change the endpoint to queue the job and return immediately. The lab (launchd, no time limit) does the initial import, so production starts populated.

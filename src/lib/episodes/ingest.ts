@@ -49,7 +49,11 @@ export async function fetchAllShows(payload: Payload, deps: IngestDeps): Promise
     } catch (err) {
       const error = (err as Error).message ?? String(err)
       deps.log?.(`fetchEpisodes ${show.slug}: ${error}`)
-      await payload.update({ collection: 'shows', id: show.id, data: { lastError: error.slice(0, 300) } as never })
+      try {
+        await payload.update({ collection: 'shows', id: show.id, data: { lastError: error.slice(0, 300) } as never })
+      } catch (updateErr) {
+        deps.log?.(`fetchEpisodes ${show.slug}: could not record lastError: ${(updateErr as Error).message ?? String(updateErr)}`)
+      }
       results.push({ slug: show.slug, created: 0, updated: 0, error })
     }
   }
