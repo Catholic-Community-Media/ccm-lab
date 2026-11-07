@@ -10,6 +10,10 @@ const nextConfig: NextConfig = {
   // Dev-only: the "N" badge sits over the fixed player bar and blocks clicks (incl. e2e).
   devIndicators: false,
   images: {
+    remotePatterns: [
+      { protocol: 'https', hostname: 'pbcdn1.podbean.com' },
+      { protocol: 'https', hostname: 'i.ytimg.com' },
+    ],
     localPatterns: [
       {
         pathname: '/api/media/file/**',
