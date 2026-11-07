@@ -3,6 +3,7 @@ import Image from 'next/image'
 import { Icon } from '@/components/icons'
 import { toEpisodeSource } from '@/lib/episodes/toEpisodeSource'
 import type { EpisodeView } from '@/lib/episodes/types'
+import { isActive } from '@/player/labels'
 import { usePlayer } from '@/player/PlayerProvider'
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric' })
@@ -15,7 +16,7 @@ export function EpisodeList({ episodes }: { episodes: EpisodeView[] }) {
       {episodes.map((ep) => {
         const src = toEpisodeSource(ep)
         const current = !!src && state.source?.kind === 'episode' && state.source.id === src.id
-        const playing = current && (state.status === 'playing' || state.status === 'loading')
+        const playing = current && isActive(state)
         return (
           <li key={ep.id} className="episode">
             {ep.artworkUrl ? (

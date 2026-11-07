@@ -14,6 +14,9 @@ export const fetchEpisodesTask: TaskConfig<'fetchEpisodes'> = {
     req.payload.logger.info({ results }, 'fetchEpisodes done')
     safeRevalidateTag(EPISODES_TAG)
     safeRevalidateTag(SHOWS_TAG)
+    if (results.length > 0 && results.every((r) => r.error)) {
+      throw new Error(`fetchEpisodes: all ${results.length} attempted show(s) failed`)
+    }
     return { output: {} }
   },
 }

@@ -40,7 +40,7 @@ export default async function WatchPage() {
             {videoItems.map((v) => (
               <li key={v.id}>
                 <EmbedFacade
-                  src={`https://www.youtube-nocookie.com/embed/${v.videoId}?autoplay=1`}
+                  src={`https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.videoId!)}?autoplay=1`}
                   title={v.title}
                   label={`Play video: ${v.title}`}
                   poster={v.artworkUrl}

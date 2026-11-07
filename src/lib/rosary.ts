@@ -19,7 +19,8 @@ export const MYSTERY_DAYS: Record<MysterySet, string> = {
 
 const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short' })
 export function chicagoWeekday(d: Date): number {
-  return DAY_NAMES.indexOf(fmt.format(d))
+  const i = DAY_NAMES.indexOf(fmt.format(d))
+  return i === -1 ? d.getUTCDay() : i
 }
 export function mysteriesFor(d: Date): MysterySet {
   return BY_WEEKDAY[chicagoWeekday(d)]

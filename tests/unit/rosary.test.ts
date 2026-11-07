@@ -24,3 +24,10 @@ describe('mysteriesFor (Rosarium Virginis Mariae §38, America/Chicago)', () => 
     }
   })
 })
+
+describe('mysteriesFor robustness', () => {
+  it('always returns one of the four sets across a spread of dates', () => {
+    const sets = ['joyful', 'sorrowful', 'glorious', 'luminous']
+    for (let i = 0; i < 400; i++) expect(sets).toContain(mysteriesFor(new Date(Date.UTC(2026, 0, 1) + i * 86_400_000 + i * 977_000)))
+  })
+})
