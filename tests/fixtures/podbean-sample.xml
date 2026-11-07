@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel>
+  <title>Wake Up!</title>
+  <itunes:image href="https://pbcdn1.podbean.com/imglogo/image-logo/11657555/2021-WakeUp-Avatar-3000x3000.jpg"/>
+  <item>
+    <title>Wake Up! 11/6/2026: A Cloth Upon a Table | The Gardener | Advent</title>
+    <link>https://catholiccommunityradio.podbean.com/e/wake-up-1162026/</link>
+    <pubDate>Fri, 06 Nov 2026 08:04:00 -0600</pubDate>
+    <guid isPermaLink="false">catholiccommunityradio.podbean.com/8e723fad-05a0-3633-b0be-74ca21026cc7</guid>
+    <description><![CDATA[<p>We're joined by Marcie Stokman &amp; Allan Smith.</p>]]></description>
+    <enclosure url="https://mcdn.podbean.com/mf/web/nmt9ixprh6ihspbf/WU_11062026-Friday.mp3" length="42377365" type="audio/mpeg"/>
+    <itunes:duration>2648</itunes:duration>
+  </item>
+  <item>
+    <title>Wake Up! 11/5/2026</title>
+    <link>https://catholiccommunityradio.podbean.com/e/wake-up-1152026/</link>
+    <pubDate>Thu, 05 Nov 2026 08:03:00 -0600</pubDate>
+    <guid isPermaLink="false">catholiccommunityradio.podbean.com/aaaa-1105</guid>
+    <description>Plain text summary</description>
+    <enclosure url="http://mcdn.podbean.com/mf/web/x/WU_11052026.mp3" length="1" type="audio/mpeg"/>
+    <itunes:duration>1:02:03</itunes:duration>
+  </item>
+  <item>
+    <title>Announcement only</title>
+    <pubDate>Wed, 04 Nov 2026 08:00:00 -0600</pubDate>
+    <guid>catholiccommunityradio.podbean.com/bbbb-1104</guid>
+  </item>
+</channel>
+</rss>
