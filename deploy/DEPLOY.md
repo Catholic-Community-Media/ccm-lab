@@ -53,7 +53,7 @@ Admin edits don't need this; they refresh the site straight away.
 
 ## Logs and restart
 
-- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log`.
+- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log` (each run logs both `heartbeat` and `fetchEpisodes`).
 - Restart: `ssh moonunitalpha 'launchctl kickstart -k gui/$(id -u)/com.cdecker.ccm-lab'`
 - Status: `ssh moonunitalpha 'launchctl print gui/$(id -u)/com.cdecker.ccm-lab | head -20'`
 

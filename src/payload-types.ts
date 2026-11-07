@@ -113,6 +113,7 @@ export interface Config {
   jobs: {
     tasks: {
       heartbeat: TaskHeartbeat;
+      fetchEpisodes: TaskFetchEpisodes;
       inline: {
         input: unknown;
         output: unknown;
@@ -340,7 +341,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat';
+        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes';
         taskID: string;
         input?:
           | {
@@ -373,7 +374,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -870,6 +871,14 @@ export interface CollectionsWidget {
  * via the `definition` "TaskHeartbeat".
  */
 export interface TaskHeartbeat {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskFetchEpisodes".
+ */
+export interface TaskFetchEpisodes {
   input?: unknown;
   output?: unknown;
 }

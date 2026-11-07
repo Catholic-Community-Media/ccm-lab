@@ -17,6 +17,7 @@ import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
 import { Navigation } from './globals/Navigation'
 import { heartbeatTask } from './jobs/heartbeat'
+import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 
@@ -32,7 +33,7 @@ export default buildConfig({
   },
   collections: [Users, Media, Shows, Episodes],
   globals: [LabStatus, Markets, SiteSettings, Navigation],
-  jobs: { tasks: [heartbeatTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
