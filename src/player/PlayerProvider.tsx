@@ -121,7 +121,7 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     if (!state.source) return playLive()
     // Live streams rejoin the live edge of the CURRENTLY selected market.
     if (state.source.kind === 'live') return playLive()
-    if (state.status === 'failed') {
+    if (state.status === 'failed' || a.error) {
       // A failed episode has given up on its connection: reload it, near where it stopped.
       dispatch({ type: 'load', source: state.source })
       armStall()
@@ -143,9 +143,10 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   const seekTo = useCallback((sec: number) => {
     const a = audioRef.current
     if (!a || sourceRef.current?.kind !== 'episode' || !Number.isFinite(sec)) return
+    cancelRestore()
     const max = Number.isFinite(a.duration) ? a.duration : Infinity
     a.currentTime = Math.min(Math.max(sec, 0), max)
-  }, [])
+  }, [cancelRestore])
   const seekBy = useCallback((delta: number) => {
     const a = audioRef.current
     if (a) seekTo(a.currentTime + delta)

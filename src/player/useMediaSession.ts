@@ -43,9 +43,13 @@ export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator) || !isEpisode) return
     const ms = navigator.mediaSession
     const { seekBy, seekTo } = handlers
-    ms.setActionHandler('seekbackward', () => seekBy(-15))
-    ms.setActionHandler('seekforward', () => seekBy(30))
-    ms.setActionHandler('seekto', (d) => { if (typeof d.seekTime === 'number') seekTo(d.seekTime) })
+    // Unsupported actions throw a TypeError; that must never unmount the player.
+    const setAction = (action: MediaSessionAction, fn: MediaSessionActionHandler | null) => {
+      try { ms.setActionHandler(action, fn) } catch {}
+    }
+    setAction('seekbackward', () => seekBy(-15))
+    setAction('seekforward', () => seekBy(30))
+    setAction('seekto', (d) => { if (typeof d.seekTime === 'number') seekTo(d.seekTime) })
     const a = audioRef.current
     const update = () => {
       if (!a || !('setPositionState' in ms)) return
@@ -57,9 +61,10 @@ export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef
     a?.addEventListener('timeupdate', update)
     return () => {
       a?.removeEventListener('timeupdate', update)
-      ms.setActionHandler('seekbackward', null)
-      ms.setActionHandler('seekforward', null)
-      ms.setActionHandler('seekto', null)
+      setAction('seekbackward', null)
+      setAction('seekforward', null)
+      setAction('seekto', null)
+      try { if ('setPositionState' in ms) ms.setPositionState() } catch {}
     }
   }, [isEpisode, handlers.seekBy, handlers.seekTo, audioRef])
 }

@@ -161,4 +161,3 @@
   .player--bar .player__art, .player--bar .player__seek { display: none; }
 }
 .player-sheet__seek { inline-size: 100%; max-inline-size: 24rem; justify-self: center; }
-.player-sheet__seek .seek__range { accent-color: var(--c-sky); }
