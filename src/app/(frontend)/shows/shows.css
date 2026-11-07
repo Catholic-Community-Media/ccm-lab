@@ -1,5 +1,5 @@
 /* Shows — Signal patterns */
-.shows h1, .show h1 { margin: 0 0 var(--space-4); font-size: var(--step-4); }
+.shows h1, .show h1 { margin: 0 0 var(--space-4); font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
 .chip {
   display: inline-block; align-self: flex-start; padding: 0.15rem 0.6rem; border-radius: 999px;
   background: var(--c-sky); color: var(--color-text); font-size: var(--step--1); font-weight: 700;

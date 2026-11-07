@@ -11,8 +11,8 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'pbcdn1.podbean.com' },
-      { protocol: 'https', hostname: 'i.ytimg.com' },
+      { protocol: 'https', hostname: '**.podbean.com' },
+      { protocol: 'https', hostname: '**.ytimg.com' },
     ],
     localPatterns: [
       {

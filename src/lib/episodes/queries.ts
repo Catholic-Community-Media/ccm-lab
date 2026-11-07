@@ -44,7 +44,7 @@ export const getEpisodes = unstable_cache(
     return r.docs.map((d: any) => ({
       id: d.id, title: d.title, publishedAt: d.publishedAt, audioUrl: d.audioUrl || undefined,
       durationSec: d.durationSec ?? undefined, videoId: d.videoId || undefined,
-      artworkUrl: d.artworkUrl || d.show?.artworkUrl || undefined, summary: d.summary || undefined, link: d.link || undefined,
+      artworkUrl: d.artworkUrl || (typeof d.show?.artwork === 'object' && d.show.artwork?.url) || d.show?.artworkUrl || undefined, summary: d.summary || undefined, link: d.link || undefined,
       show: { name: d.show?.name ?? '', slug: d.show?.slug ?? '' },
     }))
   },
