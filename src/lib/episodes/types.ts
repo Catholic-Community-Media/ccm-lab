@@ -15,3 +15,6 @@ export type ParsedFeed = {
   artworkUrl?: string
   episodes: ParsedEpisode[]
 }
+
+export const SHOWS_TAG = 'shows'
+export const EPISODES_TAG = 'episodes'

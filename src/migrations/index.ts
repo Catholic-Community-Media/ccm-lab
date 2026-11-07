@@ -4,6 +4,7 @@ import * as migration_20261105_195501_markets from './20261105_195501_markets';
 import * as migration_20261106_215219_site_chrome from './20261106_215219_site_chrome';
 import * as migration_20261106_230555_footer_legal from './20261106_230555_footer_legal';
 import * as migration_20261106_232432_affiliate_badge from './20261106_232432_affiliate_badge';
+import * as migration_20261107_010152_shows_episodes from './20261107_010152_shows_episodes';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261106_232432_affiliate_badge.up,
     down: migration_20261106_232432_affiliate_badge.down,
-    name: '20261106_232432_affiliate_badge'
+    name: '20261106_232432_affiliate_badge',
+  },
+  {
+    up: migration_20261107_010152_shows_episodes.up,
+    down: migration_20261107_010152_shows_episodes.down,
+    name: '20261107_010152_shows_episodes'
   },
 ];

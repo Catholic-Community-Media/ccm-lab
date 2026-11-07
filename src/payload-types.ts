@@ -69,6 +69,8 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    shows: Show;
+    episodes: Episode;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +81,8 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    shows: ShowsSelect<false> | ShowsSelect<true>;
+    episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -182,6 +186,90 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shows".
+ */
+export interface Show {
+  id: number;
+  name: string;
+  /**
+   * URL: /shows/<slug>
+   */
+  slug: string;
+  /**
+   * Untick to hide a show that isn’t live yet
+   */
+  visible?: boolean | null;
+  hosts?: string | null;
+  description?: string | null;
+  /**
+   * Square. Overrides the feed artwork.
+   */
+  artwork?: (number | null) | Media;
+  /**
+   * From the feed (set by the episodes job)
+   */
+  artworkUrl?: string | null;
+  kind: 'local' | 'national';
+  onDemandSource: 'podbean' | 'lightcast' | 'youtube' | 'none';
+  /**
+   * National shows: link out. Local: archive link (e.g. Podbean)
+   */
+  externalUrl?: string | null;
+  podcastRssUrl?: string | null;
+  lightcastVodId?: string | null;
+  /**
+   * Rosary only
+   */
+  mysteries?:
+    | {
+        set: 'joyful' | 'sorrowful' | 'glorious' | 'luminous';
+        lightcastItemId: string;
+        /**
+         * Only if Lightcast provides a playable audio URL (spike 4)
+         */
+        audioUrl?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  youtubePlaylistId?: string | null;
+  /**
+   * Names used in the EWTN schedule (Plan 5)
+   */
+  aliases?:
+    | {
+        alias: string;
+        id?: string | null;
+      }[]
+    | null;
+  lastFetchedAt?: string | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Imported automatically from each show’s feed every 30 minutes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "episodes".
+ */
+export interface Episode {
+  id: number;
+  show: number | Show;
+  guid: string;
+  title: string;
+  publishedAt: string;
+  audioUrl?: string | null;
+  durationSec?: number | null;
+  videoId?: string | null;
+  lightcastItemId?: string | null;
+  artworkUrl?: string | null;
+  summary?: string | null;
+  link?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -306,6 +394,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: number | Media;
+      } | null)
+    | ({
+        relationTo: 'shows';
+        value: number | Show;
+      } | null)
+    | ({
+        relationTo: 'episodes';
+        value: number | Episode;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -392,6 +488,62 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "shows_select".
+ */
+export interface ShowsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  visible?: T;
+  hosts?: T;
+  description?: T;
+  artwork?: T;
+  artworkUrl?: T;
+  kind?: T;
+  onDemandSource?: T;
+  externalUrl?: T;
+  podcastRssUrl?: T;
+  lightcastVodId?: T;
+  mysteries?:
+    | T
+    | {
+        set?: T;
+        lightcastItemId?: T;
+        audioUrl?: T;
+        id?: T;
+      };
+  youtubePlaylistId?: T;
+  aliases?:
+    | T
+    | {
+        alias?: T;
+        id?: T;
+      };
+  lastFetchedAt?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "episodes_select".
+ */
+export interface EpisodesSelect<T extends boolean = true> {
+  show?: T;
+  guid?: T;
+  title?: T;
+  publishedAt?: T;
+  audioUrl?: T;
+  durationSec?: T;
+  videoId?: T;
+  lightcastItemId?: T;
+  artworkUrl?: T;
+  summary?: T;
+  link?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

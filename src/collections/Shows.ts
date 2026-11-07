@@ -1,0 +1,44 @@
+import type { CollectionConfig } from 'payload'
+import { isEditorOrAdmin } from '@/access/roles'
+import { safeRevalidateTag } from '@/lib/revalidate'
+import { EPISODES_TAG, SHOWS_TAG } from '@/lib/episodes/types'
+
+const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDemandSource === 'lightcast'
+
+export const Shows: CollectionConfig = {
+  slug: 'shows',
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'onDemandSource', 'visible', 'lastFetchedAt'] },
+  access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
+  fields: [
+    { name: 'name', type: 'text', required: true },
+    { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'URL: /shows/<slug>' } },
+    { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet' } },
+    { name: 'hosts', type: 'text' },
+    { name: 'description', type: 'textarea' },
+    { name: 'artwork', type: 'upload', relationTo: 'media', admin: { description: 'Square. Overrides the feed artwork.' } },
+    { name: 'artworkUrl', type: 'text', admin: { readOnly: true, description: 'From the feed (set by the episodes job)' } },
+    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'] },
+    { name: 'onDemandSource', type: 'select', required: true, defaultValue: 'none', options: ['podbean', 'lightcast', 'youtube', 'none'] },
+    { name: 'externalUrl', type: 'text', admin: { description: 'National shows: link out. Local: archive link (e.g. Podbean)' } },
+    { name: 'podcastRssUrl', type: 'text', admin: { condition: (_, s) => s?.onDemandSource === 'podbean' } },
+    { name: 'lightcastVodId', type: 'text', admin: { condition: lightcastOnly } },
+    {
+      name: 'mysteries',
+      type: 'array',
+      admin: { condition: lightcastOnly, description: 'Rosary only' },
+      fields: [
+        { name: 'set', type: 'select', required: true, options: ['joyful', 'sorrowful', 'glorious', 'luminous'] },
+        { name: 'lightcastItemId', type: 'text', required: true },
+        { name: 'audioUrl', type: 'text', admin: { description: 'Only if Lightcast provides a playable audio URL (spike 4)' } },
+      ],
+    },
+    { name: 'youtubePlaylistId', type: 'text' },
+    { name: 'aliases', type: 'array', admin: { description: 'Names used in the EWTN schedule (Plan 5)' }, fields: [{ name: 'alias', type: 'text', required: true }] },
+    { name: 'lastFetchedAt', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
+    { name: 'lastError', type: 'text', admin: { readOnly: true } },
+  ],
+  hooks: {
+    afterChange: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG) }],
+    afterDelete: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG) }],
+  },
+}
