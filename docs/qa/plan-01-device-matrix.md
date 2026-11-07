@@ -1,15 +1,15 @@
 # Plan 1 device matrix (2026-11-05)
 
-| Device / browser        | Gate + passcode | Play live | Navigate, keeps playing | Lock screen controls + artwork | Background 5 min | Market switch | Reconnect after network drop | Pop out |
-| ----------------------- | --------------- | --------- | ----------------------- | ------------------------------ | ---------------- | ------------- | ---------------------------- | ------- |
-| iPhone Safari (iOS ver) | X               | X         | X                       | X                              | X                | X             | X                            | n/a     |
-| Android Chrome          |                 |           |                         |                                |                  |               |                              | n/a     |
-| macOS Safari            |                 |           |                         |                                |                  |               |                              |         |
-| macOS Chrome            | X               | X         | X                       | X                              | X                | X             | X                            | X       |
-| Windows Edge            |                 |           |                         |                                |                  |               |                              |         |
-| Firefox (desktop)       | X               | X         | X                       | X                              | X                | X             | X                            | X       |
-| VoiceOver (iOS)         |                 |           |                         |                                |                  |               |                              |         |
-| Keyboard only (desktop) |                 |           |                         |                                |                  |               |                              |         |
+| Device / browser        | Gate + passcode | Play live | Navigate, keeps playing | Lock screen controls + artwork | Background 5 min | Market switch | Reconnect after network drop | Pop out                                            |
+| ----------------------- | --------------- | --------- | ----------------------- | ------------------------------ | ---------------- | ------------- | ---------------------------- | -------------------------------------------------- |
+| iPhone Safari (iOS ver) | X               | X         | X                       | X                              | X                | X             | X                            | n/a                                                |
+| Android Chrome          |                 |           |                         |                                |                  |               |                              | n/a                                                |
+| macOS Safari            | X               | X         | X                       | X                              | X                | X             | X                            | Plays but Market Selector covers Now Playing Text. |
+| macOS Chrome            | X               | X         | X                       | X                              | X                | X             | X                            | X                                                  |
+| Windows Edge            | X               | X         | X                       | Na                             | Na               | X             | X                            | X                                                  |
+| Firefox (desktop)       | X               | X         | X                       | X                              | X                | X             | X                            | X                                                  |
+| VoiceOver (iOS)         | X               | X         | X                       | X                              | X                | X             | X                            | X                                                  |
+| Keyboard only (desktop) | X               | X         | X                       | X                              | X                | X             | X                            | X                                                  |
 
 ## How to test
 1. Open https://ccm-lab.netlify.app and enter the lab passcode.
