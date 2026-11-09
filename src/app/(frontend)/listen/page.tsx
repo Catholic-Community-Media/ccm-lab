@@ -1,5 +1,7 @@
 import { getMarkets } from '@/lib/getMarkets'
+import '@/components/schedule/schedule.css'
 import { ListenHero } from './ListenHero'
+import { TodaySchedule } from './TodaySchedule'
 import './listen.css'
 
 export const metadata = { title: 'Listen Live — Catholic Community Radio' }
@@ -12,6 +14,7 @@ export default async function ListenPage() {
     <main className="page listen">
       <ListenHero />
       <div className="listen__info">
+        <TodaySchedule />
         <section className="listen__box" aria-labelledby="on-your-radio">
           <h2 id="on-your-radio">On your radio</h2>
           {markets.map((m) => (

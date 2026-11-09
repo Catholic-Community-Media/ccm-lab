@@ -32,3 +32,36 @@ test('/api/schedule returns resolved JSON and rejects a bad market', async ({ re
   expect(Array.isArray(body.segments)).toBe(true)
   expect((await request.get('/api/schedule?market=xx')).status()).toBe(400)
 })
+
+function fixture(now: number, video: boolean) {
+  const iso = (ms: number) => new Date(ms).toISOString()
+  return {
+    market: 'br',
+    segments: [
+      { start: iso(now - 30 * 60_000), end: iso(now + 30 * 60_000), title: 'Wake Up!', source: 'local', video, pledgeSegment: false, showSlug: 'wake-up' },
+      { start: iso(now + 30 * 60_000), end: iso(now + 90 * 60_000), title: 'Catholic Connection', source: 'ewtn', airing: 'live', video: false, pledgeSegment: false },
+    ],
+  }
+}
+
+test('player and Listen show On now / Up next from the schedule', async ({ page }) => {
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(Date.now(), false) }))
+  await page.goto('/listen')
+  await expect(page.getByTestId('on-now').first()).toHaveText(/^Wake Up! · until \d{1,2}:\d{2} (AM|PM)$/)
+  const today = page.getByRole('region', { name: 'Today on the air' })
+  await expect(today.getByText('Catholic Connection')).toBeVisible()
+  await expect(today.getByText('Up next')).toBeVisible()
+})
+
+test('Watch loads the Lightcast live player directly while Wake Up! is live, facade otherwise', async ({ page }) => {
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(Date.now(), true) }))
+  await page.goto('/watch')
+  await expect(page.locator('iframe[src*="player.php?id=53390"]')).toHaveCount(1)
+  await expect(page.getByRole('region', { name: 'Wake Up! live' })).toContainText('On the air now')
+
+  await page.unroute('**/api/schedule?**')
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(Date.now(), false) }))
+  await page.reload()
+  await expect(page.getByRole('button', { name: /Watch Wake Up! live/ })).toBeVisible()
+  await expect(page.locator('iframe')).toHaveCount(0)
+})

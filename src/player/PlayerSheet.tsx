@@ -4,6 +4,7 @@ import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '@/components/icons'
 import { DONATE_URL, isActive, statusText, toggleLabel } from './labels'
+import { OnNow } from './OnNow'
 import { BackToLive, MarketToggle } from './MarketToggle'
 import { usePlayer } from './PlayerProvider'
 import { SeekControls } from './SeekControls'
@@ -48,6 +49,7 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
           <span className="player__onair" aria-hidden="true" />
           {title}
         </h3>
+        {state.source?.kind !== 'episode' ? <OnNow market={market.key} /> : null}
         <p aria-live="polite">{status || 'Catholic Community Radio'}</p>
         <SeekControls className="player-sheet__seek" />
         <BackToLive />

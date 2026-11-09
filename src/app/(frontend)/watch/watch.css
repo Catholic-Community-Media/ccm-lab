@@ -17,3 +17,4 @@
   min-height: 44px; min-width: 44px; padding: 0 var(--space-4); border: 0; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer;
   background: var(--color-brand); color: var(--color-brand-contrast);
 }
+.watch__onair { margin: 0 0 var(--space-2); font-weight: 700; color: var(--color-text); }
