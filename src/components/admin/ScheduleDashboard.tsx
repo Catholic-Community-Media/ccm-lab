@@ -1,4 +1,5 @@
 import type { ServerProps } from 'payload'
+import { ImportEwtnButton } from './ImportEwtnButton'
 import { hasRole } from '@/access/roles'
 import { getScheduleInputs } from '@/lib/schedule/queries'
 import { needsMatching } from '@/lib/schedule/needsMatching'
@@ -18,6 +19,7 @@ export async function ScheduleDashboard({ payload, user }: ServerProps) {
         EWTN import: last success <strong>{fmt(g.importedAt)}</strong> ({g.entryCount ?? 0} programs).{' '}
         <a href="/admin/schedule">Open the schedule calendar</a>
       </p>
+      <ImportEwtnButton />
       {failing ? (
         <p role="alert" style={{ padding: '0.75rem', border: '2px solid #d13239', borderRadius: 6 }}>
           The EWTN import has failed {g.consecutiveFailures} times in a row ({g.lastError}). The schedule keeps the last good import and repeats last week where needed.
