@@ -1,3 +1,4 @@
+import { OverridePrefill as OverridePrefill_58ac0b502caea5299131c67bf1eb86b8 } from '../../../components/admin/OverridePrefill'
 import { ScheduleDashboard as ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104 } from '../../../components/admin/ScheduleDashboard'
 import { ScheduleNavLink as ScheduleNavLink_e27b502d680d458df1756a4fc0076e97 } from '../../../components/admin/ScheduleNavLink'
 import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '../../../components/admin/ScheduleView'
@@ -6,6 +7,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/OverridePrefill#OverridePrefill": OverridePrefill_58ac0b502caea5299131c67bf1eb86b8,
   "/components/admin/ScheduleDashboard#ScheduleDashboard": ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104,
   "/components/admin/ScheduleNavLink#ScheduleNavLink": ScheduleNavLink_e27b502d680d458df1756a4fc0076e97,
   "/components/admin/ScheduleView#ScheduleView": ScheduleView_4dc43c9783debcdd02314eeed47829d0,

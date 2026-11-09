@@ -15,6 +15,7 @@ export const ScheduleOverrides: CollectionConfig = {
   fields: [
     { name: 'date', type: 'date', required: true, index: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
     ...timeAndFlagFields,
+    { name: 'prefillFromUrl', type: 'ui', admin: { components: { Field: '/components/admin/OverridePrefill#OverridePrefill' } } },
     { name: 'note', type: 'textarea', admin: { description: 'Staff only' }, access: { read: ({ req }) => !!req.user } },
   ],
   hooks: { afterChange: [expire], afterDelete: [expire] },

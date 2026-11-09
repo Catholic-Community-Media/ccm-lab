@@ -35,7 +35,7 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
           <a className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</a>
         </p>
         <Legend />
-        <WeekGrid days={buildWeek(segs, start, today)} editLinks />
+        <WeekGrid days={buildWeek(segs, start, today)} editLinks market={market} />
       </Gutter>
     </DefaultTemplate>
   )

@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { formatChicagoTime } from '@/lib/schedule/chicago'
-import type { SegmentJSON } from '@/lib/schedule/types'
+import { overridePrefill } from '@/lib/schedule/overridePrefill'
+import type { ScheduleMarket, SegmentJSON } from '@/lib/schedule/types'
 import type { DayColumn } from '@/lib/schedule/week'
 import './schedule.css'
 
 const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: 'One-off' } as const
 
-export function ScheduleItem({ s, editLinks }: { s: SegmentJSON; editLinks?: boolean }) {
+export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket }) {
   const time = formatChicagoTime(Date.parse(s.start))
   const title = s.showSlug && !editLinks ? <Link href={`/shows/${s.showSlug}`}>{s.title}</Link> : s.title
   const edit = editLinks && s.refId ? `/admin/collections/${s.source === 'override' ? 'scheduleOverrides' : 'scheduleSlots'}/${s.refId}` : undefined
@@ -15,6 +16,9 @@ export function ScheduleItem({ s, editLinks }: { s: SegmentJSON; editLinks?: boo
       <time dateTime={s.start}>{time}</time>
       <span className="sched__title">
         {edit ? <a href={edit}>{s.title}</a> : title}
+        {editLinks && s.source === 'ewtn' && market ? (
+          <a className="sched__override" href={`/admin/collections/scheduleOverrides/create?${overridePrefill(s, market)}`} aria-label={`Override ${s.title} at ${time}`}>Override</a>
+        ) : null}
         {s.airing === 'live' ? <span className="sched__chip">Live</span> : null}
         {s.estimated ? <span className="sched__chip sched__chip--muted" title="EWTN hasn’t published this week yet; based on last week">Est.</span> : null}
       </span>
@@ -24,7 +28,7 @@ export function ScheduleItem({ s, editLinks }: { s: SegmentJSON; editLinks?: boo
   )
 }
 
-export function WeekGrid({ days, editLinks }: { days: DayColumn[]; editLinks?: boolean }) {
+export function WeekGrid({ days, editLinks, market }: { days: DayColumn[]; editLinks?: boolean; market?: ScheduleMarket }) {
   return (
     <div className="sched__week">
       {days.map((d) => (
@@ -32,7 +36,7 @@ export function WeekGrid({ days, editLinks }: { days: DayColumn[]; editLinks?: b
           <h2>{d.isToday ? `Today · ${d.label}` : d.label}</h2>
           <ol className="sched__list">
             {d.segments.map((s) => (
-              <ScheduleItem key={`${s.start}-${s.title}`} s={s} editLinks={editLinks} />
+              <ScheduleItem key={`${s.start}-${s.title}`} s={s} editLinks={editLinks} market={market} />
             ))}
           </ol>
         </section>

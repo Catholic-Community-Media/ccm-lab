@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { TIME_OPTIONS } from '../../src/lib/schedule/chicago'
 
 test('admin login screen loads', async ({ page }) => {
   await page.goto('/admin')
@@ -26,6 +27,36 @@ test.describe('admin schedule (signed in)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible()
     const wake = page.locator('.sched__item[data-source="local"]', { hasText: 'Wake Up!' }).first()
     await expect(wake.getByRole('link')).toHaveAttribute('href', /\/admin\/collections\/scheduleSlots\//)
+  })
+
+  for (const role of ['admin', 'editor'] as const) {
+    test(`${role}: "Import EWTN now" runs and reports the count (EWTN is never called)`, async ({ page }) => {
+      await signIn(page, role)
+      await page.route('**/api/schedule/import-ewtn', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, count: 252 }) }))
+      const btn = page.getByRole('button', { name: 'Import EWTN now' })
+      await expect(btn).toBeVisible()
+      await btn.click()
+      await expect(page.getByText('Imported 252 programs')).toBeVisible()
+    })
+  }
+
+  test('admin: an EWTN item on the calendar has an Override link that pre-fills the one-off form', async ({ page }) => {
+    await signIn(page, 'admin')
+    await page.goto('/admin/schedule')
+    const item = page.locator('.sched__item[data-source="ewtn"]').first()
+    await expect(item).toBeVisible()
+    const title = (await item.locator('.sched__title').first().innerText()).replace(/\s*(Live|Est\.|Override)\s*$/g, '').trim()
+    const link = item.getByRole('link', { name: /^Override / })
+    await expect(link).toBeVisible()
+    const q = new URL(await link.getAttribute('href') as string, 'http://x').searchParams
+    await link.click()
+    await expect(page).toHaveURL(/\/admin\/collections\/scheduleOverrides\/create/)
+    await expect(page.getByLabel('Title')).toHaveValue(q.get('title')!)
+    expect(q.get('title')).toContain(title.split(' ')[0])
+    const labelFor = (v: string) => TIME_OPTIONS.find((o) => o.value === v)!.label
+    await expect(page.locator('#field-start .rs__single-value')).toHaveText(labelFor(q.get('start')!))
+    await expect(page.locator('#field-end .rs__single-value')).toHaveText(labelFor(q.get('end')!))
+    await expect(page.locator('#field-market .rs__single-value')).toHaveText(q.get('market') === 'nola' ? 'New Orleans only' : 'Baton Rouge only')
   })
 
   test('editor: sees the Schedule group and can open the create form', async ({ page }) => {
