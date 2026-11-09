@@ -120,6 +120,7 @@ export interface Config {
     tasks: {
       heartbeat: TaskHeartbeat;
       fetchEpisodes: TaskFetchEpisodes;
+      importEwtn: TaskImportEwtn;
       inline: {
         input: unknown;
         output: unknown;
@@ -813,7 +814,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes';
+        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn';
         taskID: string;
         input?:
           | {
@@ -846,7 +847,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1439,6 +1440,14 @@ export interface TaskHeartbeat {
  * via the `definition` "TaskFetchEpisodes".
  */
 export interface TaskFetchEpisodes {
+  input?: unknown;
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskImportEwtn".
+ */
+export interface TaskImportEwtn {
   input?: unknown;
   output?: unknown;
 }

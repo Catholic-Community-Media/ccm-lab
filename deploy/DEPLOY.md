@@ -51,9 +51,11 @@ deploy/deploy.sh
 
 Admin edits don't need this; they refresh the site straight away.
 
+`importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.
+
 ## Logs and restart
 
-- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log` (each run logs both `heartbeat` and `fetchEpisodes`).
+- Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log` (each run logs `heartbeat`, `fetchEpisodes` and `importEwtn`).
 - Restart: `ssh moonunitalpha 'launchctl kickstart -k gui/$(id -u)/com.cdecker.ccm-lab'`
 - Status: `ssh moonunitalpha 'launchctl print gui/$(id -u)/com.cdecker.ccm-lab | head -20'`
 

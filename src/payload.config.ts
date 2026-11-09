@@ -21,6 +21,7 @@ import { Navigation } from './globals/Navigation'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
+import { importEwtnTask } from './jobs/importEwtn'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 
@@ -36,7 +37,7 @@ export default buildConfig({
   },
   collections: [Users, Media, Shows, Episodes, ScheduleSlots, ScheduleOverrides],
   globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
-  jobs: { tasks: [heartbeatTask, fetchEpisodesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
