@@ -1,0 +1,38 @@
+export const SCHEDULE_TAG = 'schedule'
+
+export type Airing = 'live' | 'encore'
+export type ScheduleMarket = 'br' | 'nola'
+export type MarketScope = ScheduleMarket | 'both'
+export type SegmentSource = 'ewtn' | 'local' | 'override'
+
+/** One EWTN program (UTC ISO instants). `title` has "(LIVE)"/"(Encore)" removed into `airing`. */
+export type EwtnEntry = { start: string; end: string; title: string; host?: string; airing?: Airing }
+
+/** Weekly local slot. Times are Chicago wall clock "HH:MM"; end "24:00" = midnight; end ≤ start = runs past midnight. */
+export type LocalSlot = {
+  id: string; title: string; host?: string; showSlug?: string
+  days: number[] // 0 = Sunday
+  start: string; end: string; market: MarketScope
+  effectiveFrom?: string; effectiveTo?: string // YYYY-MM-DD, inclusive
+  video: boolean; pledgeSegment: boolean
+}
+
+/** One-off change on a Chicago date. */
+export type OneOff = {
+  id: string; date: string; start: string; end: string; market: MarketScope
+  title: string; host?: string; showSlug?: string; note?: string
+  video: boolean; pledgeSegment: boolean
+}
+
+export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean }
+
+export type ScheduleInputs = { ewtn: EwtnEntry[]; slots: LocalSlot[]; overrides: OneOff[]; shows: ShowRef[] }
+
+/** A resolved, non-overlapping piece of the timeline (epoch ms). */
+export type Segment = {
+  start: number; end: number; title: string; host?: string; showSlug?: string
+  source: SegmentSource; airing?: Airing; estimated?: boolean
+  video: boolean; pledgeSegment: boolean; refId?: string
+}
+
+export type SegmentJSON = Omit<Segment, 'start' | 'end'> & { start: string; end: string }
