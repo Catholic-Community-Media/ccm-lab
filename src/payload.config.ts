@@ -35,6 +35,11 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
+      views: { schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' } },
+      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink'],
+    },
   },
   collections: [Users, Media, Shows, Episodes, ScheduleSlots, ScheduleOverrides],
   globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
