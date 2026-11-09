@@ -22,6 +22,7 @@ test('weekday Wake Up! appears as a local slot', async ({ page }) => {
   const local = page.locator('.sched__item[data-source="local"]', { hasText: 'Wake Up!' })
   expect(await local.count()).toBeGreaterThanOrEqual(5)
   await expect(local.first().locator('time')).toHaveText('7:00 AM')
+  await expect(local.first().locator('.sched__chip', { hasText: 'Live' })).toBeVisible()
 })
 
 test('/api/schedule returns resolved JSON and rejects a bad market', async ({ request }) => {
@@ -54,6 +55,7 @@ test('player and Listen show On now / Up next from the schedule', async ({ page 
   const today = page.getByRole('region', { name: /^Today on / })
   await expect(today.getByText('Catholic Connection')).toBeVisible()
   await expect(today.getByText('Up next')).toBeVisible()
+  await expect(today.locator('.sched__chip', { hasText: 'Live' })).toHaveCount(1)
 })
 
 test('Watch loads the Lightcast live player directly while Wake Up! is live, facade otherwise', async ({ page }) => {

@@ -9,8 +9,8 @@ const hourly = (fromIso: string, hours: number, title = 'EWTN'): EwtnEntry[] =>
     end: new Date(at(fromIso) + (i + 1) * 3600_000).toISOString(),
     title: `${title} ${i}`,
   }))
-const slot = (p: Partial<LocalSlot>): LocalSlot => ({ id: 's', title: 'Wake Up!', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', video: false, pledgeSegment: false, ...p })
-const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', date: '2026-11-09', start: '07:30', end: '09:00', market: 'both', title: 'Special', video: false, pledgeSegment: false, ...p })
+const slot = (p: Partial<LocalSlot>): LocalSlot => ({ id: 's', title: 'Wake Up!', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false, ...p })
+const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', date: '2026-11-09', start: '07:30', end: '09:00', market: 'both', title: 'Special', live: false, video: false, pledgeSegment: false, ...p })
 const inputs = (p: Partial<ScheduleInputs>): ScheduleInputs => ({ ewtn: [], slots: [], overrides: [], shows: [], ...p })
 
 // Monday 2026-11-09, CST: 06:00 CT = 12:00Z
@@ -21,6 +21,16 @@ const titles = (segs: { title: string; start: number; end: number }[]) =>
   segs.map((s) => `${new Date(s.start).toISOString().slice(11, 16)}-${new Date(s.end).toISOString().slice(11, 16)} ${s.title}`)
 
 describe('resolveSchedule', () => {
+  it('local slots and one-offs carry airing: live only when flagged', () => {
+    const live = resolveSchedule(inputs({ ewtn: day, slots: [slot({ live: true })] }), 'br', MON_0600, MON_1000)
+    expect(live[1].airing).toBe('live')
+    const notLive = resolveSchedule(inputs({ ewtn: day, slots: [slot({ live: false })] }), 'br', MON_0600, MON_1000)
+    expect(notLive[1].airing).toBeUndefined()
+    const one = resolveSchedule(inputs({ ewtn: day, overrides: [oneOff({ live: true })] }), 'br', MON_0600, MON_1000)
+    expect(one.find((s) => s.source === 'override')?.airing).toBe('live')
+    const oneNot = resolveSchedule(inputs({ ewtn: day, overrides: [oneOff({})] }), 'br', MON_0600, MON_1000)
+    expect(oneNot.find((s) => s.source === 'override')?.airing).toBeUndefined()
+  })
   it('EWTN only, clipped to the range', () => {
     expect(titles(resolveSchedule(inputs({ ewtn: day }), 'br', MON_0600, MON_1000))).toEqual([
       '12:00-13:00 EWTN 6', '13:00-14:00 EWTN 7', '14:00-15:00 EWTN 8', '15:00-16:00 EWTN 9',

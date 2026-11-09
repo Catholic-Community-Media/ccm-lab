@@ -496,7 +496,11 @@ export interface ScheduleSlot {
   show?: (number | null) | Show;
   host?: string | null;
   /**
-   * Live video (Wake Up! on Watch)
+   * Live broadcast (shows a Live tag on the schedule)
+   */
+  live?: boolean | null;
+  /**
+   * Live video on the Watch page (Wake Up!)
    */
   video?: boolean | null;
   /**
@@ -731,7 +735,11 @@ export interface ScheduleOverride {
   show?: (number | null) | Show;
   host?: string | null;
   /**
-   * Live video (Wake Up! on Watch)
+   * Live broadcast (shows a Live tag on the schedule)
+   */
+  live?: boolean | null;
+  /**
+   * Live video on the Watch page (Wake Up!)
    */
   video?: boolean | null;
   /**
@@ -1039,6 +1047,7 @@ export interface ScheduleSlotsSelect<T extends boolean = true> {
   title?: T;
   show?: T;
   host?: T;
+  live?: T;
   video?: T;
   pledgeSegment?: T;
   effectiveFrom?: T;
@@ -1058,6 +1067,7 @@ export interface ScheduleOverridesSelect<T extends boolean = true> {
   title?: T;
   show?: T;
   host?: T;
+  live?: T;
   video?: T;
   pledgeSegment?: T;
   note?: T;

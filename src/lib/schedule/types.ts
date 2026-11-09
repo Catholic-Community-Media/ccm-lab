@@ -14,14 +14,14 @@ export type LocalSlot = {
   days: number[] // 0 = Sunday
   start: string; end: string; market: MarketScope
   effectiveFrom?: string; effectiveTo?: string // YYYY-MM-DD, inclusive
-  video: boolean; pledgeSegment: boolean
+  live: boolean; video: boolean; pledgeSegment: boolean
 }
 
 /** One-off change on a Chicago date. */
 export type OneOff = {
   id: string; date: string; start: string; end: string; market: MarketScope
   title: string; host?: string; showSlug?: string; note?: string
-  video: boolean; pledgeSegment: boolean
+  live: boolean; video: boolean; pledgeSegment: boolean
 }
 
 export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean }

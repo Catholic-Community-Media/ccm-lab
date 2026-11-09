@@ -81,7 +81,7 @@ export function resolveSchedule(inputs: ScheduleInputs, market: ScheduleMarket, 
           .filter((d) => s.days.includes(weekdayOf(d)) && (!s.effectiveFrom || d >= s.effectiveFrom) && (!s.effectiveTo || d <= s.effectiveTo))
           .map((d): Segment => {
             const [start, end] = span(d, s.start, s.end)
-            return { start, end, ...display(s.title, s.showSlug, shows), host: s.host, source: 'local', video: s.video, pledgeSegment: s.pledgeSegment, refId: s.id }
+            return { start, end, ...display(s.title, s.showSlug, shows), host: s.host, airing: s.live ? 'live' : undefined, source: 'local', video: s.video, pledgeSegment: s.pledgeSegment, refId: s.id }
           }),
       )
   const oneOffs = (specific: boolean) =>
@@ -89,7 +89,7 @@ export function resolveSchedule(inputs: ScheduleInputs, market: ScheduleMarket, 
       .filter((o) => (specific ? o.market === market : o.market === 'both') && days.includes(o.date))
       .map((o): Segment => {
         const [start, end] = span(o.date, o.start, o.end)
-        return { start, end, ...display(o.title, o.showSlug, shows), host: o.host, source: 'override', video: o.video, pledgeSegment: o.pledgeSegment, refId: o.id }
+        return { start, end, ...display(o.title, o.showSlug, shows), host: o.host, airing: o.live ? 'live' : undefined, source: 'override', video: o.video, pledgeSegment: o.pledgeSegment, refId: o.id }
       })
 
   for (const layer of [locals(false), locals(true), oneOffs(false), oneOffs(true)]) {

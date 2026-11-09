@@ -19,6 +19,7 @@ export function TodaySchedule() {
             <time dateTime={new Date(s.start).toISOString()}>{formatChicagoTime(s.start)}</time>
             <span className="sched__title">
               {s.title}
+              {s.airing === 'live' ? <span className="sched__chip">Live</span> : null}
               {s === current ? <span className="sched__chip">On now</span> : null}
               {s === next ? <span className="sched__chip sched__chip--muted">Up next</span> : null}
             </span>

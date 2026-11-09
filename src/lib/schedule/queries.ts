@@ -25,11 +25,11 @@ export const getScheduleInputs = unstable_cache(
         id: String(d.id), title: d.title, host: d.host || undefined, showSlug: slugOf(d.show),
         days: (d.days ?? []).map(Number), start: d.start, end: d.end, market: d.market,
         effectiveFrom: d.effectiveFrom ? ymdOf(d.effectiveFrom) : undefined, effectiveTo: d.effectiveTo ? ymdOf(d.effectiveTo) : undefined,
-        video: !!d.video, pledgeSegment: !!d.pledgeSegment,
+        live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
       })),
       overrides: overrides.docs.map((d: any): OneOff => ({
         id: String(d.id), date: ymdOf(d.date), start: d.start, end: d.end, market: d.market,
-        title: d.title, host: d.host || undefined, showSlug: slugOf(d.show), video: !!d.video, pledgeSegment: !!d.pledgeSegment,
+        title: d.title, host: d.host || undefined, showSlug: slugOf(d.show), live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
       })),
       shows: shows.docs.map((s: any) => ({ slug: s.slug, name: s.name, visible: !!s.visible, aliases: (s.aliases ?? []).map((a: any) => a.alias).filter(Boolean) })),
     }

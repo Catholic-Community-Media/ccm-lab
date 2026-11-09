@@ -29,7 +29,8 @@ export const timeAndFlagFields: Field[] = [
   {
     type: 'row',
     fields: [
-      { name: 'video', type: 'checkbox', defaultValue: false, admin: { description: 'Live video (Wake Up! on Watch)' } },
+      { name: 'live', type: 'checkbox', label: 'Live', defaultValue: false, admin: { description: 'Live broadcast (shows a Live tag on the schedule)' } },
+      { name: 'video', type: 'checkbox', defaultValue: false, admin: { description: 'Live video on the Watch page (Wake Up!)' } },
       { name: 'pledgeSegment', type: 'checkbox', defaultValue: false, admin: { description: 'Pledge Drive on-air time' } },
     ],
   },
