@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { fromJSON, onNow } from './resolve'
 import type { Segment, SegmentJSON } from './types'
 
@@ -36,7 +36,7 @@ function subscribe(market: Market, listener: () => void) {
   const st = stores[market]
   st.listeners.add(listener)
   if (!st.timer) st.timer = setInterval(() => load(market), REFRESH_MS)
-  if (Date.now() - st.at > 60_000) load(market)
+  if (Date.now() - st.at > REFRESH_MS) load(market)
   return () => {
     st.listeners.delete(listener)
     if (st.listeners.size === 0 && st.timer) {
@@ -47,11 +47,11 @@ function subscribe(market: Market, listener: () => void) {
 }
 
 export function useSchedule(market: Market | undefined): Segment[] | null {
-  return useSyncExternalStore(
-    (l) => (market ? subscribe(market, l) : () => {}),
-    () => (market ? stores[market].segs : null),
-    () => null,
-  )
+  // Stable per market: an inline subscribe makes React resubscribe on every render (the 30 s clock tick),
+  // which reset the refresh timer and refetched every 30–60 s.
+  const sub = useCallback((l: () => void) => (market ? subscribe(market, l) : () => {}), [market])
+  const get = useCallback(() => (market ? stores[market].segs : null), [market])
+  return useSyncExternalStore(sub, get, () => null)
 }
 
 export function useNow(intervalMs = 30_000): number {

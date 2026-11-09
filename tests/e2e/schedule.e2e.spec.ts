@@ -70,3 +70,20 @@ test('Watch loads the Lightcast live player directly while Wake Up! is live, fac
   await expect(page.getByRole('button', { name: /Watch Wake Up! live/ })).toBeVisible()
   await expect(page.locator('iframe')).toHaveCount(0)
 })
+
+test('the schedule is fetched once per market and refreshed every 15 minutes, not on every clock tick', async ({ page }) => {
+  const noon = Date.parse('2026-11-10T18:00:00Z')
+  await page.clock.install({ time: noon })
+  const calls: string[] = []
+  await page.route('**/api/schedule?**', (r) => {
+    calls.push(new URL(r.request().url()).searchParams.get('market') ?? '')
+    return r.fulfill({ json: fixture(noon, false) })
+  })
+  await page.goto('/listen') // player bar + Today on the air both subscribe to the same market
+  await expect(page.getByTestId('on-now').first()).toHaveText(/^Wake Up!/)
+  expect(calls).toEqual(['br'])
+  await page.clock.runFor(5 * 60_000) // ten 30 s re-renders
+  expect(calls).toEqual(['br'])
+  await page.clock.runFor(11 * 60_000) // past the 15-minute refresh
+  await expect.poll(() => calls.length).toBe(2)
+})
