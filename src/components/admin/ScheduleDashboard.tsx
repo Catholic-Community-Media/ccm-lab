@@ -1,16 +1,16 @@
-import type { Payload } from 'payload'
+import type { ServerProps } from 'payload'
+import { hasRole } from '@/access/roles'
+import { getScheduleInputs } from '@/lib/schedule/queries'
 import { needsMatching } from '@/lib/schedule/needsMatching'
 import type { EwtnEntry } from '@/lib/schedule/types'
 
 const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) : 'never')
 
-export async function ScheduleDashboard({ payload }: { payload: Payload }) {
-  const [g, shows] = await Promise.all([
-    payload.findGlobal({ slug: 'ewtnSchedule' }),
-    payload.find({ collection: 'shows', limit: 500, depth: 0, pagination: false }),
-  ])
+export async function ScheduleDashboard({ payload, user }: ServerProps) {
+  if (!hasRole(user as never, 'admin', 'editor')) return null
+  const [g, inputs] = await Promise.all([payload.findGlobal({ slug: 'ewtnSchedule' }), getScheduleInputs()])
   const failing = (g.consecutiveFailures ?? 0) >= 2
-  const unmatched = needsMatching((g.entries ?? []) as EwtnEntry[], shows.docs.map((s: any) => ({ slug: s.slug, name: s.name, visible: !!s.visible, aliases: (s.aliases ?? []).map((a: any) => a.alias) })))
+  const unmatched = needsMatching((g.entries ?? []) as EwtnEntry[], inputs.shows)
   return (
     <section style={{ marginTop: '2rem' }} aria-label="Schedule status">
       <h2>Schedule</h2>

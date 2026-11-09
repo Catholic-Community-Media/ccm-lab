@@ -2,6 +2,7 @@ import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
+import { hasRole } from '@/access/roles'
 import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { buildWeek } from '@/lib/schedule/week'
 import { addDays, chicagoParts, chicagoWallToUtc } from '@/lib/schedule/chicago'
@@ -11,6 +12,7 @@ import { resolveSchedule, toJSON } from '@/lib/schedule/resolve'
 export async function ScheduleView({ initPageResult, params, searchParams }: AdminViewServerProps) {
   const { req, permissions, visibleEntities, locale } = initPageResult
   if (!req.user) redirect('/admin/login')
+  if (!hasRole(req.user as never, 'admin', 'editor')) redirect('/admin')
   const market = searchParams?.market === 'nola' ? 'nola' : 'br'
   const today = chicagoParts(Date.now()).ymd
   const offset = Math.min(3, Math.max(-1, Math.trunc(Number(searchParams?.week ?? 0)) || 0))
@@ -25,8 +27,9 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
         <p>
           <a href={q({ market: 'br' })} aria-current={market === 'br' ? 'page' : undefined}>Baton Rouge</a> ·{' '}
           <a href={q({ market: 'nola' })} aria-current={market === 'nola' ? 'page' : undefined}>New Orleans</a> ·{' '}
-          <a href={q({ week: offset - 1 })}>← Previous week</a> · <a href={q({ week: offset + 1 })}>Next week →</a>
+          {offset > -1 ? <a href={q({ week: offset - 1 })}>← Previous week</a> : null}{offset > -1 && offset < 3 ? ' · ' : null}{offset < 3 ? <a href={q({ week: offset + 1 })}>Next week →</a> : null}
         </p>
+        <p><small>Past weeks show only the last 8 days of EWTN and one-off history.</small></p>
         <p>
           <a className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly slot</a>{' '}
           <a className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</a>

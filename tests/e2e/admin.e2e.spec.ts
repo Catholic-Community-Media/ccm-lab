@@ -41,5 +41,9 @@ test.describe('admin schedule (signed in)', () => {
     await signIn(page, 'events')
     await page.goto('/admin/collections/scheduleSlots/create')
     await expect(page.getByLabel('Title')).toHaveCount(0)
+    // The calendar view redirects non-editors back to the dashboard, and the nav link is absent.
+    await page.goto('/admin/schedule')
+    await expect(page).not.toHaveURL(/\/admin\/schedule/)
+    await expect(page.getByRole('link', { name: 'Schedule calendar' })).toHaveCount(0)
   })
 })
