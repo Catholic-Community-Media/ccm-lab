@@ -81,6 +81,13 @@ describe('extendEwtn', () => {
     expect(added[0]).toMatchObject({ start: '2026-11-09T06:00:00.000Z', title: 'EWTN 0', estimated: true })
     expect(at(ext.at(-1)!.end)).toBeGreaterThanOrEqual(at('2026-11-10T06:00:00Z'))
   })
+  it('is bounded: a far-future untilMs adds at most 4 extension weeks, quickly', () => {
+    const week = hourly('2026-11-02T06:00:00Z', 24 * 7)
+    const t0 = Date.now()
+    const ext = extendEwtn(week, at('2040-01-01T00:00:00Z'))
+    expect(Date.now() - t0).toBeLessThan(1000)
+    expect(ext.length).toBeLessThanOrEqual(week.length * 5)
+  })
   it('returns input unchanged when it already covers the range, and [] stays []', () => {
     expect(extendEwtn(day, at('2026-11-09T12:00:00Z'))).toEqual(day)
     expect(extendEwtn([], at('2026-11-20T00:00:00Z'))).toEqual([])

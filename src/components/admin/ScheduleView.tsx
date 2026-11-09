@@ -13,7 +13,7 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
   if (!req.user) redirect('/admin/login')
   const market = searchParams?.market === 'nola' ? 'nola' : 'br'
   const today = chicagoParts(Date.now()).ymd
-  const offset = Number(searchParams?.week ?? 0) || 0
+  const offset = Math.min(3, Math.max(-1, Math.trunc(Number(searchParams?.week ?? 0)) || 0))
   const start = addDays(today, offset * 7)
   const inputs = await getScheduleInputs()
   const segs = resolveSchedule(inputs, market, chicagoWallToUtc(start, 0), chicagoWallToUtc(addDays(start, 7), 0)).map(toJSON)

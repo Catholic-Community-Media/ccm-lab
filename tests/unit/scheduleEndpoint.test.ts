@@ -12,7 +12,14 @@ describe('parseScheduleQuery', () => {
     expect(q('market=xx')).toHaveProperty('error')
     expect(q('market=br&from=nope')).toHaveProperty('error')
     expect(q('market=br&from=2026-11-10T00:00:00Z&to=2026-11-09T00:00:00Z')).toHaveProperty('error')
-    expect(q('market=nola&from=2026-11-01T00:00:00Z&to=2026-11-30T00:00:00Z')).toHaveProperty('error')
+    expect(q('market=nola&from=2026-11-10T00:00:00Z&to=2026-11-30T00:00:00Z')).toHaveProperty('error')
+  })
+  it('rejects ranges outside now−8d … now+22d', () => {
+    expect(q('market=br&from=2026-10-01T00:00:00Z&to=2026-10-02T00:00:00Z')).toHaveProperty('error')
+    expect(q('market=br&from=2040-01-01T00:00:00Z&to=2040-01-02T00:00:00Z')).toHaveProperty('error')
+    expect(q('market=br&from=2026-11-09T00:00:00Z&to=2027-01-01T00:00:00Z')).toHaveProperty('error')
+    expect(q('market=br&from=2026-11-02T00:00:00Z&to=2026-11-03T00:00:00Z')).not.toHaveProperty('error')
+    expect(q('market=br&from=2026-11-20T00:00:00Z&to=2026-12-01T00:00:00Z')).not.toHaveProperty('error')
   })
 })
 

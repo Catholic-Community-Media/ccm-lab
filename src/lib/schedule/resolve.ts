@@ -3,6 +3,7 @@ import { matchShow } from './matchShow'
 import type { EwtnEntry, ScheduleInputs, ScheduleMarket, Segment, SegmentJSON, ShowRef } from './types'
 
 const WEEK_MS = 7 * 86_400_000
+const MAX_EXTENSION_WEEKS = 4
 
 /** Shift an instant by n days of Chicago wall clock (so 7 AM stays 7 AM across DST). */
 function shiftDays(ms: number, n: number): number {
@@ -14,7 +15,8 @@ export function extendEwtn(entries: EwtnEntry[], untilMs: number): (EwtnEntry & 
   if (entries.length === 0) return entries
   const out: (EwtnEntry & { estimated?: boolean })[] = [...entries]
   let lastEnd = Date.parse(out.at(-1)!.end)
-  while (lastEnd < untilMs) {
+  // Bounded: at most MAX_EXTENSION_WEEKS regardless of untilMs, so no caller can make this unbounded.
+  for (let i = 0; i < MAX_EXTENSION_WEEKS && lastEnd < untilMs; i++) {
     const week = out.filter((e) => Date.parse(e.start) >= lastEnd - WEEK_MS)
     const shifted = week.map((e) => ({
       ...e,
