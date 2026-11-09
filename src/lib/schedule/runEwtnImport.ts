@@ -32,7 +32,7 @@ export async function runEwtnImport(
     try {
       await payload.updateGlobal({
         slug: 'ewtnSchedule',
-        data: { lastAttemptAt: new Date(now).toISOString(), lastError: (err as Error).message.slice(0, 300), consecutiveFailures: (g.consecutiveFailures ?? 0) + 1 } as never,
+        data: { lastAttemptAt: new Date(now).toISOString(), lastError: String((err as Error)?.message ?? err).slice(0, 300), consecutiveFailures: (g.consecutiveFailures ?? 0) + 1 } as never,
       })
     } catch (recordErr) {
       payload.logger.error({ err: recordErr }, 'importEwtn: could not record the failure')

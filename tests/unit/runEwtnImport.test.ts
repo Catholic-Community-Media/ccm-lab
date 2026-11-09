@@ -55,6 +55,12 @@ describe('runEwtnImport', () => {
     const fetchImpl = vi.fn(async () => new Response('x', { status: 500 })) as unknown as typeof fetch
     await expect(runEwtnImport(payload, { fetchImpl, now })).rejects.toThrow('EWTN schedule HTTP 500')
   })
+  it('records a non-Error throw', async () => {
+    const { payload, updateGlobal } = fake({ importedAt: null })
+    const fetchImpl = vi.fn(async () => { throw 'boom' }) as unknown as typeof fetch
+    await expect(runEwtnImport(payload, { fetchImpl, now })).rejects.toBe('boom')
+    expect(updateGlobal.mock.calls[0][0].data).toMatchObject({ lastError: 'boom' })
+  })
   it('too few parsed entries counts as a failure', async () => {
     const { payload } = fake({ importedAt: null })
     const fetchImpl = vi.fn(async () => new Response(html, { status: 200 })) as unknown as typeof fetch

@@ -22,6 +22,15 @@ describe('overridePrefill', () => {
     expect(p.get('start')).toBe('00:30')
     expect(p.get('end')).toBe('01:00')
   })
+  it('handles the 2026-03-08 spring-forward day (CST before 08:00Z, CDT after)', () => {
+    const p = params(seg('2026-03-08T07:30:00.000Z', '2026-03-08T08:30:00.000Z'))
+    expect(p.get('date')).toBe('2026-03-08')
+    expect(p.get('start')).toBe('01:30')
+    expect(p.get('end')).toBe('03:30')
+    const q = params(seg('2026-03-09T04:00:00.000Z', '2026-03-09T05:00:00.000Z'))
+    expect(q.get('start')).toBe('23:00')
+    expect(q.get('end')).toBe('24:00')
+  })
   it('rounds start down and end up to the 15-minute grid', () => {
     const p = params(seg('2026-11-09T14:07:00.000Z', '2026-11-09T15:01:00.000Z'))
     expect(p.get('start')).toBe('08:00')
