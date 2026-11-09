@@ -1,0 +1,23 @@
+/* Schedule grid. Source colors are literal (EWTN grey, local brand blue, one-off orange); ink text on all three. */
+.sched__week { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
+.sched__day { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-3); background: var(--color-surface); min-width: 0; }
+.sched__day[data-today] { outline: 2px solid var(--color-brand); }
+.sched__day h3 { font-family: var(--font-heading); margin: 0 0 var(--space-2); font-size: var(--step-0); }
+.sched__list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.sched__item { display: grid; grid-template-columns: 5.5rem 1fr; column-gap: var(--space-2); padding: 6px 8px; border-left: 4px solid #8a8f9c; border-radius: 4px; background: #f1f2f5; color: var(--color-text); overflow-wrap: anywhere; }
+.sched__item[data-source='local'] { border-left-color: #299cd9; background: #e3f2fb; }
+.sched__item[data-source='override'] { border-left-color: #e8833a; background: #fcebdd; }
+.sched__item time { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; }
+.sched__host { grid-column: 2; font-size: var(--step--1); color: var(--color-text-muted); }
+.sched__title a { color: inherit; display: inline-block; min-height: 24px; }
+.sched__chip { margin-left: 0.4rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; padding: 1px 6px; border-radius: 999px; background: #d13239; color: #fff; }
+.sched__chip--muted { background: #5b6276; }
+.sched__legend { display: flex; flex-wrap: wrap; gap: var(--space-4); list-style: none; padding: 0; margin: var(--space-4) 0; font-size: var(--step--1); }
+.sched__legend li::before { content: ''; display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.35rem; border-radius: 2px; background: #8a8f9c; vertical-align: -1px; }
+.sched__legend li[data-source='local']::before { background: #299cd9; }
+.sched__legend li[data-source='override']::before { background: #e8833a; }
+
+.seg-control--links a { display: inline-flex; min-height: 44px; align-items: center; padding: 0 1rem; border-radius: 999px; color: var(--color-text); font-family: var(--font-heading); font-weight: 800; text-decoration: none; }
+.seg-control--links a[aria-current='page'] { background: var(--color-brand); color: var(--color-brand-contrast); }
+.seg-control--links a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+.seg-control--links a[aria-current='page']:focus-visible { outline-color: var(--color-player-focus); }
