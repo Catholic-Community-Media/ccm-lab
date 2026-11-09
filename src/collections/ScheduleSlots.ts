@@ -1,9 +1,10 @@
 import type { CollectionConfig, Field } from 'payload'
+import { select } from 'payload/shared'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { TIME_OPTIONS } from '@/lib/schedule/chicago'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
-import { validateEndAfterStart, validateSlotDays } from '@/lib/schedule/validators'
+import { daysRule, endRule, withBase } from '@/lib/schedule/validators'
 
 export const DAY_OPTIONS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((label, i) => ({ label, value: String(i) }))
 export const MARKET_OPTIONS = [
@@ -18,7 +19,7 @@ export const timeAndFlagFields: Field[] = [
     type: 'row',
     fields: [
       { name: 'start', type: 'select', required: true, options: TIME_OPTIONS.slice(0, 96), admin: { width: '33%' } },
-      { name: 'end', type: 'select', required: true, options: TIME_OPTIONS.slice(1), validate: (v: unknown, o: any) => validateEndAfterStart(v, { start: o?.siblingData?.start }), admin: { width: '33%', description: 'Earlier than start = runs past midnight' } },
+      { name: 'end', type: 'select', required: true, options: TIME_OPTIONS.slice(1), validate: withBase(select as never, endRule), admin: { width: '33%', description: 'Earlier than start = runs past midnight' } },
       { name: 'market', type: 'select', required: true, defaultValue: 'both', options: MARKET_OPTIONS, admin: { width: '33%' } },
     ],
   },
@@ -42,7 +43,7 @@ export const ScheduleSlots: CollectionConfig = {
   admin: { group: 'Schedule', useAsTitle: 'title', defaultColumns: ['title', 'days', 'start', 'end', 'market'], description: 'Local programs that repeat every week. They replace EWTN at those times.' },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [
-    { name: 'days', type: 'select', hasMany: true, required: true, options: DAY_OPTIONS, validate: validateSlotDays },
+    { name: 'days', type: 'select', hasMany: true, required: true, options: DAY_OPTIONS, validate: withBase(select as never, daysRule) },
     ...timeAndFlagFields,
     {
       type: 'row',
