@@ -40,6 +40,26 @@ test.describe('admin schedule (signed in)', () => {
     })
   }
 
+  test('editor: the EWTN import page has "Import EWTN now" and reloads to show the new status', async ({ page }) => {
+    await signIn(page, 'editor')
+    await page.route('**/api/schedule/import-ewtn', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, count: 252 }) }))
+    await page.goto('/admin/globals/ewtnSchedule')
+    const btn = page.getByRole('button', { name: 'Import EWTN now' })
+    await expect(btn).toBeVisible()
+    const reloaded = page.waitForEvent('load')
+    await btn.click()
+    await expect(page.getByText('Imported 252 programs')).toBeVisible()
+    await reloaded
+    await expect(page.getByRole('button', { name: 'Import EWTN now' })).toBeVisible()
+  })
+
+  test('events role: no "Import EWTN now" on the EWTN import page', async ({ page }) => {
+    await signIn(page, 'events')
+    await page.goto('/admin/globals/ewtnSchedule')
+    await expect(page.getByText('Imported nightly at 2:00 AM')).toBeVisible() // the page itself loads (events can read it)
+    await expect(page.getByRole('button', { name: 'Import EWTN now' })).toHaveCount(0)
+  })
+
   test('admin: an EWTN item on the calendar has an Override link that pre-fills the one-off form', async ({ page }) => {
     await signIn(page, 'admin')
     await page.goto('/admin/schedule')

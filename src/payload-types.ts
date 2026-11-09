@@ -1273,7 +1273,7 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
- * Imported nightly at 2:00 AM from ewtn.com/radio/schedule. Read-only.
+ * Imported nightly at 2:00 AM from ewtn.com/radio/schedule. Use Import EWTN now to pull it immediately (admins and editors).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ewtnSchedule".
