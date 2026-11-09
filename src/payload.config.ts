@@ -12,10 +12,13 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
 import { Episodes } from './collections/Episodes'
+import { ScheduleSlots } from './collections/ScheduleSlots'
+import { ScheduleOverrides } from './collections/ScheduleOverrides'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
 import { Navigation } from './globals/Navigation'
+import { EwtnSchedule } from './globals/EwtnSchedule'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { hasRole } from './access/roles'
@@ -31,8 +34,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media, Shows, Episodes],
-  globals: [LabStatus, Markets, SiteSettings, Navigation],
+  collections: [Users, Media, Shows, Episodes, ScheduleSlots, ScheduleOverrides],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint],
   email: process.env.RESEND_API_KEY

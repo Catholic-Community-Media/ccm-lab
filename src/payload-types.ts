@@ -71,6 +71,8 @@ export interface Config {
     media: Media;
     shows: Show;
     episodes: Episode;
+    scheduleSlots: ScheduleSlot;
+    scheduleOverrides: ScheduleOverride;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -83,6 +85,8 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     shows: ShowsSelect<false> | ShowsSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
+    scheduleSlots: ScheduleSlotsSelect<false> | ScheduleSlotsSelect<true>;
+    scheduleOverrides: ScheduleOverridesSelect<false> | ScheduleOverridesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -98,12 +102,14 @@ export interface Config {
     markets: Market;
     siteSettings: SiteSetting;
     navigation: Navigation;
+    ewtnSchedule: EwtnSchedule;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
     markets: MarketsSelect<false> | MarketsSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
   };
   locale: null;
   widgets: {
@@ -273,6 +279,472 @@ export interface Episode {
   createdAt: string;
 }
 /**
+ * Local programs that repeat every week. They replace EWTN at those times.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduleSlots".
+ */
+export interface ScheduleSlot {
+  id: number;
+  days: ('0' | '1' | '2' | '3' | '4' | '5' | '6')[];
+  start:
+    | '00:00'
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45';
+  /**
+   * Earlier than start = runs past midnight
+   */
+  end:
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45'
+    | '24:00';
+  market: 'both' | 'br' | 'nola';
+  /**
+   * As it appears on the schedule
+   */
+  title: string;
+  /**
+   * Optional: links the schedule to the show page
+   */
+  show?: (number | null) | Show;
+  host?: string | null;
+  /**
+   * Live video (Wake Up! on Watch)
+   */
+  video?: boolean | null;
+  /**
+   * Pledge Drive on-air time
+   */
+  pledgeSegment?: boolean | null;
+  /**
+   * Optional first day
+   */
+  effectiveFrom?: string | null;
+  /**
+   * Optional last day
+   */
+  effectiveTo?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * A program on one day only (special, game, Mass). Beats weekly slots and EWTN.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduleOverrides".
+ */
+export interface ScheduleOverride {
+  id: number;
+  date: string;
+  start:
+    | '00:00'
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45';
+  /**
+   * Earlier than start = runs past midnight
+   */
+  end:
+    | '00:15'
+    | '00:30'
+    | '00:45'
+    | '01:00'
+    | '01:15'
+    | '01:30'
+    | '01:45'
+    | '02:00'
+    | '02:15'
+    | '02:30'
+    | '02:45'
+    | '03:00'
+    | '03:15'
+    | '03:30'
+    | '03:45'
+    | '04:00'
+    | '04:15'
+    | '04:30'
+    | '04:45'
+    | '05:00'
+    | '05:15'
+    | '05:30'
+    | '05:45'
+    | '06:00'
+    | '06:15'
+    | '06:30'
+    | '06:45'
+    | '07:00'
+    | '07:15'
+    | '07:30'
+    | '07:45'
+    | '08:00'
+    | '08:15'
+    | '08:30'
+    | '08:45'
+    | '09:00'
+    | '09:15'
+    | '09:30'
+    | '09:45'
+    | '10:00'
+    | '10:15'
+    | '10:30'
+    | '10:45'
+    | '11:00'
+    | '11:15'
+    | '11:30'
+    | '11:45'
+    | '12:00'
+    | '12:15'
+    | '12:30'
+    | '12:45'
+    | '13:00'
+    | '13:15'
+    | '13:30'
+    | '13:45'
+    | '14:00'
+    | '14:15'
+    | '14:30'
+    | '14:45'
+    | '15:00'
+    | '15:15'
+    | '15:30'
+    | '15:45'
+    | '16:00'
+    | '16:15'
+    | '16:30'
+    | '16:45'
+    | '17:00'
+    | '17:15'
+    | '17:30'
+    | '17:45'
+    | '18:00'
+    | '18:15'
+    | '18:30'
+    | '18:45'
+    | '19:00'
+    | '19:15'
+    | '19:30'
+    | '19:45'
+    | '20:00'
+    | '20:15'
+    | '20:30'
+    | '20:45'
+    | '21:00'
+    | '21:15'
+    | '21:30'
+    | '21:45'
+    | '22:00'
+    | '22:15'
+    | '22:30'
+    | '22:45'
+    | '23:00'
+    | '23:15'
+    | '23:30'
+    | '23:45'
+    | '24:00';
+  market: 'both' | 'br' | 'nola';
+  /**
+   * As it appears on the schedule
+   */
+  title: string;
+  /**
+   * Optional: links the schedule to the show page
+   */
+  show?: (number | null) | Show;
+  host?: string | null;
+  /**
+   * Live video (Wake Up! on Watch)
+   */
+  video?: boolean | null;
+  /**
+   * Pledge Drive on-air time
+   */
+  pledgeSegment?: boolean | null;
+  /**
+   * Staff only
+   */
+  note?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -403,6 +875,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'episodes';
         value: number | Episode;
+      } | null)
+    | ({
+        relationTo: 'scheduleSlots';
+        value: number | ScheduleSlot;
+      } | null)
+    | ({
+        relationTo: 'scheduleOverrides';
+        value: number | ScheduleOverride;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -543,6 +1023,43 @@ export interface EpisodesSelect<T extends boolean = true> {
   artworkUrl?: T;
   summary?: T;
   link?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduleSlots_select".
+ */
+export interface ScheduleSlotsSelect<T extends boolean = true> {
+  days?: T;
+  start?: T;
+  end?: T;
+  market?: T;
+  title?: T;
+  show?: T;
+  host?: T;
+  video?: T;
+  pledgeSegment?: T;
+  effectiveFrom?: T;
+  effectiveTo?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "scheduleOverrides_select".
+ */
+export interface ScheduleOverridesSelect<T extends boolean = true> {
+  date?: T;
+  start?: T;
+  end?: T;
+  market?: T;
+  title?: T;
+  show?: T;
+  host?: T;
+  video?: T;
+  pledgeSegment?: T;
+  note?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -745,6 +1262,34 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * Imported nightly at 2:00 AM from ewtn.com/radio/schedule. Read-only.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ewtnSchedule".
+ */
+export interface EwtnSchedule {
+  id: number;
+  /**
+   * Last successful import
+   */
+  importedAt?: string | null;
+  lastAttemptAt?: string | null;
+  lastError?: string | null;
+  consecutiveFailures?: number | null;
+  entryCount?: number | null;
+  entries?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
@@ -852,6 +1397,21 @@ export interface NavigationSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ewtnSchedule_select".
+ */
+export interface EwtnScheduleSelect<T extends boolean = true> {
+  importedAt?: T;
+  lastAttemptAt?: T;
+  lastError?: T;
+  consecutiveFailures?: T;
+  entryCount?: T;
+  entries?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
