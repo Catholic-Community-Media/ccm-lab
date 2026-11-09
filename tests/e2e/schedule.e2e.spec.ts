@@ -9,7 +9,7 @@ test('Schedule page: 7 days from today, market switch, source colors, accessible
   await expect(page.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible()
   const days = page.locator('.sched__day')
   await expect(days).toHaveCount(7)
-  await expect(days.first().getByRole('heading')).toHaveText(/^Today · /)
+  await expect(days.first().getByRole('heading', { level: 2 })).toHaveText(/^Today · /)
   await expect(page.locator('.sched__item').first()).toBeVisible()
   await page.getByRole('navigation', { name: 'Market' }).getByRole('link', { name: /New Orleans/ }).click()
   await expect(page).toHaveURL(/market=nola/)
@@ -45,10 +45,13 @@ function fixture(now: number, video: boolean) {
 }
 
 test('player and Listen show On now / Up next from the schedule', async ({ page }) => {
-  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(Date.now(), false) }))
+  // Fix the browser clock at noon Chicago so "Up next" is always still today (no 23:30 flake).
+  const noon = Date.parse('2026-11-10T18:00:00Z')
+  await page.clock.setFixedTime(noon)
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(noon, false) }))
   await page.goto('/listen')
   await expect(page.getByTestId('on-now').first()).toHaveText(/^Wake Up! · until \d{1,2}:\d{2} (AM|PM)$/)
-  const today = page.getByRole('region', { name: 'Today on the air' })
+  const today = page.getByRole('region', { name: /^Today on / })
   await expect(today.getByText('Catholic Connection')).toBeVisible()
   await expect(today.getByText('Up next')).toBeVisible()
 })

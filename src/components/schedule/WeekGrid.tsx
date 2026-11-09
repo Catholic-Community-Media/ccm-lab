@@ -29,7 +29,7 @@ export function WeekGrid({ days, editLinks }: { days: DayColumn[]; editLinks?: b
     <div className="sched__week">
       {days.map((d) => (
         <section key={d.ymd} className="sched__day" aria-label={d.label} data-today={d.isToday || undefined}>
-          <h3>{d.isToday ? `Today · ${d.label}` : d.label}</h3>
+          <h2>{d.isToday ? `Today · ${d.label}` : d.label}</h2>
           <ol className="sched__list">
             {d.segments.map((s) => (
               <ScheduleItem key={`${s.start}-${s.title}`} s={s} editLinks={editLinks} />

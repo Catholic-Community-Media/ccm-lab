@@ -8,7 +8,6 @@ import { buildWeek } from '@/lib/schedule/week'
 import { MarketTabs } from './MarketTabs'
 
 export const metadata = { title: 'Schedule — Catholic Community Media' }
-export const revalidate = 900
 
 export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ market?: string }> }) {
   const { market: m } = await searchParams

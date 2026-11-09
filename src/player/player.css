@@ -196,4 +196,4 @@
 }
 @keyframes player-onair { 50% { box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.85), 0 0 0.125rem 0 rgb(209 50 57 / 0.4); } }
 /* Reduced motion (base.css stops all animation): the ring and lamp stay visible, just still. */
-.player__onnow { display: block; font-size: 0.8125rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player__onnow { display: block; min-height: 1.25em; font-size: 0.8125rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

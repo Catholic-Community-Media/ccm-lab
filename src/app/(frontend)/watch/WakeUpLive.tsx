@@ -1,4 +1,5 @@
 'use client'
+import { useEffect, useState } from 'react'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { formatChicagoTime } from '@/lib/schedule/chicago'
 import { useOnNow } from '@/lib/schedule/useOnNow'
@@ -8,13 +9,20 @@ const SRC = 'https://www.lightcast.com/embed/player.php?id=53390&type=live'
 /** Spec §6b: while the schedule says Wake Up! video is live, load Lightcast's own live player directly; otherwise the facade. */
 export function WakeUpLive() {
   const { current } = useOnNow('br')
-  const live = !!current?.video
+  const onAir = !!current?.video
+  // Sticky: once the live player has been shown, keep it mounted for the rest of the page view
+  // so a schedule refresh (or a failed one) never tears down the broadcast mid-stream.
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (onAir) setShown(true)
+  }, [onAir])
+  const live = onAir || shown
   return (
     <section aria-label="Wake Up! live" className="watch__section">
       <h2>Wake Up! live</h2>
       {live ? (
         <>
-          <p className="watch__onair">On the air now · until {formatChicagoTime(current!.end)}</p>
+          {onAir ? <p className="watch__onair">On the air now · until {formatChicagoTime(current!.end)}</p> : null}
           <div className="embed embed--video">
             <iframe src={SRC} title="Wake Up! live" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="eager" referrerPolicy="no-referrer-when-downgrade" />
           </div>

@@ -11,8 +11,8 @@ export function TodaySchedule() {
   const today = chicagoParts(now).ymd
   const rest = segments.filter((s) => s.end > now && chicagoParts(s.start).ymd <= today)
   return (
-    <section className="listen__box" aria-label="Today on the air">
-      <h2>Today on {market.name}</h2>
+    <section className="listen__box" aria-labelledby="today-on-air">
+      <h2 id="today-on-air">Today on {market.name}</h2>
       <ol className="sched__list">
         {rest.map((s) => (
           <li key={s.start} className="sched__item" data-source={s.source}>
