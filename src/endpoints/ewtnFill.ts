@@ -1,9 +1,9 @@
 import type { Endpoint } from 'payload'
 import { hasRole } from '@/access/roles'
-import { fillFromEwtn } from '@/lib/shows/ewtnSync'
+import { ShowNotFoundError, fillFromEwtn } from '@/lib/shows/ewtnSync'
 
 export const ewtnFillEndpoint: Endpoint = {
-  path: '/shows/:id/ewtn-fill',
+  path: '/:id/ewtn-fill',
   method: 'post',
   handler: async (req) => {
     if (!req.user) return Response.json({ error: 'Please sign in.' }, { status: 401 })
@@ -15,6 +15,7 @@ export const ewtnFillEndpoint: Endpoint = {
       return Response.json({ ok: true, filled: r.filled })
     } catch (err) {
       const msg = String((err as Error)?.message ?? err).slice(0, 300)
+      if (err instanceof ShowNotFoundError) return Response.json({ error: msg }, { status: 404 })
       return Response.json({ error: msg }, { status: /slug/.test(msg) ? 400 : 502 })
     }
   },

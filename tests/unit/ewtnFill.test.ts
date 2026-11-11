@@ -14,6 +14,27 @@ const payloadWith = (doc: any) => ({
 })
 
 describe('fillFromEwtn', () => {
+  it('skips art when content-length exceeds 5 MB, without buffering', async () => {
+    const big = vi.fn(async (url: string) =>
+      url.endsWith('.jpg') ? new Response(img, { status: 200, headers: { 'content-type': 'image/jpeg', 'content-length': String(6 * 1024 * 1024) } }) : new Response(html, { status: 200 }))
+    const p = payloadWith({ id: 1, name: 'Called to Communion', ewtnSlug: 'called-to-communion' })
+    const r = await fillFromEwtn(p as never, 1, big as never)
+    expect(r.filled).not.toContain('artwork')
+    expect(p.create).not.toHaveBeenCalled()
+  })
+  it('skips art on a redirect (manual redirect mode)', async () => {
+    const redir = vi.fn(async (url: string, _init?: RequestInit) =>
+      url.endsWith('.jpg') ? new Response(null, { status: 302, headers: { location: 'https://evil.example/x.jpg' } }) : new Response(html, { status: 200 }))
+    const p = payloadWith({ id: 1, name: 'X', ewtnSlug: 'called-to-communion' })
+    const r = await fillFromEwtn(p as never, 1, redir as never)
+    expect(r.filled).not.toContain('artwork')
+    expect(redir.mock.calls.find((c) => String(c[0]).endsWith('.jpg'))![1]).toMatchObject({ redirect: 'manual' })
+  })
+  it('throws a not-found error for a missing show', async () => {
+    const p = payloadWith(null)
+    p.findByID = vi.fn(async () => { throw Object.assign(new Error('Not Found'), { status: 404 }) })
+    await expect(fillFromEwtn(p as never, 5, fetchImpl as never)).rejects.toThrow(/not found/i)
+  })
   it('fills empty fields, uploads art, never overwrites staff text', async () => {
     const p = payloadWith({ id: 1, name: 'Called to Communion', ewtnSlug: 'called-to-communion', description: 'Our own words' })
     const r = await fillFromEwtn(p as never, 1, fetchImpl as never)

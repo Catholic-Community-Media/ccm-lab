@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const fill = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/shows/ewtnSync', () => ({ fillFromEwtn: fill }))
+vi.mock('@/lib/shows/ewtnSync', () => {
+  class ShowNotFoundError extends Error {}
+  return { fillFromEwtn: fill, ShowNotFoundError }
+})
+import { ShowNotFoundError } from '@/lib/shows/ewtnSync'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
 
 const call = (user: unknown, id: string | undefined = '7') =>
@@ -21,6 +25,10 @@ describe('ewtn-fill endpoint', () => {
   it('400 when the show has no slug', async () => {
     fill.mockImplementation(async () => { throw new Error('Add the EWTN slug first') })
     expect((await call({ role: 'editor' })).status).toBe(400)
+  })
+  it('404 when the show does not exist', async () => {
+    fill.mockImplementation(async () => { throw new ShowNotFoundError('Show not found') })
+    expect((await call({ role: 'admin' }, '999')).status).toBe(404)
   })
   it('502 on other failures', async () => {
     fill.mockImplementation(async () => { throw new Error('HTTP 500') })

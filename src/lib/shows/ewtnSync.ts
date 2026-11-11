@@ -49,9 +49,18 @@ export async function refreshEwtnRecent(payload: Payload, opts: { fetchImpl?: ty
 
 const MAX_IMAGE = 5 * 1024 * 1024
 
+export class ShowNotFoundError extends Error {}
+
 export async function fillFromEwtn(payload: Payload, id: number | string, fetchImpl: typeof fetch = fetch): Promise<{ filled: string[] }> {
-  const show: any = await payload.findByID({ collection: 'shows', id, depth: 0 })
-  if (!show?.ewtnSlug) throw new Error('Add the EWTN slug first')
+  let show: any
+  try {
+    show = await payload.findByID({ collection: 'shows', id, depth: 0 })
+  } catch (err) {
+    if ((err as { status?: number })?.status === 404 || (err as Error)?.name === 'NotFound') throw new ShowNotFoundError('Show not found')
+    throw err
+  }
+  if (!show) throw new ShowNotFoundError('Show not found')
+  if (!show.ewtnSlug) throw new Error('Add the EWTN slug first')
   const info = parseEwtnShowPage(await get(ewtnShowUrl(show.ewtnSlug), fetchImpl))
   const data: Record<string, unknown> = {}
   const filled: string[] = []
@@ -59,7 +68,8 @@ export async function fillFromEwtn(payload: Payload, id: number | string, fetchI
   if (!show.callIn && info.callIn) { data.callIn = info.callIn; filled.push('call-in') }
   if (!show.artwork && info.imageUrl?.startsWith('https://www.ewtn.com/')) {
     try {
-      const res = await fetchImpl(info.imageUrl, { headers: { 'user-agent': EWTN_UA }, signal: AbortSignal.timeout(20_000) })
+      const res = await fetchImpl(info.imageUrl, { headers: { 'user-agent': EWTN_UA }, signal: AbortSignal.timeout(20_000), redirect: 'manual' })
+      if (!res.ok || Number(res.headers.get('content-length') ?? 0) > MAX_IMAGE) throw new Error('image rejected (status or size)')
       const type = res.headers.get('content-type') ?? ''
       const buf = Buffer.from(await res.arrayBuffer())
       if (res.ok && type.startsWith('image/') && buf.length <= MAX_IMAGE) {

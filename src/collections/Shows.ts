@@ -3,6 +3,7 @@ import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { EPISODES_TAG, SHOWS_TAG } from '@/lib/episodes/types'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
+import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
 
 const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDemandSource === 'lightcast'
@@ -11,6 +12,7 @@ export const Shows: CollectionConfig = {
   slug: 'shows',
   admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'visible', 'onDemandSource', 'lastFetchedAt'] },
   access: { read: ({ req }) => (req.user ? true : { visible: { equals: true } }), create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
+  endpoints: [ewtnFillEndpoint],
   fields: [
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'URL: /shows/<slug>' } },
