@@ -30,3 +30,14 @@ describe('summarizeAirtimes', () => {
     expect(summarizeAirtimes(['2026-11-09', '2026-11-11', '2026-11-13'].map((d) => seg(d, '19:00')), 'c2c')[0].days).toBe('Mon, Wed, Fri')
   })
 })
+
+describe('summarizeAirtimes notBefore', () => {
+  it('drops a program that began before the window (11 PM–1 AM would otherwise show 12:00 AM)', () => {
+    const from = Date.parse('2026-11-10T06:00:00Z') // Chicago midnight (CST)
+    const clipped = seg('2026-11-10', '05:00', 120) // 11 PM the previous night (true start, before the window)
+    const faked = seg('2026-11-10', '06:00', 60) // what the old midnight clip produced
+    const real = seg('2026-11-11', '05:00', 120) // 11 PM Chicago the same night
+    expect(summarizeAirtimes([clipped, real], 'c2c', from).map((l) => l.time)).toEqual(['11:00 PM'])
+    expect(summarizeAirtimes([faked], 'c2c').map((l) => l.time)).toEqual(['12:00 AM'])
+  })
+})

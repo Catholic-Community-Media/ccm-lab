@@ -25,6 +25,15 @@ describe('ensureShowStubs', () => {
     expect(await ensureShowStubs(p2 as never, [entry], f2 as never)).toBe(0)
     expect(f2).not.toHaveBeenCalled()
   })
+  it('one failing create does not block later stubs; only successes are counted', async () => {
+    const p = fakePayload([])
+    p.create.mockRejectedValueOnce(new Error('bad title'))
+    const e2 = { ...entry, title: 'Another Show' }
+    const n = await ensureShowStubs(p as never, [entry, e2], (() => ok(dirHtml)) as never)
+    expect(p.create).toHaveBeenCalledTimes(2)
+    expect(n).toBe(1)
+    expect(p.logger.warn).toHaveBeenCalled()
+  })
   it('still creates stubs (without ewtnSlug) when the directory fetch fails', async () => {
     const p = fakePayload([])
     await ensureShowStubs(p as never, [entry], (() => Promise.reject(new Error('down'))) as never)

@@ -22,10 +22,11 @@ function formatDays(days: Set<number>): string {
   return parts.join(', ')
 }
 
-export function summarizeAirtimes(segments: Segment[], slug: string): AirtimeLine[] {
+/** `notBefore` drops segments that began before the window (resolveSchedule clips them to its `from`, which would fake a start time). */
+export function summarizeAirtimes(segments: Segment[], slug: string, notBefore = -Infinity): AirtimeLine[] {
   const groups = new Map<string, { minutes: number; time: string; encore: boolean; days: Set<number> }>()
   for (const s of segments) {
-    if (s.showSlug !== slug || s.end - s.start < MIN_MS) continue
+    if (s.showSlug !== slug || s.start < notBefore || s.end - s.start < MIN_MS) continue
     const p = chicagoParts(s.start)
     const encore = s.airing === 'encore'
     const key = `${p.minutes}|${encore}`

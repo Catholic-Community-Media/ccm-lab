@@ -22,11 +22,17 @@ export async function ensureShowStubs(payload: Payload, entries: EwtnEntry[], fe
   let dir: ReturnType<typeof parseEwtnDirectory> = []
   try { dir = parseEwtnDirectory(await get(EWTN_SHOWS_URL, fetchImpl)) } catch (err) { payload.logger.warn({ err }, 'EWTN show directory unavailable; stubs created without EWTN slugs') }
   const plans = planStubs(entries, shows, taken, dir)
+  let created = 0
   for (const p of plans) {
-    await payload.create({ collection: 'shows', data: { ...p, visible: false, kind: 'national', onDemandSource: 'none' } as never })
+    try {
+      await payload.create({ collection: 'shows', data: { ...p, visible: false, kind: 'national', onDemandSource: 'none' } as never })
+      created++
+    } catch (err) {
+      payload.logger.warn({ err, show: p.name }, 'show stub create failed; continuing')
+    }
   }
-  payload.logger.info({ created: plans.length }, 'show stubs created')
-  return plans.length
+  payload.logger.info({ created }, 'show stubs created')
+  return created
 }
 
 export async function refreshEwtnRecent(payload: Payload, opts: { fetchImpl?: typeof fetch; now?: number } = {}): Promise<number> {

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { MIN_ENTRIES } from '@/lib/schedule/importPlan'
+import { EWTN_URL, MIN_ENTRIES } from '@/lib/schedule/importPlan'
+import { EWTN_SHOWS_URL } from '@/lib/shows/ewtnShowPage'
 import { runEwtnImport } from '@/lib/schedule/runEwtnImport'
 
 vi.mock('@/lib/revalidate', () => ({ safeRevalidateTag: vi.fn() }))
@@ -44,7 +45,9 @@ describe('runEwtnImport', () => {
     const { payload, updateGlobal } = fake({ ...fresh, consecutiveFailures: 3, lastError: 'old' })
     const fetchImpl = okFetch()
     const r = await runEwtnImport(payload, { force: true, fetchImpl, now })
-    expect(fetchImpl).toHaveBeenCalled() // schedule, then the show directory (stubs for unmatched titles)
+    expect(fetchImpl).toHaveBeenCalledTimes(2) // schedule, then the show directory (stubs for unmatched titles)
+    expect((fetchImpl as any).mock.calls[0][0]).toBe(EWTN_URL)
+    expect((fetchImpl as any).mock.calls[1][0]).toBe(EWTN_SHOWS_URL)
     expect(r).toEqual({ status: 'imported', count: MIN_ENTRIES + 5 })
     const data = updateGlobal.mock.calls[0][0].data as Record<string, unknown>
     expect(data).toMatchObject({ entryCount: MIN_ENTRIES + 5, lastError: null, consecutiveFailures: 0, importedAt: new Date(now).toISOString() })

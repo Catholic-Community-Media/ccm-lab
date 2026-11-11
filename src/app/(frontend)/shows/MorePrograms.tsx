@@ -19,7 +19,7 @@ export function MorePrograms({ shows }: { shows: ShowSummary[] }) {
         {shows.map((s) => (
           <li key={s.id}>
             <Link href={`/shows/${s.slug}`} className="more-programs__link">
-              {s.artworkUrl ? <Image className="more-programs__art" src={s.artworkUrl} alt="" width={96} height={96} /> : <span className="more-programs__art more-programs__art--empty" aria-hidden="true" />}
+              {s.artworkUrl ? <Image className="more-programs__art" src={s.artworkUrl} alt="" width={256} height={256} sizes="(min-width: 900px) 25vw, 128px" /> : <span className="more-programs__art more-programs__art--empty" aria-hidden="true" />}
               <span className="more-programs__name">{s.name}</span>
             </Link>
           </li>

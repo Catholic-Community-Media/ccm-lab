@@ -37,6 +37,14 @@ const SHOWS = [
     youtubePlaylistId: 'UUEVPi5wlU0mjK7GyXcrUs9A',
     externalUrl: 'https://www.youtube.com/channel/UCEVPi5wlU0mjK7GyXcrUs9A',
   },
+] as const
+
+/**
+ * E2E-only fixture (tests/e2e/shows.e2e.spec.ts expects a visible national show with a recent "The Antichrist"
+ * episode). Created ONLY with SEED_E2E=1; the production seed never creates or modifies Called to Communion.
+ * Dev/test DB: `SEED_E2E=1 npx payload run src/seed/shows.ts`.
+ */
+const E2E_SHOWS = [
   {
     name: 'Called to Communion',
     slug: 'called-to-communion',
@@ -50,10 +58,11 @@ const SHOWS = [
 ] as const
 
 const payload = await getPayload({ config })
-for (const show of SHOWS) {
+const toSeed = process.env.SEED_E2E === '1' ? [...SHOWS, ...E2E_SHOWS] : SHOWS
+for (const show of toSeed) {
   const existing = await payload.find({ collection: 'shows', where: { slug: { equals: show.slug } }, limit: 1, depth: 0 })
   if (existing.docs[0]) await payload.update({ collection: 'shows', id: existing.docs[0].id, data: show as never })
   else await payload.create({ collection: 'shows', data: show as never })
 }
-console.log(`Shows seeded (${SHOWS.length})`)
+console.log(`Shows seeded (${toSeed.length})`)
 process.exit(0)

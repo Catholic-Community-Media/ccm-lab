@@ -48,7 +48,7 @@ export default async function ShowPage({ params }: Props) {
   const ewtnEpisodes = !hasEpisodes ? show.ewtnRecent.slice(0, 3) : []
   const rosary = show.onDemandSource === 'lightcast' && show.mysteries.length > 0
   const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId
-  const showEpisodes = !!episodes || ewtnEpisodes.length > 0
+  const showEpisodes = (episodes?.length ?? 0) > 0 || ewtnEpisodes.length > 0
   return (
     <main className="page show">
       <header className="show__head">
@@ -80,9 +80,9 @@ export default async function ShowPage({ params }: Props) {
         <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p>
       ) : null}
       {showEpisodes || archive ? (
-        <section aria-labelledby="eps-h">
-          <h2 id="eps-h">Latest episodes</h2>
-          {episodes ? (
+        <section aria-labelledby={showEpisodes ? 'eps-h' : undefined}>
+          {showEpisodes ? <h2 id="eps-h">Latest episodes</h2> : null}
+          {episodes?.length ? (
             <EpisodeList episodes={episodes} />
           ) : ewtnEpisodes.length ? (
             <ul className="ewtn-episodes">
@@ -97,7 +97,7 @@ export default async function ShowPage({ params }: Props) {
               ))}
             </ul>
           ) : null}
-          {archive ? <a className="show__archive" href={archive.href} target="_blank" rel="noopener noreferrer">{archive.label}</a> : null}
+          {archive ? <a className="show__archive" href={archive.href} target="_blank" rel="noopener noreferrer">{archive.label}<span className="visually-hidden"> (opens in a new tab)</span></a> : null}
         </section>
       ) : null}
       {rosary ? (

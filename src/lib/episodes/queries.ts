@@ -2,6 +2,7 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { cleanEwtnRecent } from './ewtnRecent'
 import { EPISODES_TAG, SHOWS_TAG, type EpisodeView, type ShowSummary } from './types'
 
 function toShow(d: any): ShowSummary {
@@ -11,7 +12,7 @@ function toShow(d: any): ShowSummary {
     artworkUrl: (typeof d.artwork === 'object' && d.artwork?.url) || d.artworkUrl || undefined,
     externalUrl: d.externalUrl || undefined, lightcastVodId: d.lightcastVodId || undefined,
     callIn: d.callIn || undefined, ewtnSlug: d.ewtnSlug || undefined, youtubePlaylistId: d.youtubePlaylistId || undefined,
-    ewtnRecent: Array.isArray(d.ewtnRecent) ? d.ewtnRecent.slice(0, 3) : [],
+    ewtnRecent: cleanEwtnRecent(d.ewtnRecent),
     mysteries: (d.mysteries ?? []).map((m: any) => ({ set: m.set, lightcastItemId: m.lightcastItemId, audioUrl: m.audioUrl || undefined })),
   }
 }
