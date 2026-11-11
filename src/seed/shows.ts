@@ -37,6 +37,16 @@ const SHOWS = [
     youtubePlaylistId: 'UUEVPi5wlU0mjK7GyXcrUs9A',
     externalUrl: 'https://www.youtube.com/channel/UCEVPi5wlU0mjK7GyXcrUs9A',
   },
+  {
+    name: 'Called to Communion',
+    slug: 'called-to-communion',
+    kind: 'national',
+    visible: true,
+    onDemandSource: 'none',
+    ewtnSlug: 'called-to-communion',
+    callIn: '833-288-EWTN (3986)',
+    ewtnRecent: [{ title: 'The Antichrist', date: '2026-11-10' }],
+  },
 ] as const
 
 const payload = await getPayload({ config })

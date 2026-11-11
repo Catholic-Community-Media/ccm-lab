@@ -1,9 +1,14 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { EmbedFacade } from '@/components/EmbedFacade'
-import { getEpisodes, getShowBySlug } from '@/lib/episodes/queries'
+import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
+import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
+import { archiveLink } from '@/lib/shows/archiveLink'
+import { ewtnShowUrl } from '@/lib/shows/ewtnShowPage'
 import { EpisodeList } from '../EpisodeList'
+import { MorePrograms, pickMorePrograms } from '../MorePrograms'
 import { RosaryMysteries } from '../RosaryMysteries'
 import '../shows.css'
 
@@ -11,40 +16,96 @@ export const revalidate = 3600
 
 type Props = { params: Promise<{ slug: string }> }
 
+const MARKET_LABEL = { br: 'Baton Rouge', nola: 'New Orleans' } as const
+const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' })
+
+const KEYPAD: Record<string, string> = { a: '2', b: '2', c: '2', d: '3', e: '3', f: '3', g: '4', h: '4', i: '4', j: '5', k: '5', l: '5', m: '6', n: '6', o: '6', p: '7', q: '7', r: '7', s: '7', t: '8', u: '8', v: '8', w: '9', x: '9', y: '9', z: '9' }
+
+/** "833-288-EWTN (3986)" -> tel:8332883986: drop the parenthetical keypad hint, map letters to keypad digits. */
+function telHref(callIn: string) {
+  const digits = callIn.replace(/\([^)]*\)/g, '').toLowerCase().replace(/[a-z]/g, (c) => KEYPAD[c]).replace(/\D/g, '')
+  return `tel:${digits}`
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params
   const show = await getShowBySlug(slug)
-  return { title: show ? `${show.name} — Catholic Community Media` : 'Show not found' }
+  if (!show) return { title: 'Show not found' }
+  return { title: `${show.name} — Catholic Community Media`, description: show.description?.slice(0, 160) }
 }
 
 export default async function ShowPage({ params }: Props) {
   const { slug } = await params
   const show = await getShowBySlug(slug)
   if (!show) notFound()
-  const episodes = show.onDemandSource === 'podbean' || show.onDemandSource === 'youtube' ? await getEpisodes({ showSlug: slug, limit: 20 }) : null
+  const hasEpisodes = show.onDemandSource === 'podbean' || show.onDemandSource === 'youtube'
+  const [episodes, airtimes, allShows] = await Promise.all([
+    hasEpisodes ? getEpisodes({ showSlug: slug, limit: 3 }) : null,
+    getRegularAirtimes(slug),
+    getVisibleShows(),
+  ])
+  const archive = archiveLink(show)
+  const ewtnEpisodes = !hasEpisodes ? show.ewtnRecent.slice(0, 3) : []
+  const rosary = show.onDemandSource === 'lightcast' && show.mysteries.length > 0
+  const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId
+  const showEpisodes = !!episodes || ewtnEpisodes.length > 0
   return (
     <main className="page show">
       <header className="show__head">
         {show.artworkUrl ? <Image className="show__art" src={show.artworkUrl} alt="" width={192} height={192} priority /> : null}
         <div>
           <h1>{show.name}</h1>
+          {show.kind === 'national' ? <p className="show__network">An EWTN Global Catholic Radio program</p> : null}
           {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
           {show.description ? <p>{show.description}</p> : null}
-          {show.onDemandSource === 'podbean' && show.externalUrl ? (
-            <a className="show__archive" href={show.externalUrl} target="_blank" rel="noopener noreferrer">Full archive on Podbean →</a>
-          ) : null}
         </div>
       </header>
-      {episodes ? (
-        <section aria-labelledby="eps-h">
-          <h2 id="eps-h">Episodes</h2>
-          <EpisodeList episodes={episodes} />
+      {airtimes.length ? (
+        <section aria-labelledby="air-h">
+          <h2 id="air-h">Hear it on CCM</h2>
+          {airtimes.map((g, i) => (
+            <div key={g.market ?? i} className="show__airgroup">
+              {g.market ? <h3 className="show__market">{MARKET_LABEL[g.market]}</h3> : null}
+              <ul className="show__airtimes">
+                {g.lines.map((l, j) => (
+                  <li key={j}>{l.days} · {l.time}{l.encore ? ' (Encore)' : ''}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+          <p><Link className="show__link" href="/schedule">Full schedule</Link></p>
         </section>
-      ) : show.onDemandSource === 'lightcast' && show.mysteries.length ? (
-        <RosaryMysteries />
-      ) : show.onDemandSource === 'lightcast' && show.lightcastVodId ? (
-        <EmbedFacade src={`https://www.lightcast.com/embed/player.php?id=${encodeURIComponent(show.lightcastVodId)}&type=vod`} title={show.name} label={`Play ${show.name}`} aspect="audio" />
       ) : null}
+      {show.callIn ? (
+        <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p>
+      ) : null}
+      {showEpisodes || archive ? (
+        <section aria-labelledby="eps-h">
+          <h2 id="eps-h">Latest episodes</h2>
+          {episodes ? (
+            <EpisodeList episodes={episodes} />
+          ) : ewtnEpisodes.length ? (
+            <ul className="ewtn-episodes">
+              {ewtnEpisodes.map((e, i) => (
+                <li key={i}>
+                  <a className="ewtn-episodes__link" href={ewtnShowUrl(show.ewtnSlug ?? slug)} target="_blank" rel="noopener noreferrer">
+                    <span className="ewtn-episodes__title">{e.title}</span>
+                    <span className="ewtn-episodes__date">{dateFmt.format(new Date(`${e.date}T12:00:00Z`))}</span>
+                    <span className="visually-hidden"> (opens EWTN)</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {archive ? <a className="show__archive" href={archive.href} target="_blank" rel="noopener noreferrer">{archive.label}</a> : null}
+        </section>
+      ) : null}
+      {rosary ? (
+        <RosaryMysteries />
+      ) : vod ? (
+        <EmbedFacade src={`https://www.lightcast.com/embed/player.php?id=${encodeURIComponent(show.lightcastVodId!)}&type=vod`} title={show.name} label={`Play ${show.name}`} aspect="audio" />
+      ) : null}
+      <MorePrograms shows={pickMorePrograms(allShows, slug)} />
     </main>
   )
 }
