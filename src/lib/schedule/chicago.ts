@@ -56,3 +56,6 @@ export const TIME_OPTIONS: { label: string; value: string }[] = [
   ...Array.from({ length: 96 }, (_, i) => ({ label: label(i * 15), value: `${pad(Math.floor(i / 4))}:${pad((i % 4) * 15)}` })),
   { label: '12:00 AM (midnight)', value: '24:00' },
 ]
+
+/** Today's date in Chicago. Reads the clock here (not inline in a page) so callers stay free of render-time impurity. */
+export const chicagoToday = (): string => chicagoParts(Date.now()).ymd

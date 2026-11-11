@@ -1,5 +1,5 @@
 import { getMarkets } from '@/lib/getMarkets'
-import { addDays, chicagoParts, chicagoWallToUtc } from '@/lib/schedule/chicago'
+import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
 import { getSchedule } from '@/lib/schedule/queries'
 import { toJSON } from '@/lib/schedule/resolve'
 import type { ScheduleMarket } from '@/lib/schedule/types'
@@ -13,7 +13,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const { market: m } = await searchParams
   const market: ScheduleMarket = m === 'nola' ? 'nola' : 'br'
   const markets = (await getMarkets()).map((x) => ({ key: x.key, name: x.name }))
-  const today = chicagoParts(Date.now()).ymd
+  const today = chicagoToday()
   const from = chicagoWallToUtc(today, 0)
   const to = chicagoWallToUtc(addDays(today, 7), 0)
   const segments = (await getSchedule(market, from, to)).map(toJSON)

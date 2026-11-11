@@ -12,7 +12,7 @@ import { SeekControls } from './SeekControls'
 
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   const { state, market, toggle, stop } = usePlayer()
-  const sheet = useSheetDialog()
+  const { open: sheetOpen, setOpen: setSheetOpen, close: closeSheet, opener, sheet: sheetEl, initialFocus } = useSheetDialog()
   const { current } = useOnNow(market?.key)
   if (!market) return <div className={`player player--${variant}`}>Live radio isn&apos;t configured yet.</div>
 
@@ -43,13 +43,13 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
         {variant === 'bar' ? (
           // Phones: the title opens the full-screen player sheet. Desktop: plain text (CSS hides the button).
           <button
-            ref={sheet.opener}
+            ref={opener}
             type="button"
             className="player__title-btn"
             aria-label={`Open player: ${title}`}
             aria-haspopup="dialog"
-            aria-expanded={sheet.open}
-            onClick={() => sheet.setOpen(true)}
+            aria-expanded={sheetOpen}
+            onClick={() => setSheetOpen(true)}
           >
             <strong className="player__title">
               <span className="player__onair" aria-hidden="true" />
@@ -87,7 +87,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
         Donate
       </a>
       {variant === 'bar' ? (
-        <PlayerSheet open={sheet.open} onClose={sheet.close} sheetRef={sheet.sheet} closeRef={sheet.initialFocus} />
+        <PlayerSheet open={sheetOpen} onClose={closeSheet} sheetRef={sheetEl} closeRef={initialFocus} />
       ) : null}
     </section>
   )

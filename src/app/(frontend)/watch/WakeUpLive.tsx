@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { formatChicagoTime } from '@/lib/schedule/chicago'
 import { useOnNow } from '@/lib/schedule/useOnNow'
@@ -13,9 +13,7 @@ export function WakeUpLive() {
   // Sticky: once the live player has been shown, keep it mounted for the rest of the page view
   // so a schedule refresh (or a failed one) never tears down the broadcast mid-stream.
   const [shown, setShown] = useState(false)
-  useEffect(() => {
-    if (onAir) setShown(true)
-  }, [onAir])
+  if (onAir && !shown) setShown(true)
   const live = onAir || shown
   return (
     <section aria-label="Wake Up! live" className="watch__section">

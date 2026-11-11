@@ -1,7 +1,7 @@
 'use client'
 import { useDocumentInfo, useForm, useFormInitializing } from '@payloadcms/ui'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { TIME_OPTIONS } from '@/lib/schedule/chicago'
 
 const TIMES = new Set(TIME_OPTIONS.map((o) => o.value))
@@ -20,7 +20,8 @@ export function OverridePrefill() {
   const { dispatchFields, setModified } = useForm()
   const initializing = useFormInitializing()
   const done = useRef(false)
-  const [title, setTitle] = useState<string | null>(null)
+  const prefillTitle = (params.get('title') ?? '').trim()
+  const title = !id && params.get('prefill') === '1' && prefillTitle && prefillTitle.length <= 200 ? prefillTitle : null
 
   useEffect(() => {
     if (initializing || done.current || id || params.get('prefill') !== '1') return
@@ -38,7 +39,6 @@ export function OverridePrefill() {
     if (t && t.length <= 200) {
       set('title', t)
       set('note', `Replaces EWTN: ${t}`)
-      setTitle(t)
     }
     setModified(true)
   }, [params, id, initializing, dispatchFields, setModified])
