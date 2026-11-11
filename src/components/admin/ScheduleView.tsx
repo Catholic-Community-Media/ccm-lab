@@ -1,11 +1,12 @@
 import type { AdminViewServerProps } from 'payload'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
 import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { buildWeek } from '@/lib/schedule/week'
-import { addDays, chicagoParts, chicagoWallToUtc } from '@/lib/schedule/chicago'
+import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
 import { getScheduleInputs } from '@/lib/schedule/queries'
 import { resolveSchedule, toJSON } from '@/lib/schedule/resolve'
 
@@ -14,7 +15,7 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
   if (!req.user) redirect('/admin/login')
   if (!hasRole(req.user as never, 'admin', 'editor')) redirect('/admin')
   const market = searchParams?.market === 'nola' ? 'nola' : 'br'
-  const today = chicagoParts(Date.now()).ymd
+  const today = chicagoToday()
   const offset = Math.min(3, Math.max(-1, Math.trunc(Number(searchParams?.week ?? 0)) || 0))
   const start = addDays(today, offset * 7)
   const inputs = await getScheduleInputs()
@@ -31,8 +32,8 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
         </p>
         <p><small>Past weeks show only the last 8 days of EWTN and one-off history.</small></p>
         <p>
-          <a className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly slot</a>{' '}
-          <a className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</a>
+          <Link className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly slot</Link>{' '}
+          <Link className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</Link>
         </p>
         <Legend />
         <WeekGrid days={buildWeek(segs, start, today)} editLinks market={market} />

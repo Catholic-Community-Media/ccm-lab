@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ServerProps } from 'payload'
 import { ImportEwtnButton } from './ImportEwtnButton'
 import { hasRole } from '@/access/roles'
@@ -22,7 +23,7 @@ export async function ScheduleDashboard({ payload, user }: ServerProps) {
       <h2>Schedule</h2>
       <p>
         EWTN import: last success <strong>{fmt(g.importedAt)}</strong> ({g.entryCount ?? 0} programs).{' '}
-        <a href="/admin/schedule">Open the schedule calendar</a>
+        <Link href="/admin/schedule">Open the schedule calendar</Link>
       </p>
       <ImportEwtnButton />
       {failing ? (

@@ -1,10 +1,10 @@
 'use client'
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useSyncExternalStore, type RefObject } from 'react'
 import { pickMarket, type Market, type MarketKey } from '@/lib/markets'
 import { STALL_TIMEOUT_MS, initialState, reducer, retryDelayMs, type EpisodeSource, type LiveSource, type PlayerState, type Source } from './state'
 import { useOnNow } from '@/lib/schedule/useOnNow'
 import { LIVE_FALLBACK_TITLE } from './display'
-import { readStoredMarket, storeMarket } from './storage'
+import { readStoredMarket, storeMarket, subscribeMarket } from './storage'
 import { useMediaSession } from './useMediaSession'
 
 export type PlayerApi = {
@@ -42,11 +42,14 @@ const liveSourceFor = (m: Market): LiveSource => ({
 export function PlayerProvider({ markets, children }: { markets: Market[]; children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [state, dispatch] = useReducer(reducer, initialState)
-  const [marketKey, setMarketKey] = useState<MarketKey | null>(null)
+  // null on the server and during hydration; the stored choice afterwards.
+  const marketKey = useSyncExternalStore(subscribeMarket, readStoredMarket, () => null)
   const market = pickMarket(markets, marketKey)
 
   const statusRef = useRef(state.status)
-  statusRef.current = state.status
+  useEffect(() => {
+    statusRef.current = state.status
+  }, [state.status])
 
   const stallTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const clearStall = useCallback(() => {
@@ -66,7 +69,6 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   useEffect(() => clearStall, [clearStall])
 
   useEffect(() => {
-    setMarketKey(readStoredMarket())
     const a = audioRef.current
     // crypto.randomUUID only exists in secure contexts; the LAN lab is plain http.
     if (a && !a.dataset.instance)
@@ -82,7 +84,9 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   // Last known playback position of the current episode, so a reconnect can resume near it instead of at 0.
   const lastPos = useRef(0)
   const sourceRef = useRef<Source | null>(null)
-  sourceRef.current = state.source
+  useEffect(() => {
+    sourceRef.current = state.source
+  }, [state.source])
   const pendingRestore = useRef<(() => void) | null>(null)
   const cancelRestore = useCallback(() => {
     if (pendingRestore.current) audioRef.current?.removeEventListener('loadedmetadata', pendingRestore.current)
@@ -170,7 +174,6 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
 
   const setMarket = useCallback(
     (key: MarketKey) => {
-      setMarketKey(key)
       storeMarket(key)
       const next = pickMarket(markets, key)
       const active = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting'
