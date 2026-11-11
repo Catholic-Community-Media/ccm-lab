@@ -19,7 +19,7 @@ describe('ensureShowStubs', () => {
     const f = vi.fn(() => ok(dirHtml))
     expect(await ensureShowStubs(p as never, [entry], f as never)).toBe(1)
     expect(f).toHaveBeenCalledTimes(1)
-    expect(p.create.mock.calls[0][0].data).toMatchObject({ name: 'Called to Communion', visible: false, kind: 'national', ewtnSlug: 'called-to-communion' })
+    expect(p.create.mock.calls[0][0].data).toMatchObject({ name: 'Called to Communion', visible: false, kind: 'national', network: 'ewtn', ewtnSlug: 'called-to-communion' })
     const p2 = fakePayload([{ slug: 'c', name: 'Called to Communion', aliases: [], visible: false }])
     const f2 = vi.fn()
     expect(await ensureShowStubs(p2 as never, [entry], f2 as never)).toBe(0)
@@ -46,6 +46,7 @@ describe('refreshEwtnRecent', () => {
     const now = Date.parse('2026-11-11T09:00:00Z')
     const p = fakePayload([
       { id: 1, ewtnSlug: 'called-to-communion', visible: true },
+      { id: 3, ewtnSlug: 'x', network: 'ave-maria', visible: true },
       { id: 2, ewtnSlug: 'son-rise-morning-show', visible: true, ewtnFetchedAt: '2026-11-11T01:00:00Z' },
     ])
     const f = vi.fn(() => ok(showHtml))

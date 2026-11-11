@@ -16,7 +16,7 @@ export const ewtnFillEndpoint: Endpoint = {
     } catch (err) {
       const msg = String((err as Error)?.message ?? err).slice(0, 300)
       if (err instanceof ShowNotFoundError) return Response.json({ error: msg }, { status: 404 })
-      return Response.json({ error: msg }, { status: /slug/.test(msg) ? 400 : 502 })
+      return Response.json({ error: msg }, { status: /slug|only for EWTN/.test(msg) ? 400 : 502 })
     }
   },
 }

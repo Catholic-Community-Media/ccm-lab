@@ -37,6 +37,15 @@ const SHOWS = [
     youtubePlaylistId: 'UUEVPi5wlU0mjK7GyXcrUs9A',
     externalUrl: 'https://www.youtube.com/channel/UCEVPi5wlU0mjK7GyXcrUs9A',
   },
+  {
+    name: 'Kresta in the Afternoon',
+    slug: 'kresta-in-the-afternoon',
+    kind: 'national',
+    network: 'ave-maria',
+    visible: true,
+    onDemandSource: 'none',
+    externalUrl: 'https://avemariaradio.net/',
+  },
 ] as const
 
 /**

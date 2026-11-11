@@ -6,6 +6,7 @@ import { EmbedFacade } from '@/components/EmbedFacade'
 import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
 import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
 import { archiveLink } from '@/lib/shows/archiveLink'
+import { attributionLine } from '@/lib/shows/network'
 import { ewtnShowUrl } from '@/lib/shows/ewtnShowPage'
 import { EpisodeList } from '../EpisodeList'
 import { MorePrograms, pickMorePrograms } from '../MorePrograms'
@@ -45,7 +46,9 @@ export default async function ShowPage({ params }: Props) {
     getVisibleShows(),
   ])
   const archive = archiveLink(show)
-  const ewtnEpisodes = !hasEpisodes ? show.ewtnRecent.slice(0, 3) : []
+  const attribution = attributionLine(show)
+  const isEwtn = (show.network ?? 'ewtn') === 'ewtn'
+  const ewtnEpisodes = !hasEpisodes && isEwtn ? show.ewtnRecent.slice(0, 3) : []
   const rosary = show.onDemandSource === 'lightcast' && show.mysteries.length > 0
   const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId
   const showEpisodes = (episodes?.length ?? 0) > 0 || ewtnEpisodes.length > 0
@@ -55,7 +58,7 @@ export default async function ShowPage({ params }: Props) {
         {show.artworkUrl ? <Image className="show__art" src={show.artworkUrl} alt="" width={192} height={192} priority /> : null}
         <div>
           <h1>{show.name}</h1>
-          {show.kind === 'national' ? <p className="show__network">An EWTN Global Catholic Radio program</p> : null}
+          {attribution ? <p className="show__network">{attribution}</p> : null}
           {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
           {show.description ? <p>{show.description}</p> : null}
         </div>

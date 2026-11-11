@@ -66,3 +66,12 @@ test('shows index links national shows to our own page', async ({ page }) => {
   await page.goto('/shows')
   await expect(page.getByRole('link', { name: /Called to Communion/ })).toHaveAttribute('href', '/shows/called-to-communion')
 })
+
+test('a non-EWTN national show is attributed to its own network, never EWTN', async ({ page }) => {
+  await page.goto('/shows/kresta-in-the-afternoon')
+  await expect(page.getByText('An Ave Maria Radio program')).toBeVisible()
+  await expect(page.locator('main')).not.toContainText('EWTN')
+  const more = page.getByRole('link', { name: /More from Ave Maria Radio →/ })
+  await expect(more).toHaveAttribute('href', 'https://avemariaradio.net/')
+  await expect(more).toHaveAttribute('target', '_blank')
+})

@@ -225,6 +225,14 @@ export interface Show {
    */
   artworkUrl?: string | null;
   kind: 'local' | 'national';
+  /**
+   * Who produces this program. Used for the attribution line; EWTN-only features apply to EWTN shows.
+   */
+  network?: ('ewtn' | 'ave-maria' | 'other') | null;
+  /**
+   * e.g. Relevant Radio
+   */
+  networkName?: string | null;
   onDemandSource: 'podbean' | 'lightcast' | 'youtube' | 'none';
   /**
    * National shows: link out. Local: archive link (e.g. Podbean)
@@ -1022,6 +1030,8 @@ export interface ShowsSelect<T extends boolean = true> {
   artwork?: T;
   artworkUrl?: T;
   kind?: T;
+  network?: T;
+  networkName?: T;
   onDemandSource?: T;
   externalUrl?: T;
   ewtnSlug?: T;

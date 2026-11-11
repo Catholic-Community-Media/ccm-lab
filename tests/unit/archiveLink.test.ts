@@ -19,7 +19,17 @@ describe('archiveLink', () => {
     expect(archiveLink({ ...base, onDemandSource: 'youtube' })).toBeUndefined()
   })
   it('national with an external URL', () => {
-    expect(archiveLink({ ...base, kind: 'national', externalUrl: 'https://n.com' })).toEqual({ href: 'https://n.com', label: 'More about this program →' })
+    expect(archiveLink({ ...base, kind: 'national', externalUrl: 'https://n.com' })).toEqual({ href: 'https://n.com', label: 'More from EWTN →' })
+  })
+  it('names the actual network on the national fallback link', () => {
+    const nat = { ...base, kind: 'national' as const, externalUrl: 'https://n.com' }
+    expect(archiveLink({ ...nat, network: 'ewtn' })?.label).toBe('More from EWTN →')
+    expect(archiveLink({ ...nat, network: 'ave-maria' })?.label).toBe('More from Ave Maria Radio →')
+    expect(archiveLink({ ...nat, network: 'other', networkName: 'Relevant Radio' })?.label).toBe('More from Relevant Radio →')
+    expect(archiveLink({ ...nat, network: 'other' })?.label).toBe('More about this program →')
+  })
+  it('ignores a stray ewtnSlug on a non-EWTN show', () => {
+    expect(archiveLink({ ...base, kind: 'national', network: 'ave-maria', ewtnSlug: 'x', externalUrl: 'https://a.com' })).toEqual({ href: 'https://a.com', label: 'More from Ave Maria Radio →' })
   })
   it('otherwise undefined', () => {
     expect(archiveLink(base)).toBeUndefined()

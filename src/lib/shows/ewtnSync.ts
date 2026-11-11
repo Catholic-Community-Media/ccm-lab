@@ -25,7 +25,7 @@ export async function ensureShowStubs(payload: Payload, entries: EwtnEntry[], fe
   let created = 0
   for (const p of plans) {
     try {
-      await payload.create({ collection: 'shows', data: { ...p, visible: false, kind: 'national', onDemandSource: 'none' } as never })
+      await payload.create({ collection: 'shows', data: { ...p, visible: false, kind: 'national', network: 'ewtn', onDemandSource: 'none' } as never })
       created++
     } catch (err) {
       payload.logger.warn({ err, show: p.name }, 'show stub create failed; continuing')
@@ -39,7 +39,7 @@ export async function refreshEwtnRecent(payload: Payload, opts: { fetchImpl?: ty
   const fetchImpl = opts.fetchImpl ?? fetch
   const now = opts.now ?? Date.now()
   const { docs } = await payload.find({ collection: 'shows', where: { and: [{ visible: { equals: true } }, { ewtnSlug: { exists: true } }] }, limit: 200, depth: 0, pagination: false })
-  const due = docs.filter((s: any) => s.visible && s.ewtnSlug && (!s.ewtnFetchedAt || now - Date.parse(s.ewtnFetchedAt) >= REFRESH_MS))
+  const due = docs.filter((s: any) => s.visible && s.ewtnSlug && (s.network ?? 'ewtn') === 'ewtn' && (!s.ewtnFetchedAt || now - Date.parse(s.ewtnFetchedAt) >= REFRESH_MS))
   let n = 0
   for (const s of due as any[]) {
     try {
@@ -66,6 +66,7 @@ export async function fillFromEwtn(payload: Payload, id: number | string, fetchI
     throw err
   }
   if (!show) throw new ShowNotFoundError('Show not found')
+  if (show.network && show.network !== 'ewtn') throw new Error('Fill from EWTN is only for EWTN programs')
   if (!show.ewtnSlug) throw new Error('Add the EWTN slug first')
   const info = parseEwtnShowPage(await get(ewtnShowUrl(show.ewtnSlug), fetchImpl))
   const data: Record<string, unknown> = {}
