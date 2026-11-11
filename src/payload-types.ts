@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     shows: Show;
+    networks: Network;
     episodes: Episode;
     scheduleSlots: ScheduleSlot;
     scheduleOverrides: ScheduleOverride;
@@ -84,6 +85,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     shows: ShowsSelect<false> | ShowsSelect<true>;
+    networks: NetworksSelect<false> | NetworksSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     scheduleSlots: ScheduleSlotsSelect<false> | ScheduleSlotsSelect<true>;
     scheduleOverrides: ScheduleOverridesSelect<false> | ScheduleOverridesSelect<true>;
@@ -226,13 +228,9 @@ export interface Show {
   artworkUrl?: string | null;
   kind: 'local' | 'national';
   /**
-   * Who produces this program. Used for the attribution line; EWTN-only features apply to EWTN shows.
+   * Who produces this program. Leave empty for EWTN. Pick another or add a new one.
    */
-  network?: ('ewtn' | 'ave-maria' | 'other') | null;
-  /**
-   * e.g. Relevant Radio
-   */
-  networkName?: string | null;
+  network?: (number | null) | Network;
   onDemandSource: 'podbean' | 'lightcast' | 'youtube' | 'none';
   /**
    * National shows: link out. Local: archive link (e.g. Podbean)
@@ -283,6 +281,33 @@ export interface Show {
     | null;
   lastFetchedAt?: string | null;
   lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Who produces a national program (EWTN, Ave Maria Radio, …). Pick one on the show; deleting a network clears it from its shows, which then fall back to EWTN.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "networks".
+ */
+export interface Network {
+  id: number;
+  /**
+   * e.g. Ave Maria Radio
+   */
+  name: string;
+  /**
+   * Filled in from the name if left blank
+   */
+  slug: string;
+  /**
+   * Used in “A … program” instead of the name, e.g. EWTN Global Catholic Radio
+   */
+  attributionName?: string | null;
+  /**
+   * Fallback “More from …” link for shows without their own link
+   */
+  website?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -919,6 +944,10 @@ export interface PayloadLockedDocument {
         value: number | Show;
       } | null)
     | ({
+        relationTo: 'networks';
+        value: number | Network;
+      } | null)
+    | ({
         relationTo: 'episodes';
         value: number | Episode;
       } | null)
@@ -1031,7 +1060,6 @@ export interface ShowsSelect<T extends boolean = true> {
   artworkUrl?: T;
   kind?: T;
   network?: T;
-  networkName?: T;
   onDemandSource?: T;
   externalUrl?: T;
   ewtnSlug?: T;
@@ -1056,6 +1084,18 @@ export interface ShowsSelect<T extends boolean = true> {
       };
   lastFetchedAt?: T;
   lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "networks_select".
+ */
+export interface NetworksSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  attributionName?: T;
+  website?: T;
   updatedAt?: T;
   createdAt?: T;
 }

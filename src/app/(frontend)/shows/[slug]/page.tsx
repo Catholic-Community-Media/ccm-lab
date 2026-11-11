@@ -6,7 +6,7 @@ import { EmbedFacade } from '@/components/EmbedFacade'
 import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
 import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
 import { archiveLink } from '@/lib/shows/archiveLink'
-import { attributionLine } from '@/lib/shows/network'
+import { attributionLine, isEwtnShow } from '@/lib/shows/network'
 import { ewtnShowUrl } from '@/lib/shows/ewtnShowPage'
 import { EpisodeList } from '../EpisodeList'
 import { MorePrograms, pickMorePrograms } from '../MorePrograms'
@@ -47,7 +47,7 @@ export default async function ShowPage({ params }: Props) {
   ])
   const archive = archiveLink(show)
   const attribution = attributionLine(show)
-  const isEwtn = (show.network ?? 'ewtn') === 'ewtn'
+  const isEwtn = isEwtnShow(show)
   const ewtnEpisodes = !hasEpisodes && isEwtn ? show.ewtnRecent.slice(0, 3) : []
   const rosary = show.onDemandSource === 'lightcast' && show.mysteries.length > 0
   const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId

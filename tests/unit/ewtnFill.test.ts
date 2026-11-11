@@ -44,8 +44,12 @@ describe('fillFromEwtn', () => {
     expect(data.description).toBeUndefined()
     expect(p.create.mock.calls[0][0]).toMatchObject({ collection: 'media', data: { alt: 'Called to Communion show art' } })
   })
+  it('allows an explicit EWTN network', async () => {
+    const r = await fillFromEwtn(payloadWith({ id: 1, name: 'X', network: { name: 'EWTN', slug: 'ewtn' }, ewtnSlug: 'called-to-communion' }) as never, 1, fetchImpl as never)
+    expect(r.filled.length).toBeGreaterThan(0)
+  })
   it('refuses a non-EWTN show', async () => {
-    await expect(fillFromEwtn(payloadWith({ id: 1, name: 'K', network: 'ave-maria', ewtnSlug: 'x' }) as never, 1, fetchImpl as never)).rejects.toThrow(/only for EWTN programs/)
+    await expect(fillFromEwtn(payloadWith({ id: 1, name: 'K', network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' }, ewtnSlug: 'x' }) as never, 1, fetchImpl as never)).rejects.toThrow(/only for EWTN programs/)
   })
   it('refuses a show without an EWTN slug', async () => {
     await expect(fillFromEwtn(payloadWith({ id: 1, name: 'X' }) as never, 1, fetchImpl as never)).rejects.toThrow(/EWTN slug/)

@@ -37,15 +37,6 @@ const SHOWS = [
     youtubePlaylistId: 'UUEVPi5wlU0mjK7GyXcrUs9A',
     externalUrl: 'https://www.youtube.com/channel/UCEVPi5wlU0mjK7GyXcrUs9A',
   },
-  {
-    name: 'Kresta in the Afternoon',
-    slug: 'kresta-in-the-afternoon',
-    kind: 'national',
-    network: 'ave-maria',
-    visible: true,
-    onDemandSource: 'none',
-    externalUrl: 'https://avemariaradio.net/',
-  },
 ] as const
 
 /**
@@ -64,14 +55,29 @@ const E2E_SHOWS = [
     callIn: '833-288-EWTN (3986)',
     ewtnRecent: [{ title: 'The Antichrist', date: '2026-11-10' }],
   },
+  {
+    name: 'Kresta in the Afternoon',
+    slug: 'kresta-in-the-afternoon',
+    kind: 'national',
+    networkSlug: 'ave-maria-radio', // resolved to the `networks` doc below (run src/seed/networks.ts first)
+    visible: true,
+    onDemandSource: 'none',
+    externalUrl: 'https://avemariaradio.net/',
+  },
 ] as const
 
 const payload = await getPayload({ config })
 const toSeed = process.env.SEED_E2E === '1' ? [...SHOWS, ...E2E_SHOWS] : SHOWS
-for (const show of toSeed) {
+for (const { networkSlug, ...show } of toSeed as readonly ((typeof toSeed)[number] & { networkSlug?: string })[]) {
+  const data: Record<string, unknown> = { ...show }
+  if (networkSlug) {
+    const n = await payload.find({ collection: 'networks', where: { slug: { equals: networkSlug } }, limit: 1, depth: 0 })
+    if (!n.docs[0]) throw new Error(`Network "${networkSlug}" not found; run src/seed/networks.ts first`)
+    data.network = n.docs[0].id
+  }
   const existing = await payload.find({ collection: 'shows', where: { slug: { equals: show.slug } }, limit: 1, depth: 0 })
-  if (existing.docs[0]) await payload.update({ collection: 'shows', id: existing.docs[0].id, data: show as never })
-  else await payload.create({ collection: 'shows', data: show as never })
+  if (existing.docs[0]) await payload.update({ collection: 'shows', id: existing.docs[0].id, data: data as never })
+  else await payload.create({ collection: 'shows', data: data as never })
 }
 console.log(`Shows seeded (${toSeed.length})`)
 process.exit(0)

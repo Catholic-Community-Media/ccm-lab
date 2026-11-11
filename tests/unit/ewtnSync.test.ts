@@ -19,7 +19,7 @@ describe('ensureShowStubs', () => {
     const f = vi.fn(() => ok(dirHtml))
     expect(await ensureShowStubs(p as never, [entry], f as never)).toBe(1)
     expect(f).toHaveBeenCalledTimes(1)
-    expect(p.create.mock.calls[0][0].data).toMatchObject({ name: 'Called to Communion', visible: false, kind: 'national', network: 'ewtn', ewtnSlug: 'called-to-communion' })
+    expect(p.create.mock.calls[0][0].data).toMatchObject({ name: 'Called to Communion', visible: false, kind: 'national', ewtnSlug: 'called-to-communion' })
     const p2 = fakePayload([{ slug: 'c', name: 'Called to Communion', aliases: [], visible: false }])
     const f2 = vi.fn()
     expect(await ensureShowStubs(p2 as never, [entry], f2 as never)).toBe(0)
@@ -46,11 +46,12 @@ describe('refreshEwtnRecent', () => {
     const now = Date.parse('2026-11-11T09:00:00Z')
     const p = fakePayload([
       { id: 1, ewtnSlug: 'called-to-communion', visible: true },
-      { id: 3, ewtnSlug: 'x', network: 'ave-maria', visible: true },
+      { id: 3, ewtnSlug: 'x', network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' }, visible: true },
+      { id: 4, ewtnSlug: 'y', network: { name: 'EWTN', slug: 'ewtn' }, visible: true, ewtnFetchedAt: '2026-11-01T00:00:00Z' },
       { id: 2, ewtnSlug: 'son-rise-morning-show', visible: true, ewtnFetchedAt: '2026-11-11T01:00:00Z' },
     ])
     const f = vi.fn(() => ok(showHtml))
-    expect(await refreshEwtnRecent(p as never, { fetchImpl: f as never, now })).toBe(1)
+    expect(await refreshEwtnRecent(p as never, { fetchImpl: f as never, now })).toBe(2)
     expect(f).toHaveBeenCalledWith('https://www.ewtn.com/radio/shows/called-to-communion', expect.anything())
     expect(p.update.mock.calls[0][0]).toMatchObject({ collection: 'shows', id: 1, data: { ewtnRecent: expect.any(Array), ewtnFetchedAt: '2026-11-11T09:00:00.000Z' } })
   })

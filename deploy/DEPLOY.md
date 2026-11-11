@@ -49,7 +49,7 @@ ssh moonunitalpha 'cd ~/apps/ccm-lab && export PATH=$HOME/apps/node22/bin:/usr/b
 deploy/deploy.sh
 ```
 
-`src/seed/shows.ts` seeds only real shows. The e2e suite also needs a fixture show (Called to Communion with a fake recent episode); on the dev/test DB only, run it with `SEED_E2E=1 npx payload run src/seed/shows.ts`. Never set `SEED_E2E` in production.
+`src/seed/networks.ts` seeds the EWTN and Ave Maria Radio networks (safe for production, upserts by slug); run it before `src/seed/shows.ts` (the e2e fixture show looks its network up by slug). `src/seed/shows.ts` seeds only real shows. The e2e suite also needs a fixture show (Called to Communion with a fake recent episode); on the dev/test DB only, run it with `SEED_E2E=1 npx payload run src/seed/shows.ts`. Never set `SEED_E2E` in production.
 
 Admin edits don't need this; they refresh the site straight away.
 
