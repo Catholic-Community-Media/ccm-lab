@@ -5,6 +5,7 @@ import { addLabCookie } from './helpers'
 
 test.beforeEach(async ({ context, page, baseURL }) => {
   await addLabCookie(context, baseURL)
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: { market: 'br', segments: [] } }))
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) =>
     route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
   )

@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { isCronAuthorized } from '@/lib/cronAuth'
+import { ALLOWED_TASKS, isCronAuthorized } from '@/lib/cronAuth'
 
 describe('isCronAuthorized', () => {
   it('accepts the exact bearer secret', () => {
     expect(isCronAuthorized('Bearer s3cret', 's3cret')).toBe(true)
   })
+  it('allows importEwtn', () => expect(ALLOWED_TASKS).toContain('importEwtn'))
   it('rejects a wrong secret', () => {
     expect(isCronAuthorized('Bearer nope', 's3cret')).toBe(false)
   })

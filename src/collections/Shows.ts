@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { EPISODES_TAG, SHOWS_TAG } from '@/lib/episodes/types'
+import { SCHEDULE_TAG } from '@/lib/schedule/types'
 
 const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDemandSource === 'lightcast'
 
@@ -43,7 +44,7 @@ export const Shows: CollectionConfig = {
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },
   ],
   hooks: {
-    afterChange: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG) }],
-    afterDelete: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG) }],
+    afterChange: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG) }],
+    afterDelete: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG) }],
   },
 }

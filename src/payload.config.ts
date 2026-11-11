@@ -12,14 +12,20 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
 import { Episodes } from './collections/Episodes'
+import { ScheduleSlots } from './collections/ScheduleSlots'
+import { ScheduleOverrides } from './collections/ScheduleOverrides'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
 import { Navigation } from './globals/Navigation'
+import { EwtnSchedule } from './globals/EwtnSchedule'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
+import { importEwtnTask } from './jobs/importEwtn'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
+import { scheduleEndpoint } from './endpoints/schedule'
+import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -30,11 +36,16 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
+      views: { schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' } },
+      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink'],
+    },
   },
-  collections: [Users, Media, Shows, Episodes],
-  globals: [LabStatus, Markets, SiteSettings, Navigation],
-  jobs: { tasks: [heartbeatTask, fetchEpisodesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint],
+  collections: [Users, Media, Shows, Episodes, ScheduleSlots, ScheduleOverrides],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,

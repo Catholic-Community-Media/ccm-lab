@@ -15,7 +15,7 @@ echo "Deploying $SHA to ${LAB_HOST}…"
 
 rsync -a --delete --stats \
   --exclude node_modules --exclude .next --exclude '.env*' --exclude .netlify \
-  --exclude test-results --exclude playwright-report --exclude logs --exclude .git \
+  --exclude test-results --exclude playwright-report --exclude logs --exclude .git --exclude .superpowers \
   ./ "${LAB_HOST}:apps/ccm-lab/"
 
 ssh "${LAB_HOST}" "SHA=$SHA zsh -s" <<'REMOTE'

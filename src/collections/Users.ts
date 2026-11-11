@@ -16,7 +16,7 @@ export const Users: CollectionConfig = {
     tokenExpiration: 60 * 60 * 24 * 30,
     maxLoginAttempts: 10,
     lockTime: 10 * 60 * 1000,
-    cookies: { secure: cookieSecure() },
+    cookies: { secure: cookieSecure(), sameSite: 'Lax' },
   },
   access: {
     create: isAdmin,

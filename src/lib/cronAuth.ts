@@ -1,4 +1,4 @@
-export const ALLOWED_TASKS = ['heartbeat', 'fetchEpisodes'] as const
+export const ALLOWED_TASKS = ['heartbeat', 'fetchEpisodes', 'importEwtn'] as const
 
 export function isCronAuthorized(header: string | null, secret: string | undefined): boolean {
   if (!secret) return false

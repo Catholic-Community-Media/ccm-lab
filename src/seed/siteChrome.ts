@@ -48,6 +48,7 @@ await payload.updateGlobal({
       { label: 'Listen', href: '/listen' },
       { label: 'Watch', href: '/watch' },
       { label: 'Shows', href: '/shows' },
+      { label: 'Schedule', href: '/schedule' },
       { label: 'Events', href: `${ECATHOLIC}/calendar` },
       { label: 'About', href: `${ECATHOLIC}/about-us` },
       { label: 'Ambassadors', href: `${ECATHOLIC}/ambassador-1` },
@@ -59,6 +60,7 @@ await payload.updateGlobal({
           { label: 'Listen Live', href: '/listen' },
           { label: 'Watch', href: '/watch' },
           { label: 'Shows', href: '/shows' },
+      { label: 'Schedule', href: '/schedule' },
         ],
       },
       {

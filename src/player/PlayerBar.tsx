@@ -2,6 +2,7 @@
 import { Icon } from '@/components/icons'
 import { useSheetDialog } from '@/lib/useSheetDialog'
 import { DONATE_URL, isActive, toggleLabel } from './labels'
+import { OnNow } from './OnNow'
 import { BackToLive, MarketToggle } from './MarketToggle'
 import { PlayerSheet } from './PlayerSheet'
 import { usePlayer } from './PlayerProvider'
@@ -57,6 +58,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
           <span className="player__onair" aria-hidden="true" />
           {title}
         </strong>
+        {state.source?.kind !== 'episode' ? <OnNow market={market.key} /> : null}
         <span className="player__status" aria-live="polite">
           {state.status === 'loading' && 'Connecting…'}
           {state.status === 'reconnecting' && 'Reconnecting…'}

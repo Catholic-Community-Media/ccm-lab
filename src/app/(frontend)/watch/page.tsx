@@ -3,6 +3,7 @@ import { EmbedFacade } from '@/components/EmbedFacade'
 import { getEpisodes, getShowBySlug } from '@/lib/episodes/queries'
 import { MYSTERY_LABEL, mysteriesFor } from '@/lib/rosary'
 import { PauseRadioPrompt } from './PauseRadioPrompt'
+import { WakeUpLive } from './WakeUpLive'
 import '../shows/shows.css'
 import './watch.css'
 
@@ -19,11 +20,7 @@ export default async function WatchPage() {
       <h1>Watch</h1>
       <PauseRadioPrompt />
 
-      <section aria-label="Wake Up! live" className="watch__section">
-        <h2>Wake Up! live</h2>
-        <EmbedFacade src="https://www.lightcast.com/embed/player.php?id=53390&type=live" title="Wake Up! live" label="Watch Wake Up! live" />
-        <p className="watch__note">Live weekday mornings. When we&rsquo;re off the air, the player shows the latest broadcast.</p>
-      </section>
+      <WakeUpLive />
 
       {rosary ? (
         <section aria-label="Rosary" className="watch__section">
