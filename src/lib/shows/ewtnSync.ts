@@ -46,3 +46,35 @@ export async function refreshEwtnRecent(payload: Payload, opts: { fetchImpl?: ty
   }
   return n
 }
+
+const MAX_IMAGE = 5 * 1024 * 1024
+
+export async function fillFromEwtn(payload: Payload, id: number | string, fetchImpl: typeof fetch = fetch): Promise<{ filled: string[] }> {
+  const show: any = await payload.findByID({ collection: 'shows', id, depth: 0 })
+  if (!show?.ewtnSlug) throw new Error('Add the EWTN slug first')
+  const info = parseEwtnShowPage(await get(ewtnShowUrl(show.ewtnSlug), fetchImpl))
+  const data: Record<string, unknown> = {}
+  const filled: string[] = []
+  if (!show.description && info.description) { data.description = info.description; filled.push('description') }
+  if (!show.callIn && info.callIn) { data.callIn = info.callIn; filled.push('call-in') }
+  if (!show.artwork && info.imageUrl?.startsWith('https://www.ewtn.com/')) {
+    try {
+      const res = await fetchImpl(info.imageUrl, { headers: { 'user-agent': EWTN_UA }, signal: AbortSignal.timeout(20_000) })
+      const type = res.headers.get('content-type') ?? ''
+      const buf = Buffer.from(await res.arrayBuffer())
+      if (res.ok && type.startsWith('image/') && buf.length <= MAX_IMAGE) {
+        const name = info.imageUrl.split('/').pop()!.replace(/[^A-Za-z0-9._-]/g, '')
+        const media: any = await payload.create({ collection: 'media', data: { alt: `${show.name} show art` } as never, file: { data: buf, mimetype: type, name, size: buf.length } })
+        data.artwork = media.id
+        filled.push('artwork')
+      }
+    } catch (err) {
+      payload.logger.warn({ err, show: show.slug }, 'EWTN art download failed')
+    }
+  }
+  data.ewtnRecent = info.recent
+  data.ewtnFetchedAt = new Date().toISOString()
+  filled.push('episodes')
+  await payload.update({ collection: 'shows', id, data: data as never })
+  return { filled }
+}

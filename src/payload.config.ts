@@ -26,6 +26,7 @@ import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
+import { ewtnFillEndpoint } from './endpoints/ewtnFill'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -45,7 +46,7 @@ export default buildConfig({
   collections: [Users, Media, Shows, Episodes, ScheduleSlots, ScheduleOverrides],
   globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, ewtnFillEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,
