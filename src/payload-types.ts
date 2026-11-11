@@ -213,6 +213,10 @@ export interface Show {
   hosts?: string | null;
   description?: string | null;
   /**
+   * Live call-in shows only, e.g. 833-288-EWTN (3986)
+   */
+  callIn?: string | null;
+  /**
    * Square. Overrides the feed artwork.
    */
   artwork?: (number | null) | Media;
@@ -226,6 +230,23 @@ export interface Show {
    * National shows: link out. Local: archive link (e.g. Podbean)
    */
   externalUrl?: string | null;
+  /**
+   * From ewtn.com/radio/shows/<slug>. Enables “Fill from EWTN” and the latest EWTN episodes.
+   */
+  ewtnSlug?: string | null;
+  /**
+   * Latest EWTN episodes (titles and dates), refreshed nightly
+   */
+  ewtnRecent?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  ewtnFetchedAt?: string | null;
   podcastRssUrl?: string | null;
   lightcastVodId?: string | null;
   /**
@@ -997,11 +1018,15 @@ export interface ShowsSelect<T extends boolean = true> {
   visible?: T;
   hosts?: T;
   description?: T;
+  callIn?: T;
   artwork?: T;
   artworkUrl?: T;
   kind?: T;
   onDemandSource?: T;
   externalUrl?: T;
+  ewtnSlug?: T;
+  ewtnRecent?: T;
+  ewtnFetchedAt?: T;
   podcastRssUrl?: T;
   lightcastVodId?: T;
   mysteries?:

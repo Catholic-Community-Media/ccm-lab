@@ -10,6 +10,8 @@ function toShow(d: any): ShowSummary {
     description: d.description || undefined, hosts: d.hosts || undefined,
     artworkUrl: (typeof d.artwork === 'object' && d.artwork?.url) || d.artworkUrl || undefined,
     externalUrl: d.externalUrl || undefined, lightcastVodId: d.lightcastVodId || undefined,
+    callIn: d.callIn || undefined, ewtnSlug: d.ewtnSlug || undefined, youtubePlaylistId: d.youtubePlaylistId || undefined,
+    ewtnRecent: Array.isArray(d.ewtnRecent) ? d.ewtnRecent.slice(0, 3) : [],
     mysteries: (d.mysteries ?? []).map((m: any) => ({ set: m.set, lightcastItemId: m.lightcastItemId, audioUrl: m.audioUrl || undefined })),
   }
 }
