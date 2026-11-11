@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { validateSlotDays, validateEndAfterStart, withBase, endRule, daysRule } from '@/lib/schedule/validators'
+import { validateSlotDays, validateEndAfterStart, validateEndDate, withBase, endRule, daysRule } from '@/lib/schedule/validators'
 
 describe('schedule field validators', () => {
   it('needs at least one day', () => {
@@ -10,6 +10,13 @@ describe('schedule field validators', () => {
     expect(validateEndAfterStart('07:00', { start: '07:00' })).toMatch(/differ/)
     expect(validateEndAfterStart('08:00', { start: '07:00' })).toBe(true)
     expect(validateEndAfterStart('01:00', { start: '23:00' })).toBe(true)
+  })
+  it('one-off last day is optional and must not be before the first day', () => {
+    expect(validateEndDate(null, {})).toBe(true)
+    expect(validateEndDate('2026-12-24T12:00:00.000Z', { date: '2026-12-24T12:00:00.000Z' })).toBe(true)
+    expect(validateEndDate('2027-01-02T12:00:00.000Z', { date: '2026-12-24T12:00:00.000Z' })).toBe(true)
+    expect(validateEndDate('2026-12-23T12:00:00.000Z', { date: '2026-12-24T12:00:00.000Z' })).toMatch(/before/)
+    expect(validateEndDate('2027-03-01T12:00:00.000Z', { date: '2026-12-24T12:00:00.000Z' })).toMatch(/62/)
   })
 })
 

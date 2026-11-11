@@ -16,7 +16,7 @@ export const getScheduleInputs = unstable_cache(
     const [g, slots, overrides, shows] = await Promise.all([
       payload.findGlobal({ slug: 'ewtnSchedule' }),
       payload.find({ collection: 'scheduleSlots', limit: 500, depth: 1, pagination: false }),
-      payload.find({ collection: 'scheduleOverrides', where: { date: { greater_than_equal: `${since}T00:00:00.000Z` } }, limit: 500, depth: 1, pagination: false }),
+      payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: `${since}T00:00:00.000Z` } }, { endDate: { greater_than_equal: `${since}T00:00:00.000Z` } }] }, limit: 500, depth: 1, pagination: false }),
       payload.find({ collection: 'shows', limit: 500, depth: 0, pagination: false }),
     ])
     return {
@@ -28,7 +28,7 @@ export const getScheduleInputs = unstable_cache(
         live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
       })),
       overrides: overrides.docs.map((d: any): OneOff => ({
-        id: String(d.id), date: ymdOf(d.date), start: d.start, end: d.end, market: d.market,
+        id: String(d.id), airs: d.airs === 'ewtn' ? 'ewtn' : 'program', date: ymdOf(d.date), endDate: d.endDate ? ymdOf(d.endDate) : undefined, start: d.start, end: d.end, market: d.market,
         title: d.title, host: d.host || undefined, showSlug: slugOf(d.show), live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
       })),
       shows: shows.docs.map((s: any) => ({ slug: s.slug, name: s.name, visible: !!s.visible, aliases: (s.aliases ?? []).map((a: any) => a.alias).filter(Boolean) })),

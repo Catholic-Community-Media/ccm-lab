@@ -10,7 +10,7 @@ const hourly = (fromIso: string, hours: number, title = 'EWTN'): EwtnEntry[] =>
     title: `${title} ${i}`,
   }))
 const slot = (p: Partial<LocalSlot>): LocalSlot => ({ id: 's', title: 'Wake Up!', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false, ...p })
-const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', date: '2026-11-09', start: '07:30', end: '09:00', market: 'both', title: 'Special', live: false, video: false, pledgeSegment: false, ...p })
+const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', airs: 'program', date: '2026-11-09', start: '07:30', end: '09:00', market: 'both', title: 'Special', live: false, video: false, pledgeSegment: false, ...p })
 const inputs = (p: Partial<ScheduleInputs>): ScheduleInputs => ({ ewtn: [], slots: [], overrides: [], shows: [], ...p })
 
 // Monday 2026-11-09, CST: 06:00 CT = 12:00Z
@@ -54,6 +54,35 @@ describe('resolveSchedule', () => {
     const i = inputs({ ewtn: day, slots: [slot({})], overrides: [oneOff({ market: 'nola' })] })
     expect(titles(resolveSchedule(i, 'nola', MON_0600, MON_1000))).toEqual(['12:00-13:00 EWTN 6', '13:00-13:30 Wake Up!', '13:30-15:00 Special', '15:00-16:00 EWTN 9'])
     expect(titles(resolveSchedule(i, 'br', MON_0600, MON_1000))[1]).toBe('13:00-14:00 Wake Up!')
+  })
+  it('a one-off with an end date repeats every day in the range, inclusive', () => {
+    const week = hourly('2026-11-09T06:00:00Z', 24 * 4) // Mon–Thu
+    const i = inputs({ ewtn: week, overrides: [oneOff({ date: '2026-11-09', endDate: '2026-11-10', start: '07:00', end: '08:00' })] })
+    const at7 = (ymdZ: string) => resolveSchedule(i, 'br', at(`${ymdZ}T13:00:00Z`), at(`${ymdZ}T14:00:00Z`))[0].title
+    expect([at7('2026-11-09'), at7('2026-11-10'), at7('2026-11-11')]).toEqual(['Special', 'Special', 'EWTN 55'])
+  })
+  it('an EWTN one-off cancels local programming and shows EWTN in that window', () => {
+    const i = inputs({ ewtn: day, slots: [slot({})], overrides: [oneOff({ id: 'x', airs: 'ewtn', title: 'EWTN', start: '07:00', end: '08:00' })] })
+    const r = resolveSchedule(i, 'br', MON_0600, MON_1000)
+    expect(titles(r)).toEqual(['12:00-13:00 EWTN 6', '13:00-14:00 EWTN 7', '14:00-15:00 EWTN 8', '15:00-16:00 EWTN 9'])
+    expect(r[1]).toMatchObject({ source: 'ewtn', refId: 'x', video: false })
+  })
+  it('an EWTN one-off over a date range only applies on those dates and that market', () => {
+    const week = hourly('2026-11-09T06:00:00Z', 24 * 3) // Mon–Wed
+    const i = inputs({ ewtn: week, slots: [slot({})], overrides: [oneOff({ airs: 'ewtn', title: 'EWTN', market: 'br', date: '2026-11-09', endDate: '2026-11-10', start: '07:00', end: '08:00' })] })
+    const at7 = (m: 'br' | 'nola', ymdZ: string) => resolveSchedule(i, m, at(`${ymdZ}T13:00:00Z`), at(`${ymdZ}T14:00:00Z`))[0].source
+    expect([at7('br', '2026-11-09'), at7('br', '2026-11-10'), at7('br', '2026-11-11'), at7('nola', '2026-11-09')]).toEqual(['ewtn', 'ewtn', 'local', 'local'])
+  })
+  it('an EWTN one-off with no EWTN data leaves a gap rather than the cancelled program', () => {
+    const r = resolveSchedule(inputs({ slots: [slot({})], overrides: [oneOff({ airs: 'ewtn', title: 'EWTN', start: '07:00', end: '08:00' })] }), 'br', MON_0600, MON_1000)
+    expect(r).toEqual([])
+  })
+  it('a one-off program beats an EWTN one-off', () => {
+    const i = inputs({ ewtn: day, slots: [slot({})], overrides: [
+      oneOff({ id: 'c', airs: 'ewtn', title: 'EWTN', date: '2026-11-02', endDate: '2026-11-13', start: '07:00', end: '08:00' }),
+      oneOff({ id: 'p', title: 'Wake Up! (Best of)', start: '07:00', end: '08:00' }),
+    ] })
+    expect(titles(resolveSchedule(i, 'br', MON_0600, MON_1000))[1]).toBe('13:00-14:00 Wake Up! (Best of)')
   })
   it('weekday filter, effective dates', () => {
     const sun = resolveSchedule(inputs({ ewtn: hourly('2026-11-08T06:00:00Z', 24), slots: [slot({})] }), 'br', at('2026-11-08T12:00:00Z'), at('2026-11-08T16:00:00Z'))

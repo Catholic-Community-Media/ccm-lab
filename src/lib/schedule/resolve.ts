@@ -32,18 +32,22 @@ export function extendEwtn(entries: EwtnEntry[], untilMs: number): (EwtnEntry & 
   return out
 }
 
-/** Remove the parts of `base` covered by `top`, then add `top`. */
-function overlay(base: Segment[], top: Segment): Segment[] {
+/** Remove the parts of `base` inside [start, end). */
+function cut(base: Segment[], start: number, end: number): Segment[] {
   const out: Segment[] = []
   for (const b of base) {
-    if (b.end <= top.start || b.start >= top.end) out.push(b)
+    if (b.end <= start || b.start >= end) out.push(b)
     else {
-      if (b.start < top.start) out.push({ ...b, end: top.start })
-      if (b.end > top.end) out.push({ ...b, start: top.end })
+      if (b.start < start) out.push({ ...b, end: start })
+      if (b.end > end) out.push({ ...b, start: end })
     }
   }
-  out.push(top)
-  return out.sort((a, b) => a.start - b.start)
+  return out
+}
+
+/** Remove the parts of `base` covered by the `tops`' combined window, then add them. */
+function overlay(base: Segment[], tops: Segment[], start: number, end: number): Segment[] {
+  return [...cut(base, start, end), ...tops].sort((a, b) => a.start - b.start)
 }
 
 function span(ymd: string, start: string, end: string): [number, number] {
@@ -84,17 +88,33 @@ export function resolveSchedule(inputs: ScheduleInputs, market: ScheduleMarket, 
             return { start, end, ...display(s.title, s.showSlug, shows), host: s.host, airing: s.live ? 'live' : undefined, source: 'local', video: s.video, pledgeSegment: s.pledgeSegment, refId: s.id }
           }),
       )
-  const oneOffs = (specific: boolean) =>
+  // Each layer item is a window plus what fills it: one program, or EWTN's own pieces (none if EWTN has no data).
+  type Fill = { start: number; end: number; tops: Segment[] }
+  const one = (s: Segment): Fill => ({ start: s.start, end: s.end, tops: [s] })
+  const ewtnBase = segs
+  const oneOffs = (airs: 'program' | 'ewtn', specific: boolean): Fill[] =>
     inputs.overrides
-      .filter((o) => (specific ? o.market === market : o.market === 'both') && days.includes(o.date))
-      .map((o): Segment => {
-        const [start, end] = span(o.date, o.start, o.end)
-        return { start, end, ...display(o.title, o.showSlug, shows), host: o.host, airing: o.live ? 'live' : undefined, source: 'override', video: o.video, pledgeSegment: o.pledgeSegment, refId: o.id }
-      })
+      .filter((o) => o.airs === airs && (specific ? o.market === market : o.market === 'both'))
+      .flatMap((o) =>
+        days
+          .filter((d) => d >= o.date && d <= (o.endDate ?? o.date))
+          .map((d): Fill => {
+            const [start, end] = span(d, o.start, o.end)
+            if (airs === 'program') {
+              return one({ start, end, ...display(o.title, o.showSlug, shows), host: o.host, airing: o.live ? 'live' : undefined, source: 'override', video: o.video, pledgeSegment: o.pledgeSegment, refId: o.id })
+            }
+            const tops = ewtnBase
+              .filter((e) => e.end > start && e.start < end)
+              .map((e) => ({ ...e, start: Math.max(e.start, start), end: Math.min(e.end, end), refId: o.id }))
+            return { start, end, tops }
+          }),
+      )
 
-  for (const layer of [locals(false), locals(true), oneOffs(false), oneOffs(true)]) {
-    for (const top of layer.sort((a, b) => a.start - b.start)) {
-      if (top.end > fromMs && top.start < toMs) segs = overlay(segs, top)
+  // Precedence, lowest first: weekly slots, EWTN one-offs, program one-offs (each: both markets, then market-specific).
+  const layers = [locals(false).map(one), locals(true).map(one), oneOffs('ewtn', false), oneOffs('ewtn', true), oneOffs('program', false), oneOffs('program', true)]
+  for (const layer of layers) {
+    for (const f of layer.sort((a, b) => a.start - b.start)) {
+      if (f.end > fromMs && f.start < toMs) segs = overlay(segs, f.tops, f.start, f.end)
     }
   }
   return segs

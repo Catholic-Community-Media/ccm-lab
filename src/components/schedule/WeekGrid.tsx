@@ -10,13 +10,13 @@ const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: 'One-off' } as co
 export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket }) {
   const time = formatChicagoTime(Date.parse(s.start))
   const title = s.showSlug && !editLinks ? <Link href={`/shows/${s.showSlug}`}>{s.title}</Link> : s.title
-  const edit = editLinks && s.refId ? `/admin/collections/${s.source === 'override' ? 'scheduleOverrides' : 'scheduleSlots'}/${s.refId}` : undefined
+  const edit = editLinks && s.refId ? `/admin/collections/${s.source === 'local' ? 'scheduleSlots' : 'scheduleOverrides'}/${s.refId}` : undefined
   return (
     <li className="sched__item" data-source={s.source}>
       <time dateTime={s.start}>{time}</time>
       <span className="sched__title">
         {edit ? <a href={edit}>{s.title}</a> : title}
-        {editLinks && s.source === 'ewtn' && market ? (
+        {editLinks && s.source === 'ewtn' && !s.refId && market ? (
           <a className="sched__override" href={`/admin/collections/scheduleOverrides/create?${overridePrefill(s, market)}`} aria-label={`Override ${s.title} at ${time}`}>Override</a>
         ) : null}
         {s.airing === 'live' ? <span className="sched__chip">Live</span> : null}

@@ -519,14 +519,22 @@ export interface ScheduleSlot {
   createdAt: string;
 }
 /**
- * A program on one day only (special, game, Mass). Beats weekly slots and EWTN.
+ * A change for one day or a run of days: a special, a game, a Best of, or EWTN in place of local programs. Beats weekly slots and EWTN.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "scheduleOverrides".
  */
 export interface ScheduleOverride {
   id: number;
+  /**
+   * EWTN: weekly slots in this window are skipped and EWTN’s schedule shows instead.
+   */
+  airs: 'program' | 'ewtn';
   date: string;
+  /**
+   * Optional: repeat every day through this date
+   */
+  endDate?: string | null;
   start:
     | '00:00'
     | '00:15'
@@ -728,7 +736,7 @@ export interface ScheduleOverride {
   /**
    * As it appears on the schedule
    */
-  title: string;
+  title?: string | null;
   /**
    * Optional: links the schedule to the show page
    */
@@ -1060,7 +1068,9 @@ export interface ScheduleSlotsSelect<T extends boolean = true> {
  * via the `definition` "scheduleOverrides_select".
  */
 export interface ScheduleOverridesSelect<T extends boolean = true> {
+  airs?: T;
   date?: T;
+  endDate?: T;
   start?: T;
   end?: T;
   market?: T;

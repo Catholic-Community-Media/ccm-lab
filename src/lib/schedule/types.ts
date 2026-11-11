@@ -17,9 +17,12 @@ export type LocalSlot = {
   live: boolean; video: boolean; pledgeSegment: boolean
 }
 
-/** One-off change on a Chicago date. */
+/**
+ * One-off change on a Chicago date, or every day from `date` to `endDate` (inclusive).
+ * `airs: 'ewtn'` cancels local programming in that window and shows EWTN instead.
+ */
 export type OneOff = {
-  id: string; date: string; start: string; end: string; market: MarketScope
+  id: string; airs: 'program' | 'ewtn'; date: string; endDate?: string; start: string; end: string; market: MarketScope
   title: string; host?: string; showSlug?: string; note?: string
   live: boolean; video: boolean; pledgeSegment: boolean
 }
