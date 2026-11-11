@@ -3,7 +3,8 @@ import type { MarketKey } from '@/lib/markets'
 const KEY = 'ccm.market'
 
 // In-memory copy so a choice still takes effect when storage is blocked (it just isn't remembered).
-let chosen: MarketKey | null = null
+// undefined = not read yet; null = read, nothing stored. Read once so another tab's choice can't change this tab's market mid-session.
+let chosen: MarketKey | null | undefined
 const listeners = new Set<() => void>()
 
 /** useSyncExternalStore subscription: fires when the market is chosen in this tab. */
@@ -15,13 +16,15 @@ export function subscribeMarket(cb: () => void): () => void {
 }
 
 export function readStoredMarket(): MarketKey | null {
-  if (chosen) return chosen
+  if (chosen !== undefined) return chosen
+  if (typeof window === 'undefined') return null
   try {
     const v = window.localStorage.getItem(KEY)
-    return v === 'br' || v === 'nola' ? v : null
+    chosen = v === 'br' || v === 'nola' ? v : null
   } catch {
-    return null
+    chosen = null
   }
+  return chosen
 }
 
 export function storeMarket(key: MarketKey): void {
