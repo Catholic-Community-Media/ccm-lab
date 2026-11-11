@@ -69,6 +69,8 @@ test('each failed retry counts once', async ({ page }) => {
 })
 
 test('switching market while paused resumes the newly selected market', async ({ page }) => {
+  // No program known: the title falls back to "Live radio"; the market is shown by the selector.
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: { market: 'br', segments: [] } }))
   await page.goto('/')
   await page.getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
@@ -77,7 +79,8 @@ test('switching market while paused resumes the newly selected market', async ({
   const nolaName = 'New Orleans'
   await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: nolaName }).check()
   await page.getByRole('button', { name: 'Play live radio' }).click()
-  await expect(page.locator('.player__title--static')).toHaveText(`Live · ${nolaName}`)
+  await expect(page.locator('.player__title--static')).toHaveText('Live radio')
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: nolaName })).toBeChecked()
 })
 
 test('switching market while playing with a failing stream still reconnects', async ({ page }) => {

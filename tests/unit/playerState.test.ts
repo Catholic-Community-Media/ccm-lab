@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GIVE_UP_MS, STALL_TIMEOUT_MS, initialState, reducer, retryDelayMs, type Source } from '@/player/state'
 
-const live: Source = { kind: 'live', marketKey: 'br', url: 'https://s/br', title: 'Live · Baton Rouge', backupPlayerUrl: 'https://p' }
+const live: Source = { kind: 'live', marketKey: 'br', url: 'https://s/br', title: 'Live radio', backupPlayerUrl: 'https://p' }
 const ep: Source = { kind: 'episode', id: 'e1', url: 'https://a/e1.mp3', title: 'Wake Up! 11/5' }
 
 const loaded = reducer(initialState, { type: 'load', source: live })

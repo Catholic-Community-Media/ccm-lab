@@ -25,11 +25,7 @@ export default async function ShowsPage() {
           )
           return (
             <li key={s.id} className="show-card">
-              {s.kind === 'national' && s.externalUrl ? (
-                <a href={s.externalUrl} target="_blank" rel="noopener noreferrer" className="show-card__link">{inner}</a>
-              ) : (
-                <Link href={`/shows/${s.slug}`} className="show-card__link">{inner}</Link>
-              )}
+              <Link href={`/shows/${s.slug}`} className="show-card__link">{inner}</Link>
             </li>
           )
         })}

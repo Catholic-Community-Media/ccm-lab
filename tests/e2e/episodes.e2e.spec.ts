@@ -93,6 +93,7 @@ test('a failed episode reloads from near its old position when played again', as
 })
 
 test('while an episode plays, Live radio returns to the live stream', async ({ page }) => {
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: { market: 'br', segments: [] } }))
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) =>
     route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
   )
@@ -102,12 +103,13 @@ test('while an episode plays, Live radio returns to the live stream', async ({ p
   const audio = page.locator('audio[data-ccm-audio]')
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.3)).toBe(true)
   await bar.getByRole('button', { name: 'Back to live radio' }).click()
-  await expect(bar.locator('.player__title--static')).toHaveText(/^Live · /)
+  await expect(bar.locator('.player__title--static')).toHaveText('Live radio')
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => /streamguys/i.test(a.currentSrc) && !a.paused)).toBe(true)
   await expect(bar.getByRole('button', { name: 'Back to live radio' })).toHaveCount(0)
 })
 
 test('while an episode plays, choosing a market switches to that market live', async ({ page }) => {
+  await page.route('**/api/schedule?**', (r) => r.fulfill({ json: { market: 'br', segments: [] } }))
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) =>
     route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
   )
@@ -118,7 +120,8 @@ test('while an episode plays, choosing a market switches to that market live', a
   const market = bar.getByRole('group', { name: 'Market' })
   const other = (await market.getByRole('radio', { name: 'Baton Rouge' }).isChecked()) ? 'New Orleans' : 'Baton Rouge'
   await market.getByRole('radio', { name: other }).check()
-  await expect(bar.locator('.player__title--static')).toHaveText(`Live · ${other}`)
+  await expect(bar.locator('.player__title--static')).toHaveText('Live radio')
+  await expect(market.getByRole('radio', { name: other })).toBeChecked()
 })
 
 test('an episode pulses but shows no on-air light', async ({ page }) => {

@@ -49,6 +49,8 @@ ssh moonunitalpha 'cd ~/apps/ccm-lab && export PATH=$HOME/apps/node22/bin:/usr/b
 deploy/deploy.sh
 ```
 
+`src/seed/networks.ts` seeds the EWTN and Ave Maria Radio networks (safe for production, upserts by slug); run it before `src/seed/shows.ts` (the e2e fixture show looks its network up by slug). `src/seed/shows.ts` seeds only real shows. The e2e suite also needs a fixture show (Called to Communion with a fake recent episode); on the dev/test DB only, run it with `SEED_E2E=1 npx payload run src/seed/shows.ts`. Never set `SEED_E2E` in production.
+
 Admin edits don't need this; they refresh the site straight away.
 
 `importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. On Netlify the function runs hourly 07:00–12:00 UTC (1/2–6/7 AM Central); early runs are no-ops until due, later ones retry a failure. The lab's launchd cron still calls it every 30 min, where that is free. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.

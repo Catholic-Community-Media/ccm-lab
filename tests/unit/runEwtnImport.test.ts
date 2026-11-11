@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
-import { MIN_ENTRIES } from '@/lib/schedule/importPlan'
+import { EWTN_URL, MIN_ENTRIES } from '@/lib/schedule/importPlan'
+import { EWTN_SHOWS_URL } from '@/lib/shows/ewtnShowPage'
 import { runEwtnImport } from '@/lib/schedule/runEwtnImport'
 
 vi.mock('@/lib/revalidate', () => ({ safeRevalidateTag: vi.fn() }))
@@ -15,18 +16,24 @@ const big = '<html><body><div class="schedule">' + Array.from({ length: MIN_ENTR
 }).join('') + '</div></body></html>'
 
 const now = Date.parse('2026-11-09T15:00:00Z')
-function fake(global: Record<string, unknown>, failUpdate = false) {
+function fake(global: Record<string, unknown>, failUpdate = false, failFind = false) {
   const updateGlobal = vi.fn(async (a: { data: Record<string, unknown> }) => {
     if (failUpdate && 'lastError' in a.data && a.data.lastError) throw new Error('db down')
     return {}
   })
-  const payload = { findGlobal: vi.fn(async () => global), updateGlobal, logger: { info: vi.fn(), error: vi.fn() } }
+  const find = vi.fn(async () => { if (failFind) throw new Error('shows down'); return { docs: [] } })
+  const payload = { findGlobal: vi.fn(async () => global), updateGlobal, find, create: vi.fn(), update: vi.fn(), logger: { info: vi.fn(), error: vi.fn(), warn: vi.fn() } }
   return { payload: payload as never, updateGlobal }
 }
 const okFetch = () => vi.fn(async () => new Response(big, { status: 200 })) as unknown as typeof fetch
 const fresh = { importedAt: '2026-11-09T09:00:00.000Z', entries: [], consecutiveFailures: 0 } // imported after 2 AM CT: not due
 
 describe('runEwtnImport', () => {
+  it('a failing shows lookup does not fail the import', async () => {
+    const { payload, updateGlobal } = fake(fresh, false, true)
+    expect(await runEwtnImport(payload, { force: true, fetchImpl: okFetch(), now })).toEqual({ status: 'imported', count: MIN_ENTRIES + 5 })
+    expect(updateGlobal).toHaveBeenCalledTimes(1)
+  })
   it('skips without fetching when not due and not forced', async () => {
     const { payload, updateGlobal } = fake(fresh)
     const fetchImpl = okFetch()
@@ -38,7 +45,9 @@ describe('runEwtnImport', () => {
     const { payload, updateGlobal } = fake({ ...fresh, consecutiveFailures: 3, lastError: 'old' })
     const fetchImpl = okFetch()
     const r = await runEwtnImport(payload, { force: true, fetchImpl, now })
-    expect(fetchImpl).toHaveBeenCalledTimes(1)
+    expect(fetchImpl).toHaveBeenCalledTimes(2) // schedule, then the show directory (stubs for unmatched titles)
+    expect((fetchImpl as any).mock.calls[0][0]).toBe(EWTN_URL)
+    expect((fetchImpl as any).mock.calls[1][0]).toBe(EWTN_SHOWS_URL)
     expect(r).toEqual({ status: 'imported', count: MIN_ENTRIES + 5 })
     const data = updateGlobal.mock.calls[0][0].data as Record<string, unknown>
     expect(data).toMatchObject({ entryCount: MIN_ENTRIES + 5, lastError: null, consecutiveFailures: 0, importedAt: new Date(now).toISOString() })

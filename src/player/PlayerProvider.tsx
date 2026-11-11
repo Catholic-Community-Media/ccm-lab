@@ -2,6 +2,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useState, type RefObject } from 'react'
 import { pickMarket, type Market, type MarketKey } from '@/lib/markets'
 import { STALL_TIMEOUT_MS, initialState, reducer, retryDelayMs, type EpisodeSource, type LiveSource, type PlayerState, type Source } from './state'
+import { useOnNow } from '@/lib/schedule/useOnNow'
+import { LIVE_FALLBACK_TITLE } from './display'
 import { readStoredMarket, storeMarket } from './storage'
 import { useMediaSession } from './useMediaSession'
 
@@ -33,7 +35,7 @@ const liveSourceFor = (m: Market): LiveSource => ({
   kind: 'live',
   marketKey: m.key,
   url: m.streamUrl,
-  title: `Live · ${m.name}`,
+  title: LIVE_FALLBACK_TITLE,
   backupPlayerUrl: m.backupPlayerUrl,
 })
 
@@ -229,7 +231,9 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
     if (state.status !== 'loading') clearStall()
   }, [state.status, clearStall])
 
-  useMediaSession(state, { resume, pause, stop, seekBy, seekTo }, audioRef)
+  // Shares the per-market schedule store with the bar/sheet (one fetch); `current` flips as the clock passes a boundary.
+  const { current } = useOnNow(market?.key)
+  useMediaSession(state, { resume, pause, stop, seekBy, seekTo }, audioRef, { program: current?.title, marketName: market?.name })
 
   const api = useMemo<PlayerApi>(
     () => ({ state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo, audioRef }),

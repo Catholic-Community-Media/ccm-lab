@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { EWTN_UA, EWTN_URL, MIN_ENTRIES, isImportDue, mergeEwtnBatch } from './importPlan'
+import { ensureShowStubs, refreshEwtnRecent } from '@/lib/shows/ewtnSync'
 import { parseEwtnSchedule } from './parseEwtn'
 import { SCHEDULE_TAG, type EwtnEntry } from './types'
 
@@ -26,6 +27,8 @@ export async function runEwtnImport(
       data: { entries: merged, entryCount: entries.length, importedAt: new Date(now).toISOString(), lastAttemptAt: new Date(now).toISOString(), lastError: null, consecutiveFailures: 0 } as never,
     })
     safeRevalidateTag(SCHEDULE_TAG)
+    try { await ensureShowStubs(payload, entries, doFetch) } catch (err) { payload.logger.error({ err }, 'show stubs failed') }
+    try { await refreshEwtnRecent(payload, { fetchImpl: doFetch, now }) } catch (err) { payload.logger.error({ err }, 'EWTN episodes refresh failed') }
     payload.logger.info({ entries: entries.length }, 'importEwtn done')
     return { status: 'imported', count: entries.length }
   } catch (err) {

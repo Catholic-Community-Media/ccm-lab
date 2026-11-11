@@ -9,7 +9,12 @@ const fmt = (iso?: string | null) => (iso ? new Date(iso).toLocaleString('en-US'
 
 export async function ScheduleDashboard({ payload, user }: ServerProps) {
   if (!hasRole(user as never, 'admin', 'editor')) return null
-  const [g, inputs] = await Promise.all([payload.findGlobal({ slug: 'ewtnSchedule' }), getScheduleInputs()])
+  const [g, inputs, hidden] = await Promise.all([
+    payload.findGlobal({ slug: 'ewtnSchedule' }),
+    getScheduleInputs(),
+    payload.find({ collection: 'shows', where: { and: [{ visible: { equals: false } }, { kind: { equals: 'national' } }] }, sort: 'name', limit: 200, depth: 0, pagination: false }),
+  ])
+  const waiting = hidden.docs
   const failing = (g.consecutiveFailures ?? 0) >= 2
   const unmatched = needsMatching((g.entries ?? []) as EwtnEntry[], inputs.shows)
   return (
@@ -26,10 +31,11 @@ export async function ScheduleDashboard({ payload, user }: ServerProps) {
         </p>
       ) : null}
       <details>
-        <summary>Needs matching: {unmatched.length} EWTN titles have no show page</summary>
-        <p>Add a show (kind “national”) or add the title to an existing show’s Aliases to link it.</p>
-        <ul>{unmatched.map((u) => <li key={u.title}>{u.title} <small>×{u.count}</small></li>)}</ul>
+        <summary>Show pages waiting for details: {waiting.length}</summary>
+        <p>Open each one, press “Fill from EWTN” (or write the blurb), check it, then tick Visible. To merge a duplicate title, add it to the other show’s Aliases and delete this one.</p>
+        <ul>{waiting.map((s) => <li key={s.id}><a href={`/admin/collections/shows/${s.id}`}>{s.name}</a></li>)}</ul>
       </details>
+      <p>{unmatched.length} schedule titles have no show yet; the next import creates them.</p>
     </section>
   )
 }
