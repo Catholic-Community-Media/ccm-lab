@@ -1,6 +1,8 @@
 'use client'
 import { Icon } from '@/components/icons'
 import { useSheetDialog } from '@/lib/useSheetDialog'
+import { useOnNow } from '@/lib/schedule/useOnNow'
+import { displayTitle } from './display'
 import { DONATE_URL, isActive, toggleLabel } from './labels'
 import { OnNow } from './OnNow'
 import { BackToLive, MarketToggle } from './MarketToggle'
@@ -11,11 +13,12 @@ import { SeekControls } from './SeekControls'
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
   const { state, market, toggle, stop } = usePlayer()
   const sheet = useSheetDialog()
+  const { current } = useOnNow(market?.key)
   if (!market) return <div className={`player player--${variant}`}>Live radio isn&apos;t configured yet.</div>
 
   const active = isActive(state)
   const label = toggleLabel(state)
-  const title = state.source?.title ?? `Live · ${market.name}`
+  const title = displayTitle(state.source, current)
   const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
   const backupUrl = state.source?.kind === 'live' ? state.source.backupPlayerUrl : market.backupPlayerUrl
 

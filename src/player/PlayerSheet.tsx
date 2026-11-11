@@ -3,6 +3,8 @@
 import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '@/components/icons'
+import { useOnNow } from '@/lib/schedule/useOnNow'
+import { displayTitle } from './display'
 import { DONATE_URL, isActive, statusText, toggleLabel } from './labels'
 import { OnNow } from './OnNow'
 import { BackToLive, MarketToggle } from './MarketToggle'
@@ -19,10 +21,11 @@ type Props = {
 /** Full-screen player for phones, opened from the bar title. Dialog behavior comes from useSheetDialog in PlayerBar. */
 export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
   const { state, market, toggle } = usePlayer()
+  const { current } = useOnNow(market?.key)
   if (!open || !market) return null
 
   const active = isActive(state)
-  const title = state.source?.title ?? `Live · ${market.name}`
+  const title = displayTitle(state.source, current)
   const status = statusText(state)
   const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
 

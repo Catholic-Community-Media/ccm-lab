@@ -40,9 +40,15 @@ test('basic player has one source per market and a working backup link', async (
 
 test('pop-out player shows the full title without the market selector covering it', async ({ page }) => {
   await page.setViewportSize({ width: 380, height: 600 })
+  // A long program title is the realistic worst case for the title/selector overlap.
+  const now = Date.now()
+  const iso = (ms: number) => new Date(ms).toISOString()
+  await page.route('**/api/schedule?**', (r) =>
+    r.fulfill({ json: { market: 'br', segments: [{ start: iso(now - 600_000), end: iso(now + 3_600_000), title: 'The Son Rise Morning Show', source: 'ewtn', airing: 'live', video: false, pledgeSegment: false }] } }),
+  )
   await page.goto('/player')
   const title = page.locator('.player__title')
-  await expect(title).toHaveText(/^Live · /)
+  await expect(title).toHaveText('The Son Rise Morning Show')
   const t = (await title.boundingBox())!
   const m = (await page.getByRole('group', { name: 'Market' }).boundingBox())!
   const overlaps = t.x < m.x + m.width && m.x < t.x + t.width && t.y < m.y + m.height && m.y < t.y + t.height

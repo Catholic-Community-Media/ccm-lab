@@ -51,7 +51,8 @@ test('player and Listen show On now / Up next from the schedule', async ({ page 
   await page.clock.setFixedTime(noon)
   await page.route('**/api/schedule?**', (r) => r.fulfill({ json: fixture(noon, false) }))
   await page.goto('/listen')
-  await expect(page.getByTestId('on-now').first()).toHaveText(/^Wake Up! · until \d{1,2}:\d{2} (AM|PM)$/)
+  await expect(page.getByTestId('on-now').first()).toHaveText(/^Live · until \d{1,2}:\d{2} (AM|PM)$/)
+  await expect(page.locator('section.player .player__title--static')).toHaveText('Wake Up!')
   const today = page.getByRole('region', { name: /^Today on / })
   await expect(today.getByText('Catholic Connection')).toBeVisible()
   await expect(today.getByText('Up next')).toBeVisible()
@@ -80,7 +81,7 @@ test('the schedule is fetched once per market and refreshed every 15 minutes, no
     return r.fulfill({ json: fixture(noon, false) })
   })
   await page.goto('/listen') // player bar + Today on the air both subscribe to the same market
-  await expect(page.getByTestId('on-now').first()).toHaveText(/^Wake Up!/)
+  await expect(page.getByTestId('on-now').first()).toHaveText(/^Live · until /)
   expect(calls).toEqual(['br'])
   await page.clock.runFor(5 * 60_000) // ten 30 s re-renders
   expect(calls).toEqual(['br'])

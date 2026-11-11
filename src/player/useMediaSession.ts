@@ -1,10 +1,11 @@
 'use client'
 import { useEffect, type RefObject } from 'react'
+import { mediaText } from './display'
 import type { PlayerState } from './state'
 
 type Handlers = { resume(): void; pause(): void; stop(): void; seekBy(delta: number): void; seekTo(sec: number): void }
 
-export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>) {
+export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>, live: { program?: string; marketName?: string } = {}) {
   const isEpisode = state.source?.kind === 'episode'
 
   useEffect(() => {
@@ -17,13 +18,12 @@ export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef
     }
     const src = state.source
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: src.title,
-      artist: src.kind === 'episode' ? (src.showName ?? 'Catholic Community Radio') : 'Catholic Community Radio',
+      ...mediaText(src, live.program ? { title: live.program } : null, live.marketName),
       album: 'Catholic Community Media',
       artwork: [{ src: (src.kind === 'episode' && src.artwork) || '/icons/ccr-logo-blue-bg-512x512.png', sizes: '512x512', type: 'image/png' }],
     })
     navigator.mediaSession.playbackState = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting' ? 'playing' : 'paused'
-  }, [state.source, state.status])
+  }, [state.source, state.status, live.program, live.marketName])
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return
