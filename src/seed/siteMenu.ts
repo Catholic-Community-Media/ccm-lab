@@ -23,9 +23,17 @@ async function seedE2E() {
   }
   const story = await upsertPage({
     menuLabel: 'Our Story', name: 'Our Story', url: 'our-story', state: 'inMenu',
-    content: lexical('We began in 1999.'), aliases: [{ path: 'story' }], headCode: '<meta name="ccm-test" content="yes">',
+    content: lexical('We began in 1999.'), aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
   })
   const thanks = await upsertPage({ menuLabel: 'Thank You', name: 'Thank You', url: 'thank-you', state: 'hidden', content: lexical('Thank you for your gift.') })
+  await upsertPage({
+    menuLabel: 'Volunteer Info', name: 'Volunteer Info', url: 'volunteer-info', kind: 'secure', state: 'hidden',
+    content: lexical('Volunteer schedule and contacts.'), secure: { mode: 'password', password: 'test-pass-volunteer' },
+  })
+  await upsertPage({
+    menuLabel: 'Staff Handbook', name: 'Staff Handbook', url: 'staff-handbook', kind: 'secure', state: 'hidden',
+    content: lexical('Staff policies.'), secure: { mode: 'staff', roles: ['admin', 'editor'] },
+  })
   await upsertPage({ menuLabel: 'Draft Page', name: 'Draft Page', url: 'draft-page', state: 'off', content: lexical('Not public.') })
 
   const linkData = { label: 'Mass Readings', href: 'https://bible.usccb.org/', state: 'inMenu' as const, newTab: true }

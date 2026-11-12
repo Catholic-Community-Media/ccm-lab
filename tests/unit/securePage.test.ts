@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hashPassword, verifyPassword } from '@/lib/site/secure'
+import { canStaffSee, hashPassword, isUnlocked, rateLimit, unlockToken, verifyPassword } from '@/lib/site/secure'
 
 describe('secure page passwords', () => {
   it('hashes with scrypt and verifies', async () => {
@@ -8,5 +8,27 @@ describe('secure page passwords', () => {
     expect(await verifyPassword('Ave Maria', h)).toBe(true)
     expect(await verifyPassword('ave maria', h)).toBe(false)
     expect(await verifyPassword('x', 'garbage')).toBe(false)
+  })
+})
+
+describe('secure page access', () => {
+  it('staff roles', () => {
+    expect(canStaffSee({ role: 'editor' }, ['admin', 'editor'])).toBe(true)
+    expect(canStaffSee({ role: 'events' }, ['admin', 'editor'])).toBe(false)
+    expect(canStaffSee(null, ['admin'])).toBe(false)
+  })
+  it('unlock token is tied to the page and its current password', () => {
+    const t = unlockToken(5, 'scrypt$aa$bb', 'secret')
+    expect(isUnlocked(t, 5, 'scrypt$aa$bb', 'secret')).toBe(true)
+    expect(isUnlocked(t, 6, 'scrypt$aa$bb', 'secret')).toBe(false)
+    expect(isUnlocked(t, 5, 'scrypt$aa$cc', 'secret')).toBe(false)
+    expect(isUnlocked(undefined, 5, 'scrypt$aa$bb', 'secret')).toBe(false)
+  })
+  it('rate limit: 5 tries per 10 minutes per key', () => {
+    const t0 = 1_000_000
+    for (let i = 0; i < 5; i++) expect(rateLimit('k', t0 + i)).toBe(true)
+    expect(rateLimit('k', t0 + 10)).toBe(false)
+    expect(rateLimit('k', t0 + 10 * 60_000 + 1)).toBe(true)
+    expect(rateLimit('other', t0)).toBe(true)
   })
 })

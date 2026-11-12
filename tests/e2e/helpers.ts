@@ -26,3 +26,13 @@ export async function routeSeekableMp3(page: import('@playwright/test').Page, fi
     })
   })
 }
+
+// Signed-in tests need the users from `E2E_PASSWORD=… npx payload run scripts/ensure-e2e-users.ts`.
+export async function signIn(page: import('@playwright/test').Page, role: 'admin' | 'editor' | 'events') {
+  const { expect } = await import('@playwright/test')
+  await page.goto('/admin/login')
+  await page.getByLabel('Email').fill(`e2e-${role}@example.test`)
+  await page.getByLabel('Password').fill(process.env.E2E_PASSWORD!)
+  await page.getByRole('button', { name: 'Login' }).click()
+  await expect(page).toHaveURL(/\/admin\/?$/)
+}

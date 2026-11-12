@@ -17,6 +17,12 @@ test('aliases redirect permanently; old eCatholic style paths too', async ({ con
   expect(r.headers()['location']).toMatch(/\/our-story$/)
 })
 
+test('old eCatholic paths redirect to the page', async ({ context }) => {
+  const r = await context.request.get('/pages/123/our-story', { maxRedirects: 0 })
+  expect(r.status()).toBe(308)
+  expect(r.headers()['location']).toMatch(/\/our-story$/)
+})
+
 test('hidden page is reachable but noindex; off page is 404', async ({ page, context }) => {
   await page.goto('/thank-you')
   await expect(page.getByRole('heading', { name: 'Thank You' })).toBeVisible()
