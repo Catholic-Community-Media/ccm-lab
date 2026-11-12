@@ -6,6 +6,7 @@ import { getMarkets } from '@/lib/getMarkets'
 import { PlayerProvider } from '@/player/PlayerProvider'
 import { PlayerBar } from '@/player/PlayerBar'
 import { getSiteChrome } from '@/lib/siteChrome'
+import { getPublicMenu } from '@/lib/site/queries'
 import { SiteFooter } from './chrome/SiteFooter'
 import { SiteHeader } from './chrome/SiteHeader'
 
@@ -17,12 +18,12 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
-  const [markets, chrome] = await Promise.all([getMarkets(), getSiteChrome()])
+  const [markets, chrome, menu] = await Promise.all([getMarkets(), getSiteChrome(), getPublicMenu()])
   return (
     <html lang="en" className={fontVariables}>
       <body>
         <PlayerProvider markets={markets}>
-          <SiteHeader chrome={chrome} />
+          <SiteHeader chrome={chrome} menu={menu} />
           {children}
           <SiteFooter chrome={chrome} markets={markets} />
           <PlayerBar />
