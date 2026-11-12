@@ -12,6 +12,9 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
 import { Networks } from './collections/Networks'
+import { Pages } from './collections/Pages'
+import { MenuLinks } from './collections/MenuLinks'
+import { SystemPages } from './collections/SystemPages'
 import { Episodes } from './collections/Episodes'
 import { ScheduleSlots } from './collections/ScheduleSlots'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
@@ -43,7 +46,7 @@ export default buildConfig({
       afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink'],
     },
   },
-  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides],
+  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages],
   globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint],

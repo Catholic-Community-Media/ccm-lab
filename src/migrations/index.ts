@@ -12,6 +12,7 @@ import * as migration_20261109_203825_local_live_flag from './20261109_203825_lo
 import * as migration_20261110_150458_one_off_ranges_ewtn from './20261110_150458_one_off_ranges_ewtn';
 import * as migration_20261111_200934_show_callin_ewtn from './20261111_200934_show_callin_ewtn';
 import * as migration_20261111_205528_show_networks from './20261111_205528_show_networks';
+import * as migration_20261112_012136_site_pages from './20261112_012136_site_pages';
 
 export const migrations = [
   {
@@ -82,6 +83,11 @@ export const migrations = [
   {
     up: migration_20261111_205528_show_networks.up,
     down: migration_20261111_205528_show_networks.down,
-    name: '20261111_205528_show_networks'
+    name: '20261111_205528_show_networks',
+  },
+  {
+    up: migration_20261112_012136_site_pages.up,
+    down: migration_20261112_012136_site_pages.down,
+    name: '20261112_012136_site_pages'
   },
 ];

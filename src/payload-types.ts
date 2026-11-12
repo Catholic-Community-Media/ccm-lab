@@ -74,6 +74,9 @@ export interface Config {
     episodes: Episode;
     scheduleSlots: ScheduleSlot;
     scheduleOverrides: ScheduleOverride;
+    pages: Page;
+    menuLinks: MenuLink;
+    systemPages: SystemPage;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -89,6 +92,9 @@ export interface Config {
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     scheduleSlots: ScheduleSlotsSelect<false> | ScheduleSlotsSelect<true>;
     scheduleOverrides: ScheduleOverridesSelect<false> | ScheduleOverridesSelect<true>;
+    pages: PagesSelect<false> | PagesSelect<true>;
+    menuLinks: MenuLinksSelect<false> | MenuLinksSelect<true>;
+    systemPages: SystemPagesSelect<false> | SystemPagesSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -196,6 +202,32 @@ export interface Media {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+  sizes?: {
+    banner?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    card?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    thumb?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -817,6 +849,114 @@ export interface ScheduleOverride {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages".
+ */
+export interface Page {
+  id: number;
+  kind: 'page' | 'secure';
+  menuLabel: string;
+  name: string;
+  /**
+   * The address of the page, e.g. 2023-italy-pilgrimage. Filled in from the page name if left empty.
+   */
+  url: string;
+  state: 'inMenu' | 'hidden' | 'off';
+  /**
+   * 1920 × 442; shown cropped at the focal point
+   */
+  bannerImage?: (number | null) | Media;
+  showHeading?: boolean | null;
+  searchDescription?: string | null;
+  /**
+   * Browser-tab title (defaults to the page name)
+   */
+  tabTitle?: string | null;
+  /**
+   * Extra addresses that open this page, e.g. an old link from the previous website (no leading slash).
+   */
+  aliases?:
+    | {
+        path: string;
+        id?: string | null;
+      }[]
+    | null;
+  headCode?: string | null;
+  secure?: {
+    mode?: ('staff' | 'password') | null;
+    roles?: ('admin' | 'editor' | 'events' | 'volunteer')[] | null;
+    /**
+     * Set or change the shared password. Leave blank to keep the current one.
+     */
+    password?: string | null;
+    passwordHash?: string | null;
+  };
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menuLinks".
+ */
+export interface MenuLink {
+  id: number;
+  label: string;
+  href: string;
+  state: 'inMenu' | 'hidden';
+  /**
+   * For links to other websites
+   */
+  newTab?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Pages served by the website code. They can be moved and renamed in menus but not deleted.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systemPages".
+ */
+export interface SystemPage {
+  id: number;
+  /**
+   * e.g. /shows/wake-up
+   */
+  route: string;
+  source?: ('fixed' | 'show') | null;
+  show?: (number | null) | Show;
+  menuLabel: string;
+  state: 'inMenu' | 'hidden';
+  searchDescription?: string | null;
+  tabTitle?: string | null;
+  /**
+   * Extra addresses that open this page, e.g. an old link from the previous website (no leading slash).
+   */
+  aliases?:
+    | {
+        path: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -958,6 +1098,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'scheduleOverrides';
         value: number | ScheduleOverride;
+      } | null)
+    | ({
+        relationTo: 'pages';
+        value: number | Page;
+      } | null)
+    | ({
+        relationTo: 'menuLinks';
+        value: number | MenuLink;
+      } | null)
+    | ({
+        relationTo: 'systemPages';
+        value: number | SystemPage;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1044,6 +1196,40 @@ export interface MediaSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+  sizes?:
+    | T
+    | {
+        banner?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        card?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        thumb?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1156,6 +1342,73 @@ export interface ScheduleOverridesSelect<T extends boolean = true> {
   video?: T;
   pledgeSegment?: T;
   note?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pages_select".
+ */
+export interface PagesSelect<T extends boolean = true> {
+  kind?: T;
+  menuLabel?: T;
+  name?: T;
+  url?: T;
+  state?: T;
+  bannerImage?: T;
+  showHeading?: T;
+  searchDescription?: T;
+  tabTitle?: T;
+  aliases?:
+    | T
+    | {
+        path?: T;
+        id?: T;
+      };
+  headCode?: T;
+  secure?:
+    | T
+    | {
+        mode?: T;
+        roles?: T;
+        password?: T;
+        passwordHash?: T;
+      };
+  content?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "menuLinks_select".
+ */
+export interface MenuLinksSelect<T extends boolean = true> {
+  label?: T;
+  href?: T;
+  state?: T;
+  newTab?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "systemPages_select".
+ */
+export interface SystemPagesSelect<T extends boolean = true> {
+  route?: T;
+  source?: T;
+  show?: T;
+  menuLabel?: T;
+  state?: T;
+  searchDescription?: T;
+  tabTitle?: T;
+  aliases?:
+    | T
+    | {
+        path?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
