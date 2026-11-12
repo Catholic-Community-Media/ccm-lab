@@ -22,6 +22,7 @@ import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
 import { Navigation } from './globals/Navigation'
+import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
@@ -30,6 +31,7 @@ import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
+import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -47,9 +49,9 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,

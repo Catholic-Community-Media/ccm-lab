@@ -110,6 +110,7 @@ export interface Config {
     markets: Market;
     siteSettings: SiteSetting;
     navigation: Navigation;
+    siteMenu: SiteMenu;
     ewtnSchedule: EwtnSchedule;
   };
   globalsSelect: {
@@ -117,6 +118,7 @@ export interface Config {
     markets: MarketsSelect<false> | MarketsSelect<true>;
     siteSettings: SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     navigation: NavigationSelect<false> | NavigationSelect<true>;
+    siteMenu: SiteMenuSelect<false> | SiteMenuSelect<true>;
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
   };
   locale: null;
@@ -1611,6 +1613,24 @@ export interface Navigation {
   createdAt?: string | null;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteMenu".
+ */
+export interface SiteMenu {
+  id: number;
+  tree?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Imported nightly at 2:00 AM from ewtn.com/radio/schedule. Use Import EWTN now to pull it immediately (admins and editors).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1746,6 +1766,16 @@ export interface NavigationSelect<T extends boolean = true> {
             };
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "siteMenu_select".
+ */
+export interface SiteMenuSelect<T extends boolean = true> {
+  tree?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
