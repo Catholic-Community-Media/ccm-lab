@@ -34,4 +34,31 @@ describe('menu tree', () => {
     expect(r.columns[1].page).toBeNull()
     expect(collectRefs(removeRef(tree, 'page:1')).map((x) => `${x.kind}:${x.id}`)).not.toContain('page:2')
   })
+  describe('size bounds and ids', () => {
+    const pg = (id: number, children?: number) => ({ kind: 'page' as const, id, ...(children ? { children: Array.from({ length: children }, (_, i) => ({ kind: 'page' as const, id: id * 1000 + i })) } : {}) })
+    const col = (n: number, extra: Partial<MenuTree['columns'][0]> = {}) => ({ id: `c${n}`, label: `C${n}`, page: null, loose: [], groups: [], ...extra })
+    const err = (t: unknown, re: RegExp) => expect(validateMenuTree(t)).toMatchObject({ ok: false, error: expect.stringMatching(re) })
+    it('limits columns, groups, cards, children and Quick Links', () => {
+      expect(validateMenuTree({ columns: Array.from({ length: 12 }, (_, i) => col(i)), quickLinks: [] })).toMatchObject({ ok: true })
+      err({ columns: Array.from({ length: 13 }, (_, i) => col(i)), quickLinks: [] }, /at most 12 columns/)
+      const groups = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `g${i}`, title: 'G', cards: [] }))
+      err({ columns: [col(1, { groups: groups(31) })], quickLinks: [] }, /at most 30 groups/)
+      err({ columns: [col(1, { loose: Array.from({ length: 61 }, (_, i) => pg(i + 1)) })], quickLinks: [] }, /at most 60 cards/)
+      err({ columns: [col(1, { loose: Array.from({ length: 30 }, (_, i) => pg(i + 1, 1)).concat(pg(99)) })], quickLinks: [] }, /at most 60 cards/)
+      err({ columns: [col(1, { loose: [pg(1, 21)] })], quickLinks: [] }, /at most 20 child/)
+      expect(validateMenuTree({ columns: [col(1, { loose: [pg(1, 20)] })], quickLinks: [] })).toMatchObject({ ok: true })
+      err({ columns: [], quickLinks: Array.from({ length: 13 }, (_, i) => pg(i + 1)) }, /Quick Links can have at most 12/)
+    })
+    it('limits string lengths', () => {
+      const long = 'x'.repeat(121)
+      err({ columns: [col(1, { label: long })], quickLinks: [] }, /120 characters/)
+      err({ columns: [col(1, { id: long })], quickLinks: [] }, /120 characters/)
+      err({ columns: [col(1, { overviewLabel: long })], quickLinks: [] }, /120 characters/)
+      err({ columns: [col(1, { groups: [{ id: 'g', title: long, cards: [] }] })], quickLinks: [] }, /120 characters/)
+    })
+    it('group ids are unique across the tree', () => {
+      const g = { id: 'same', title: 'G', cards: [] }
+      err({ columns: [col(1, { groups: [g] }), col(2, { groups: [g] })], quickLinks: [] }, /share the id "same"/)
+    })
+  })
 })

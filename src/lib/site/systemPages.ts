@@ -17,10 +17,6 @@ export type SystemPagePlan = { create: SystemPageCreate[]; update: { id: Id; rou
 
 export function planSystemPages(existing: ExistingSystemPage[], shows: ShowLite[]): SystemPagePlan {
   const plan: SystemPagePlan = { create: [], update: [], remove: [] }
-  const routes = new Set(existing.map((e) => e.route))
-  for (const f of FIXED_SYSTEM_PAGES) {
-    if (!routes.has(f.route)) plan.create.push({ route: f.route, menuLabel: f.menuLabel, state: 'hidden', source: 'fixed' })
-  }
   const showById = new Map(shows.map((s) => [String(s.id), s]))
   const rowsByShow = new Map<string, ExistingSystemPage>()
   for (const e of existing) {
@@ -30,6 +26,12 @@ export function planSystemPages(existing: ExistingSystemPage[], shows: ShowLite[
     rowsByShow.set(String(show.id), e)
     const route = `/shows/${show.slug}`
     if (e.route !== route) plan.update.push({ id: e.id, route })
+  }
+  // Routes of rows being removed are free for new rows in this same plan.
+  const removed = new Set(plan.remove.map(String))
+  const routes = new Set(existing.filter((e) => !removed.has(String(e.id))).map((e) => e.route))
+  for (const f of FIXED_SYSTEM_PAGES) {
+    if (!routes.has(f.route)) plan.create.push({ route: f.route, menuLabel: f.menuLabel, state: 'hidden', source: 'fixed' })
   }
   for (const s of shows) {
     if (!s.visible || rowsByShow.has(String(s.id))) continue
@@ -44,9 +46,9 @@ type Opts = { req?: Partial<PayloadRequest> }
 
 async function apply(payload: Payload, plan: SystemPagePlan, req?: Partial<PayloadRequest>) {
   const base = { collection: 'systemPages' as const, overrideAccess: true, ...(req ? { req } : {}) }
-  for (const data of plan.create) await payload.create({ ...base, data: data as never })
-  for (const u of plan.update) await payload.update({ ...base, id: u.id, data: { route: u.route } })
   for (const id of plan.remove) await payload.delete({ ...base, id })
+  for (const u of plan.update) await payload.update({ ...base, id: u.id, data: { route: u.route } })
+  for (const data of plan.create) await payload.create({ ...base, data: data as never })
   return { created: plan.create.length, removed: plan.remove.length }
 }
 

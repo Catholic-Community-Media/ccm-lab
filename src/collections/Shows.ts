@@ -4,7 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { EPISODES_TAG, SHOWS_TAG } from '@/lib/episodes/types'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
-import { syncShowPage } from '@/lib/site/systemPages'
+import { syncShowPage, syncSystemPages } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
 
 const isNational = (_: unknown, s: { kind?: string }) => s?.kind === 'national'
@@ -68,7 +68,7 @@ export const Shows: CollectionConfig = {
     }],
     afterDelete: [async ({ id, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
-      try { await syncShowPage(req.payload, id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${id}: ${e instanceof Error ? e.message : e}`) }
+      try { await syncSystemPages(req.payload, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${id}: ${e instanceof Error ? e.message : e}`) }
     }],
   },
 }

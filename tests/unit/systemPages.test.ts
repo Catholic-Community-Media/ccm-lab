@@ -23,4 +23,14 @@ describe('planSystemPages', () => {
     expect(plan.update).toEqual([{ id: 2, route: '/shows/new-slug' }])
     expect(plan.remove.sort()).toEqual([3, 4])
   })
+  it('removes an orphaned show row (show nulled by the FK) and frees its route for a new show', () => {
+    const plan = planSystemPages(
+      [...FIXED_SYSTEM_PAGES.map((f, i) => ({ id: 100 + i, route: f.route, source: 'fixed' })),
+       { id: 5, route: '/shows/reused', source: 'show', show: null },
+       { id: 6, route: '/shows/other', source: 'show' }],
+      [{ id: 20, slug: 'reused', name: 'Reused', visible: true }],
+    )
+    expect(plan.remove.sort()).toEqual([5, 6])
+    expect(plan.create).toEqual([expect.objectContaining({ route: '/shows/reused', source: 'show', show: 20 })])
+  })
 })
