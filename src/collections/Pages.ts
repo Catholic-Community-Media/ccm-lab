@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import type { CollectionConfig, Where } from 'payload'
 import { ValidationError } from 'payload'
 import { adminFieldOnly, isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
@@ -21,7 +21,9 @@ export const Pages: CollectionConfig = {
   admin: { useAsTitle: 'name', group: 'Site', defaultColumns: ['name', 'url', 'state', 'kind', 'updatedAt'] },
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
-    read: ({ req }) => (req.user ? true : { state: { not_equals: 'off' } }),
+    read: ({ req }) =>
+      req.user ? true : ({ and: [{ state: { not_equals: 'off' } }, { _status: { equals: 'published' } }, { kind: { not_equals: 'secure' } }] } as Where),
+    readVersions: ({ req }) => !!req.user,
     create: isEditorOrAdmin,
     update: isEditorOrAdmin,
     delete: isEditorOrAdmin,
@@ -81,6 +83,7 @@ export const Pages: CollectionConfig = {
   hooks: {
     beforeValidate: [
       ({ data, operation }) => {
+        if (data && data.url === '') data.url = undefined
         if (data && operation === 'create' && !data.url && data.name) data.url = slugifyUrl(String(data.name))
         return data
       },
