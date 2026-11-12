@@ -14,7 +14,12 @@ type Props = { params: Promise<{ url: string }> }
 export const metadata: Metadata = { robots: { index: false, follow: false } }
 
 export default async function SecurePage({ params }: Props) {
-  const url = decodeURIComponent((await params).url).toLowerCase()
+  let url: string
+  try {
+    url = decodeURIComponent((await params).url).toLowerCase()
+  } catch {
+    notFound()
+  }
   const payload = await getPayload({ config })
   const { user } = await payload.auth({ headers: await headers() })
   const isStaff = canStaffSee(user as { role?: string } | null, ['admin', 'editor'])

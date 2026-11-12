@@ -1,6 +1,6 @@
 import type { CollectionConfig, Where } from 'payload'
 import { ValidationError } from 'payload'
-import { adminFieldOnly, isEditorOrAdmin } from '@/access/roles'
+import { adminFieldOnly, hasRole, isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { aliasesField } from '@/lib/site/pathFields'
 import { findPathOwner } from '@/lib/site/pathTaken'
@@ -22,8 +22,8 @@ export const Pages: CollectionConfig = {
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
     read: ({ req }) =>
-      req.user ? true : ({ and: [{ state: { not_equals: 'off' } }, { _status: { equals: 'published' } }, { kind: { not_equals: 'secure' } }] } as Where),
-    readVersions: ({ req }) => !!req.user,
+      hasRole(req.user as { role?: string } | null, 'admin', 'editor') ? true : ({ and: [{ state: { not_equals: 'off' } }, { _status: { equals: 'published' } }, { kind: { not_equals: 'secure' } }] } as Where),
+    readVersions: isEditorOrAdmin,
     create: isEditorOrAdmin,
     update: isEditorOrAdmin,
     delete: isEditorOrAdmin,

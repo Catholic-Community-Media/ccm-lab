@@ -78,6 +78,7 @@ export const siteMenuCreateCardEndpoint: Endpoint = {
       }
       return Response.json({ error: 'Unknown card kind' }, { status: 400 })
     } catch (err) {
+      req.payload.logger.error({ err }, 'site-menu create-card failed')
       return Response.json({ error: errorMessage(err) }, { status: 400 })
     }
   },

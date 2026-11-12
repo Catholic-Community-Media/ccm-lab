@@ -14,6 +14,7 @@ function attrs(raw: string): Record<string, string> {
 
 function unsafeAttr(name: string, a: Record<string, string>): string | null {
   for (const [k, v] of Object.entries(a)) {
+    if (k === 'style' && name !== 'style') return 'Inline style attributes are not allowed in head code'
     if (k.startsWith('on')) return `Event handler attributes such as ${k} are not allowed in head code`
     if ((k === 'href' || k === 'src') && /^[\s\u0000-\u001f]*javascript:/i.test(v)) return 'javascript: links are not allowed in head code'
   }

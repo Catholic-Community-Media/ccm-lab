@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canStaffSee, hashPassword, isUnlocked, rateLimit, unlockToken, verifyPassword } from '@/lib/site/secure'
+import { canStaffSee, clientIp, hashPassword, isUnlocked, rateLimit, unlockToken, verifyPassword } from '@/lib/site/secure'
 
 describe('secure page passwords', () => {
   it('hashes with scrypt and verifies', async () => {
@@ -32,5 +32,15 @@ describe('secure page access', () => {
     expect(rateLimit('k', t0 + 10)).toBe(false)
     expect(rateLimit('k', t0 + 10 * 60_000 + 1)).toBe(true)
     expect(rateLimit('other', t0)).toBe(true)
+  })
+})
+
+describe('clientIp', () => {
+  const req = (h: Record<string, string>) => ({ headers: new Headers(h) })
+  it('prefers netlify, then x-real-ip, then first x-forwarded-for', () => {
+    expect(clientIp(req({ 'x-nf-client-connection-ip': '1.1.1.1', 'x-real-ip': '2.2.2.2', 'x-forwarded-for': '3.3.3.3' }))).toBe('1.1.1.1')
+    expect(clientIp(req({ 'x-real-ip': '2.2.2.2', 'x-forwarded-for': '3.3.3.3' }))).toBe('2.2.2.2')
+    expect(clientIp(req({ 'x-forwarded-for': '3.3.3.3, 4.4.4.4' }))).toBe('3.3.3.3')
+    expect(clientIp(req({}))).toBe('unknown')
   })
 })

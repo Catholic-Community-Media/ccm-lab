@@ -49,3 +49,9 @@ export function rateLimit(key: string, now = Date.now()): boolean {
   if (attempts.size > 5000) for (const [k, v] of attempts) if (!v.some((t) => now - t < WINDOW_MS)) attempts.delete(k)
   return true
 }
+
+/** Best guess at the caller's address behind Netlify or another proxy. */
+export function clientIp(req: { headers: { get(name: string): string | null } }): string {
+  const h = (n: string) => req.headers.get(n)?.trim()
+  return h('x-nf-client-connection-ip') || h('x-real-ip') || h('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+}

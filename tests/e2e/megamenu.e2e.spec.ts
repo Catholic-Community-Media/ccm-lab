@@ -31,11 +31,24 @@ test('page+menu column: label navigates, chevron opens groups', async ({ page })
 })
 
 test('hover opens, keyboard works, axe clean', async ({ page }) => {
-  await page.goto('/shows') // /listen has a pre-existing axe finding on .play-big, outside the menu
-  await page.getByRole('button', { name: 'About' }).hover()
+  for (const path of ['/listen', '/shows']) {
+    await page.goto(path)
+    await page.getByRole('button', { name: 'About' }).hover()
+    await expect(page.getByRole('link', { name: 'Our Story' })).toBeVisible()
+    const r = await new AxeBuilder({ page }).analyze()
+    expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
+  }
+})
+
+test('a panel opened by click stays open when the mouse moves away', async ({ page }) => {
+  await page.goto('/listen')
+  const about = page.getByRole('button', { name: 'About' })
+  await about.click()
+  await expect(about).toHaveAttribute('aria-expanded', 'true')
+  await page.mouse.move(640, 700)
+  await page.waitForTimeout(500)
+  await expect(about).toHaveAttribute('aria-expanded', 'true')
   await expect(page.getByRole('link', { name: 'Our Story' })).toBeVisible()
-  const r = await new AxeBuilder({ page }).analyze()
-  expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
 })
 
 test('keyboard: Enter moves focus into the panel, Tab out closes it, only one panel is open', async ({ page }) => {

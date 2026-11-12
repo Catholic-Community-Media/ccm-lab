@@ -107,4 +107,12 @@ test.describe('secure pages (signed in)', () => {
     await expect(page.getByText('Staff only').first()).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Staff Handbook' })).toHaveCount(0)
   })
+
+  test('events role cannot read other pages or page versions over the REST API', async ({ page }) => {
+    await signIn(page, 'events')
+    const r = await page.request.get('/api/pages?where[url][equals]=staff-handbook')
+    expect(r.status()).toBe(200)
+    expect((await r.json()).docs).toHaveLength(0)
+    expect((await page.request.get('/api/pages/versions')).status()).toBe(403)
+  })
 })

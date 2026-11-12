@@ -29,6 +29,8 @@ describe('URL rules', () => {
     expect(isReserved('listen')).toBe(true)
     expect(isReserved('shows/wake-up')).toBe(true)
     expect(isReserved('admin')).toBe(true)
+    expect(isReserved('player')).toBe(true)
+    expect(isReserved('design/x')).toBe(true)
     expect(isReserved('italy')).toBe(false)
   })
 })

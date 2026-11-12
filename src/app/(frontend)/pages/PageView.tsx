@@ -12,7 +12,7 @@ export function PageView({ page }: { page: Page }) {
   const tags = parsed && 'tags' in parsed ? parsed.tags : []
   return (
     <main className="page cms-page">
-      {tags.length > 0 && <HeadTags tags={tags} />}
+      {tags.length > 0 && <HeadTags tags={tags} pageId={page.id} />}
       {banner && bannerUrl && (
         // eslint-disable-next-line @next/next/no-img-element
         <img className="cms-banner" src={bannerUrl} width={size?.width ?? 1920} height={size?.height ?? 442} alt={banner.alt} />

@@ -53,8 +53,8 @@ export function MobileMenu({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
               {menu.quickLinks.length ? (
                 <nav aria-label="Quick links">
                   <ul className="sheet__pills">
-                    {menu.quickLinks.map((i) => (
-                      <li key={`${i.label}-${i.href}`}>
+                    {menu.quickLinks.map((i, n) => (
+                      <li key={`${i.label}-${i.href}-${n}`}>
                         <MenuLink item={i} className="sheet__pill" onClick={close}>{i.label}</MenuLink>
                       </li>
                     ))}
@@ -139,8 +139,8 @@ function SheetNav({ columns, onNavigate }: { columns: MenuColumn[]; onNavigate: 
                   ) : null}
                   {col.loose.length ? (
                     <ul aria-label={col.label}>
-                      {col.loose.map((i) => (
-                        <li key={`${i.label}-${i.href}`}>
+                      {col.loose.map((i, n) => (
+                        <li key={`${i.label}-${i.href}-${n}`}>
                           <MenuLink item={i} className="sheet__sub" current={isCurrentPath(i.href, i.external, path)} onClick={onNavigate}>{i.label}</MenuLink>
                         </li>
                       ))}
@@ -150,8 +150,8 @@ function SheetNav({ columns, onNavigate }: { columns: MenuColumn[]; onNavigate: 
                     <div key={g.title}>
                       <p className="sheet__heading">{g.title}</p>
                       <ul aria-label={g.title}>
-                        {g.items.map((i) => (
-                          <li key={`${i.label}-${i.href}`}>
+                        {g.items.map((i, n) => (
+                          <li key={`${i.label}-${i.href}-${n}`}>
                             <MenuLink item={i} className="sheet__sub" current={isCurrentPath(i.href, i.external, path)} onClick={onNavigate}>{i.label}</MenuLink>
                           </li>
                         ))}

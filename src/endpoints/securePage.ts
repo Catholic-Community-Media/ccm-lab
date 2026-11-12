@@ -1,11 +1,7 @@
 import type { Endpoint } from 'payload'
 import { cookieSecure } from '@/lib/cookieSecure'
-import { rateLimit, unlockCookieName, unlockToken, verifyPassword } from '@/lib/site/secure'
+import { clientIp, rateLimit, unlockCookieName, unlockToken, verifyPassword } from '@/lib/site/secure'
 
-function clientIp(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-  return fwd || req.headers.get('x-real-ip')?.trim() || 'unknown'
-}
 
 export const securePageUnlockEndpoint: Endpoint = {
   path: '/secure-pages/:id/unlock',

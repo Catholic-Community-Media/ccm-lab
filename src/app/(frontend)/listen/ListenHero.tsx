@@ -18,7 +18,7 @@ export function ListenHero() {
       <p className="eyebrow">Listen live</p>
       <img className="listen-hero__art" src="/icons/ccr-logo-blue-bg-512x512.png" alt="" width={512} height={512} />
       <h1>Listen Live</h1>
-      <button type="button" className={`play-big${active ? ' is-playing' : ''}`} onClick={toggle} aria-label={label}>
+      <button type="button" className={`play-big${active ? ' is-playing' : ''}`} onClick={toggle}>
         <span className="play-big__disc" aria-hidden="true">
           <Icon name={active ? 'pause' : 'play'} />
         </span>

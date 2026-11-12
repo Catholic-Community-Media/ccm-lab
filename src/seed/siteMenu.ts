@@ -77,6 +77,10 @@ const payload = await getPayload({ config })
 const ctx = { overrideAccess: true, depth: 0, limit: 0, pagination: false as const }
 
 if (process.env.SEED_E2E === '1') {
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Refusing to run: SEED_E2E=1 overwrites the site menu and creates test pages, and must never run with NODE_ENV=production.')
+    process.exit(1)
+  }
   await seedE2E()
   process.exit(0)
 }

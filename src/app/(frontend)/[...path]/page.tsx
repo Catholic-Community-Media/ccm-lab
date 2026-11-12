@@ -29,7 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function CatchAll({ params }: Props) {
   const { path: segs } = await params
-  const path = segs.map(decodeURIComponent).join('/').toLowerCase()
+  let path: string
+  try {
+    path = segs.map(decodeURIComponent).join('/').toLowerCase()
+  } catch {
+    notFound()
+  }
   if (segs.length === 1) {
     const page = await getPageByUrl(path)
     if (page) {

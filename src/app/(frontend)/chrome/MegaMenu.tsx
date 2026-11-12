@@ -74,13 +74,20 @@ export function MegaMenu({ menu }: { menu: PublicMenu }) {
       setOpenId(id)
     }, OPEN_DELAY)
   }
-  const onLeave = (e: React.PointerEvent) => {
+  const onLeave = (e: React.PointerEvent<HTMLLIElement>) => {
     if (!hoverOk(e)) return
     clearTimer()
-    timer.current = setTimeout(() => setOpenId(null), CLOSE_DELAY)
+    const column = e.currentTarget
+    timer.current = setTimeout(() => {
+      // A panel opened by click or keyboard stays open, and so does one holding focus.
+      if (via.current !== 'hover' || column.contains(document.activeElement)) return
+      setOpenId(null)
+    }, CLOSE_DELAY)
   }
   // Tabbing out of a column closes its panel.
   const onBlur = (id: string, e: React.FocusEvent<HTMLLIElement>) => {
+    // A null relatedTarget is a click elsewhere (handled by the outside-pointerdown listener) or a window blur.
+    if (!e.relatedTarget) return
     if (openId === id && !e.currentTarget.contains(e.relatedTarget as Node | null)) close()
   }
   useEffect(() => clearTimer, [])
@@ -138,8 +145,8 @@ export function MegaMenu({ menu }: { menu: PublicMenu }) {
 }
 
 function Panel({ col, open, path, onNavigate }: { col: MenuColumn; open: boolean; path: string; onNavigate: () => void }) {
-  const link = (i: MenuItem) => (
-    <li key={`${i.label}-${i.href}`}>
+  const link = (i: MenuItem, n: number) => (
+    <li key={`${i.label}-${i.href}-${n}`}>
       <MenuLink item={i} className="megamenu__link" current={isCurrentPath(i.href, i.external, path)} onClick={onNavigate}>
         {i.label}
       </MenuLink>
@@ -158,7 +165,7 @@ function Panel({ col, open, path, onNavigate }: { col: MenuColumn; open: boolean
             <ul className="megamenu__col" aria-label={col.label}>{col.loose.map(link)}</ul>
           ) : null}
           {col.groups.map((g) => {
-            const more = g.items.length > GROUP_LIMIT
+            const more = !!col.href && g.items.length > GROUP_LIMIT
             return (
               <div key={g.title} className="megamenu__group">
                 <p className="megamenu__heading">{g.title}</p>

@@ -7,8 +7,8 @@ export function QuickLinks({ items }: { items: MenuItem[] }) {
   return (
     <nav aria-label="Quick links" className="quicklinks">
       <ul className="quicklinks__inner">
-        {items.map((i) => (
-          <li key={`${i.label}-${i.href}`}>
+        {items.map((i, n) => (
+          <li key={`${i.label}-${i.href}-${n}`}>
             <MenuLink item={i}>{i.label}</MenuLink>
           </li>
         ))}

@@ -31,6 +31,40 @@ async function drop(page: Page) {
 test.describe('site board (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
 
+  // Put the board back to the canonical SEED_E2E tree, so one failed test cannot cascade into later runs.
+  test.beforeAll(async ({ browser, baseURL }) => {
+    const context = await browser.newContext()
+    try {
+      await addLabCookie(context, baseURL)
+      const page = await context.newPage()
+      await signIn(page, 'editor')
+      const get = async (path: string) => ((await (await page.request.get(`${baseURL}/api/${path}${path.includes('?') ? '&' : '?'}limit=500&depth=0`)).json()).docs ?? []) as Record<string, any>[]
+      const pages = await get('pages')
+      const links = await get('menuLinks')
+      const systems = await get('systemPages')
+      const pageRef = (url: string) => ({ kind: 'page', id: pages.find((p) => p.url === url)!.id })
+      const sysRef = (route: string) => ({ kind: 'system', id: systems.find((x) => x.route === route)!.id })
+      const tree = {
+        columns: [
+          { id: 'about', label: 'About', page: null, loose: [{ ...pageRef('our-story'), children: [pageRef('thank-you')] }], groups: [] },
+          {
+            id: 'shows', label: 'Shows', page: sysRef('/shows'), overviewLabel: 'All shows', loose: [],
+            groups: [
+              { id: 'national', title: 'National', cards: [sysRef('/shows/called-to-communion')] },
+              { id: 'local', title: 'Local', cards: [sysRef('/shows/wake-up')] },
+            ],
+          },
+          { id: 'watch', label: 'Watch', page: sysRef('/watch'), loose: [], groups: [] },
+        ],
+        quickLinks: [{ kind: 'link', id: links.find((l) => l.href === 'https://bible.usccb.org/')!.id }],
+      }
+      const r = await page.request.put(`${baseURL}/api/site-menu/tree`, { data: { tree } })
+      expect(r.ok()).toBe(true)
+    } finally {
+      await context.close()
+    }
+  })
+
   test('editor sees the board with columns, groups, quick links and tray', async ({ page }) => {
     await openBoard(page)
     await expect(page.getByRole('region', { name: 'Column About' })).toBeVisible()

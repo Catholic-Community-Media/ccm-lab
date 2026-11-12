@@ -24,4 +24,7 @@ describe('parseHeadCode', () => {
     expect(parseHeadCode('<link rel="x" href="javascript:alert(1)">')).toEqual({ error: expect.stringMatching(/javascript/) })
     expect('tags' in parseHeadCode('<meta http-equiv="content-type" content="text/html">')).toBe(true)
   })
+  it('rejects a style attribute', () => {
+    expect(parseHeadCode('<meta name="x" style="color:red">')).toEqual({ error: expect.stringMatching(/style/i) })
+  })
 })

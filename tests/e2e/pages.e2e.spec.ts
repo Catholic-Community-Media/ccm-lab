@@ -44,3 +44,9 @@ test('built-in routes still win over the catch-all', async ({ page }) => {
   await page.goto('/shows')
   await expect(page).toHaveURL(/\/shows$/)
 })
+
+test('a malformed percent-escape is a client error, not a crash', async ({ context }) => {
+  // Next.js itself answers 400 before our route runs; the routes also guard decodeURIComponent and answer 404.
+  expect([400, 404]).toContain((await context.request.get('/%E0%A4%A')).status())
+  expect([400, 404]).toContain((await context.request.get('/secure/%E0%A4%A')).status())
+})
