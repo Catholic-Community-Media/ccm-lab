@@ -30,7 +30,7 @@ export function isUnlocked(cookie: string | undefined, id: number | string, pass
 }
 
 export function canStaffSee(user: { role?: string | null } | null | undefined, roles: string[]): boolean {
-  return !!user?.role && roles.includes(user.role)
+  return user?.role === 'admin' || (!!user?.role && roles.includes(user.role))
 }
 
 const WINDOW_MS = 10 * 60_000

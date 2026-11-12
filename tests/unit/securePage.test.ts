@@ -16,6 +16,8 @@ describe('secure page access', () => {
     expect(canStaffSee({ role: 'editor' }, ['admin', 'editor'])).toBe(true)
     expect(canStaffSee({ role: 'events' }, ['admin', 'editor'])).toBe(false)
     expect(canStaffSee(null, ['admin'])).toBe(false)
+    expect(canStaffSee({ role: 'admin' }, [])).toBe(true)
+    expect(canStaffSee({ role: 'editor' }, [])).toBe(false)
   })
   it('unlock token is tied to the page and its current password', () => {
     const t = unlockToken(5, 'scrypt$aa$bb', 'secret')

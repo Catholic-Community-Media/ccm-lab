@@ -12,6 +12,15 @@ function attrs(raw: string): Record<string, string> {
   return out
 }
 
+function unsafeAttr(name: string, a: Record<string, string>): string | null {
+  for (const [k, v] of Object.entries(a)) {
+    if (k.startsWith('on')) return `Event handler attributes such as ${k} are not allowed in head code`
+    if ((k === 'href' || k === 'src') && /^[\s\u0000-\u001f]*javascript:/i.test(v)) return 'javascript: links are not allowed in head code'
+  }
+  if (name === 'meta' && /^\s*refresh\s*$/i.test(a['http-equiv'] ?? '')) return 'A meta refresh tag is not allowed in head code'
+  return null
+}
+
 export function parseHeadCode(html: string): { tags: HeadTag[] } | { error: string } {
   const tags: HeadTag[] = []
   let rest = html.replace(/<!--[\s\S]*?-->/g, '').trim()
@@ -21,6 +30,8 @@ export function parseHeadCode(html: string): { tags: HeadTag[] } | { error: stri
     const name = open[1].toLowerCase()
     if (!ALLOWED.has(name)) return { error: `${ERR} (found <${name}>)` }
     const a = attrs(open[2].replace(/\/\s*$/, ''))
+    const bad = unsafeAttr(name, a)
+    if (bad) return { error: bad }
     rest = rest.slice(open[0].length)
     if (VOID.has(name)) {
       tags.push({ tag: name as HeadTag['tag'], attrs: a })

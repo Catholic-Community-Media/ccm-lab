@@ -17,4 +17,11 @@ describe('parseHeadCode', () => {
     expect(parseHeadCode('<iframe src="x"></iframe>')).toEqual({ error: expect.stringMatching(/iframe/) })
     expect(parseHeadCode('hello')).toEqual({ error: expect.stringMatching(/Only <meta>/) })
   })
+  it('rejects event handlers, meta refresh and javascript: URLs', () => {
+    expect(parseHeadCode('<link rel="x" ONLOAD="alert(1)">')).toEqual({ error: expect.stringMatching(/not allowed/) })
+    expect(parseHeadCode('<meta http-equiv="Refresh" content="0;url=https://x.example">')).toEqual({ error: expect.stringMatching(/refresh/i) })
+    expect(parseHeadCode('<script src="  JavaScript:alert(1)"></script>')).toEqual({ error: expect.stringMatching(/javascript/) })
+    expect(parseHeadCode('<link rel="x" href="javascript:alert(1)">')).toEqual({ error: expect.stringMatching(/javascript/) })
+    expect('tags' in parseHeadCode('<meta http-equiv="content-type" content="text/html">')).toBe(true)
+  })
 })
