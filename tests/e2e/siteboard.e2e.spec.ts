@@ -86,6 +86,16 @@ test.describe('site board (signed in)', () => {
     await expect(page.getByRole('button', { name: /^Our Story/ })).toBeVisible()
   })
 
+  test('drawer downloads a QR code PNG named after the page', async ({ page }) => {
+    await openBoard(page)
+    await page.getByRole('button', { name: /^Our Story/ }).click()
+    const drawer = page.getByRole('dialog', { name: /Our Story/ })
+    const downloadPromise = page.waitForEvent('download')
+    await drawer.getByRole('button', { name: 'Download QR: PNG' }).click()
+    const download = await downloadPromise
+    expect(download.suggestedFilename()).toBe('ccm-qr-our-story.png')
+  })
+
   test('add a group via the add bar, rename it, remove it', async ({ page }) => {
     await openBoard(page)
     await page.getByRole('button', { name: 'Add group' }).click()

@@ -47,6 +47,7 @@ export const Pages: CollectionConfig = {
         return owner ? `“/${s}” is already used by another page` : true
       },
     },
+    { name: 'qr', type: 'ui', admin: { components: { Field: '/components/admin/QrField#QrField' } } },
     { name: 'state', type: 'select', required: true, defaultValue: 'off', options: PAGE_STATES },
     { name: 'bannerImage', type: 'upload', relationTo: 'media', admin: { description: '1920 × 442; shown cropped at the focal point' } },
     { name: 'showHeading', type: 'checkbox', defaultValue: true, label: 'Show page name as heading' },

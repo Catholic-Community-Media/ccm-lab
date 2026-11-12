@@ -6,6 +6,7 @@ import { COLLECTION, deleteDoc, loadDoc, patchDoc, type Doc } from './boardApi'
 import { docToForm, formToPatch, type Form } from './drawerForm'
 import { DrawerFields } from './DrawerFields'
 import { Modal } from './Modal'
+import { QrDownload } from '../QrDownload'
 
 export type DrawerProps = {
   item: BoardItem
@@ -90,7 +91,7 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
           <button type="submit" className="btn btn--primary" disabled={!form || saving}>{saving ? 'Saving…' : 'Save'}</button>
           <a className="btn btn--ghost" href={item.href} target="_blank" rel="noreferrer">Open page</a>
           <a className="btn btn--ghost" href={editHref}>Edit full settings</a>
-          <button type="button" className="btn btn--ghost" disabled title="Coming in the next step">Download QR</button>
+          {item.kind !== 'link' ? <QrDownload path={item.kind === 'page' && doc?.url ? `/${doc.url}` : item.href} /> : null}
           {placed ? <button type="button" className="btn btn--ghost" onClick={onRemove}>Remove from menu</button> : null}
           {item.kind !== 'system' && !confirming ? <button type="button" className="btn btn--danger" onClick={() => setConfirming(true)}>Delete</button> : null}
         </div>

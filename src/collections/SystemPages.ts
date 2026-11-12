@@ -18,6 +18,7 @@ export const SystemPages: CollectionConfig = {
   access: { read: () => true, create: () => false, update: isEditorOrAdmin, delete: () => false },
   fields: [
     { name: 'route', type: 'text', required: true, unique: true, index: true, admin: { readOnly: true, description: 'e.g. /shows/wake-up' } },
+    { name: 'qr', type: 'ui', admin: { components: { Field: '/components/admin/QrField#QrField' } } },
     { name: 'source', type: 'select', options: ['fixed', 'show'], defaultValue: 'fixed', admin: { readOnly: true } },
     { name: 'show', type: 'relationship', relationTo: 'shows', admin: { readOnly: true, condition: (_, s) => s?.source === 'show' } },
     { name: 'menuLabel', type: 'text', required: true },
