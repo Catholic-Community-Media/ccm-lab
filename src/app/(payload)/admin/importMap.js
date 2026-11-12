@@ -26,7 +26,9 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
 import { ScheduleDashboard as ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104 } from '../../../components/admin/ScheduleDashboard'
 import { ScheduleNavLink as ScheduleNavLink_e27b502d680d458df1756a4fc0076e97 } from '../../../components/admin/ScheduleNavLink'
+import { SiteNavLink as SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f } from '../../../components/admin/SiteNavLink'
 import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '../../../components/admin/ScheduleView'
+import { SiteBoard as SiteBoard_f0f054885e27995b0426806471743116 } from '../../../components/admin/site/SiteBoard'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -60,7 +62,9 @@ export const importMap = {
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
   "/components/admin/ScheduleDashboard#ScheduleDashboard": ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104,
   "/components/admin/ScheduleNavLink#ScheduleNavLink": ScheduleNavLink_e27b502d680d458df1756a4fc0076e97,
+  "/components/admin/SiteNavLink#SiteNavLink": SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f,
   "/components/admin/ScheduleView#ScheduleView": ScheduleView_4dc43c9783debcdd02314eeed47829d0,
+  "/components/admin/site/SiteBoard#SiteBoard": SiteBoard_f0f054885e27995b0426806471743116,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

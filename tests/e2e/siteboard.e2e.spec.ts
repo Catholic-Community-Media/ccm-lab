@@ -1,0 +1,174 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { addLabCookie, signIn } from './helpers'
+
+// Needs the e2e users (scripts/ensure-e2e-users.ts) and the test board (SEED_E2E=1 npx payload run src/seed/siteMenu.ts).
+// Run with --workers=1: the tests share one board and each leaves it as it found it.
+const saved = (page: Page) => expect(page.locator('.sb__status')).toHaveText('All changes saved')
+
+async function openBoard(page: Page) {
+  await signIn(page, 'editor')
+  await page.goto('/admin/site')
+  await expect(page.getByRole('heading', { level: 1, name: 'Site' })).toBeVisible()
+}
+
+// Keyboard drags: pick up with Space, then give dnd-kit a moment to measure the drop spots before each arrow key.
+async function pickUp(page: Page, name: RegExp) {
+  await page.getByRole('button', { name }).focus()
+  await page.keyboard.press('Space')
+  await expect(page.locator('.sb--dragging')).toHaveCount(1)
+  await page.waitForTimeout(250)
+}
+async function arrow(page: Page, key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'ArrowRight') {
+  await page.keyboard.press(key)
+  await page.waitForTimeout(120)
+}
+async function drop(page: Page) {
+  await page.keyboard.press('Space')
+  await expect(page.locator('.sb--dragging')).toHaveCount(0)
+}
+
+test.describe('site board (signed in)', () => {
+  test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
+
+  test('editor sees the board with columns, groups, quick links and tray', async ({ page }) => {
+    await openBoard(page)
+    await expect(page.getByRole('region', { name: 'Column About' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Group Local' })).toContainText('Wake Up!')
+    await expect(page.getByRole('region', { name: 'Quick Links' })).toContainText('Mass Readings')
+    await expect(page.getByRole('region', { name: 'Not on the menu' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Column About' })).toContainText('Thank You')
+  })
+
+  test('board region has no serious or critical axe violations', async ({ page }) => {
+    await openBoard(page)
+    const r = await new AxeBuilder({ page }).include('.sb').analyze()
+    expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
+  })
+
+  test('keyboard move: Our Story into the Shows column, then Undo', async ({ page }) => {
+    await openBoard(page)
+    await pickUp(page, /^Our Story/)
+    await arrow(page, 'ArrowRight')
+    await drop(page)
+    await expect(page.getByRole('region', { name: 'Column Shows' })).toContainText('Our Story')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByRole('region', { name: 'Column About' })).toContainText('Our Story')
+    await saved(page)
+    await page.reload()
+    await expect(page.getByRole('region', { name: 'Column About' })).toContainText('Our Story')
+  })
+
+  test('add a page from the add bar and it appears Off; delete it again', async ({ page }) => {
+    await openBoard(page)
+    await page.getByRole('button', { name: 'Add page' }).click()
+    await page.getByLabel('Page name').fill('Board Test Page')
+    await page.getByRole('button', { name: 'Create' }).click()
+    await expect(page.getByRole('region', { name: 'Not on the menu' })).toContainText('Board Test Page')
+    await page.getByRole('button', { name: /^Board Test Page/ }).click()
+    await expect(page.getByRole('dialog', { name: /Board Test Page/ })).toContainText('Off')
+    await page.getByRole('button', { name: 'Delete' }).click()
+    await page.getByRole('button', { name: 'Yes, delete' }).click()
+    await expect(page.getByRole('region', { name: 'Not on the menu' })).not.toContainText('Board Test Page')
+  })
+
+  test('drawer saves settings (menu label) and the card updates; restore it', async ({ page }) => {
+    await openBoard(page)
+    await page.getByRole('button', { name: /^Our Story/ }).click()
+    const drawer = page.getByRole('dialog', { name: /Our Story/ })
+    await drawer.getByLabel('Menu label').fill('Our Story Renamed')
+    await drawer.getByRole('button', { name: 'Save' }).click()
+    await expect(drawer.getByRole('status')).toHaveText('Saved.')
+    await drawer.getByLabel('Menu label').fill('Our Story')
+    await drawer.getByRole('button', { name: 'Save' }).click()
+    await expect(drawer.getByRole('status')).toHaveText('Saved.')
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: /^Our Story/ })).toBeVisible()
+  })
+
+  test('add a group via the add bar, rename it, remove it', async ({ page }) => {
+    await openBoard(page)
+    await page.getByRole('button', { name: 'Add group' }).click()
+    await page.getByLabel('Group title').fill('Temp group')
+    await page.getByLabel('In column').selectOption({ label: 'Column Watch' })
+    await page.getByRole('button', { name: 'Create' }).click()
+    await expect(page.getByRole('region', { name: 'Group Temp group' })).toBeVisible()
+    await page.getByRole('button', { name: 'Remove group Temp group' }).click()
+    await expect(page.getByRole('region', { name: 'Group Temp group' })).toHaveCount(0)
+    await saved(page)
+  })
+
+  test('board saves reach the public menu: Wake Up! to the tray and back', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await openBoard(page)
+    const pub = await context.newPage()
+    const openShows = async () => {
+      await pub.goto('/listen')
+      await pub.getByRole('button', { name: 'Show Shows menu' }).click()
+      return pub.locator('.megamenu:visible')
+    }
+    await expect(await openShows()).toContainText('Wake Up!')
+
+    await pickUp(page, /^Wake Up!/)
+    const tray = page.getByRole('region', { name: 'Not on the menu' })
+    for (let i = 0; i < 20 && (await tray.getAttribute('data-over')) !== 'true'; i++) await arrow(page, 'ArrowDown')
+    await expect(tray).toHaveAttribute('data-over', 'true')
+    await drop(page)
+    await expect(tray).toContainText('Wake Up!')
+    await saved(page)
+    await expect(async () => expect(await openShows()).not.toContainText('Wake Up!')).toPass({ timeout: 15_000 })
+
+    // Back to where it was: the Local group.
+    await pickUp(page, /^Wake Up!/)
+    const local = page.getByRole('region', { name: 'Group Local' })
+    for (let i = 0; i < 20 && !(await local.locator('.slot--over').count()); i++) await arrow(page, 'ArrowUp')
+    await expect(local.locator('.slot--over')).toHaveCount(1)
+    await drop(page)
+    await expect(local).toContainText('Wake Up!')
+    await saved(page)
+    await expect(async () => expect(await openShows()).toContainText('Wake Up!')).toPass({ timeout: 15_000 })
+  })
+
+  test('pointer drags: Wake Up! to the tray (Undo), and the Add column chip makes a column to rename and remove', async ({ page }) => {
+    await openBoard(page)
+    const center = async (loc: ReturnType<Page['locator']>) => {
+      await loc.scrollIntoViewIfNeeded()
+      const b = (await loc.boundingBox())!
+      return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+    }
+    const dragTo = async (from: ReturnType<Page['locator']>, to: () => Promise<{ x: number; y: number }>) => {
+      const a = await center(from)
+      await page.mouse.move(a.x, a.y)
+      await page.mouse.down()
+      await page.mouse.move(a.x + 20, a.y + 20, { steps: 4 })
+      await page.waitForTimeout(150)
+      const b = await to()
+      await page.mouse.move(b.x, b.y, { steps: 10 })
+      await page.waitForTimeout(150)
+      await page.mouse.up()
+    }
+    const tray = page.getByRole('region', { name: 'Not on the menu' })
+    await dragTo(page.getByRole('button', { name: /^Wake Up!/ }), () => center(tray.locator('.tray__head')))
+    await expect(tray).toContainText('Wake Up!')
+    await expect(page.getByRole('region', { name: 'Group Local' })).not.toContainText('Wake Up!')
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByRole('region', { name: 'Group Local' })).toContainText('Wake Up!')
+    await saved(page)
+
+    await dragTo(page.getByRole('button', { name: 'Add column' }), () => center(page.locator('[data-slot="cs:3"]')))
+    const name = page.getByLabel('Column name')
+    await expect(name).toBeFocused()
+    await name.fill('Pointer column')
+    await name.press('Enter')
+    await expect(page.getByRole('region', { name: 'Column Pointer column' })).toBeVisible()
+    await page.getByRole('button', { name: 'Remove column Pointer column' }).click()
+    await expect(page.getByRole('region', { name: 'Column Pointer column' })).toHaveCount(0)
+    await saved(page)
+  })
+
+  test('events role cannot open the board', async ({ page }) => {
+    await signIn(page, 'events')
+    await page.goto('/admin/site')
+    await expect(page).toHaveURL(/\/admin\/?$/)
+  })
+})

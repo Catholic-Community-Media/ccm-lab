@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import {
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, setColumnOverview, trayRefs,
+} from '@/lib/site/boardOps'
+import { validateMenuTree, type MenuTree } from '@/lib/site/menuTree'
+
+const base = (): MenuTree => ({
+  columns: [
+    { id: 'a', label: 'About', page: null, loose: [{ kind: 'page', id: 1 }], groups: [{ id: 'g', title: 'More', cards: [{ kind: 'page', id: 2 }] }] },
+    { id: 'b', label: 'Shows', page: null, loose: [], groups: [] },
+  ],
+  quickLinks: [{ kind: 'page', id: 1 }],
+})
+const valid = (t: MenuTree) => {
+  const r = validateMenuTree(t)
+  expect(r.ok, r.ok ? '' : r.error).toBe(true)
+  return t
+}
+
+describe('board ops', () => {
+  it('moves a card between columns and into a group', () => {
+    const t = valid(moveRef(base(), { kind: 'page', id: 1 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
+    expect(t.columns[0].loose).toEqual([])
+    expect(t.columns[1].loose).toEqual([{ kind: 'page', id: 1 }])
+    expect(t.quickLinks).toEqual([{ kind: 'page', id: 1 }])
+    const t2 = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'column', columnId: 'a', zone: { groupId: 'g' }, index: 0 }))
+    expect(t2.columns[0].groups[0].cards.map((c) => c.id)).toEqual([1, 2])
+  })
+  it('makes a page the column page and nests a child', () => {
+    let t = valid(moveRef(base(), { kind: 'page', id: 2 }, { area: 'column', columnId: 'a', zone: 'page', index: 0 }))
+    expect(t.columns[0].page).toEqual({ kind: 'page', id: 2 })
+    expect(t.columns[0].groups[0].cards).toEqual([])
+    t = valid(moveRef(t, { kind: 'page', id: 3 }, { area: 'child', parentKey: 'page:1', index: 0 }))
+    expect(t.columns[0].loose[0].children).toEqual([{ kind: 'page', id: 3 }])
+  })
+  it('tray: dropping there removes from columns; removed groups/columns release cards', () => {
+    expect(moveRef(base(), { kind: 'page', id: 2 }, { area: 'tray' }).columns[0].groups[0].cards).toEqual([])
+    expect(removeGroup(base(), 'a', 'g').columns[0].loose.map((c) => c.id)).toEqual([1, 2])
+    expect(trayRefs(['page:1', 'page:2', 'page:9'], removeColumn(base(), 'a'))).toEqual(['page:1', 'page:2', 'page:9'])
+    expect(addGroup(base(), 'b', 'Local').columns[1].groups[0]).toMatchObject({ title: 'Local', cards: [] })
+  })
+  it('inserts before the slot index even when reordering inside one list', () => {
+    const t: MenuTree = { columns: [{ id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }], groups: [] }], quickLinks: [] }
+    const at = (id: number, index: number) => moveRef(t, { kind: 'page', id }, { area: 'column', columnId: 'a', zone: 'loose', index }).columns[0].loose.map((c) => c.id)
+    expect(at(1, 3)).toEqual([2, 3, 1])
+    expect(at(3, 0)).toEqual([3, 1, 2])
+    expect(at(2, 2)).toEqual([1, 2, 3])
+  })
+  it('keeps a moved page\'s children; a child-area move drops the mover\'s own children to the tray', () => {
+    const t: MenuTree = { columns: [
+      { id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1, children: [{ kind: 'page', id: 5 }] }, { kind: 'page', id: 2 }], groups: [] },
+      { id: 'b', label: 'B', page: null, loose: [], groups: [] },
+    ], quickLinks: [] }
+    const moved = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
+    expect(moved.columns[1].loose[0].children).toEqual([{ kind: 'page', id: 5 }])
+    const nested = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'child', parentKey: 'page:2', index: 0 }))
+    expect(nested.columns[0].loose).toEqual([{ kind: 'page', id: 2, children: [{ kind: 'page', id: 1 }] }])
+    expect(trayRefs(['page:1', 'page:2', 'page:5'], nested)).toEqual(['page:5'])
+    const out = valid(moveRef(t, { kind: 'page', id: 5 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
+    expect(out.columns[0].loose[0].children).toBeUndefined()
+    // links can't become children; a page can't nest into itself
+    expect(moveRef(t, { kind: 'link', id: 9 }, { area: 'child', parentKey: 'page:2', index: 0 })).toEqual(t)
+    expect(moveRef(t, { kind: 'page', id: 2 }, { area: 'child', parentKey: 'page:2', index: 0 })).toEqual(t)
+  })
+  it('quick links: add, reorder, remove; the column page slot replaces (old page to tray)', () => {
+    let t = valid(moveRef(base(), { kind: 'link', id: 4 }, { area: 'quick', index: 0 }))
+    expect(t.quickLinks.map((r) => r.id)).toEqual([4, 1])
+    t = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'quick', index: 0 }))
+    expect(t.quickLinks.map((r) => r.id)).toEqual([1, 4])
+    expect(removeQuick(t, 'page:1').quickLinks.map((r) => r.id)).toEqual([4])
+    const p = valid(moveRef(moveRef(base(), { kind: 'page', id: 2 }, { area: 'column', columnId: 'a', zone: 'page', index: 0 }), { kind: 'page', id: 1 }, { area: 'column', columnId: 'a', zone: 'page', index: 0 }))
+    expect(p.columns[0].page).toEqual({ kind: 'page', id: 1 })
+    expect(trayRefs(['page:1', 'page:2'], p)).toEqual(['page:2'])
+  })
+  it('columns and groups: add, rename, overview, reorder', () => {
+    let t = addColumn(base(), 'Watch')
+    expect(t.columns.map((c) => c.label)).toEqual(['About', 'Shows', 'Watch'])
+    const id = t.columns[2].id
+    t = renameColumn(t, id, 'Listen')
+    t = setColumnOverview(t, id, 'All of Listen')
+    expect(t.columns[2]).toMatchObject({ label: 'Listen', overviewLabel: 'All of Listen' })
+    t = valid(moveColumn(t, id, 0))
+    expect(t.columns.map((c) => c.label)).toEqual(['Listen', 'About', 'Shows'])
+    let g = addGroup(base(), 'a', 'Two')
+    g = renameGroup(g, 'a', g.columns[0].groups[1].id, 'Second')
+    g = valid(moveGroup(g, 'a', g.columns[0].groups[1].id, 0))
+    expect(g.columns[0].groups.map((x) => x.title)).toEqual(['Second', 'More'])
+    expect(removeColumn(base(), 'a').columns.map((c) => c.id)).toEqual(['b'])
+  })
+})

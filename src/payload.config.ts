@@ -45,8 +45,11 @@ export default buildConfig({
     },
     components: {
       afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
-      views: { schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' } },
-      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink'],
+      views: {
+        schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
+        site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
+      },
+      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },
   },
   collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages],
