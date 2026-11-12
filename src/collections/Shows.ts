@@ -4,6 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { EPISODES_TAG, SHOWS_TAG } from '@/lib/episodes/types'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
+import { syncShowPage } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
 
 const isNational = (_: unknown, s: { kind?: string }) => s?.kind === 'national'
@@ -61,7 +62,13 @@ export const Shows: CollectionConfig = {
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },
   ],
   hooks: {
-    afterChange: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG) }],
-    afterDelete: [() => { safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG) }],
+    afterChange: [async ({ doc, req }) => {
+      safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
+      try { await syncShowPage(req.payload, doc.id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${doc.id}: ${e instanceof Error ? e.message : e}`) }
+    }],
+    afterDelete: [async ({ id, req }) => {
+      safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
+      try { await syncShowPage(req.payload, id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${id}: ${e instanceof Error ? e.message : e}`) }
+    }],
   },
 }
