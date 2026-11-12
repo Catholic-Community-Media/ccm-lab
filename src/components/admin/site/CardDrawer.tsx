@@ -81,6 +81,9 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
           <span className={`pill pill--${item.state}`}>{{ inMenu: 'In menu', hidden: 'Hidden', off: 'Off' }[item.state]}</span>
           <button type="button" className="icon-btn" aria-label="Close settings" onClick={onClose}>✕</button>
         </div>
+        {item.kind === 'page' && doc?._status === 'draft' ? (
+          <p className="hint" role="note">This page has unpublished changes — publish them in <a href={editHref}>Edit full settings</a> to make them live.</p>
+        ) : null}
         {form ? <DrawerFields kind={item.kind} secure={secure} form={form} set={(p) => setForm({ ...form, ...p })} editHref={editHref} /> : status ? null : <p className="hint">Loading…</p>}
         {status ? <p role={status.kind === 'error' ? 'alert' : 'status'} className={status.kind === 'error' ? 'form__error' : 'form__ok'}>{status.text}</p> : null}
         <div className="form__actions">

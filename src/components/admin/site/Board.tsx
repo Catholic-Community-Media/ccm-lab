@@ -55,7 +55,10 @@ export function Board({ data }: { data: BoardData }) {
       const doc = await loadDoc(item.kind, item.id)
       await patchDoc(item.kind, item.id, { state: 'hidden' }, doc._status)
       putItem({ ...item, state: 'hidden' })
-      toast('info', `Child pages don’t show in menus, so ${item.label} is now Hidden`)
+      const undoNote = ' Undo moves the card back but doesn’t change the page’s state.'
+      toast('info', doc._status === 'draft'
+        ? `Child pages don’t show in menus, so ${item.label} will be Hidden once its changes are published.${undoNote}`
+        : `Child pages don’t show in menus, so ${item.label} is now Hidden.${undoNote}`)
     } catch (e) {
       toast('error', `Couldn’t hide ${item.label}: ${e instanceof Error ? e.message : 'unknown error'}`)
     }

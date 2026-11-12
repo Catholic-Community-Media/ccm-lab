@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { collectRefs, refKey, removeRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData, BoardItem } from '@/lib/site/queries'
+import { createSaveQueue } from '@/lib/site/saveQueue'
 import { putTree } from './boardApi'
 
 export type Toast = { id: number; kind: 'info' | 'error'; text: string }
@@ -29,7 +30,6 @@ export function useBoardState(data: BoardData) {
   const savedRef = useRef(start.tree)
   const dirty = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const chain = useRef<Promise<void>>(Promise.resolve())
   const toastId = useRef(0)
 
   const toast = useCallback((kind: Toast['kind'], text: string) => {
@@ -38,17 +38,19 @@ export function useBoardState(data: BoardData) {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), kind === 'error' ? 9000 : 6000)
   }, [])
 
-  const flush = useCallback(() => {
-    const snapshot = treeRef.current
-    chain.current = chain.current.then(async () => {
-      try {
-        await putTree(snapshot)
-        savedRef.current = snapshot
-        if (treeRef.current === snapshot) {
+  const queueRef = useRef<ReturnType<typeof createSaveQueue<MenuTree>> | null>(null)
+  const makeQueue = useCallback(() =>
+    createSaveQueue<MenuTree>({
+      getCurrent: () => treeRef.current,
+      put: (t) => putTree(t),
+      onSaved: (t) => {
+        savedRef.current = t
+        if (treeRef.current === t) {
           dirty.current = false
           setStatus('saved')
         }
-      } catch (err) {
+      },
+      onFail: (err) => {
         treeRef.current = savedRef.current
         dirty.current = false
         setTree(savedRef.current)
@@ -56,9 +58,12 @@ export function useBoardState(data: BoardData) {
         setUndoCount(0)
         setStatus('error')
         toast('error', `Couldn’t save the menu: ${err instanceof Error ? err.message : 'unknown error'}`)
-      }
-    })
-  }, [toast])
+      },
+    }), [toast])
+  const flush = useCallback(() => {
+    queueRef.current ??= makeQueue()
+    void queueRef.current.flush()
+  }, [makeQueue])
 
   const schedule = useCallback(() => {
     dirty.current = true

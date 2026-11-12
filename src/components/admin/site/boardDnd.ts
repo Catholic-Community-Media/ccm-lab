@@ -69,11 +69,15 @@ type KeyboardInternals = {
 /**
  * dnd-kit's stock keyboard sensor clamps moves to the page's scroll box, which stalls inside Payload's admin layout
  * (the body is the scroller). This keeps its pick-up/drop/cancel behaviour but moves straight to the chosen drop spot.
+ * Written against @dnd-kit/core 6.3.1 internals (props.context, referenceCoordinates, handleMove/End/Cancel); if those
+ * aren't there (a future version), it falls back to the stock sensor behaviour.
  */
 // @ts-expect-error handleKeyDown is private in the base class; overriding it is the point
 export class BoardKeyboardSensor extends KeyboardSensor {
   handleKeyDown(event: KeyboardEvent) {
     const self = this as unknown as KeyboardInternals
+    const ok = typeof self.handleMove === 'function' && typeof self.handleEnd === 'function' && typeof self.handleCancel === 'function' && !!self.props?.context?.current
+    if (!ok) return (KeyboardSensor.prototype as unknown as { handleKeyDown(e: KeyboardEvent): void }).handleKeyDown.call(this, event)
     const codes = self.props.options.keyboardCodes ?? KEYBOARD_CODES
     if (codes.end.includes(event.code)) return self.handleEnd(event)
     if (codes.cancel.includes(event.code)) return self.handleCancel(event)
