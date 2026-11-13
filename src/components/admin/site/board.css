@@ -1,6 +1,8 @@
-/* Site board. The board paints its own light surface so it reads the same in Payload's light and dark admin themes. */
-.sb { --sb-ink: #0b1220; --sb-muted: #4a5a73; --sb-line: #c3d4ea; --sb-surface: #fff; --sb-wash: #eef5ff; --sb-navy: #1f2f66; --sb-blue: #3954a5; --sb-green: #74aa21; --sb-focus: #d13239; --sb-warn: #b42318;
-  background: var(--sb-wash); color: var(--sb-ink); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 1.35; }
+/* Site board. The board paints its own light surface so it reads the same in Payload's light and dark admin themes.
+   Tokens live on every root the board renders, not just .sb: the drag overlay, modals and toasts render outside .sb,
+   and an undefined var() falls back to the inherited admin colour (white text in dark mode). */
+.sb, .overlay, .modal, .toasts { --sb-ink: #0b1220; --sb-muted: #4a5a73; --sb-line: #c3d4ea; --sb-surface: #fff; --sb-wash: #eef5ff; --sb-navy: #1f2f66; --sb-blue: #3954a5; --sb-green: #74aa21; --sb-focus: #d13239; --sb-warn: #b42318; }
+.sb { background: var(--sb-wash); color: var(--sb-ink); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 1.35; }
 .sb *:focus-visible, .modal *:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 2px; }
 .sb h2, .sb h3 { margin: 0; font-size: inherit; }
 .sb__intro { margin: 0 0 12px; color: var(--sb-muted); }
@@ -95,7 +97,7 @@
 .modal__panel { background: #fff; color: #0b1220; border-radius: 12px; padding: 20px; width: min(440px, 100%); max-height: 100%; overflow-y: auto; font-size: 15px; }
 .modal--drawer .modal__panel { height: 100%; border-radius: 12px 0 0 12px; width: min(460px, 100%); }
 .modal h2 { margin: 0 0 12px; font-size: 20px; }
-.form { display: flex; flex-direction: column; gap: 12px; --sb-line: #c3d4ea; --sb-blue: #3954a5; --sb-warn: #b42318; --sb-muted: #4a5a73; }
+.form { display: flex; flex-direction: column; gap: 12px; }
 .drawer__head { display: flex; align-items: center; gap: 8px; }
 .drawer__head h2 { flex: 1; margin: 0; overflow-wrap: anywhere; }
 .pill { font-size: 13px; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--sb-line); background: #f3f5f9; }

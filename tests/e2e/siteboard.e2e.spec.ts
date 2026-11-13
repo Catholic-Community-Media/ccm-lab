@@ -80,6 +80,17 @@ test.describe('site board (signed in)', () => {
     expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
   })
 
+  // The drag overlay renders outside .sb; it must carry its own tokens or it inherits the dark admin's white text.
+  test('drag overlay keeps dark text in the dark admin theme', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await openBoard(page)
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+    await pickUp(page, /^Our Story/)
+    await expect(page.locator('.overlay')).toHaveCSS('color', 'rgb(11, 18, 32)')
+    await page.keyboard.press('Escape')
+    await expect(page.locator('.sb--dragging')).toHaveCount(0)
+  })
+
   test('keyboard move: Our Story into the Shows column, then Undo', async ({ page }) => {
     await openBoard(page)
     await pickUp(page, /^Our Story/)
