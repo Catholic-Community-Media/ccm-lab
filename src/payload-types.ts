@@ -117,6 +117,7 @@ export interface Config {
     siteMenu: SiteMenu;
     ewtnSchedule: EwtnSchedule;
     staffPage: StaffPage;
+    footerTop: FooterTop;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -126,6 +127,7 @@ export interface Config {
     siteMenu: SiteMenuSelect<false> | SiteMenuSelect<true>;
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
     staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
+    footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1770,6 +1772,24 @@ export interface StaffPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footerTop".
+ */
+export interface FooterTop {
+  id: number;
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -1911,6 +1931,16 @@ export interface EwtnScheduleSelect<T extends boolean = true> {
  */
 export interface StaffPageSelect<T extends boolean = true> {
   heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footerTop_select".
+ */
+export interface FooterTopSelect<T extends boolean = true> {
+  layout?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

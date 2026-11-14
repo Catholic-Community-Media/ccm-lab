@@ -7,6 +7,7 @@ import { PlayerProvider } from '@/player/PlayerProvider'
 import { PlayerBar } from '@/player/PlayerBar'
 import { getSiteChrome } from '@/lib/siteChrome'
 import { getPublicMenu } from '@/lib/site/queries'
+import { FooterTop } from './chrome/FooterTop'
 import { SiteFooter } from './chrome/SiteFooter'
 import { SiteHeader } from './chrome/SiteHeader'
 
@@ -25,6 +26,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         <PlayerProvider markets={markets}>
           <SiteHeader chrome={chrome} menu={menu} />
           {children}
+          <FooterTop />
           <SiteFooter chrome={chrome} markets={markets} links={menu.footer} />
           <PlayerBar />
         </PlayerProvider>

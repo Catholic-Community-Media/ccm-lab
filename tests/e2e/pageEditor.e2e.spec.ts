@@ -168,4 +168,44 @@ test.describe('page editor (signed in)', () => {
     if (uploadedId != null) expect((await page.request.get(`/api/media/${uploadedId}?depth=0`)).status()).toBe(404)
     expect(await (await page.request.get('/our-story')).text()).not.toContain('alt="CCM logo"')
   })
+  test('footer top: an editor builds it, it shows above the footer, an editor cannot clear an Embed', async ({ page, browser, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const current = async (p: typeof page) => ((await (await p.request.get('/api/globals/footerTop?depth=0')).json()) as { updatedAt?: string }).updatedAt ?? 'new'
+    const text = (t: string) => ({ root: { props: {} }, content: [{ type: 'Text', props: { id: 'ft', text: `<p>${t}</p>`, width: 'normal' } }] })
+    const save = (p: typeof page, layout: unknown, base: string) => p.request.post('/api/page-editor/save', { data: { target: { kind: 'footerTop' }, layout, base, publish: true } })
+    const empty = { root: { props: {} }, content: [] }
+    const adminCtx = await browser.newContext({ baseURL })
+    await addLabCookie(adminCtx, baseURL)
+    const admin = await adminCtx.newPage()
+    try {
+      await signIn(admin, 'admin')
+      await save(admin, empty, await current(admin)) // start from an empty footer top
+      await page.goto('/admin/page-editor?zone=footer-top')
+      await expect(page.getByText('Footer top', { exact: true }).first()).toBeVisible()
+      await page.setViewportSize({ width: 1600, height: 900 })
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/task-8.png' })
+
+      const r1 = await save(page, text('Pledge drive is on!'), await current(page))
+      expect(await r1.text()).toContain('version')
+      await expect(async () => {
+        const html = await (await page.request.get('/listen')).text()
+        expect(html).toMatch(/<aside[^>]*aria-label="Announcement"[\s\S]*Pledge drive is on!/)
+      }).toPass({ timeout: 20_000 })
+
+      // An admin adds an Embed; an editor can neither remove it nor null the layout.
+      const withEmbed = { root: { props: {} }, content: [{ type: 'Embed', props: { id: 'fe', url: '', html: '<p>x</p>', title: 'x', height: 200, width: 'normal' } }] }
+      expect((await save(admin, withEmbed, await current(admin))).status()).toBe(200)
+      expect((await save(page, empty, await current(page))).status()).toBe(400)
+      const nulled = await page.request.post('/api/globals/footerTop', { data: { layout: null } })
+      expect(nulled.ok()).toBe(false)
+    } finally {
+      await save(admin, empty, await current(admin))
+      await adminCtx.close()
+    }
+    await expect(async () => {
+      expect(await (await page.request.get('/listen')).text()).not.toContain('aria-label="Announcement"')
+    }).toPass({ timeout: 20_000 })
+  })
 })

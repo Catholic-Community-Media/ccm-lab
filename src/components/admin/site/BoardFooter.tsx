@@ -57,6 +57,7 @@ export function BoardFooter({ footer }: { footer: FooterColumn[] }) {
       <div className="foot__head">
         <h2 className="quick__title">Footer</h2>
         <p className="hint">Links in the site footer. In menu and Hidden pages both show here; Off pages don’t.</p>
+        <a className="btn btn--ghost" href="/admin/page-editor?zone=footer-top">Edit footer top</a>
       </div>
       <div className="foot__cols">
         {footer.map((col, i) => <FooterCol key={col.id} col={col} index={i} count={footer.length} />)}

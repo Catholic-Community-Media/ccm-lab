@@ -20,7 +20,7 @@ type Props = {
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
 
 export function PageEditor(p: Props) {
-  const config = useMemo(() => buildBlocksConfig({ role: p.role }), [p.role])
+  const config = useMemo(() => buildBlocksConfig({ role: p.role, zone: p.target.kind === 'footerTop' ? 'footer-top' : 'page' }), [p.role, p.target.kind])
   const [dirty, setDirtyState] = useState(false)
   const dirtyRef = useRef(false)
   const lastChange = useRef(0)
