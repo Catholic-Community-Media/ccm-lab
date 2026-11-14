@@ -27,3 +27,10 @@ test('no horizontal scroll on phones', async ({ page }) => {
   await page.goto('/')
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0)
 })
+
+test('phones keep the compact header with the mark, at the top of the page too', async ({ page }) => {
+  await page.goto('/listen')
+  await expect(page.locator('.site-header__mark')).toBeVisible()
+  await expect(page.locator('.site-header__logos')).toBeHidden()
+  await expect(page.locator('.site-header__inner')).toHaveCSS('height', '64px')
+})

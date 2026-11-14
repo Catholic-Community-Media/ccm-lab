@@ -10,8 +10,39 @@ test('desktop header shows the main nav, a Give button and the logo', async ({ p
   await expect(nav.getByRole('link', { name: 'Watch', exact: true })).toBeVisible()
   await expect(nav.getByRole('button', { name: 'About' })).toBeVisible()
   await expect(page.getByRole('banner').getByRole('link', { name: 'Give' })).toBeVisible()
-  await expect(page.getByRole('banner').getByRole('img', { name: /Catholic Community Media/ })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Catholic Community Media', exact: true })).toHaveAttribute('href', '/')
   await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden()
+})
+
+test('desktop header: vertical logo at the top of the page, horizontal once scrolled, and back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/listen')
+  const header = page.locator('.site-header')
+  const vertical = page.locator('.site-header__vertical')
+  const horizontal = page.locator('.site-header__wordmark')
+  await expect(header).toHaveAttribute('data-tall', 'true')
+  await expect(vertical).toHaveCSS('opacity', '1')
+  await expect(horizontal).toHaveCSS('opacity', '0')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('height', '112px')
+  await page.mouse.wheel(0, 600)
+  await expect(header).toHaveAttribute('data-tall', 'false')
+  await expect(horizontal).toHaveCSS('opacity', '1')
+  await expect(vertical).toHaveCSS('opacity', '0')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('height', '64px')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(header).toHaveAttribute('data-tall', 'true')
+})
+
+test('desktop header: no transition when motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/listen')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('transition-duration', '0s')
+})
+
+test('footer shows the vertical logo with tagline', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('contentinfo').locator('.site-footer__logo img')).toHaveAttribute('src', '/brand/ccm-logo-vertical-white-tagline.svg')
 })
 
 test('footer shows the org and legal names and social links', async ({ page }) => {
