@@ -22,3 +22,9 @@
 .blk-sidenav a { display: flex; align-items: center; min-height: 44px; padding-left: var(--space-3); color: var(--color-text); }
 .blk-sidenav a[aria-current='page'] { font-weight: 700; color: var(--color-brand); }
 .blk-sidenav__parent a { font-weight: 700; }
+
+.blk-videos h2 { font-family: var(--font-heading); }
+.blk-videos__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.blk-videos__title { font-family: var(--font-heading); font-weight: 700; margin: var(--space-2) 0 0; }
+.blk-videos__date { color: var(--color-text-muted); font-size: var(--step--1); margin: 0; }
+.blk-videos__more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }

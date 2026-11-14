@@ -64,3 +64,13 @@ test('People shows the staff directory; Side navigation lists the parent and its
   const nav = page.getByRole('navigation', { name: 'In this section' })
   await expect(nav.getByRole('link', { name: 'Our Story' })).toBeVisible()
 })
+
+test('a Latest videos module shows the newest playlist videos as click-to-play cards', async ({ page }) => {
+  await page.goto('/our-story')
+  const grid = page.locator('.blk-videos__grid')
+  await expect(grid.locator('li')).toHaveCount(3)
+  await expect(grid.locator('.blk-videos__title').first()).toContainText('Wake Up!')
+  await expect(page.getByRole('link', { name: /More on YouTube/ })).toHaveAttribute('href', /youtube\.com\/playlist\?list=PLccmE2Efixture0000/)
+  await grid.locator('.embed__facade').first().click()
+  await expect(grid.locator('iframe').first()).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1/)
+})

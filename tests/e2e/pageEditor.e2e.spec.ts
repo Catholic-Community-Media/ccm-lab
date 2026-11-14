@@ -87,4 +87,14 @@ test.describe('page editor (signed in)', () => {
     expect(r.status()).toBe(400)
     expect(JSON.stringify(await r.json())).toMatch(/Only admins/)
   })
+
+  test('the playlist preview endpoint is for signed-in editors only', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    expect((await page.request.get('/api/blocks/playlist?list=PLccmE2Efixture0000')).status()).toBe(403)
+    await signIn(page, 'editor')
+    const r = await page.request.get('/api/blocks/playlist?list=PLccmE2Efixture0000')
+    expect(r.status()).toBe(200)
+    expect((await r.json()).videos.length).toBeGreaterThan(0)
+    expect((await (await page.request.get('/api/blocks/playlist?list=bad')).json()).videos).toEqual([])
+  })
 })

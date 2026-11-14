@@ -5,6 +5,8 @@ import { DocumentsBlock } from './Documents'
 import { EmbedBlock } from './Embed'
 import { GoogleMapBlock } from './GoogleMap'
 import { ImageBlock } from './Image'
+import { LatestVideosBlock } from './LatestVideos'
+import { LatestVideosPreview } from './LatestVideosPreview'
 import { LinksBlock } from './Links'
 import { PeopleBlock } from './People'
 import { PeoplePreview } from './PeoplePreview'
@@ -99,6 +101,19 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
       defaultProps: { url: '', title: '', width: 'normal' },
       render: ({ url, title, width }) => <VideoBlock provider="vimeo" url={url} title={title} width={width} />,
     },
+    LatestVideos: {
+      label: 'Latest videos (YouTube playlist)',
+      fields: {
+        url: { type: 'text', label: 'YouTube playlist link' },
+        title: { type: 'text', label: 'Heading' },
+        count: { type: 'radio', label: 'How many', options: [{ label: '3', value: 3 }, { label: '4', value: 4 }, { label: '6', value: 6 }] },
+        width: widthField,
+      },
+      defaultProps: { url: '', title: 'Latest videos', count: 3, width: 'wide' },
+      // Editor: the preview fetches the videos itself (nothing is stored in the layout); the public page gets them through hydrateLayout.
+      render: ({ url, title, count, videos, width, puck }) =>
+        puck?.isEditing ? <LatestVideosPreview url={url} count={count} title={title} width={width} /> : <LatestVideosBlock url={url} count={count} title={title} videos={videos} width={width} />,
+    },
     GoogleMap: {
       label: 'Google Map',
       fields: { place: { type: 'text', label: 'Address (or a Google Maps embed link)' }, title: { type: 'text', label: 'Title' }, height: { type: 'number', label: 'Height (px)', min: 200, max: 800 }, width: widthField },
@@ -124,7 +139,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
   }
   const categories = {
     core: { title: 'Core', components: ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
-    media: { title: 'Images & Video', components: ['YouTube', 'Vimeo'] },
+    media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: [] as string[] },
   }

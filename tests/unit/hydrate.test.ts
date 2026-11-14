@@ -16,6 +16,13 @@ describe('hydrateLayout', () => {
     const sideNav = { parent: null, items: [{ label: 'A', href: '/a', current: true }] }
     expect(hydrateLayout(layout({}, 'SideNav'), { staff, sideNav }).content[0].props.nav).toEqual(sideNav)
   })
+  it('LatestVideos gets the videos of its playlist (empty when unknown or the link is not a playlist)', () => {
+    const videos = { PLabcdefghij: [{ videoId: 'aaaaaaaaaaa', title: 'T', publishedAt: '2026-01-01T00:00:00+00:00', thumbnail: 'https://i1.ytimg.com/x.jpg' }] }
+    const ctx = { staff, sideNav: null, videos }
+    expect(hydrateLayout(layout({ url: 'https://www.youtube.com/playlist?list=PLabcdefghij' }, 'LatestVideos'), ctx).content[0].props.videos).toEqual(videos.PLabcdefghij)
+    expect(hydrateLayout(layout({ url: 'https://www.youtube.com/playlist?list=PLunknown0000' }, 'LatestVideos'), ctx).content[0].props.videos).toEqual([])
+    expect(hydrateLayout(layout({ url: 'nonsense' }, 'LatestVideos'), ctx).content[0].props.videos).toEqual([])
+  })
   it('leaves other blocks alone', () => {
     const l = layout({ text: '<p>x</p>' }, 'Text')
     expect(hydrateLayout(l, { staff, sideNav: null })).toEqual(l)

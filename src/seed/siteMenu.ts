@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { E2E_FIXTURE_PLAYLIST } from '@/lib/blocks/youtubeFeed'
 import { emptyTree, validateMenuTree, type CardRef, type Column } from '@/lib/site/menuTree'
 
 // SEED_E2E=1 builds the fixed test board the e2e suite relies on (dev/test DB only; it overwrites the tree).
@@ -30,6 +31,7 @@ async function seedE2E() {
         { type: 'Text', props: { id: 't1', text: '<p>We began in 1999.</p>', width: 'normal' } },
         { type: 'Buttons', props: { id: 'b1', items: [{ label: 'Listen live', href: '/listen', style: 'primary' }], width: 'normal' } },
         { type: 'People', props: { id: 'p1', section: null, title: '', showHeadings: true, width: 'normal' } },
+        { type: 'LatestVideos', props: { id: 'lv1', url: `https://www.youtube.com/playlist?list=${E2E_FIXTURE_PLAYLIST}`, title: 'Latest videos', count: 3, width: 'wide' } },
       ],
     },
     aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
