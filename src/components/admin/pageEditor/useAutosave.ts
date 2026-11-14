@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AUTOSAVE_QUIET_MS, shouldAutosave } from '@/lib/blocks/autosave'
 
 declare global { interface Window { __AUTOSAVE_MS?: number } }
@@ -8,7 +8,9 @@ declare global { interface Window { __AUTOSAVE_MS?: number } }
 export function useAutosave(o: { enabled: boolean; dirty: boolean; busy: boolean; stale: boolean; lastChange: { current: number }; run: () => void }): number {
   const [now, setNow] = useState(() => Date.now())
   const latest = useRef(o)
-  latest.current = o
+  useLayoutEffect(() => {
+    latest.current = o
+  })
   useEffect(() => {
     // Test hook: window.__AUTOSAVE_MS shortens both the quiet time and the tick.
     const override = typeof window !== 'undefined' ? window.__AUTOSAVE_MS : undefined

@@ -99,7 +99,7 @@ export function PageEditor(p: Props) {
           iframe: ({ children }) => <><style>{p.previewCss}</style>{children}</>,
           headerActions: () => (
             <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
-              busy={busy} stale={stale} message={message} status={status} puck={puck}
+              busy={busy} stale={stale} message={message} status={status} puckRef={puck}
               onHistory={() => setHistoryOpen(true)} onSave={save} />
           ),
         }}

@@ -10,6 +10,8 @@ function LoadError({ message }: { message: string }) {
   return (
     <div role="alert" style={{ padding: 32, maxWidth: 640, margin: '0 auto', background: '#fff', color: '#0b1220', minHeight: '100vh' }}>
       <p>This content couldn’t be loaded: {message}. Nothing was changed.</p>
+      {/* A full page load on purpose (out of the full-screen editor view). */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
       <a href="/admin/site" style={{ color: '#1f2f66', fontWeight: 600 }}>Back to Site</a>
     </div>
   )
