@@ -23,11 +23,11 @@ export function parsePlaylistFeed(xml: string): FeedVideo[] {
   return out.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
 }
 
-async function fetchFeed(listId: string): Promise<FeedVideo[]> {
-  try {
-    const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(listId)}`, { signal: AbortSignal.timeout(5000), next: { revalidate: 3600 } })
-    return res.ok ? parsePlaylistFeed(await res.text()) : []
-  } catch { return [] }
+/** Throws on any failure, so unstable_cache never stores a failed fetch as an empty list for an hour. */
+export async function fetchFeed(listId: string): Promise<FeedVideo[]> {
+  const res = await fetch(`https://www.youtube.com/feeds/videos.xml?playlist_id=${encodeURIComponent(listId)}`, { signal: AbortSignal.timeout(5000), next: { revalidate: 3600 } })
+  if (!res.ok) throw new Error(`YouTube feed ${res.status}`)
+  return parsePlaylistFeed(await res.text())
 }
 
 const cached = unstable_cache(fetchFeed, ['youtube-feed-v1'], { tags: ['youtube-feeds'], revalidate: 3600 })

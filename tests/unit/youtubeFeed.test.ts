@@ -21,3 +21,23 @@ describe('parsePlaylistFeed', () => {
     expect(v[1].title).toBe('A & B "q" \'s\'')
   })
 })
+
+describe('feed fetching', () => {
+  it('fetchFeed throws on a failed request (so the cache never stores it) and getPlaylistVideos still returns []', async () => {
+    const { fetchFeed, getPlaylistVideos } = await import('@/lib/blocks/youtubeFeed')
+    const real = globalThis.fetch
+    try {
+      globalThis.fetch = (async () => new Response('', { status: 500 })) as typeof fetch
+      await expect(fetchFeed('PLabcdefghij')).rejects.toThrow()
+      globalThis.fetch = (async () => { throw new Error('timeout') }) as typeof fetch
+      await expect(fetchFeed('PLabcdefghij')).rejects.toThrow()
+      await expect(getPlaylistVideos('PLabcdefghij')).resolves.toEqual([])
+      globalThis.fetch = (async () => new Response(readFileSync('tests/fixtures/youtube-playlist-feed.xml', 'utf8'))) as typeof fetch
+      expect((await fetchFeed('PLabcdefghij')).length).toBeGreaterThan(0)
+    } finally { globalThis.fetch = real }
+  })
+  it('the e2e fixture playlist is served from the fixture file', async () => {
+    const { getPlaylistVideos, E2E_FIXTURE_PLAYLIST } = await import('@/lib/blocks/youtubeFeed')
+    expect((await getPlaylistVideos(E2E_FIXTURE_PLAYLIST)).length).toBeGreaterThan(0)
+  })
+})

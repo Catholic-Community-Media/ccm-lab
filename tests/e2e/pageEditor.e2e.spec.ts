@@ -106,6 +106,14 @@ test.describe('page editor (signed in)', () => {
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     const original = JSON.stringify(story.layout.content.map((c: { type: string }) => c.type))
     await page.setViewportSize({ width: 1600, height: 900 })
+    // Remember exactly which Media item this test uploads, so cleanup never touches anything else.
+    let uploadedId: number | string | undefined
+    page.on('response', async (r) => {
+      if (r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/media' && r.ok()) {
+        const body = (await r.json().catch(() => null)) as { doc?: { id?: number | string } } | null
+        uploadedId = body?.doc?.id
+      }
+    })
     try {
       await page.goto(`/admin/page-editor?page=${story.id}`)
       const preview = page.frameLocator('iframe').first()
@@ -155,9 +163,9 @@ test.describe('page editor (signed in)', () => {
         const layout = { ...now.layout, content: now.layout.content.filter((c) => c.type !== 'Image') }
         await page.request.post('/api/page-editor/save', { data: { target: { kind: 'page', id: story.id }, layout, base: now.updatedAt, publish: true } })
       }
-      await page.request.delete('/api/media?where[alt][equals]=CCM logo')
+      if (uploadedId != null) await page.request.delete(`/api/media/${uploadedId}`)
     }
-    expect((await (await page.request.get('/api/media?where[alt][equals]=CCM logo&depth=0')).json()).totalDocs).toBe(0)
+    if (uploadedId != null) expect((await page.request.get(`/api/media/${uploadedId}?depth=0`)).status()).toBe(404)
     expect(await (await page.request.get('/our-story')).text()).not.toContain('alt="CCM logo"')
   })
 })
