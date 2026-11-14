@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Config } from '@puckeditor/core'
 import { ButtonsBlock } from './Buttons'
 import { DocumentsBlock } from './Documents'
+import { DonateBlock } from './Donate'
 import { EmbedBlock } from './Embed'
 import { GoogleMapBlock } from './GoogleMap'
 import { ImageBlock } from './Image'
@@ -114,6 +115,18 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
       render: ({ url, title, count, videos, width, puck }) =>
         puck?.isEditing ? <LatestVideosPreview url={url} count={count} title={title} width={width} /> : <LatestVideosBlock url={url} count={count} title={title} videos={videos} width={width} />,
     },
+    Donate: {
+      label: 'Donate (Zeffy)',
+      fields: {
+        formUrl: { type: 'text', label: 'Zeffy donation form link' },
+        mode: { type: 'radio', label: 'Show as', options: [{ label: 'Button (opens the form)', value: 'button' }, { label: 'Form in the page', value: 'embed' }] },
+        label: { type: 'text', label: 'Button text' },
+        height: { type: 'number', label: 'Form height (px)', min: 500, max: 1600 },
+        width: widthField,
+      },
+      defaultProps: { formUrl: '', mode: 'button', label: 'Give now', height: 900, width: 'normal' },
+      render: ({ formUrl, mode, label, height, width }) => <DonateBlock formUrl={formUrl} mode={mode} label={label} height={height} width={width} />,
+    },
     GoogleMap: {
       label: 'Google Map',
       fields: { place: { type: 'text', label: 'Address (or a Google Maps embed link)' }, title: { type: 'text', label: 'Title' }, height: { type: 'number', label: 'Height (px)', min: 200, max: 800 }, width: widthField },
@@ -141,7 +154,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
     core: { title: 'Core', components: ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
-    catholic: { title: 'Catholic', components: [] as string[] },
+    catholic: { title: 'Catholic', components: ['Donate'] },
   }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

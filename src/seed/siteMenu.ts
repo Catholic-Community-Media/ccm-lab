@@ -32,6 +32,7 @@ async function seedE2E() {
         { type: 'Buttons', props: { id: 'b1', items: [{ label: 'Listen live', href: '/listen', style: 'primary' }], width: 'normal' } },
         { type: 'People', props: { id: 'p1', section: null, title: '', showHeadings: true, width: 'normal' } },
         { type: 'LatestVideos', props: { id: 'lv1', url: `https://www.youtube.com/playlist?list=${E2E_FIXTURE_PLAYLIST}`, title: 'Latest videos', count: 3, width: 'wide' } },
+        { type: 'Donate', props: { id: 'd1', formUrl: 'https://www.zeffy.com/en-US/donation-form/test-form', mode: 'button', label: 'Give now', height: 900, width: 'normal' } },
       ],
     },
     aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',

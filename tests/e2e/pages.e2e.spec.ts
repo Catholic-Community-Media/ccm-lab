@@ -74,3 +74,14 @@ test('a Latest videos module shows the newest playlist videos as click-to-play c
   await grid.locator('.embed__facade').first().click()
   await expect(grid.locator('iframe').first()).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1/)
 })
+
+test('a Donate module opens the Zeffy form in a dialog; Esc closes it', async ({ page }) => {
+  await page.route('**/zeffy.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }))
+  await page.goto('/our-story')
+  await page.getByRole('button', { name: 'Give now' }).click()
+  const dialog = page.locator('dialog.blk-donate__dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', 'https://www.zeffy.com/embed/donation-form/test-form')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
