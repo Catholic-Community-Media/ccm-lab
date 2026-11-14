@@ -10,4 +10,12 @@ describe('buildBlocksConfig', () => {
     }
     expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents'])
   })
+  it('Embed is insertable for admins only; editors keep a read-only Embed so existing ones still show', () => {
+    const editor = buildBlocksConfig({ role: 'editor' })
+    const admin = buildBlocksConfig({ role: 'admin' })
+    expect(admin.categories?.social?.components).toContain('Embed')
+    expect(editor.categories?.social?.components).not.toContain('Embed')
+    expect(editor.components.Embed?.permissions).toMatchObject({ insert: false, edit: false })
+    expect(buildBlocksConfig({ role: 'public' }).components.Embed).toBeDefined()
+  })
 })

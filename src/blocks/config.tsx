@@ -2,9 +2,12 @@ import type { ReactNode } from 'react'
 import type { Config } from '@puckeditor/core'
 import { ButtonsBlock } from './Buttons'
 import { DocumentsBlock } from './Documents'
+import { EmbedBlock } from './Embed'
+import { GoogleMapBlock } from './GoogleMap'
 import { ImageBlock } from './Image'
 import { LinksBlock } from './Links'
 import { TextBlock } from './Text'
+import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
 import { mediaField } from './fields'
 
@@ -67,13 +70,46 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
       defaultProps: { title: '', items: [], width: 'normal' },
       render: ({ title, items, width }) => <DocumentsBlock title={title} items={items} width={width} />,
     },
+    YouTube: {
+      label: 'YouTube video',
+      fields: { url: { type: 'text', label: 'YouTube link (a video or a playlist)' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
+      defaultProps: { url: '', title: '', width: 'normal' },
+      render: ({ url, title, width }) => <VideoBlock provider="youtube" url={url} title={title} width={width} />,
+    },
+    Vimeo: {
+      label: 'Vimeo video',
+      fields: { url: { type: 'text', label: 'Vimeo link' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
+      defaultProps: { url: '', title: '', width: 'normal' },
+      render: ({ url, title, width }) => <VideoBlock provider="vimeo" url={url} title={title} width={width} />,
+    },
+    GoogleMap: {
+      label: 'Google Map',
+      fields: { place: { type: 'text', label: 'Address (or a Google Maps embed link)' }, title: { type: 'text', label: 'Title' }, height: { type: 'number', label: 'Height (px)', min: 200, max: 800 }, width: widthField },
+      defaultProps: { place: '', title: '', height: 360, width: 'normal' },
+      render: ({ place, title, height, width }) => <GoogleMapBlock place={place} title={title} height={height} width={width} />,
+    },
+  }
+  if (role === 'editor') {
+    // Read-only, so an Embed an admin added still shows (and survives) when an editor opens the page; not in any category, so it can't be inserted.
+    components.Embed = {
+      label: 'Embed (admins)',
+      fields: {},
+      permissions: { edit: false, delete: false, duplicate: false, insert: false },
+      render: ({ url, html, title, height, width }) => <EmbedBlock url={url} html={html} title={title} height={height} width={width} />,
+    }
+  } else {
+    components.Embed = {
+      label: 'Embed (admins)',
+      fields: { url: { type: 'text', label: 'https:// address to frame' }, html: { type: 'textarea', label: 'Or HTML (runs in a sandboxed frame)' }, title: { type: 'text', label: 'Title' }, height: { type: 'number', label: 'Height (px)', min: 100, max: 2000 }, width: widthField },
+      defaultProps: { url: '', html: '', title: '', height: 400, width: 'normal' },
+      render: ({ url, html, title, height, width }) => <EmbedBlock url={url} html={html} title={title} height={height} width={width} />,
+    }
   }
   const categories = {
     core: { title: 'Core', components: ['Text', 'Image', 'Buttons', 'Links', 'Documents'] },
-    media: { title: 'Images & Video', components: [] as string[] },
-    social: { title: 'Social & Embed', components: [] as string[] },
+    media: { title: 'Images & Video', components: ['YouTube', 'Vimeo'] },
+    social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: [] as string[] },
   }
-  void role // used by Task 5 (Embed is admin-only)
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }
