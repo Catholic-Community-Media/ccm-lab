@@ -87,4 +87,4 @@ back automatically. If a bad migration ran, use `npx payload migrate:down` again
 
 ## Plan 7b: page layouts
 
-After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the host, then redeploy.
+After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the host, then redeploy. It prints converted / skipped / failed counts: pages listed as skipped have images, tables or embedded blocks in their old content and must be rebuilt by hand in the page editor; failed pages are listed with the error (re-running is safe, converted pages are left alone).
