@@ -57,6 +57,18 @@ test.describe('page editor (signed in)', () => {
     await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible({ timeout: 40_000 })
 
+    // A second autosave replaces the first autosave version instead of adding one: history doesn't grow, and the
+    // version just before the autosave is still the published one.
+    const recent = async () => (await (await page.request.get(`/api/pages/versions?where[parent][equals]=${story.id}&sort=-updatedAt&limit=2&depth=0`)).json()) as { totalDocs: number; docs: { version: { _status: string } }[] }
+    const afterFirst = (await recent()).totalDocs
+    await page.keyboard.type(' again', { delay: 30 })
+    await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible({ timeout: 40_000 })
+    expect(await textOf(true)).toContain('Autosaved again')
+    const after = await recent()
+    expect(after.totalDocs).toBeLessThanOrEqual(afterFirst) // at the 25-version cap Payload prunes the oldest before the replaced one is removed
+    expect(after.docs.map((d) => d.version._status)).toEqual(['draft', 'published'])
+
     // Draft only: the draft has the word, the published page does not.
     expect(await textOf(true)).toContain('Autosaved')
     expect(await textOf(false)).not.toContain('Autosaved')

@@ -6,7 +6,7 @@ import { validateLayout } from './layout'
 import { sanitizeLayout } from './sanitize'
 
 /** req.context flags set by the page editor's save endpoint. */
-export type PageWriteContext = { pageLayoutWrite?: boolean }
+export type PageWriteContext = { pageLayoutWrite?: boolean; pageAutosave?: boolean }
 
 const refuse = (message: string) => new ValidationError({ errors: [{ path: 'layout', message }] })
 const EMBED_ONLY = 'Only admins can add or change Embed modules'
@@ -17,10 +17,12 @@ const EMBED_ONLY = 'Only admins can add or change Embed modules'
  *   write (the "Edit full settings" form, the board, REST) keeps the stored layout (the latest version's), so an older
  *   copy held by a form can't overwrite it.
  * - Seeds and scripts run without req.user and are trusted.
+ * - editorAutosave marks a version written by the editor's autosave (context.pageAutosave); every other write clears it.
  */
 export const pageLayoutBeforeChange: CollectionBeforeChangeHook = ({ data, originalDoc, req }) => {
   if (!data) return data
   const ctx = (req.context ?? {}) as PageWriteContext
+  data.editorAutosave = ctx.pageLayoutWrite === true && ctx.pageAutosave === true
   if (data.layout === undefined) return data
   if (req.user && ctx.pageLayoutWrite !== true) {
     // Put back the stored value (Payload already filled omitted fields from it; a draft version stores only what `data` holds).

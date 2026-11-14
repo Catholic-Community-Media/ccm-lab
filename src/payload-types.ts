@@ -909,6 +909,7 @@ export interface Page {
     | number
     | boolean
     | null;
+  editorAutosave?: boolean | null;
   /**
    * Legacy rich text, converted into the layout (Plan 7b).
    */
@@ -1449,6 +1450,7 @@ export interface PagesSelect<T extends boolean = true> {
         passwordHash?: T;
       };
   layout?: T;
+  editorAutosave?: T;
   content?: T;
   updatedAt?: T;
   createdAt?: T;

@@ -81,6 +81,8 @@ export const Pages: CollectionConfig = {
       ],
     },
     { name: 'layout', type: 'json', admin: { hidden: true } },
+    // Set by pageLayoutBeforeChange: true only on a version written by the page editor's autosave (the next autosave replaces it).
+    { name: 'editorAutosave', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
     { name: 'content', type: 'richText', admin: { hidden: true, description: 'Legacy rich text, converted into the layout (Plan 7b).' } },
   ],
   hooks: {

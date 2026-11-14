@@ -56,12 +56,12 @@ export function PageEditor(p: Props) {
     if (!dirtyRef.current) setDirty(true)
   }
 
-  async function save(layout: PageLayout, publish: boolean) {
+  async function save(layout: PageLayout, publish: boolean, autosave = false) {
     setBusy(true)
     setMessage(null)
     const json = JSON.stringify(layout)
     try {
-      base.current = await saveLayout(p.target, layout, base.current, publish)
+      base.current = await saveLayout(p.target, layout, base.current, publish, autosave)
       savedJson.current = json
       hold.current = null
       if (publish) setPublished(true)
@@ -79,7 +79,7 @@ export function PageEditor(p: Props) {
     }
   }
 
-  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { if (hold.current === null) void save(latest.current, false) } })
+  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { if (hold.current === null) void save(latest.current, false, true) } })
 
   let status: string | null = null
   if (busy) status = 'Saving…'

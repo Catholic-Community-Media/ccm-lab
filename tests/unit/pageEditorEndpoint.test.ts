@@ -8,6 +8,12 @@ describe('planEditorSave', () => {
     expect(planEditorSave({ target: { kind: 'page', id: 3 }, layout, base: 'v1', publish: true })).toMatchObject({ ok: true, target: { kind: 'page', id: 3 }, publish: true })
     expect(planEditorSave({ target: { kind: 'footerTop' }, layout, base: 'new', publish: false })).toMatchObject({ ok: true, target: { kind: 'footerTop' } })
   })
+  it('treats only a page draft as an autosave', () => {
+    expect(planEditorSave({ target: { kind: 'page', id: 3 }, layout, base: 'v1', publish: false, autosave: true })).toMatchObject({ ok: true, autosave: true })
+    expect(planEditorSave({ target: { kind: 'page', id: 3 }, layout, base: 'v1', publish: false })).toMatchObject({ ok: true, autosave: false })
+    expect(planEditorSave({ target: { kind: 'page', id: 3 }, layout, base: 'v1', publish: true, autosave: true })).toMatchObject({ ok: true, autosave: false })
+    expect(planEditorSave({ target: { kind: 'footerTop' }, layout, base: 'v1', publish: false, autosave: true })).toMatchObject({ ok: true, autosave: false })
+  })
   it('rejects a missing target, a bad layout or a missing base', () => {
     expect(planEditorSave({ layout, base: 'v1', publish: true })).toMatchObject({ ok: false })
     expect(planEditorSave({ target: { kind: 'page', id: 3 }, layout: { content: 'x' }, base: 'v1', publish: true })).toMatchObject({ ok: false })

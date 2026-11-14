@@ -5,7 +5,7 @@ import type { PageWriteContext } from '@/lib/blocks/pageLayoutHook'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
 
 type Target = { kind: 'page'; id: number } | { kind: 'footerTop' }
-type Plan = { ok: true; target: Target; layout: PageLayout; base: string; publish: boolean } | { ok: false; error: string }
+type Plan = { ok: true; target: Target; layout: PageLayout; base: string; publish: boolean; autosave: boolean } | { ok: false; error: string }
 
 export function planEditorSave(input: unknown): Plan {
   const b = (input ?? {}) as Record<string, unknown>
@@ -15,7 +15,16 @@ export function planEditorSave(input: unknown): Plan {
   if (typeof b.base !== 'string' || !b.base) return { ok: false, error: STALE_MESSAGE }
   const v = validateLayout(b.layout)
   if (!v.ok) return { ok: false, error: v.error }
-  return { ok: true, target, layout: v.layout, base: b.base, publish: b.publish === true }
+  const publish = b.publish === true
+  // Only a page draft can be an autosave.
+  return { ok: true, target, layout: v.layout, base: b.base, publish, autosave: target.kind === 'page' && !publish && b.autosave === true }
+}
+
+/** The page's latest version when it was written by the editor's autosave (and is still a draft): the next autosave replaces it. */
+async function previousAutosave(req: PayloadRequest, id: number): Promise<number | string | null> {
+  const { docs } = await req.payload.db.findVersions({ collection: 'pages', where: { parent: { equals: id } }, sort: '-updatedAt', limit: 1, pagination: false, req })
+  const v = docs[0] as { id: number | string; version?: { _status?: string; editorAutosave?: boolean | null } } | undefined
+  return v && v.version?._status === 'draft' && v.version.editorAutosave === true ? v.id : null
 }
 
 const errorText = (err: unknown) => {
@@ -36,12 +45,17 @@ export const pageEditorSaveEndpoint: Endpoint = {
       if (plan.target.kind === 'page') {
         const current = await req.payload.findByID({ collection: 'pages', id: plan.target.id, draft: true, depth: 0, req, overrideAccess: false })
         if (isStale(plan.base, current.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
+        // Autosaves replace the previous autosave version instead of piling up, so they never push older versions
+        // (the last published one included) out of the 25 kept. Save draft and Publish always add a version.
+        const replace = plan.autosave ? await previousAutosave(req, plan.target.id) : null
         const saved = await req.payload.update({
           collection: 'pages', id: plan.target.id, req, overrideAccess: false, draft: !plan.publish,
           // Only page-editor saves may change a page's layout (see pageLayoutBeforeChange).
-          context: { pageLayoutWrite: true } satisfies PageWriteContext,
+          context: { pageLayoutWrite: true, pageAutosave: plan.autosave } satisfies PageWriteContext,
           data: { layout: plan.layout, _status: plan.publish ? 'published' : 'draft' } as never,
         })
+        // The new version is now the latest; the replaced one is a plain older row. If deleting it fails, history just keeps one extra.
+        if (replace !== null) await req.payload.db.deleteVersions({ collection: 'pages', where: { id: { equals: replace } }, req }).catch(() => undefined)
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       // Task 8 registers the footerTop global and removes this guard.

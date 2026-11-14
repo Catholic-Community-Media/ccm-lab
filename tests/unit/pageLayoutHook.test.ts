@@ -59,4 +59,10 @@ describe('pageLayoutBeforeChange', () => {
     expect(refusal(() => run({ data: { layout: L(bad) }, user: admin, context: editorSave }))).toMatch(/not valid/)
     expect(refusal(() => run({ data: { layout: L(bad) } }))).toMatch(/not valid/)
   })
+  it('marks only editor autosaves', () => {
+    expect(run({ data: { layout: L(text('t')) }, user: editor, context: { pageLayoutWrite: true, pageAutosave: true } }).editorAutosave).toBe(true)
+    expect(run({ data: { layout: L(text('t')) }, user: editor, context: editorSave }).editorAutosave).toBe(false)
+    expect(run({ data: { name: 'x' }, user: editor }).editorAutosave).toBe(false)
+    expect(run({ data: { name: 'x', editorAutosave: true }, user: editor, context: { pageAutosave: true } }).editorAutosave).toBe(false)
+  })
 })
