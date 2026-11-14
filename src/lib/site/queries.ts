@@ -9,16 +9,16 @@ import { linkInfo, pageInfo, systemInfo } from './refInfo'
 
 const all = { overrideAccess: true, depth: 0, limit: 0, pagination: false as const }
 
-async function loadTree(payload: Payload): Promise<MenuTree> {
+async function loadTree(payload: Payload): Promise<{ tree: MenuTree; version: string }> {
   const g = await payload.findGlobal({ slug: 'siteMenu', overrideAccess: true, depth: 0 })
   const r = validateMenuTree(g?.tree ?? emptyTree)
-  return r.ok ? r.tree : emptyTree
+  return { tree: r.ok ? r.tree : emptyTree, version: g?.updatedAt ?? 'new' }
 }
 
 export const getPublicMenu = unstable_cache(
   async (): Promise<PublicMenu> => {
     const payload = await getPayload({ config })
-    const [tree, pages, links, systems] = await Promise.all([
+    const [{ tree }, pages, links, systems] = await Promise.all([
       loadTree(payload),
       payload.find({ collection: 'pages', draft: false, ...all }),
       payload.find({ collection: 'menuLinks', ...all }),
@@ -72,12 +72,12 @@ export type BoardItem = {
   key: string; kind: RefKind; id: number | string; label: string; href: string
   state: RefInfo['state']; secure?: boolean; source?: 'fixed' | 'show'
 }
-export type BoardData = { tree: MenuTree; pages: BoardItem[]; links: BoardItem[]; systemPages: BoardItem[] }
+export type BoardData = { tree: MenuTree; version: string; pages: BoardItem[]; links: BoardItem[]; systemPages: BoardItem[] }
 
 /** Admin board data: uncached, includes drafts' latest version. */
 export async function getBoardData(): Promise<BoardData> {
   const payload = await getPayload({ config })
-  const [tree, pages, links, systems] = await Promise.all([
+  const [{ tree, version }, pages, links, systems] = await Promise.all([
     loadTree(payload),
     payload.find({ collection: 'pages', draft: true, ...all }),
     payload.find({ collection: 'menuLinks', ...all }),
@@ -88,6 +88,7 @@ export async function getBoardData(): Promise<BoardData> {
   })
   return {
     tree,
+    version,
     pages: pages.docs.map((p) => item('page', p.id, pageInfo(p), { secure: p.kind === 'secure' })),
     links: links.docs.map((l) => item('link', l.id, linkInfo(l))),
     systemPages: systems.docs.map((s) => item('system', s.id, systemInfo(s), { source: s.source === 'show' ? 'show' : 'fixed' })),

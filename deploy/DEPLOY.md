@@ -63,6 +63,10 @@ Admin edits don't need this; they refresh the site straight away.
 
 `importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. On Netlify the function runs hourly 07:00–12:00 UTC (1/2–6/7 AM Central); early runs are no-ops until due, later ones retry a failure. The lab's launchd cron still calls it every 30 min, where that is free. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.
 
+## Site board saves
+
+The site board refuses stale saves: `PUT /api/site-menu/tree` must send the `base` it was loaded from (the menu's `updatedAt`, or `"new"` if never saved) and answers 409 when it is out of date. Scripts that write the tree through the API must send `base`; seeds use the local API and are unaffected. Pages keep Payload's default document locking (`lockDocuments` on).
+
 ## Logs and restart
 
 - Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log` (each run logs `heartbeat`, `fetchEpisodes` and `importEwtn`).
