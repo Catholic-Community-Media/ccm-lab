@@ -88,6 +88,28 @@ test.describe('page editor (signed in)', () => {
     expect(JSON.stringify(await r.json())).toMatch(/Only admins/)
   })
 
+  test('a settings save or other REST write never puts back an older layout', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const get = async (draft: boolean) => (await (await page.request.get(`/api/pages/${story.id}?depth=0${draft ? '&draft=true' : ''}`)).json()) as { layout: unknown; updatedAt: string }
+    const old = story.layout as { content: { props: { id: string; text?: string } }[] }
+    const newer = { ...old, content: old.content.map((b) => (b.props.id === 't1' ? { ...b, props: { ...b.props, text: '<p>We began in 1999. Newer layout.</p>' } } : b)) }
+    try {
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: newer, base: story.updatedAt, publish: true } })).ok()).toBe(true)
+      // A settings form opened before that publish submits its old copy of the (hidden) layout: published, then as a draft.
+      expect((await page.request.patch(`/api/pages/${story.id}?depth=0&draft=false`, { data: { name: story.name, layout: old, _status: 'published' } })).ok()).toBe(true)
+      expect(JSON.stringify((await get(false)).layout)).toContain('Newer layout.')
+      expect((await page.request.patch(`/api/pages/${story.id}?depth=0&draft=true`, { data: { name: story.name, layout: old, _status: 'draft' } })).ok()).toBe(true)
+      expect(JSON.stringify((await get(true)).layout)).toContain('Newer layout.')
+      expect(JSON.stringify((await get(false)).layout)).toContain('Newer layout.')
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: old, base: (await get(true)).updatedAt, publish: true } })
+    }
+    expect(JSON.stringify((await get(false)).layout)).not.toContain('Newer layout.')
+  })
+
   test('the playlist preview endpoint is for signed-in editors only', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     expect((await page.request.get('/api/blocks/playlist?list=PLccmE2Efixture0000')).status()).toBe(403)

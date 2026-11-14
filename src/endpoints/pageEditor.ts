@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { hasRole } from '@/access/roles'
 import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
+import type { PageWriteContext } from '@/lib/blocks/pageLayoutHook'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
 
 type Target = { kind: 'page'; id: number } | { kind: 'footerTop' }
@@ -37,6 +38,8 @@ export const pageEditorSaveEndpoint: Endpoint = {
         if (isStale(plan.base, current.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
         const saved = await req.payload.update({
           collection: 'pages', id: plan.target.id, req, overrideAccess: false, draft: !plan.publish,
+          // Only page-editor saves may change a page's layout (see pageLayoutBeforeChange).
+          context: { pageLayoutWrite: true } satisfies PageWriteContext,
           data: { layout: plan.layout, _status: plan.publish ? 'published' : 'draft' } as never,
         })
         return Response.json({ ok: true, version: saved.updatedAt })
