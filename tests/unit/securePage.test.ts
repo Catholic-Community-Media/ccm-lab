@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { canStaffSee, clientIp, hashPassword, isUnlocked, rateLimit, unlockToken, verifyPassword } from '@/lib/site/secure'
+import { canStaffSee, clearRateLimit, clientIp, hashPassword, isUnlocked, rateLimit, unlockToken, verifyPassword } from '@/lib/site/secure'
 
 describe('secure page passwords', () => {
   it('hashes with scrypt and verifies', async () => {
@@ -32,6 +32,13 @@ describe('secure page access', () => {
     expect(rateLimit('k', t0 + 10)).toBe(false)
     expect(rateLimit('k', t0 + 10 * 60_000 + 1)).toBe(true)
     expect(rateLimit('other', t0)).toBe(true)
+  })
+  it('rate limit: a successful unlock clears that key’s tries', () => {
+    const t0 = 2_000_000
+    for (let i = 0; i < 4; i++) expect(rateLimit('ok', t0 + i)).toBe(true)
+    clearRateLimit('ok')
+    for (let i = 0; i < 5; i++) expect(rateLimit('ok', t0 + 10 + i)).toBe(true)
+    expect(rateLimit('ok', t0 + 20)).toBe(false)
   })
 })
 

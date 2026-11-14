@@ -1,6 +1,6 @@
 import type { Endpoint } from 'payload'
 import { cookieSecure } from '@/lib/cookieSecure'
-import { clientIp, rateLimit, unlockCookieName, unlockToken, verifyPassword } from '@/lib/site/secure'
+import { clearRateLimit, clientIp, rateLimit, unlockCookieName, unlockToken, verifyPassword } from '@/lib/site/secure'
 
 
 export const securePageUnlockEndpoint: Endpoint = {
@@ -9,7 +9,8 @@ export const securePageUnlockEndpoint: Endpoint = {
   handler: async (req) => {
     const id = String((req.routeParams as { id?: string } | undefined)?.id ?? '')
     if (!/^\d+$/.test(id)) return Response.json({ error: 'Not found' }, { status: 404 })
-    if (!rateLimit(`${clientIp(req as unknown as Request)}:${id}`)) {
+    const limitKey = `${clientIp(req as unknown as Request)}:${id}`
+    if (!rateLimit(limitKey)) {
       return Response.json({ error: 'Too many tries. Please wait a few minutes and try again.' }, { status: 429 })
     }
     let password = ''
@@ -29,6 +30,7 @@ export const securePageUnlockEndpoint: Endpoint = {
     if (!password || !(await verifyPassword(password, hash))) {
       return Response.json({ error: 'That password isn’t right.' }, { status: 401 })
     }
+    clearRateLimit(limitKey) // the right password: earlier wrong guesses no longer count against this visitor
     const token = unlockToken(page.id, hash, process.env.PAYLOAD_SECRET ?? '')
     const cookie = `${unlockCookieName(page.id)}=${token}; Path=/secure; HttpOnly; SameSite=Lax${cookieSecure() ? '; Secure' : ''}`
     return Response.json({ ok: true }, { headers: { 'Set-Cookie': cookie, 'Cache-Control': 'private, no-store' } })

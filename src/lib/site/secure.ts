@@ -37,7 +37,7 @@ const WINDOW_MS = 10 * 60_000
 const MAX_TRIES = 5
 const attempts = new Map<string, number[]>()
 
-/** In-memory limiter (per server process): true = allowed. Counts every call. */
+/** In-memory limiter (per server process): true = allowed. Counts every call; a successful unlock clears the key (clearRateLimit). */
 export function rateLimit(key: string, now = Date.now()): boolean {
   const recent = (attempts.get(key) ?? []).filter((t) => now - t < WINDOW_MS)
   if (recent.length >= MAX_TRIES) {
@@ -48,6 +48,11 @@ export function rateLimit(key: string, now = Date.now()): boolean {
   attempts.set(key, recent)
   if (attempts.size > 5000) for (const [k, v] of attempts) if (!v.some((t) => now - t < WINDOW_MS)) attempts.delete(k)
   return true
+}
+
+/** Forget a key's tries (after a successful unlock: only wrong guesses should add up). */
+export function clearRateLimit(key: string): void {
+  attempts.delete(key)
 }
 
 /** Best guess at the caller's address behind Netlify or another proxy. */
