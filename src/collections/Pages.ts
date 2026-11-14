@@ -5,6 +5,9 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { aliasesField } from '@/lib/site/pathFields'
 import { findPathOwner } from '@/lib/site/pathTaken'
 import { isReserved, isValidUrlSegment, slugifyUrl } from '@/lib/site/paths'
+import { adminBlocksChanged } from '@/lib/blocks/adminGuard'
+import { validateLayout } from '@/lib/blocks/layout'
+import { sanitizeLayout } from '@/lib/blocks/sanitize'
 import { hashPassword } from '@/lib/site/secure'
 import { parseHeadCode } from '@/lib/site/headCode'
 import { PAGE_STATES } from '@/lib/site/states'
@@ -79,7 +82,8 @@ export const Pages: CollectionConfig = {
         { name: 'passwordHash', type: 'text', access: { read: () => false }, admin: { hidden: true } },
       ],
     },
-    { name: 'content', type: 'richText' },
+    { name: 'layout', type: 'json', admin: { hidden: true } },
+    { name: 'content', type: 'richText', admin: { hidden: true, description: 'Legacy rich text, converted into the layout (Plan 7b).' } },
   ],
   hooks: {
     beforeValidate: [
@@ -90,6 +94,19 @@ export const Pages: CollectionConfig = {
       },
     ],
     beforeChange: [
+      ({ data, originalDoc, req }) => {
+        if (!data || data.layout === undefined) return data
+        if (data.layout === null) return data
+        const r = validateLayout(data.layout)
+        if (!r.ok) throw new ValidationError({ errors: [{ path: 'layout', message: r.error }] })
+        const prev = originalDoc?.layout ? validateLayout(originalDoc.layout) : null
+        // Seeds and scripts run without req.user and are trusted.
+        if (req.user && !hasRole(req.user as { role?: string } | null, 'admin') && adminBlocksChanged(r.layout, prev?.ok ? prev.layout : null)) {
+          throw new ValidationError({ errors: [{ path: 'layout', message: 'Only admins can add or change Embed modules' }] })
+        }
+        data.layout = sanitizeLayout(r.layout)
+        return data
+      },
       async ({ data, originalDoc }) => {
         const secure = data?.secure
         if (secure?.password) {

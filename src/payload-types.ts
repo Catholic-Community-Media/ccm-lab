@@ -898,6 +898,18 @@ export interface Page {
     password?: string | null;
     passwordHash?: string | null;
   };
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Legacy rich text, converted into the layout (Plan 7b).
+   */
   content?: {
     root: {
       type: string;
@@ -1434,6 +1446,7 @@ export interface PagesSelect<T extends boolean = true> {
         password?: T;
         passwordHash?: T;
       };
+  layout?: T;
   content?: T;
   updatedAt?: T;
   createdAt?: T;
