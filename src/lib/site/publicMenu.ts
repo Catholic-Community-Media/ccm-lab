@@ -6,7 +6,8 @@ export type MenuColumn = {
   id: string; label: string; kind: ColumnKind; href?: string; external?: boolean
   overview?: MenuItem; loose: MenuItem[]; groups: { title: string; items: MenuItem[] }[]
 }
-export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[] }
+export type FooterLinks = { heading: string; items: MenuItem[] }
+export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[]; footer: FooterLinks[] }
 export type RefInfo = { label: string; href: string; state: 'inMenu' | 'hidden' | 'off'; external: boolean; newTab: boolean }
 
 export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo | undefined): PublicMenu {
@@ -15,6 +16,14 @@ export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo
     return i && i.state === 'inMenu' ? { label: i.label, href: i.href, external: i.external, newTab: i.newTab } : null
   }
   const items = (rs: CardRef[]) => rs.map(item).filter((x): x is MenuItem => !!x)
+  // The footer also lists Hidden pages (Terms, FCC file…) that stay out of the menu; Off/unknown cards drop out.
+  const footerItem = (r: CardRef): MenuItem | null => {
+    const i = lookup(refKey(r))
+    return i && i.state !== 'off' ? { label: i.label, href: i.href, external: i.external, newTab: i.newTab } : null
+  }
+  const footer = tree.footer
+    .map((f) => ({ heading: f.heading, items: f.cards.map(footerItem).filter((x): x is MenuItem => !!x) }))
+    .filter((f) => f.items.length > 0)
 
   const columns: MenuColumn[] = []
   for (const c of tree.columns) {
@@ -31,5 +40,5 @@ export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo
     }
     columns.push(col)
   }
-  return { columns, quickLinks: items(tree.quickLinks) }
+  return { columns, quickLinks: items(tree.quickLinks), footer }
 }

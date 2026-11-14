@@ -31,7 +31,7 @@ export const getPublicMenu = unstable_cache(
     for (const s of systems.docs) info.set(`system:${s.id}`, systemInfo(s))
     return buildPublicMenu(tree, (k) => info.get(k))
   },
-  ['public-menu'],
+  ['public-menu-v2'], // bump when PublicMenu's shape changes, so stale cache entries can't reach the new code
   { tags: ['site-menu'], revalidate: 3600 },
 )
 

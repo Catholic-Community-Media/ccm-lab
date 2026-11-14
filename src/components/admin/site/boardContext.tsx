@@ -20,6 +20,10 @@ export type BoardCtx = {
   renameGroup: (columnId: string, groupId: string, title: string) => void
   removeGroup: (columnId: string, groupId: string) => void
   addGroupTo: (columnId: string) => void
+  addFooterColumn: () => void
+  renameFooterColumn: (id: string, heading: string) => void
+  removeFooterColumn: (id: string) => void
+  moveFooterColumn: (id: string, delta: -1 | 1) => void
 }
 
 export const BoardContext = createContext<BoardCtx | null>(null)

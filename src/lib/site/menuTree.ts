@@ -2,11 +2,13 @@ export type RefKind = 'page' | 'link' | 'system'
 export type CardRef = { kind: RefKind; id: number | string; children?: CardRef[] } // children only for kind 'page'
 export type Group = { id: string; title: string; cards: CardRef[] }
 export type Column = { id: string; label: string; page: CardRef | null; overviewLabel?: string; loose: CardRef[]; groups: Group[] }
-export type MenuTree = { columns: Column[]; quickLinks: CardRef[] }
+/** A footer link column: a heading over cards. Cards here are copies; they may also sit in the menu. */
+export type FooterColumn = { id: string; heading: string; cards: CardRef[] }
+export type MenuTree = { columns: Column[]; quickLinks: CardRef[]; footer: FooterColumn[] }
 
-export const emptyTree: MenuTree = { columns: [], quickLinks: [] }
+export const emptyTree: MenuTree = { columns: [], quickLinks: [], footer: [] }
 
-const MAX = { columns: 12, groups: 30, cardsPerColumn: 60, children: 20, quickLinks: 12, text: 120 }
+const MAX = { columns: 12, groups: 30, cardsPerColumn: 60, children: 20, quickLinks: 12, footerColumns: 4, footerCards: 12, text: 120 }
 const KINDS: readonly string[] = ['page', 'link', 'system']
 type Result<T> = { ok: true; value: T } | { ok: false; error: string }
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -89,10 +91,24 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
   }
   const quick = parseRefs(input.quickLinks, 'Quick Links', 'none')
   if (!quick.ok) return fail(quick.error)
-  const tree: MenuTree = { columns, quickLinks: quick.value }
+  // Trees saved before the footer existed have no `footer`.
+  const rawFooter = input.footer ?? []
+  if (!Array.isArray(rawFooter)) return fail('The footer must be a list of columns')
+  if (rawFooter.length > MAX.footerColumns) return fail(`The footer can have at most ${MAX.footerColumns} columns`)
+  const footer: FooterColumn[] = []
+  for (const [i, f] of rawFooter.entries()) {
+    const where = `Footer column ${i + 1}`
+    if (!isObj(f) || typeof f.id !== 'string' || !f.id || typeof f.heading !== 'string') return fail(`${where} is invalid`)
+    if (f.id.length > MAX.text || f.heading.length > MAX.text) return fail(`${where}'s id and heading can be at most ${MAX.text} characters`)
+    if (Array.isArray(f.cards) && f.cards.length > MAX.footerCards) return fail(`A footer column can have at most ${MAX.footerCards} links`)
+    const cards = parseRefs(f.cards, where, 'none')
+    if (!cards.ok) return fail(cards.error)
+    footer.push({ id: f.id, heading: f.heading, cards: cards.value })
+  }
+  const tree: MenuTree = { columns, quickLinks: quick.value, footer }
 
   const seen = new Set<string>()
-  for (const r of collectRefs({ columns, quickLinks: [] })) {
+  for (const r of collectRefs({ columns, quickLinks: [], footer: [] })) {
     const k = refKey(r)
     if (seen.has(k)) return fail(`A card is used twice in the menu (${k})`)
     seen.add(k)
@@ -103,6 +119,12 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
     if (q.has(k)) return fail(`A card is used twice in Quick Links (${k})`)
     q.add(k)
   }
+  const inFooter = new Set<string>()
+  for (const r of footer.flatMap((f) => f.cards)) {
+    const k = refKey(r)
+    if (inFooter.has(k)) return fail(`A card is used twice in the footer (${k})`)
+    inFooter.add(k)
+  }
   const colIds = new Set<string>()
   const groupIds = new Set<string>()
   for (const c of columns) {
@@ -112,6 +134,11 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
       if (groupIds.has(g.id)) return fail(`Two groups share the id "${g.id}"`)
       groupIds.add(g.id)
     }
+  }
+  const usedIds = new Set([...colIds, ...groupIds])
+  for (const f of footer) {
+    if (usedIds.has(f.id)) return fail(`Two columns or groups share the id "${f.id}"`)
+    usedIds.add(f.id)
   }
   return { ok: true, tree }
 }
@@ -128,6 +155,7 @@ export function collectRefs(tree: MenuTree): CardRef[] {
     for (const g of c.groups) for (const r of g.cards) out.push(...flatten(r))
   }
   for (const r of tree.quickLinks) out.push(...flatten(r))
+  for (const f of tree.footer) for (const r of f.cards) out.push(r)
   return out
 }
 
@@ -144,5 +172,6 @@ export function removeRef(tree: MenuTree, key: string): MenuTree {
       groups: c.groups.map((g) => ({ ...g, cards: list(g.cards) })),
     })),
     quickLinks: list(tree.quickLinks),
+    footer: tree.footer.map((f) => ({ ...f, cards: list(f.cards) })),
   }
 }

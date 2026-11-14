@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, trayRefs,
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, addFooterColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, setColumnOverview, trayRefs,
 } from '@/lib/site/boardOps'
 import { validateMenuTree, type MenuTree } from '@/lib/site/menuTree'
 
@@ -10,6 +10,7 @@ const base = (): MenuTree => ({
     { id: 'b', label: 'Shows', page: null, loose: [], groups: [] },
   ],
   quickLinks: [{ kind: 'page', id: 1 }],
+  footer: [],
 })
 const valid = (t: MenuTree) => {
   const r = validateMenuTree(t)
@@ -40,7 +41,7 @@ describe('board ops', () => {
     expect(addGroup(base(), 'b', 'Local').columns[1].groups[0]).toMatchObject({ title: 'Local', cards: [] })
   })
   it('inserts before the slot index even when reordering inside one list', () => {
-    const t: MenuTree = { columns: [{ id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }], groups: [] }], quickLinks: [] }
+    const t: MenuTree = { columns: [{ id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }], groups: [] }], quickLinks: [], footer: [] }
     const at = (id: number, index: number) => moveRef(t, { kind: 'page', id }, { area: 'column', columnId: 'a', zone: 'loose', index }).columns[0].loose.map((c) => c.id)
     expect(at(1, 3)).toEqual([2, 3, 1])
     expect(at(3, 0)).toEqual([3, 1, 2])
@@ -50,7 +51,7 @@ describe('board ops', () => {
     const t: MenuTree = { columns: [
       { id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1, children: [{ kind: 'page', id: 5 }] }, { kind: 'page', id: 2 }], groups: [] },
       { id: 'b', label: 'B', page: null, loose: [], groups: [] },
-    ], quickLinks: [] }
+    ], quickLinks: [], footer: [] }
     const moved = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
     expect(moved.columns[1].loose[0].children).toEqual([{ kind: 'page', id: 5 }])
     const nested = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'child', parentKey: 'page:2', index: 0 }))
@@ -105,3 +106,58 @@ describe('revealsCard (Hidden cards placed into the menu turn In menu)', () => {
     expect(revealsCard(base(), 'page:2', { area: 'tray' })).toBe(false)
   })
 })
+
+describe('footer ops', () => {
+  const withFooter = (): MenuTree => ({ ...base(), footer: [
+    { id: 'f1', heading: 'Listen', cards: [{ kind: 'system', id: 7 }, { kind: 'page', id: 2 }] },
+    { id: 'f2', heading: 'About', cards: [] },
+  ] })
+  const ids = (t: MenuTree, i: number) => t.footer[i].cards.map((c) => `${c.kind}:${c.id}`)
+  it('dropping into the footer copies: the card stays in the menu', () => {
+    const t = valid(moveRef(withFooter(), { kind: 'page', id: 1 }, { area: 'footer', columnId: 'f2', index: 0 }))
+    expect(ids(t, 1)).toEqual(['page:1'])
+    expect(t.columns[0].loose).toEqual([{ kind: 'page', id: 1 }])
+    expect(t.quickLinks).toEqual([{ kind: 'page', id: 1 }])
+  })
+  it('reorders within a footer column and moves between footer columns without duplicating', () => {
+    expect(ids(moveRef(withFooter(), { kind: 'page', id: 2 }, { area: 'footer', columnId: 'f1', index: 0 }), 0)).toEqual(['page:2', 'system:7'])
+    const t = valid(moveRef(withFooter(), { kind: 'system', id: 7 }, { area: 'footer', columnId: 'f2', index: 0 }))
+    expect(ids(t, 0)).toEqual(['page:2'])
+    expect(ids(t, 1)).toEqual(['system:7'])
+  })
+  it('a card dragged from the footer into the menu keeps its footer copy', () => {
+    const t = valid(moveRef(withFooter(), { kind: 'system', id: 7 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
+    expect(t.columns[1].loose).toEqual([{ kind: 'system', id: 7 }])
+    expect(ids(t, 0)).toEqual(['system:7', 'page:2'])
+  })
+  it('a page with children lands in the footer without them', () => {
+    const t0 = withFooter(); t0.columns[0].loose[0].children = [{ kind: 'page', id: 5 }]
+    const t = valid(moveRef(t0, { kind: 'page', id: 1 }, { area: 'footer', columnId: 'f2', index: 0 }))
+    expect(t.footer[1].cards).toEqual([{ kind: 'page', id: 1 }])
+    expect(t.columns[0].loose[0].children).toEqual([{ kind: 'page', id: 5 }])
+  })
+  it('removes a card from the footer only', () => {
+    const t = removeFooterCard(withFooter(), 'page:2')
+    expect(ids(t, 0)).toEqual(['system:7'])
+    expect(t.columns[0].groups[0].cards).toEqual([{ kind: 'page', id: 2 }])
+  })
+  it('adds (at most 4), renames, moves and removes footer columns', () => {
+    let t = valid(addFooterColumn(withFooter(), 'Get involved'))
+    expect(t.footer.map((f) => f.heading)).toEqual(['Listen', 'About', 'Get involved'])
+    expect(new Set([...t.footer.map((f) => f.id), 'a', 'b', 'g']).size).toBe(6)
+    t = addFooterColumn(t, 'Four')
+    expect(addFooterColumn(t, 'Five')).toEqual(t)
+    t = renameFooterColumn(t, 'f2', 'About us')
+    t = moveFooterColumn(t, 'f2', -1)
+    expect(t.footer.map((f) => f.heading)).toEqual(['About us', 'Listen', 'Get involved', 'Four'])
+    expect(moveFooterColumn(t, 'f2', -1)).toEqual(t)
+    t = removeFooterColumn(t, 'f1')
+    expect(t.footer.map((f) => f.heading)).toEqual(['About us', 'Get involved', 'Four'])
+  })
+  it('the footer never reveals a card; a card only in the footer or Quick Links counts as coming from the tray', () => {
+    expect(revealsCard(withFooter(), 'system:9', { area: 'footer', columnId: 'f1', index: 0 })).toBe(false)
+    expect(revealsCard(withFooter(), 'system:7', { area: 'column', columnId: 'b', zone: 'loose', index: 0 })).toBe(true)
+    expect(revealsCard(withFooter(), 'page:2', { area: 'column', columnId: 'b', zone: 'loose', index: 0 })).toBe(false)
+  })
+})
+

@@ -11,6 +11,8 @@ const linkFields = [
 export const Navigation: GlobalConfig = {
   slug: 'navigation',
   label: 'Navigation',
+  // Retired: the main menu and the footer link columns are built on the site board. Kept for the one-time seeds.
+  admin: { hidden: true },
   access: { read: () => true, update: isEditorOrAdmin },
   fields: [
     { name: 'primary', label: 'Main menu', type: 'array', maxRows: 8, admin: { hidden: true }, fields: linkFields },

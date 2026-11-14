@@ -1,11 +1,9 @@
 export type NavLink = { label: string; href: string; external: boolean }
-export type FooterColumn = { heading: string; links: NavLink[] }
 export type SiteChrome = {
   orgName: string
   legalName: string
   primary: NavLink[]
   quick: { listen: NavLink; watch: NavLink; give: NavLink }
-  footerColumns: FooterColumn[]
   footerNote: string
   socials: { platform: 'facebook' | 'instagram' | 'x' | 'youtube' | 'email'; url: string }[]
   contact: { email?: string; phone?: string; address?: string }
@@ -53,9 +51,6 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
       watch: quick('Watch', s.quickWatchHref, 'https://catholiccommunity-media.lightcast.com/'),
       give: quick('Give', s.quickGiveHref, 'https://catholiccommunityradio.org/donate'),
     },
-    footerColumns: (n.footerColumns ?? [])
-      .map((c: any) => ({ heading: (c?.heading ?? '').trim(), links: links(c?.links) }))
-      .filter((c: FooterColumn) => c.heading && c.links.length),
     footerNote: s.footerNote || '',
     socials: (s.socials ?? [])
       .filter((x: any) => x?.platform && /^https?:\/\/|^mailto:/i.test(x?.url ?? ''))

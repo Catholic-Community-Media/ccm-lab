@@ -28,6 +28,19 @@
 .quick__title, .tray__title { font-weight: 700; font-size: 16px; }
 .quick__list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; }
 
+/* Footer link columns */
+.foot { background: var(--sb-surface); border: 1px solid var(--sb-line); border-radius: 10px; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px; }
+.foot__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.foot__head .hint { margin: 0; }
+.foot__cols { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; }
+.fcol { flex: 0 0 220px; width: 220px; border: 1px solid var(--sb-line); border-radius: 8px; overflow: hidden; background: var(--sb-surface); }
+.fcol__head { display: flex; align-items: center; background: var(--sb-wash); border-bottom: 1px solid var(--sb-line); padding: 0 2px 0 8px; }
+.fcol__head .icon-btn { min-width: 36px; }
+.fcol__head .icon-btn:disabled { opacity: 0.35; cursor: default; }
+.fcol__title { flex: 1; margin: 0; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.fcol__cards { display: flex; flex-direction: column; padding: 0 8px 8px; min-height: 60px; }
+.foot__add { align-self: center; }
+
 /* columns */
 .sb__cols { display: flex; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; gap: 0; min-height: 200px; }
 .col { flex: 0 0 240px; width: 240px; background: var(--sb-surface); border: 1px solid var(--sb-line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }

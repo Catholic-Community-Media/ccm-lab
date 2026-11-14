@@ -19,6 +19,7 @@ const tree: MenuTree = {
     { id: 'x', label: 'Nothing', page: null, loose: [{ kind: 'page', id: 3 }], groups: [] },
   ],
   quickLinks: [{ kind: 'link', id: 9 }, { kind: 'page', id: 2 }],
+  footer: [],
 }
 
 describe('buildPublicMenu', () => {
@@ -36,3 +37,24 @@ describe('buildPublicMenu', () => {
     expect(m.quickLinks.map((q) => q.label)).toEqual(['Mass Readings'])
   })
 })
+
+describe('public footer', () => {
+  const withFooter: MenuTree = { ...tree, footer: [
+    { id: 'f1', heading: 'About', cards: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }, { kind: 'page', id: 404 }] },
+    { id: 'f2', heading: 'Nothing shown', cards: [{ kind: 'page', id: 3 }] },
+    { id: 'f3', heading: 'Elsewhere', cards: [{ kind: 'link', id: 9 }] },
+  ] }
+  it('shows In menu and Hidden cards, drops Off and unknown cards, and leaves out empty columns', () => {
+    expect(buildPublicMenu(withFooter, (k) => info[k]).footer).toEqual([
+      { heading: 'About', items: [
+        { label: 'Our Story', href: '/our-story', external: false, newTab: false },
+        { label: 'Thank You', href: '/thank-you', external: false, newTab: false },
+      ] },
+      { heading: 'Elsewhere', items: [{ label: 'Mass Readings', href: 'https://bible.usccb.org/', external: true, newTab: true }] },
+    ])
+  })
+  it('is empty for a tree without footer columns', () => {
+    expect(buildPublicMenu(tree, (k) => info[k]).footer).toEqual([])
+  })
+})
+
