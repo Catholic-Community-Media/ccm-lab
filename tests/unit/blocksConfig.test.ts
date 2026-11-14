@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest'
 import { buildBlocksConfig } from '@/blocks/config'
 
 describe('buildBlocksConfig', () => {
-  it('registers the core modules in the Core tab with a width option each', () => {
+  it('registers the core modules in the Core tab with a Size option each', () => {
     const c = buildBlocksConfig({ role: 'editor' })
     for (const name of ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav']) {
       expect(c.components[name], name).toBeDefined()
-      expect(c.components[name].fields?.width).toMatchObject({ type: 'radio' })
+      expect(c.components[name].fields?.width).toMatchObject({ type: 'custom', label: 'Size' })
     }
     expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+  })
+  it('uses plain module names and a custom media field that stores the same pick', () => {
+    const c = buildBlocksConfig({ role: 'admin' })
+    const names = Object.fromEntries(Object.entries(c.components).map(([k, v]) => [k, v.label]))
+    expect(names).toMatchObject({ Documents: 'Documents (PDFs)', People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos', GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)' })
+    expect(c.components.Image.fields?.image).toMatchObject({ type: 'custom', label: 'Image' })
   })
   it('Catholic tab holds the Donate module', () => {
     expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate'])

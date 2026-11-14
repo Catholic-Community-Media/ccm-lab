@@ -1,10 +1,12 @@
 import type { Width } from '@/lib/blocks/schema'
 import { Block } from './Block'
 import type { MediaPick } from './fields'
+import { Warning } from './Warning'
+import { blockWarning } from '@/lib/blocks/warnings'
 
-export function DocumentsBlock({ title, items = [], width }: { title?: string; items?: { file?: MediaPick | null; label?: string }[]; width?: Width }) {
+export function DocumentsBlock({ title, items = [], width, editing }: { title?: string; items?: { file?: MediaPick | null; label?: string }[]; width?: Width; editing?: boolean }) {
   const shown = items.filter((i) => i.file?.url)
-  if (!shown.length) return null
+  if (!shown.length) return editing ? <Block width={width}><Warning text={blockWarning('Documents', { items })!} /></Block> : null
   return (
     <Block width={width} className="blk-docs">
       {title ? <h2>{title}</h2> : null}

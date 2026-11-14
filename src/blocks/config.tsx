@@ -15,6 +15,7 @@ import { SideNavBlock } from './SideNav'
 import { TextBlock } from './Text'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
+import { textFieldWithHelp } from './FieldShell'
 import { mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
@@ -32,7 +33,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
       label: 'Image',
       fields: { image: mediaField('image', 'Image'), caption: { type: 'text', label: 'Caption' }, width: widthField },
       defaultProps: { image: null, caption: '', width: 'normal' },
-      render: ({ image, caption, width }) => <ImageBlock image={image} caption={caption} width={width} />,
+      render: ({ image, caption, width, puck }) => <ImageBlock image={image} caption={caption} width={width} editing={puck?.isEditing} />,
     },
     Buttons: {
       label: 'Buttons',
@@ -41,7 +42,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
           type: 'array', label: 'Buttons', max: 4,
           arrayFields: {
             label: { type: 'text', label: 'Label' },
-            href: { type: 'text', label: 'Link (/page, https://…, mailto:, tel:)' },
+            href: textFieldWithHelp('Goes to', 'A page on this site (/about) or a website (https://…)'),
             style: { type: 'radio', label: 'Style', options: [{ label: 'Primary', value: 'primary' }, { label: 'Secondary', value: 'secondary' }] },
           },
           defaultItemProps: { label: 'Learn more', href: '/', style: 'primary' },
@@ -50,7 +51,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
         width: widthField,
       },
       defaultProps: { items: [{ label: 'Learn more', href: '/', style: 'primary' }], width: 'normal' },
-      render: ({ items, width }) => <ButtonsBlock items={items} width={width} />,
+      render: ({ items, width, puck }) => <ButtonsBlock items={items} width={width} editing={puck?.isEditing} />,
     },
     Links: {
       label: 'Links',
@@ -58,23 +59,23 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
         title: { type: 'text', label: 'Heading' },
         items: {
           type: 'array', label: 'Links',
-          arrayFields: { label: { type: 'text', label: 'Label' }, href: { type: 'text', label: 'Link' }, description: { type: 'textarea', label: 'Description' } },
+          arrayFields: { label: { type: 'text', label: 'Label' }, href: textFieldWithHelp('Goes to', 'A page on this site (/about) or a website (https://…)'), description: { type: 'textarea', label: 'Description' } },
           getItemSummary: (i: { label?: string }) => i.label || 'Link',
         },
         width: widthField,
       },
       defaultProps: { title: '', items: [], width: 'normal' },
-      render: ({ title, items, width }) => <LinksBlock title={title} items={items} width={width} />,
+      render: ({ title, items, width, puck }) => <LinksBlock title={title} items={items} width={width} editing={puck?.isEditing} />,
     },
     Documents: {
-      label: 'Documents',
+      label: 'Documents (PDFs)',
       fields: {
         title: { type: 'text', label: 'Heading' },
         items: { type: 'array', label: 'Documents', arrayFields: { file: mediaField('pdf', 'PDF'), label: { type: 'text', label: 'Label (defaults to file name)' } }, getItemSummary: (i: { label?: string }) => i.label || 'Document' },
         width: widthField,
       },
       defaultProps: { title: '', items: [], width: 'normal' },
-      render: ({ title, items, width }) => <DocumentsBlock title={title} items={items} width={width} />,
+      render: ({ title, items, width, puck }) => <DocumentsBlock title={title} items={items} width={width} editing={puck?.isEditing} />,
     },
     People: {
       label: 'People (staff)',
@@ -85,25 +86,25 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
         puck?.isEditing ? <PeoplePreview section={section} title={title} showHeadings={showHeadings} width={width} /> : <PeopleBlock sections={sections} title={title} showHeadings={showHeadings} width={width} />,
     },
     SideNav: {
-      label: 'Side navigation',
+      label: 'Side menu',
       fields: { width: widthField },
       defaultProps: { width: 'normal' },
       render: ({ nav, width, puck }) => <SideNavBlock nav={nav} width={width} editing={puck?.isEditing} />,
     },
     YouTube: {
-      label: 'YouTube video',
+      label: 'YouTube video or playlist',
       fields: { url: { type: 'text', label: 'YouTube link (a video or a playlist)' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
       defaultProps: { url: '', title: '', width: 'normal' },
-      render: ({ url, title, width }) => <VideoBlock provider="youtube" url={url} title={title} width={width} />,
+      render: ({ url, title, width, puck }) => <VideoBlock provider="youtube" url={url} title={title} width={width} editing={puck?.isEditing} />,
     },
     Vimeo: {
       label: 'Vimeo video',
       fields: { url: { type: 'text', label: 'Vimeo link' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
       defaultProps: { url: '', title: '', width: 'normal' },
-      render: ({ url, title, width }) => <VideoBlock provider="vimeo" url={url} title={title} width={width} />,
+      render: ({ url, title, width, puck }) => <VideoBlock provider="vimeo" url={url} title={title} width={width} editing={puck?.isEditing} />,
     },
     LatestVideos: {
-      label: 'Latest videos (YouTube playlist)',
+      label: 'Latest videos',
       fields: {
         url: { type: 'text', label: 'YouTube playlist link' },
         title: { type: 'text', label: 'Heading' },
@@ -116,7 +117,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
         puck?.isEditing ? <LatestVideosPreview url={url} count={count} title={title} width={width} /> : <LatestVideosBlock url={url} count={count} title={title} videos={videos} width={width} />,
     },
     Donate: {
-      label: 'Donate (Zeffy)',
+      label: 'Donate button',
       fields: {
         formUrl: { type: 'text', label: 'Zeffy donation form link' },
         mode: { type: 'radio', label: 'Show as', options: [{ label: 'Button (opens the form)', value: 'button' }, { label: 'Form in the page', value: 'embed' }] },
@@ -125,13 +126,13 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
         width: widthField,
       },
       defaultProps: { formUrl: '', mode: 'button', label: 'Give now', height: 900, width: 'normal' },
-      render: ({ formUrl, mode, label, height, width }) => <DonateBlock formUrl={formUrl} mode={mode} label={label} height={height} width={width} />,
+      render: ({ formUrl, mode, label, height, width, puck }) => <DonateBlock formUrl={formUrl} mode={mode} label={label} height={height} width={width} editing={puck?.isEditing} />,
     },
     GoogleMap: {
-      label: 'Google Map',
+      label: 'Map',
       fields: { place: { type: 'text', label: 'Address (or a Google Maps embed link)' }, title: { type: 'text', label: 'Title' }, height: { type: 'number', label: 'Height (px)', min: 200, max: 800 }, width: widthField },
       defaultProps: { place: '', title: '', height: 360, width: 'normal' },
-      render: ({ place, title, height, width }) => <GoogleMapBlock place={place} title={title} height={height} width={width} />,
+      render: ({ place, title, height, width, puck }) => <GoogleMapBlock place={place} title={title} height={height} width={width} editing={puck?.isEditing} />,
     },
   }
   if (role === 'editor') {

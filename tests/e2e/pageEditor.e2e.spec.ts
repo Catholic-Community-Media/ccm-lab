@@ -97,4 +97,67 @@ test.describe('page editor (signed in)', () => {
     expect((await r.json()).videos.length).toBeGreaterThan(0)
     expect((await (await page.request.get('/api/blocks/playlist?list=bad')).json()).videos).toEqual([])
   })
+
+  test('adds an Image module, shows the friendly warning, uploads in place, publishes, and cleans up', async ({ page, context, baseURL }) => {
+    test.setTimeout(90_000)
+    await addLabCookie(context, baseURL)
+    await page.emulateMedia({ colorScheme: 'dark' }) // Payload's dark admin theme: the media dialog must stay readable
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const original = JSON.stringify(story.layout.content.map((c: { type: string }) => c.type))
+    await page.setViewportSize({ width: 1600, height: 900 })
+    try {
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await expect(preview.getByText('We began in 1999.')).toBeVisible()
+
+      // Drag the "Image" tray item into the preview (dnd-kit needs real pointer moves).
+      const item = page.locator('[class*="Drawer"]').getByText('Image', { exact: true }).first()
+      const from = (await item.boundingBox())!
+      const to = (await preview.getByText('We began in 1999.').boundingBox())!
+      await page.mouse.move(from.x + 20, from.y + 10)
+      await page.mouse.down()
+      await page.mouse.move(from.x + 60, from.y + 30, { steps: 5 })
+      await page.mouse.move(to.x + 20, to.y + to.height + 30, { steps: 15 })
+      await page.waitForTimeout(300)
+      await page.mouse.move(to.x + 22, to.y + to.height + 32, { steps: 3 })
+      await page.mouse.up()
+      await expect(preview.getByRole('note').filter({ hasText: 'Choose or upload an image.' })).toBeVisible()
+
+      // Upload in place: alt text is required before the upload button works.
+      await page.getByRole('button', { name: 'Upload new' }).click()
+      const dialog = page.getByRole('dialog', { name: 'Upload an image' })
+      await dialog.locator('input[type=file]').setInputFiles('public/icons/ccr-logo-512x512.png')
+      await expect(dialog.getByRole('button', { name: 'Upload', exact: true })).toBeDisabled()
+      await dialog.getByLabel(/Alt text/).fill('CCM logo')
+      await expect(dialog.getByText('Describe the image for people who can’t see it.')).toBeVisible()
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/task-7b-dark.png' })
+      await dialog.getByRole('button', { name: 'Upload', exact: true }).click()
+      await expect(dialog).toBeHidden()
+      await expect(preview.getByRole('note').filter({ hasText: 'Choose or upload an image.' })).toHaveCount(0)
+      await expect(preview.locator('img[alt="CCM logo"]')).toBeVisible()
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      await expect(async () => {
+        expect(await (await page.request.get('/our-story')).text()).toContain('alt="CCM logo"')
+      }).toPass({ timeout: 15_000 })
+
+      // Remove the module and publish back.
+      await preview.locator('img[alt="CCM logo"]').click()
+      await preview.getByTitle('Delete').click()
+      await expect(preview.locator('img[alt="CCM logo"]')).toHaveCount(0)
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+    } finally {
+      // Whatever happened above, leave Our Story as it was and remove the uploaded file.
+      const now = (await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: { content: { type: string }[] }; updatedAt: string }
+      if (JSON.stringify(now.layout.content.map((c) => c.type)) !== original) {
+        const layout = { ...now.layout, content: now.layout.content.filter((c) => c.type !== 'Image') }
+        await page.request.post('/api/page-editor/save', { data: { target: { kind: 'page', id: story.id }, layout, base: now.updatedAt, publish: true } })
+      }
+      await page.request.delete('/api/media?where[alt][equals]=CCM logo')
+    }
+    expect((await (await page.request.get('/api/media?where[alt][equals]=CCM logo&depth=0')).json()).totalDocs).toBe(0)
+    expect(await (await page.request.get('/our-story')).text()).not.toContain('alt="CCM logo"')
+  })
 })
