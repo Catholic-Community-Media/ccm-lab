@@ -96,7 +96,15 @@ export const Pages: CollectionConfig = {
     beforeChange: [
       ({ data, originalDoc, req }) => {
         if (!data || data.layout === undefined) return data
-        if (data.layout === null) return data
+        if (data.layout === null) {
+          if (req.user && !hasRole(req.user as { role?: string } | null, 'admin')) {
+            const old = originalDoc?.layout ? validateLayout(originalDoc.layout) : null
+            if (adminBlocksChanged(null, old?.ok ? old.layout : null)) {
+              throw new ValidationError({ errors: [{ path: 'layout', message: 'Only admins can add or change Embed modules' }] })
+            }
+          }
+          return data
+        }
         const r = validateLayout(data.layout)
         if (!r.ok) throw new ValidationError({ errors: [{ path: 'layout', message: r.error }] })
         const prev = originalDoc?.layout ? validateLayout(originalDoc.layout) : null
