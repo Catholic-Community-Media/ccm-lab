@@ -16,6 +16,10 @@ describe('buildBlocksConfig', () => {
     expect(names).toMatchObject({ Documents: 'Documents (PDFs)', People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos', GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)' })
     expect(c.components.Image.fields?.image).toMatchObject({ type: 'custom', label: 'Image' })
   })
+  it('the Text toolbar offers only what the sanitizer keeps: headings 2–4, no text alignment', () => {
+    const text = buildBlocksConfig({ role: 'editor' }).components.Text.fields?.text
+    expect(text).toMatchObject({ type: 'richtext', options: { heading: { levels: [2, 3, 4] }, textAlign: false } })
+  })
   it('Catholic tab holds the Donate module', () => {
     expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate'])
   })

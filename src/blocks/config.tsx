@@ -25,7 +25,8 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   const components: Config['components'] = {
     Text: {
       label: 'Text',
-      fields: { text: { type: 'richtext', label: 'Text' }, width: widthField },
+      // Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1) and no inline alignment styles.
+      fields: { text: { type: 'richtext', label: 'Text', options: { heading: { levels: [2, 3, 4] }, textAlign: false } }, width: widthField },
       defaultProps: { text: '<p>Write something…</p>', width: 'normal' },
       render: ({ text, width }) => <TextBlock text={text} width={width} />,
     },
