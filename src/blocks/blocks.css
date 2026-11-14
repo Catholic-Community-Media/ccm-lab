@@ -1,0 +1,16 @@
+/* Modules (Plan 7b). Widths: reading column, wide, full bleed. Styling is minimal on purpose; the design phase restyles. */
+.blocks { display: flex; flex-direction: column; gap: var(--space-5); }
+.blk { width: 100%; margin-inline: auto; }
+.blk--normal { max-width: 46rem; }
+.blk--wide { max-width: 72rem; }
+.blk--full { max-width: none; }
+.blk-text :where(h2, h3, h4) { font-family: var(--font-heading); }
+.blk-image figure { margin: 0; }
+.blk-image img { width: 100%; height: auto; border-radius: var(--radius-md); }
+.blk-image figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
+.blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
+.blk-buttons .btn--secondary { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }
+.blk-links ul, .blk-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.blk-links a, .blk-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+.blk-links p { margin: 0; color: var(--color-text-muted); }

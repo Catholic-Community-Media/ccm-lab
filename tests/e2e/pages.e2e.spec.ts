@@ -11,6 +11,12 @@ test('a page renders with heading, content and head tags', async ({ page }) => {
   await expect(page.locator('meta[name="ccm-test"]')).toHaveAttribute('content', 'yes')
 })
 
+test('a page built from modules renders its Text and Buttons', async ({ page }) => {
+  await page.goto('/our-story')
+  await expect(page.getByText('We began in 1999.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Listen live' })).toHaveAttribute('href', '/listen')
+})
+
 test('aliases redirect permanently; old eCatholic style paths too', async ({ context }) => {
   const r = await context.request.get('/story', { maxRedirects: 0 })
   expect(r.status()).toBe(308)

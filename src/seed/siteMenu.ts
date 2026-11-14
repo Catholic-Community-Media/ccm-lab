@@ -23,7 +23,15 @@ async function seedE2E() {
   }
   const story = await upsertPage({
     menuLabel: 'Our Story', name: 'Our Story', url: 'our-story', state: 'inMenu',
-    content: lexical('We began in 1999.'), aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
+    content: lexical('We began in 1999.'),
+    layout: {
+      root: { props: {} }, zones: {},
+      content: [
+        { type: 'Text', props: { id: 't1', text: '<p>We began in 1999.</p>', width: 'normal' } },
+        { type: 'Buttons', props: { id: 'b1', items: [{ label: 'Listen live', href: '/listen', style: 'primary' }], width: 'normal' } },
+      ],
+    },
+    aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
   })
   const thanks = await upsertPage({ menuLabel: 'Thank You', name: 'Thank You', url: 'thank-you', state: 'hidden', content: lexical('Thank you for your gift.') })
   await upsertPage({
