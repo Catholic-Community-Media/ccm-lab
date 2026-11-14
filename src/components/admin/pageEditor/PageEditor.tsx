@@ -1,12 +1,15 @@
 'use client'
-import { Puck } from '@puckeditor/core'
+import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
+import { savedAgo } from '@/lib/blocks/autosave'
 import type { PageLayout } from '@/lib/blocks/layout'
 import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { EditorActions, type SaveMessage } from './EditorActions'
+import { HistoryPanel } from './HistoryPanel'
 import { saveLayout, SaveError, type EditorTarget } from './editorApi'
+import { useAutosave } from './useAutosave'
 import './pageEditor.css'
 
 type Props = {
@@ -14,29 +17,53 @@ type Props = {
   state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
 }
 
+type Saved = { kind: 'Draft saved' | 'Published'; at: number }
+
 export function PageEditor(p: Props) {
   const config = useMemo(() => buildBlocksConfig({ role: p.role }), [p.role])
-  const dirty = useRef(false)
+  const [dirty, setDirtyState] = useState(false)
+  const dirtyRef = useRef(false)
+  const lastChange = useRef(0)
+  const latest = useRef<PageLayout>(p.initial) // newest layout Puck reported
+  const savedJson = useRef(JSON.stringify(p.initial)) // what the server has; onChange on mount/no-op re-renders must not read as an edit
+  const puck = useRef<(() => ReturnType<ReturnType<typeof useGetPuck>>) | null>(null)
   const base = useRef(p.version) // the updatedAt this tab last saw; every save is checked against it
   const [busy, setBusy] = useState(false)
   const [stale, setStale] = useState(false)
   const [published, setPublished] = useState(p.status === 'published')
   const [message, setMessage] = useState<SaveMessage | null>(null)
+  const [saved, setSaved] = useState<Saved | null>(null)
+  const [restored, setRestored] = useState<string | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const isPage = p.target.kind === 'page'
+
+  const setDirty = (d: boolean) => { dirtyRef.current = d; setDirtyState(d) }
 
   useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (dirty.current) e.preventDefault() }
+    const warn = (e: BeforeUnloadEvent) => { if (dirtyRef.current) e.preventDefault() }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [])
 
+  function onChange(data: PageLayout) {
+    latest.current = data
+    if (JSON.stringify(data) === savedJson.current) return
+    lastChange.current = Date.now()
+    if (!dirtyRef.current) setDirty(true)
+  }
+
   async function save(layout: PageLayout, publish: boolean) {
     setBusy(true)
     setMessage(null)
+    const json = JSON.stringify(layout)
     try {
       base.current = await saveLayout(p.target, layout, base.current, publish)
+      savedJson.current = json
       if (publish) setPublished(true)
-      dirty.current = false
-      setMessage({ kind: 'ok', text: publish ? 'Published' : 'Draft saved' })
+      // Edits made while the save was in flight keep the editor dirty.
+      setDirty(JSON.stringify(latest.current) !== json)
+      setRestored(null)
+      setSaved({ kind: publish ? 'Published' : 'Draft saved', at: Date.now() })
     } catch (e) {
       const isStale = e instanceof SaveError && e.stale
       if (isStale) setStale(true)
@@ -46,6 +73,14 @@ export function PageEditor(p: Props) {
     }
   }
 
+  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { void save(latest.current, false) } })
+
+  let status: string | null = null
+  if (busy) status = 'Saving…'
+  else if (restored && dirty) status = `Restored the version from ${restored} — Save draft or Publish to keep it`
+  else if (dirty) status = 'Unsaved changes'
+  else if (saved) status = `${saved.kind} ${savedAgo(now - saved.at)}`
+
   return (
     <div className="pe">
       <Puck
@@ -53,15 +88,26 @@ export function PageEditor(p: Props) {
         data={p.initial}
         headerTitle={p.title}
         viewports={[{ width: 390, height: 'auto', label: 'Phone' }, { width: 1280, height: 'auto', label: 'Desktop' }]}
-        onChange={() => { dirty.current = true }}
+        onChange={(d) => onChange(d as PageLayout)}
         overrides={{
           iframe: ({ children }) => <><style>{p.previewCss}</style>{children}</>,
           headerActions: () => (
             <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
-              busy={busy} stale={stale} message={message} onSave={save} />
+              busy={busy} stale={stale} message={message} status={status} puck={puck}
+              onHistory={() => setHistoryOpen(true)} onSave={save} />
           ),
         }}
       />
+      {historyOpen && p.target.kind === 'page' ? (
+        <HistoryPanel pageId={p.target.id} onClose={() => setHistoryOpen(false)} onRestore={(layout, when) => {
+          puck.current?.().dispatch({ type: 'setData', data: layout })
+          lastChange.current = Date.now()
+          setRestored(when)
+          setMessage(null)
+          setDirty(true)
+          setHistoryOpen(false)
+        }} />
+      ) : null}
     </div>
   )
 }

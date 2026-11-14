@@ -13,19 +13,25 @@ type Props = {
   busy: boolean
   stale: boolean
   message: SaveMessage | null
+  /** Plain-text status line: Unsaved changes / Saving… / Draft saved 10 s ago / Restored … */
+  status: string | null
+  puck: { current: (() => ReturnType<ReturnType<typeof useGetPuck>>) | null }
+  onHistory: () => void
   onSave: (layout: PageLayout, publish: boolean) => void
 }
 
 /** Stateless: Puck may remount header overrides on any render, so all save state lives in PageEditor. */
-export function EditorActions({ target, state, viewHref, published, busy, stale, message, onSave }: Props) {
+export function EditorActions({ target, state, viewHref, published, busy, stale, message, status, puck, onHistory, onSave }: Props) {
   const getPuck = useGetPuck()
+  puck.current = getPuck
   const save = (publish: boolean) => onSave(getPuck().appState.data as PageLayout, publish)
   return (
     <div className="pe-actions">
       <a className="pe-btn" href="/admin/site">Back to Site</a>
       {viewHref ? <a className="pe-btn" href={viewHref} target="_blank" rel="noopener noreferrer">View page</a> : null}
       {target.kind === 'page' && state === 'off' ? <span className="pe-note">This page is Off: it won’t show on the site until you set it to In menu or Hidden on the board.</span> : null}
-      {message ? <span role={message.kind === 'error' ? 'alert' : 'status'} className={`pe-msg pe-msg--${message.kind}`}>{message.text}</span> : null}
+      {message?.kind === 'error' ? <span role="alert" className="pe-msg pe-msg--error">{message.text}</span> : status ? <span role="status" className="pe-status">{status}</span> : null}
+      {target.kind === 'page' ? <button type="button" className="pe-btn" onClick={onHistory}>History</button> : null}
       {stale ? <button type="button" className="pe-btn pe-btn--primary" onClick={() => window.location.reload()}>Reload</button> : (
         <>
           {target.kind === 'page' ? <button type="button" className="pe-btn" disabled={busy} onClick={() => save(false)}>Save draft</button> : null}
