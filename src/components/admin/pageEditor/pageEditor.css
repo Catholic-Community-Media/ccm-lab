@@ -1,0 +1,9 @@
+.pe { position: fixed; inset: 0; z-index: 100; background: #fff; color: #0b1220; }
+.pe, .pe-actions { --pe-ink: #0b1220; --pe-line: #c3d4ea; --pe-navy: #1f2f66; --pe-warn: #b42318; }
+.pe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pe-btn { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--pe-line); background: #fff; color: var(--pe-ink); font: inherit; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.pe-btn--primary { background: var(--pe-navy); border-color: var(--pe-navy); color: #fff; }
+.pe-btn:disabled { opacity: .6; cursor: default; }
+.pe-note { font-size: 13px; color: var(--pe-warn); max-width: 22rem; }
+.pe-msg { font-size: 14px; font-weight: 600; }
+.pe-msg--error { color: var(--pe-warn); }

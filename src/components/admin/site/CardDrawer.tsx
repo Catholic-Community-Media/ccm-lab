@@ -90,6 +90,7 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
         <div className="form__actions">
           <button type="submit" className="btn btn--primary" disabled={!form || saving}>{saving ? 'Saving…' : 'Save'}</button>
           <a className="btn btn--ghost" href={item.href} target="_blank" rel="noreferrer">Open page</a>
+          {item.kind === 'page' ? <a className="btn btn--ghost" href={`/admin/page-editor?page=${item.id}`}>Edit content</a> : null}
           <a className="btn btn--ghost" href={editHref}>Edit full settings</a>
           {item.kind !== 'link' ? <QrDownload path={item.kind === 'page' && doc?.url ? `/${doc.url}` : item.href} /> : null}
           {placed ? <button type="button" className="btn btn--ghost" onClick={onRemove}>Remove from menu</button> : null}
