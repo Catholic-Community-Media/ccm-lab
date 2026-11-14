@@ -5,7 +5,7 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, setColumnOverview, type Place,
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
 } from '@/lib/site/boardOps'
 import { collectRefs, refKey, removeRef, type CardRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData } from '@/lib/site/queries'
@@ -64,9 +64,28 @@ export function Board({ data }: { data: BoardData }) {
     }
   }
 
+  // System pages and shows start Hidden in the tray; placing one in the menu is how staff say "show this".
+  async function showInMenu(key: string) {
+    const item = items[key]
+    if (!item || item.state !== 'hidden') return
+    try {
+      const doc = item.kind === 'page' ? await loadDoc(item.kind, item.id) : undefined
+      await patchDoc(item.kind, item.id, { state: 'inMenu' }, doc?._status)
+      putItem({ ...item, state: 'inMenu' })
+      const undoNote = ' Undo moves the card back but doesn’t change its state.'
+      toast('info', doc?._status === 'draft'
+        ? `${item.label} will show in the menu once its changes are published.${undoNote}`
+        : `${item.label} is now In menu.${undoNote}`)
+    } catch (e) {
+      toast('error', `Couldn’t put ${item.label} in the menu: ${e instanceof Error ? e.message : 'unknown error'}`)
+    }
+  }
+
   function place(ref: CardRef, to: Place) {
-    commit(moveRef(treeRef.current, ref, to))
+    const before = treeRef.current
+    commit(moveRef(before, ref, to))
     if (to.area === 'child') void hideChild(refKey(ref))
+    else if (revealsCard(before, refKey(ref), to)) void showInMenu(refKey(ref))
   }
 
   function onDragStart(e: DragStartEvent) {

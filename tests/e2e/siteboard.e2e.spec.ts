@@ -184,6 +184,42 @@ test.describe('site board (signed in)', () => {
     await expect(async () => expect(await openShows()).toContainText('Wake Up!')).toPass({ timeout: 15_000 })
   })
 
+  test('a Hidden system page dragged from the tray into the menu turns In menu and shows publicly', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await openBoard(page)
+    const rows = await (await page.request.get('/api/systemPages?where[route][equals]=/schedule&depth=0')).json()
+    const schedule = rows.docs[0]
+    await page.request.patch(`/api/systemPages/${schedule.id}`, { data: { state: 'hidden' } })
+    await page.reload()
+    const pub = await context.newPage()
+    const openShows = async () => {
+      await pub.goto('/listen')
+      await pub.getByRole('button', { name: 'Show Shows menu' }).click()
+      return pub.locator('.megamenu:visible')
+    }
+    try {
+      // Pick it up from the tray (a "Schedule" link may also sit on the test board).
+      await page.getByRole('region', { name: 'Not on the menu' }).getByRole('button', { name: /^Schedule/ }).focus()
+      await page.keyboard.press('Space')
+      await expect(page.locator('.sb--dragging')).toHaveCount(1)
+      await page.waitForTimeout(250)
+      const local = page.getByRole('region', { name: 'Group Local' })
+      for (let i = 0; i < 30 && !(await local.locator('.slot--over').count()); i++) await arrow(page, 'ArrowUp')
+      await expect(local.locator('.slot--over')).toHaveCount(1)
+      await drop(page)
+      await expect(local.getByRole('button', { name: /^Schedule/ })).toBeVisible()
+      await expect(page.getByText('Schedule is now In menu')).toBeVisible()
+      await saved(page)
+      await expect(async () => expect((await openShows()).getByRole('link', { name: 'Schedule', exact: true })).toBeVisible()).toPass({ timeout: 15_000 })
+    } finally {
+      // Back to the tray and Hidden, as the seed has it.
+      await page.request.patch(`/api/systemPages/${schedule.id}`, { data: { state: 'hidden' } })
+      const tree = (await (await page.request.get('/api/globals/siteMenu?depth=0')).json()).tree
+      for (const c of tree.columns) for (const g of c.groups) g.cards = g.cards.filter((r: { kind: string; id: number }) => !(r.kind === 'system' && r.id === schedule.id))
+      await page.request.put('/api/site-menu/tree', { data: { tree } })
+    }
+  })
+
   test('pointer drags: Wake Up! to the tray (Undo), and the Add column chip makes a column to rename and remove', async ({ page }) => {
     await openBoard(page)
     const center = async (loc: ReturnType<Page['locator']>) => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, setColumnOverview, trayRefs,
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, trayRefs,
 } from '@/lib/site/boardOps'
 import { validateMenuTree, type MenuTree } from '@/lib/site/menuTree'
 
@@ -86,5 +86,22 @@ describe('board ops', () => {
     g = valid(moveGroup(g, 'a', g.columns[0].groups[1].id, 0))
     expect(g.columns[0].groups.map((x) => x.title)).toEqual(['Second', 'More'])
     expect(removeColumn(base(), 'a').columns.map((c) => c.id)).toEqual(['b'])
+  })
+})
+
+describe('revealsCard (Hidden cards placed into the menu turn In menu)', () => {
+  const col = { area: 'column', columnId: 'b', zone: 'loose', index: 0 } as const
+  it('true when a card comes from the tray into a column, group or column page', () => {
+    expect(revealsCard(base(), 'system:7', col)).toBe(true)
+    expect(revealsCard(base(), 'system:7', { area: 'column', columnId: 'a', zone: { groupId: 'g' }, index: 0 })).toBe(true)
+    expect(revealsCard(base(), 'system:7', { area: 'column', columnId: 'a', zone: 'page', index: 0 })).toBe(true)
+  })
+  it('true for anything added to Quick Links, even from the board', () => {
+    expect(revealsCard(base(), 'page:2', { area: 'quick', index: 0 })).toBe(true)
+  })
+  it('false when the card is already on the board, becomes a child, or goes to the tray', () => {
+    expect(revealsCard(base(), 'page:2', col)).toBe(false)
+    expect(revealsCard(base(), 'system:7', { area: 'child', parentKey: 'page:1', index: 0 })).toBe(false)
+    expect(revealsCard(base(), 'page:2', { area: 'tray' })).toBe(false)
   })
 })

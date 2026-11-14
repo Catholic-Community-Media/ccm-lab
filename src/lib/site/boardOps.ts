@@ -212,3 +212,14 @@ export function trayRefs(allKeys: string[], tree: MenuTree): string[] {
   const placed = new Set(collectRefs({ columns: tree.columns, quickLinks: [] }).map(refKey))
   return allKeys.filter((k) => !placed.has(k))
 }
+
+/**
+ * Whether dropping a card at `to` should switch a Hidden card to In menu: it came from the tray into the menu
+ * (column, group or column page), or it went into Quick Links. Moves within the board leave the state alone, so a
+ * card staff hid on purpose stays hidden; children never show in menus.
+ */
+export function revealsCard(before: MenuTree, key: string, to: Place): boolean {
+  if (to.area === 'quick') return true
+  if (to.area !== 'column') return false
+  return !collectRefs(before).some((r) => refKey(r) === key)
+}
