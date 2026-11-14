@@ -14,7 +14,13 @@
 }
 .site-header__brand { display: flex; align-items: center; min-height: 2.75rem; margin-right: auto; text-decoration: none; }
 .site-header__mark { width: 2.75rem; height: 2.75rem; object-fit: contain; }
-.site-header__wordmark { display: none; width: auto; height: 2.5rem; }
+.site-header__logos { display: none; }
+.site-header__wordmark { width: auto; height: 2.5rem; }
+.site-header__vertical { width: auto; height: 5.5rem; }
+/* Scroll sentinels (HeaderShell): page-absolute, invisible. */
+.header-sentinel { position: absolute; left: 0; width: 1px; pointer-events: none; visibility: hidden; }
+.header-sentinel--top { top: 0; height: 8px; }
+.header-sentinel--far { top: 96px; height: 1px; }
 .site-header__nav { display: none; }
 .site-header__give { font-family: var(--font-heading); }
 
@@ -60,7 +66,7 @@
 .site-footer__top { display: grid; gap: var(--space-5); }
 .site-footer__brand { display: grid; gap: var(--space-2); }
 .site-footer__logo { display: inline-flex; width: fit-content; }
-.site-footer__logo img { width: auto; height: 2.75rem; }
+.site-footer__logo img { width: auto; height: 7.5rem; }
 .site-footer__contact { font-style: normal; display: grid; gap: var(--space-1); }
 .site-footer__address { white-space: pre-line; }
 .site-footer__contact a, .site-footer__give a { display: inline-flex; align-items: center; min-height: 2.75rem; width: fit-content; }
@@ -113,5 +119,16 @@
 }
 @media (min-width: 1100px) {
   .site-header__mark { display: none; }
-  .site-header__wordmark { display: block; }
+  /* Both logos share one grid cell and crossfade; the tall header (top of the page) shows the vertical one. */
+  /* The box follows the header height, so the faded-out vertical logo can't overhang the compact header (or catch clicks). */
+  .site-header__logos { display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; height: calc(var(--header-h) - 0.5rem); }
+  .site-header__logos > img { grid-area: 1 / 1; max-height: 100%; transition: opacity 200ms ease; }
+  .site-header__vertical { opacity: 0; }
+  .site-header[data-tall='true'] { --header-h: 7rem; }
+  .site-header[data-tall='true'] .site-header__wordmark { opacity: 0; }
+  .site-header[data-tall='true'] .site-header__vertical { opacity: 1; }
+  .site-header__inner { transition: height 200ms ease; }
+}
+@media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .site-header__logos > img, .site-header__inner { transition: none; }
 }

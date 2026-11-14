@@ -10,8 +10,58 @@ test('desktop header shows the main nav, a Give button and the logo', async ({ p
   await expect(nav.getByRole('link', { name: 'Watch', exact: true })).toBeVisible()
   await expect(nav.getByRole('button', { name: 'About' })).toBeVisible()
   await expect(page.getByRole('banner').getByRole('link', { name: 'Give' })).toBeVisible()
-  await expect(page.getByRole('banner').getByRole('img', { name: /Catholic Community Media/ })).toBeVisible()
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Catholic Community Media', exact: true })).toHaveAttribute('href', '/')
   await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden()
+})
+
+test('desktop header: vertical logo at the top of the page, horizontal once scrolled, and back', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/listen')
+  const header = page.locator('.site-header')
+  const vertical = page.locator('.site-header__vertical')
+  const horizontal = page.locator('.site-header__wordmark')
+  await expect(header).toHaveAttribute('data-tall', 'true')
+  await expect(vertical).toHaveCSS('opacity', '1')
+  await expect(horizontal).toHaveCSS('opacity', '0')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('height', '112px')
+  {
+    const v = (await vertical.boundingBox())!
+    const watch = (await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Watch', exact: true }).boundingBox())!
+    expect(Math.abs(v.y + v.height / 2 - (watch.y + watch.height / 2))).toBeLessThanOrEqual(2)
+  }
+  await page.mouse.wheel(0, 600)
+  await expect(header).toHaveAttribute('data-tall', 'false')
+  await expect(horizontal).toHaveCSS('opacity', '1')
+  await expect(vertical).toHaveCSS('opacity', '0')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('height', '64px')
+  // The logo link stays inside the compact header (the faded vertical logo doesn't overhang it).
+  const brand = (await page.locator('.site-header__brand').boundingBox())!
+  const inner = (await page.locator('.site-header__inner').boundingBox())!
+  expect(brand.y).toBeGreaterThanOrEqual(inner.y)
+  expect(brand.y + brand.height).toBeLessThanOrEqual(inner.y + inner.height)
+  // …and the horizontal logo is vertically centred on the nav text (within 2px), inside the header.
+  const logo = (await horizontal.boundingBox())!
+  const watch = (await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Watch', exact: true }).boundingBox())!
+  expect(Math.abs(logo.y + logo.height / 2 - (watch.y + watch.height / 2))).toBeLessThanOrEqual(2)
+  expect(logo.y + logo.height).toBeLessThanOrEqual(inner.y + inner.height)
+  // The horizontal logo is the official artwork trimmed to its bounds, not the Penpot export whose 40px frame clipped the heart.
+  const svg = await (await page.request.get('/brand/ccm-logo-horizontal-black.svg')).text()
+  expect(svg).not.toContain('frame-clip')
+  expect(svg).toContain('viewBox="10.7 78.1 671 103.6"')
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(header).toHaveAttribute('data-tall', 'true')
+})
+
+test('desktop header: no transition when motion is reduced', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/listen')
+  await expect(page.locator('.site-header__inner')).toHaveCSS('transition-duration', '0s')
+})
+
+test('footer shows the vertical logo with tagline', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('contentinfo').locator('.site-footer__logo img')).toHaveAttribute('src', '/brand/ccm-logo-vertical-white-tagline.svg')
 })
 
 test('footer shows the org and legal names and social links', async ({ page }) => {

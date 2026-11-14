@@ -17,8 +17,8 @@ export function SiteFooter({ chrome, markets, links }: { chrome: SiteChrome; mar
         <div className="site-footer__top">
           <div className="site-footer__brand">
             <Link href="/" className="site-footer__logo">
-              {/* Penpot "Logo / Header / White" */}
-              <img src="/brand/ccm-logo-horizontal-white.svg" alt="" width={244} height={40} />
+              {/* Official 2022 vertical lockup with tagline, white text (for the navy footer). */}
+              <img src="/brand/ccm-logo-vertical-white-tagline.svg" alt="" width={228} height={120} />
               <span className="visually-hidden">{chrome.orgName}</span>
             </Link>
             <p>{chrome.legalName}</p>
