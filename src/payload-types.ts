@@ -77,6 +77,8 @@ export interface Config {
     pages: Page;
     menuLinks: MenuLink;
     systemPages: SystemPage;
+    staff: Staff;
+    staffSections: StaffSection;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -95,6 +97,8 @@ export interface Config {
     pages: PagesSelect<false> | PagesSelect<true>;
     menuLinks: MenuLinksSelect<false> | MenuLinksSelect<true>;
     systemPages: SystemPagesSelect<false> | SystemPagesSelect<true>;
+    staff: StaffSelect<false> | StaffSelect<true>;
+    staffSections: StaffSectionsSelect<false> | StaffSectionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -112,6 +116,7 @@ export interface Config {
     navigation: Navigation;
     siteMenu: SiteMenu;
     ewtnSchedule: EwtnSchedule;
+    staffPage: StaffPage;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -120,6 +125,7 @@ export interface Config {
     navigation: NavigationSelect<false> | NavigationSelect<true>;
     siteMenu: SiteMenuSelect<false> | SiteMenuSelect<true>;
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
+    staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
   };
   locale: null;
   widgets: {
@@ -958,6 +964,50 @@ export interface SystemPage {
   createdAt: string;
 }
 /**
+ * People on the Our Staff page (/staff). Drag to set the order they appear in within their section. Leave any field blank to leave it off.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff".
+ */
+export interface Staff {
+  id: number;
+  _order?: string | null;
+  /**
+   * e.g. Rev. Fr. Christopher J. Decker
+   */
+  name: string;
+  /**
+   * e.g. Director of Mission
+   */
+  title?: string | null;
+  section: number | StaffSection;
+  /**
+   * A square head-and-shoulders photo works best.
+   */
+  photo?: (number | null) | Media;
+  /**
+   * e.g. 225.448.3754
+   */
+  phone?: string | null;
+  email?: string | null;
+  visible?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Headings on the Our Staff page (General Staff, Volunteers, …). Drag to set their order; sections with nobody shown are left off the page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffSections".
+ */
+export interface StaffSection {
+  id: number;
+  _order?: string | null;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1112,6 +1162,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'systemPages';
         value: number | SystemPage;
+      } | null)
+    | ({
+        relationTo: 'staff';
+        value: number | Staff;
+      } | null)
+    | ({
+        relationTo: 'staffSections';
+        value: number | StaffSection;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1416,6 +1474,32 @@ export interface SystemPagesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staff_select".
+ */
+export interface StaffSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  title?: T;
+  section?: T;
+  photo?: T;
+  phone?: T;
+  email?: T;
+  visible?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffSections_select".
+ */
+export interface StaffSectionsSelect<T extends boolean = true> {
+  _order?: T;
+  name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -1660,6 +1744,19 @@ export interface EwtnSchedule {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffPage".
+ */
+export interface StaffPage {
+  id: number;
+  /**
+   * The title at the top of /staff
+   */
+  heading: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -1791,6 +1888,16 @@ export interface EwtnScheduleSelect<T extends boolean = true> {
   consecutiveFailures?: T;
   entryCount?: T;
   entries?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "staffPage_select".
+ */
+export interface StaffPageSelect<T extends boolean = true> {
+  heading?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

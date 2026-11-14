@@ -7,6 +7,7 @@ export const FIXED_SYSTEM_PAGES: { route: string; menuLabel: string }[] = [
   { route: '/schedule', menuLabel: 'Schedule' },
   { route: '/shows', menuLabel: 'Shows' },
   { route: '/terms', menuLabel: 'Terms of Use' },
+  { route: '/staff', menuLabel: 'Our Staff' },
 ]
 
 type Id = number | string

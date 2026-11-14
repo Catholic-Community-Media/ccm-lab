@@ -14,6 +14,7 @@ import * as migration_20261111_200934_show_callin_ewtn from './20261111_200934_s
 import * as migration_20261111_205528_show_networks from './20261111_205528_show_networks';
 import * as migration_20261112_012136_site_pages from './20261112_012136_site_pages';
 import * as migration_20261112_013024_site_menu from './20261112_013024_site_menu';
+import * as migration_20261113_235711_staff_directory from './20261113_235711_staff_directory';
 
 export const migrations = [
   {
@@ -94,6 +95,11 @@ export const migrations = [
   {
     up: migration_20261112_013024_site_menu.up,
     down: migration_20261112_013024_site_menu.down,
-    name: '20261112_013024_site_menu'
+    name: '20261112_013024_site_menu',
+  },
+  {
+    up: migration_20261113_235711_staff_directory.up,
+    down: migration_20261113_235711_staff_directory.down,
+    name: '20261113_235711_staff_directory'
   },
 ];

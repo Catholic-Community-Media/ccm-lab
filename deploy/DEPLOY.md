@@ -53,6 +53,8 @@ deploy/deploy.sh
 
 The e2e suite also needs the test menu board (pages Our Story / Thank You / Draft Page, the Mass Readings link, columns About / Shows / Watch, one Quick Link). Run `npx payload run src/seed/systemPages.ts` and the shows seed above first, then on the dev/test DB only: `SEED_E2E=1 npx payload run src/seed/siteMenu.ts`. It overwrites the site menu tree and is safe to re-run. Never set `SEED_E2E` in production.
 
+`src/seed/staff.ts` creates the General Staff and Volunteers sections and the current staff list (safe for production; it only adds sections and people that don't exist yet, by name). Run `src/seed/systemPages.ts` after deploying the staff directory so `/staff` appears in the board's tray.
+
 `src/seed/systemPages.ts` creates the system-page rows (built-in routes and visible shows; later show changes sync automatically); run it, then `src/seed/siteMenu.ts` (Task 4). Both are safe to re-run.
 
 Admin edits don't need this; they refresh the site straight away.
