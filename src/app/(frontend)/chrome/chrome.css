@@ -121,7 +121,7 @@
   .site-header__mark { display: none; }
   /* Both logos share one grid cell and crossfade; the tall header (top of the page) shows the vertical one. */
   /* The box follows the header height, so the faded-out vertical logo can't overhang the compact header (or catch clicks). */
-  .site-header__logos { display: grid; align-items: center; height: calc(var(--header-h) - 0.5rem); }
+  .site-header__logos { display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; height: calc(var(--header-h) - 0.5rem); }
   .site-header__logos > img { grid-area: 1 / 1; max-height: 100%; transition: opacity 200ms ease; }
   .site-header__vertical { opacity: 0; }
   .site-header[data-tall='true'] { --header-h: 7rem; }

@@ -24,6 +24,11 @@ test('desktop header: vertical logo at the top of the page, horizontal once scro
   await expect(vertical).toHaveCSS('opacity', '1')
   await expect(horizontal).toHaveCSS('opacity', '0')
   await expect(page.locator('.site-header__inner')).toHaveCSS('height', '112px')
+  {
+    const v = (await vertical.boundingBox())!
+    const watch = (await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Watch', exact: true }).boundingBox())!
+    expect(Math.abs(v.y + v.height / 2 - (watch.y + watch.height / 2))).toBeLessThanOrEqual(2)
+  }
   await page.mouse.wheel(0, 600)
   await expect(header).toHaveAttribute('data-tall', 'false')
   await expect(horizontal).toHaveCSS('opacity', '1')
@@ -34,6 +39,11 @@ test('desktop header: vertical logo at the top of the page, horizontal once scro
   const inner = (await page.locator('.site-header__inner').boundingBox())!
   expect(brand.y).toBeGreaterThanOrEqual(inner.y)
   expect(brand.y + brand.height).toBeLessThanOrEqual(inner.y + inner.height)
+  // …and the horizontal logo is vertically centred on the nav text (within 2px), inside the header.
+  const logo = (await horizontal.boundingBox())!
+  const watch = (await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Watch', exact: true }).boundingBox())!
+  expect(Math.abs(logo.y + logo.height / 2 - (watch.y + watch.height / 2))).toBeLessThanOrEqual(2)
+  expect(logo.y + logo.height).toBeLessThanOrEqual(inner.y + inner.height)
   // The horizontal logo is the official artwork trimmed to its bounds, not the Penpot export whose 40px frame clipped the heart.
   const svg = await (await page.request.get('/brand/ccm-logo-horizontal-black.svg')).text()
   expect(svg).not.toContain('frame-clip')
