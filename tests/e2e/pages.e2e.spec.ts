@@ -56,3 +56,11 @@ test('a malformed percent-escape is a client error, not a crash', async ({ conte
   expect([400, 404]).toContain((await context.request.get('/%E0%A4%A')).status())
   expect([400, 404]).toContain((await context.request.get('/secure/%E0%A4%A')).status())
 })
+
+test('People shows the staff directory; Side navigation lists the parent and its In menu children', async ({ page }) => {
+  await page.goto('/our-story')
+  await expect(page.getByText('David Dawson')).toBeVisible()
+  await page.goto('/thank-you')
+  const nav = page.getByRole('navigation', { name: 'In this section' })
+  await expect(nav.getByRole('link', { name: 'Our Story' })).toBeVisible()
+})

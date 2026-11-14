@@ -6,10 +6,13 @@ import { EmbedBlock } from './Embed'
 import { GoogleMapBlock } from './GoogleMap'
 import { ImageBlock } from './Image'
 import { LinksBlock } from './Links'
+import { PeopleBlock } from './People'
+import { PeoplePreview } from './PeoplePreview'
+import { SideNavBlock } from './SideNav'
 import { TextBlock } from './Text'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
-import { mediaField } from './fields'
+import { mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
 
@@ -70,6 +73,20 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
       defaultProps: { title: '', items: [], width: 'normal' },
       render: ({ title, items, width }) => <DocumentsBlock title={title} items={items} width={width} />,
     },
+    People: {
+      label: 'People (staff)',
+      fields: { section: staffSectionField, title: { type: 'text', label: 'Heading' }, showHeadings: { type: 'radio', label: 'Section headings', options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] }, width: widthField },
+      defaultProps: { section: null, title: '', showHeadings: true, width: 'normal' },
+      // In the editor the live staff are fetched by the preview itself (nothing is stored in the layout); the public page gets them through hydrateLayout.
+      render: ({ sections, section, title, showHeadings, width, puck }) =>
+        puck?.isEditing ? <PeoplePreview section={section} title={title} showHeadings={showHeadings} width={width} /> : <PeopleBlock sections={sections} title={title} showHeadings={showHeadings} width={width} />,
+    },
+    SideNav: {
+      label: 'Side navigation',
+      fields: { width: widthField },
+      defaultProps: { width: 'normal' },
+      render: ({ nav, width, puck }) => <SideNavBlock nav={nav} width={width} editing={puck?.isEditing} />,
+    },
     YouTube: {
       label: 'YouTube video',
       fields: { url: { type: 'text', label: 'YouTube link (a video or a playlist)' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
@@ -106,7 +123,7 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
     }
   }
   const categories = {
-    core: { title: 'Core', components: ['Text', 'Image', 'Buttons', 'Links', 'Documents'] },
+    core: { title: 'Core', components: ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: [] as string[] },
