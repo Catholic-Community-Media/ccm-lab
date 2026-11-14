@@ -13,7 +13,7 @@ export const Navigation: GlobalConfig = {
   label: 'Navigation',
   access: { read: () => true, update: isEditorOrAdmin },
   fields: [
-    { name: 'primary', label: 'Main menu', type: 'array', maxRows: 8, fields: linkFields },
+    { name: 'primary', label: 'Main menu', type: 'array', maxRows: 8, admin: { hidden: true }, fields: linkFields },
     {
       name: 'footerColumns',
       label: 'Footer columns',

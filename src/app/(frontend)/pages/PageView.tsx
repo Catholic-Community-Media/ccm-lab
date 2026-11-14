@@ -1,0 +1,28 @@
+import { RichText } from '@payloadcms/richtext-lexical/react'
+import type { Media, Page } from '@/payload-types'
+import { parseHeadCode } from '@/lib/site/headCode'
+import { HeadTags } from './HeadTags'
+import './page.css'
+
+export function PageView({ page }: { page: Page }) {
+  const banner = typeof page.bannerImage === 'object' && page.bannerImage ? (page.bannerImage as Media) : null
+  const size = banner?.sizes?.banner
+  const bannerUrl = size?.url ?? banner?.url
+  const parsed = page.headCode ? parseHeadCode(page.headCode) : null
+  const tags = parsed && 'tags' in parsed ? parsed.tags : []
+  return (
+    <main className="page cms-page">
+      {tags.length > 0 && <HeadTags tags={tags} pageId={page.id} />}
+      {banner && bannerUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img className="cms-banner" src={bannerUrl} width={size?.width ?? 1920} height={size?.height ?? 442} alt={banner.alt} />
+      )}
+      <h1 className={page.showHeading === false ? 'sr-only-h1' : undefined}>{page.name}</h1>
+      {page.content && (
+        <div className="cms-body">
+          <RichText data={page.content} />
+        </div>
+      )}
+    </main>
+  )
+}

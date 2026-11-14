@@ -5,11 +5,12 @@ test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 
 test('menu sheet opens, traps focus, closes with Esc and restores focus', async ({ page }) => {
   await page.goto('/')
-  const menuButton = page.getByRole('button', { name: 'Menu' })
+  const menuButton = page.getByRole('button', { name: 'Menu', exact: true })
   await menuButton.click()
   const dialog = page.getByRole('dialog', { name: 'Menu' })
   await expect(dialog).toBeVisible()
   for (const name of ['Listen', 'Watch', 'Give']) await expect(dialog.getByRole('link', { name, exact: true }).first()).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'About' })).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(dialog.locator(':focus')).toHaveCount(1)
   await page.keyboard.press('Escape')

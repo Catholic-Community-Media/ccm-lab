@@ -12,6 +12,11 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
 import { Networks } from './collections/Networks'
+import { Pages } from './collections/Pages'
+import { MenuLinks } from './collections/MenuLinks'
+import { SystemPages } from './collections/SystemPages'
+import { StaffSections } from './collections/StaffSections'
+import { Staff } from './collections/Staff'
 import { Episodes } from './collections/Episodes'
 import { ScheduleSlots } from './collections/ScheduleSlots'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
@@ -19,7 +24,9 @@ import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
 import { Navigation } from './globals/Navigation'
+import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
+import { StaffPage } from './globals/StaffPage'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { importEwtnTask } from './jobs/importEwtn'
@@ -27,6 +34,8 @@ import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
+import { securePageUnlockEndpoint } from './endpoints/securePage'
+import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -39,14 +48,17 @@ export default buildConfig({
     },
     components: {
       afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
-      views: { schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' } },
-      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink'],
+      views: {
+        schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
+        site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
+      },
+      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },
   },
-  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, EwtnSchedule],
+  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,

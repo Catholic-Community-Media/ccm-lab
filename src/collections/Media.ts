@@ -12,5 +12,12 @@ export const Media: CollectionConfig = {
       required: true,
     },
   ],
-  upload: true,
+  upload: {
+    imageSizes: [
+      { name: 'banner', width: 1920, height: 442, position: 'centre' },
+      { name: 'card', width: 640, height: 360, position: 'centre' },
+      { name: 'thumb', width: 256, height: 256, position: 'centre' },
+    ],
+    focalPoint: true,
+  },
 }

@@ -6,10 +6,12 @@ test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 test('desktop header shows the main nav, a Give button and the logo', async ({ page }) => {
   await page.goto('/')
   const nav = page.getByRole('navigation', { name: 'Main' })
-  await expect(nav.getByRole('link', { name: 'Listen' })).toBeVisible()
+  // Main nav comes from the site board (seeded test board: About / Shows / Watch).
+  await expect(nav.getByRole('link', { name: 'Watch', exact: true })).toBeVisible()
+  await expect(nav.getByRole('button', { name: 'About' })).toBeVisible()
   await expect(page.getByRole('banner').getByRole('link', { name: 'Give' })).toBeVisible()
   await expect(page.getByRole('banner').getByRole('img', { name: /Catholic Community Media/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden()
+  await expect(page.getByRole('button', { name: 'Menu', exact: true })).toBeHidden()
 })
 
 test('footer shows the org and legal names and social links', async ({ page }) => {
@@ -22,7 +24,7 @@ test('footer shows the org and legal names and social links', async ({ page }) =
 
 test('external nav links open safely', async ({ page }) => {
   await page.goto('/')
-  const ext = page.getByRole('navigation', { name: 'Main' }).locator('a[target="_blank"]').first()
+  const ext = page.getByRole('navigation', { name: 'Quick links' }).locator('a[target="_blank"]').first()
   await expect(ext).toHaveAttribute('rel', /noopener/)
 })
 

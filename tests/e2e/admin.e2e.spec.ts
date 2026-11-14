@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { addLabCookie, signIn } from './helpers'
 import { TIME_OPTIONS } from '../../src/lib/schedule/chicago'
 
 test('admin login screen loads', async ({ page }) => {
@@ -9,13 +10,6 @@ test('admin login screen loads', async ({ page }) => {
 
 // Signed-in admin tests need the users from `E2E_PASSWORD=… npx payload run scripts/ensure-e2e-users.ts`.
 const PASSWORD = process.env.E2E_PASSWORD
-async function signIn(page: import('@playwright/test').Page, role: 'admin' | 'editor' | 'events') {
-  await page.goto('/admin/login')
-  await page.getByLabel('Email').fill(`e2e-${role}@example.test`)
-  await page.getByLabel('Password').fill(PASSWORD!)
-  await page.getByRole('button', { name: 'Login' }).click()
-  await expect(page).toHaveURL(/\/admin\/?$/)
-}
 
 test.describe('admin schedule (signed in)', () => {
   test.skip(!PASSWORD, 'E2E_PASSWORD not set')
@@ -96,5 +90,29 @@ test.describe('admin schedule (signed in)', () => {
     await page.goto('/admin/schedule')
     await expect(page).not.toHaveURL(/\/admin\/schedule/)
     await expect(page.getByRole('link', { name: 'Schedule calendar' })).toHaveCount(0)
+  })
+})
+
+test.describe('secure pages (signed in)', () => {
+  test.skip(!process.env.E2E_PASSWORD, 'set E2E_PASSWORD (see scripts/ensure-e2e-users.ts)')
+  test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
+
+  test('editor sees the staff handbook; events role is asked to sign in', async ({ page }) => {
+    await signIn(page, 'editor')
+    await page.goto('/secure/staff-handbook')
+    await expect(page.getByRole('heading', { level: 1, name: 'Staff Handbook' })).toBeVisible()
+    await page.context().clearCookies({ name: 'payload-token' })
+    await signIn(page, 'events')
+    await page.goto('/secure/staff-handbook')
+    await expect(page.getByText('Staff only').first()).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Staff Handbook' })).toHaveCount(0)
+  })
+
+  test('events role cannot read other pages or page versions over the REST API', async ({ page }) => {
+    await signIn(page, 'events')
+    const r = await page.request.get('/api/pages?where[url][equals]=staff-handbook')
+    expect(r.status()).toBe(200)
+    expect((await r.json()).docs).toHaveLength(0)
+    expect((await page.request.get('/api/pages/versions')).status()).toBe(403)
   })
 })

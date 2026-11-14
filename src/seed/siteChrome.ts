@@ -75,7 +75,7 @@ await payload.updateGlobal({
         heading: 'About',
         links: [
           { label: 'About us', href: `${ECATHOLIC}/about-us` },
-          { label: 'Staff', href: `${ECATHOLIC}/staff` },
+          { label: 'Staff', href: '/staff' },
           { label: 'Contact', href: `${ECATHOLIC}/contact-us` },
         ],
       },

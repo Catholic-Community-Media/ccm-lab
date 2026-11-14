@@ -28,8 +28,8 @@ test('a Wake Up! episode plays in the persistent bar and keeps playing across na
   await expect(bar).toContainText(title)
   const audio = page.locator('audio[data-ccm-audio]')
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.3)).toBe(true)
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Listen', exact: true }).click()
-  await expect(page).toHaveURL(/\/listen$/)
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Shows', exact: true }).click()
+  await expect(page).toHaveURL(/\/shows$/)
   await expect(bar).toContainText(title)
 })
 

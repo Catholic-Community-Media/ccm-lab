@@ -1,0 +1,52 @@
+import { expect, test } from '@playwright/test'
+import { addLabCookie } from './helpers'
+
+// Needs the test board: SEED_E2E=1 npx payload run src/seed/siteMenu.ts (see deploy/DEPLOY.md).
+test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
+
+test('a page renders with heading, content and head tags', async ({ page }) => {
+  await page.goto('/our-story')
+  await expect(page.getByRole('heading', { level: 1, name: 'Our Story' })).toBeVisible()
+  await expect(page.getByText('We began in 1999.')).toBeVisible()
+  await expect(page.locator('meta[name="ccm-test"]')).toHaveAttribute('content', 'yes')
+})
+
+test('aliases redirect permanently; old eCatholic style paths too', async ({ context }) => {
+  const r = await context.request.get('/story', { maxRedirects: 0 })
+  expect(r.status()).toBe(308)
+  expect(r.headers()['location']).toMatch(/\/our-story$/)
+})
+
+test('old eCatholic paths redirect to the page', async ({ context }) => {
+  const r = await context.request.get('/pages/123/our-story', { maxRedirects: 0 })
+  expect(r.status()).toBe(308)
+  expect(r.headers()['location']).toMatch(/\/our-story$/)
+})
+
+test('hidden page is reachable but noindex; off page is 404', async ({ page, context }) => {
+  await page.goto('/thank-you')
+  await expect(page.getByRole('heading', { name: 'Thank You' })).toBeVisible()
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/)
+  expect((await context.request.get('/draft-page')).status()).toBe(404)
+  expect((await context.request.get('/no-such-page/at-all')).status()).toBe(404)
+})
+
+test('sitemap lists in-menu pages only', async ({ context }) => {
+  const xml = await (await context.request.get('/sitemap.xml')).text()
+  expect(xml).toContain('/our-story')
+  expect(xml).not.toContain('/thank-you')
+  expect(xml).not.toContain('/draft-page')
+})
+
+test('built-in routes still win over the catch-all', async ({ page }) => {
+  await page.goto('/listen')
+  await expect(page).toHaveURL(/\/listen$/)
+  await page.goto('/shows')
+  await expect(page).toHaveURL(/\/shows$/)
+})
+
+test('a malformed percent-escape is a client error, not a crash', async ({ context }) => {
+  // Next.js itself answers 400 before our route runs; the routes also guard decodeURIComponent and answer 404.
+  expect([400, 404]).toContain((await context.request.get('/%E0%A4%A')).status())
+  expect([400, 404]).toContain((await context.request.get('/secure/%E0%A4%A')).status())
+})
