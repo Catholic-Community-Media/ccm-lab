@@ -1,4 +1,4 @@
-import { BLOCK_TYPES } from './schema'
+import { BLOCK_TYPES, RICH_FIELDS } from './schema'
 
 export type LayoutBlock = { type: string; props: { id: string } & Record<string, unknown> }
 export type PageLayout = { root: { props?: Record<string, unknown> }; content: LayoutBlock[]; zones?: Record<string, LayoutBlock[]> }
@@ -25,6 +25,10 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | {
       if (!(BLOCK_TYPES as readonly string[]).includes(b.type)) return { ok: false, error: `Unknown module “${b.type}”` }
       if (seen.has(b.props.id)) return { ok: false, error: `A module id is used twice (${b.props.id})` }
       seen.add(b.props.id)
+      // Puck renders rich text through an unsanitized HTML fallback, and the sanitizer only cleans strings: anything else is refused.
+      for (const f of RICH_FIELDS[b.type] ?? []) {
+        if (f in b.props && typeof b.props[f] !== 'string') return { ok: false, error: `A ${b.type} module’s ${f} is not valid` }
+      }
       if (++count > MAX_BLOCKS) return { ok: false, error: `A page can have at most ${MAX_BLOCKS} modules` }
       blocks.push(b as LayoutBlock)
     }

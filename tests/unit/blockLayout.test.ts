@@ -15,6 +15,17 @@ describe('validateLayout', () => {
     expect(validateLayout({ root: {}, content: Array.from({ length: 201 }, (_, i) => text(`b${i}`)) })).toMatchObject({ ok: false, error: expect.stringMatching(/200/) })
     expect(validateLayout('nope')).toMatchObject({ ok: false })
   })
+  it('rejects rich text that is not a string (Puck would render it as raw HTML)', () => {
+    const bad = (text: unknown) => ({ root: {}, content: [{ type: 'Text', props: { id: 'a', text, width: 'normal' } }] })
+    expect(validateLayout(bad(['<img src=x onerror=alert(1)>']))).toMatchObject({ ok: false, error: expect.stringMatching(/text/i) })
+    expect(validateLayout(bad({ html: '<img src=x onerror=alert(1)>' }))).toMatchObject({ ok: false })
+    expect(validateLayout(bad(42))).toMatchObject({ ok: false })
+    expect(validateLayout(bad(null))).toMatchObject({ ok: false })
+    expect(validateLayout({ root: {}, content: [], zones: { 'x:col': [bad(['x']).content[0]] } })).toMatchObject({ ok: false })
+    // Missing rich text is fine (Puck fills the default); a string is fine.
+    expect(validateLayout({ root: {}, content: [{ type: 'Text', props: { id: 'a' } }] })).toMatchObject({ ok: true })
+    expect(validateLayout(bad('<p>ok</p>'))).toMatchObject({ ok: true })
+  })
 })
 
 describe('mapBlocks', () => {
