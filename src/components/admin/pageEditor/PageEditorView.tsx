@@ -1,4 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
 import { emptyLayout, validateLayout } from '@/lib/blocks/layout'
@@ -15,6 +17,16 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
   const page = await req.payload.findByID({ collection: 'pages', id, draft: true, depth: 0, req }).catch(() => null)
   if (!page) redirect('/admin/site')
   const v = page.layout ? validateLayout(page.layout) : null
+  if (v && !v.ok) {
+    return (
+      <div role="alert" style={{ padding: 32, maxWidth: 640, margin: '0 auto', background: '#fff', color: '#0b1220', minHeight: '100vh' }}>
+        <p>This page’s content couldn’t be loaded: {v.error}. Nothing was changed.</p>
+        <a href="/admin/site" style={{ color: '#1f2f66', fontWeight: 600 }}>Back to Site</a>
+      </div>
+    )
+  }
+  // The preview iframe gets the public site's CSS as text, so it never leaks into the admin chrome.
+  const previewCss = (await Promise.all(['src/styles/tokens.css', 'src/styles/base.css', 'src/blocks/blocks.css'].map((f) => readFile(path.join(process.cwd(), f), 'utf8').catch(() => '')))).join('\n')
   return (
     <PageEditor
       target={{ kind: 'page', id }}
@@ -24,6 +36,7 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
       state={page.state}
       role={role}
       initial={v?.ok ? v.layout : emptyLayout()}
+      previewCss={previewCss}
       version={page.updatedAt}
     />
   )

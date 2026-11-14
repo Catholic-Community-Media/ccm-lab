@@ -3,7 +3,6 @@ import { Puck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
-import '@/blocks/blocks.css'
 import type { PageLayout } from '@/lib/blocks/layout'
 import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { EditorActions, type SaveMessage } from './EditorActions'
@@ -12,7 +11,7 @@ import './pageEditor.css'
 
 type Props = {
   target: EditorTarget; title: string; viewHref: string | null; status: 'draft' | 'published'
-  state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string
+  state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
 }
 
 export function PageEditor(p: Props) {
@@ -56,6 +55,7 @@ export function PageEditor(p: Props) {
         viewports={[{ width: 390, height: 'auto', label: 'Phone' }, { width: 1280, height: 'auto', label: 'Desktop' }]}
         onChange={() => { dirty.current = true }}
         overrides={{
+          iframe: ({ children }) => <><style>{p.previewCss}</style>{children}</>,
           headerActions: () => (
             <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
               busy={busy} stale={stale} message={message} onSave={save} />

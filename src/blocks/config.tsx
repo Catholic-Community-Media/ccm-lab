@@ -75,5 +75,5 @@ export function buildBlocksConfig({ role }: { role: BlocksRole }): Config {
     catholic: { title: 'Catholic', components: [] as string[] },
   }
   void role // used by Task 5 (Embed is admin-only)
-  return { components, categories, root: { render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
+  return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

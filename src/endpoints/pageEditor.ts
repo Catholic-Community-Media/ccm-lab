@@ -33,19 +33,19 @@ export const pageEditorSaveEndpoint: Endpoint = {
     if (!plan.ok) return Response.json({ error: plan.error, stale: plan.error === STALE_MESSAGE || undefined }, { status: plan.error === STALE_MESSAGE ? 409 : 400 })
     try {
       if (plan.target.kind === 'page') {
-        const current = await req.payload.findByID({ collection: 'pages', id: plan.target.id, draft: true, depth: 0, req })
+        const current = await req.payload.findByID({ collection: 'pages', id: plan.target.id, draft: true, depth: 0, req, overrideAccess: false })
         if (isStale(plan.base, current.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
         const saved = await req.payload.update({
-          collection: 'pages', id: plan.target.id, req, draft: !plan.publish,
+          collection: 'pages', id: plan.target.id, req, overrideAccess: false, draft: !plan.publish,
           data: { layout: plan.layout, _status: plan.publish ? 'published' : 'draft' } as never,
         })
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       // Task 8 registers the footerTop global and removes this guard.
       if (!req.payload.globals.config.some((g) => (g.slug as string) === 'footerTop')) return Response.json({ error: 'Footer top isn’t available yet' }, { status: 400 })
-      const current = (await req.payload.findGlobal({ slug: 'footerTop' as never, depth: 0, req })) as { updatedAt?: string }
+      const current = (await req.payload.findGlobal({ slug: 'footerTop' as never, depth: 0, req, overrideAccess: false })) as { updatedAt?: string }
       if (isStale(plan.base, current?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
-      const saved = (await req.payload.updateGlobal({ slug: 'footerTop' as never, data: { layout: plan.layout } as never, req })) as { updatedAt: string }
+      const saved = (await req.payload.updateGlobal({ slug: 'footerTop' as never, data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
       return Response.json({ ok: true, version: saved.updatedAt })
     } catch (err) {
       return Response.json({ error: errorText(err) }, { status: 400 })
