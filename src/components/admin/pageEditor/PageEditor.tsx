@@ -24,6 +24,7 @@ export function PageEditor(p: Props) {
   const [dirty, setDirtyState] = useState(false)
   const dirtyRef = useRef(false)
   const lastChange = useRef(0)
+  const hold = useRef<string | null>(null) // JSON of a just-restored layout: no autosave until staff edit further or save
   const latest = useRef<PageLayout>(p.initial) // newest layout Puck reported
   const savedJson = useRef(JSON.stringify(p.initial)) // what the server has; onChange on mount/no-op re-renders must not read as an edit
   const puck = useRef<(() => ReturnType<ReturnType<typeof useGetPuck>>) | null>(null)
@@ -47,7 +48,10 @@ export function PageEditor(p: Props) {
 
   function onChange(data: PageLayout) {
     latest.current = data
-    if (JSON.stringify(data) === savedJson.current) return
+    const json = JSON.stringify(data)
+    if (hold.current !== null && json !== hold.current) hold.current = null // a further edit lifts the hold
+    if (json === savedJson.current) return
+    if (hold.current !== null) return // the restore's own change event
     lastChange.current = Date.now()
     if (!dirtyRef.current) setDirty(true)
   }
@@ -59,6 +63,7 @@ export function PageEditor(p: Props) {
     try {
       base.current = await saveLayout(p.target, layout, base.current, publish)
       savedJson.current = json
+      hold.current = null
       if (publish) setPublished(true)
       // Edits made while the save was in flight keep the editor dirty.
       setDirty(JSON.stringify(latest.current) !== json)
@@ -67,13 +72,14 @@ export function PageEditor(p: Props) {
     } catch (e) {
       const isStale = e instanceof SaveError && e.stale
       if (isStale) setStale(true)
+      lastChange.current = Date.now() // back off: wait a full quiet period before autosave tries again
       setMessage({ kind: 'error', text: isStale ? STALE_MESSAGE : e instanceof Error ? e.message : 'Couldn’t save' })
     } finally {
       setBusy(false)
     }
   }
 
-  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { void save(latest.current, false) } })
+  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { if (hold.current === null) void save(latest.current, false) } })
 
   let status: string | null = null
   if (busy) status = 'Saving…'
@@ -100,7 +106,10 @@ export function PageEditor(p: Props) {
       />
       {historyOpen && p.target.kind === 'page' ? (
         <HistoryPanel pageId={p.target.id} onClose={() => setHistoryOpen(false)} onRestore={(layout, when) => {
-          puck.current?.().dispatch({ type: 'setData', data: layout })
+          const getPuck = puck.current
+          if (!getPuck) { setMessage({ kind: 'error', text: 'Couldn’t restore that version' }); setHistoryOpen(false); return }
+          getPuck().dispatch({ type: 'setData', data: layout })
+          hold.current = JSON.stringify(getPuck().appState.data)
           lastChange.current = Date.now()
           setRestored(when)
           setMessage(null)

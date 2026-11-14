@@ -45,29 +45,36 @@ test.describe('page editor (signed in)', () => {
     await page.waitForTimeout(3000)
     await expect(page.getByRole('status').filter({ hasText: /Unsaved|Saving|saved|Published/ })).toHaveCount(0)
 
-    // Puck's rich text field does not take synthetic typing under Playwright, so make the edit with the Width control.
-    const widthOf = async (draft: boolean) => {
-      const d = (await (await page.request.get(`/api/pages/${story.id}?depth=0${draft ? '&draft=true' : ''}`)).json()) as { layout: { content: { props: { width: string } }[] } }
-      return d.layout.content[0].props.width
+    const textOf = async (draft: boolean) => {
+      const d = (await (await page.request.get(`/api/pages/${story.id}?depth=0${draft ? '&draft=true' : ''}`)).json()) as { layout: { content: { props: { text: string } }[] } }
+      return d.layout.content[0].props.text
     }
     await preview.getByText('We began in 1999.').click()
-    await page.getByText('Wide', { exact: true }).last().click()
+    // [contenteditable] has a hidden 0x0 twin listed first; the visible textbox is the real editor.
+    await page.getByRole('textbox').first().click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(' Autosaved', { delay: 30 })
     await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible({ timeout: 40_000 })
 
-    // Draft only: the draft has the change, the published page does not.
-    expect(await widthOf(true)).toBe('wide')
-    expect(await widthOf(false)).toBe('normal')
+    // Draft only: the draft has the word, the published page does not.
+    expect(await textOf(true)).toContain('Autosaved')
+    expect(await textOf(false)).not.toContain('Autosaved')
+    expect(await (await page.request.get('/our-story')).text()).not.toContain('Autosaved')
 
     await page.getByRole('button', { name: 'History' }).click()
     const dialog = page.getByRole('dialog', { name: 'History' })
     await expect(dialog.getByText(/^Draft · /).first()).toBeVisible()
     await dialog.locator('li', { hasText: /^Published · / }).first().getByRole('button', { name: 'Restore' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Restored the version from' })).toBeVisible()
+    // Autosave never writes a restored version by itself: wait past the interval, nothing is saved.
+    await page.waitForTimeout(3500)
+    await expect(page.getByRole('status').filter({ hasText: 'Restored the version from' })).toBeVisible()
+    expect(await textOf(true)).toContain('Autosaved')
     await page.getByRole('button', { name: /^Publish/ }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
-    expect(await widthOf(true)).toBe('normal')
-    expect(await widthOf(false)).toBe('normal')
+    expect(await textOf(true)).not.toContain('Autosaved')
+    expect(await textOf(false)).not.toContain('Autosaved')
     expect(await (await page.request.get('/our-story')).text()).toContain('We began in 1999.')
   })
 
