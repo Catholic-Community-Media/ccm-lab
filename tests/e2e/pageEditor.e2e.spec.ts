@@ -122,6 +122,28 @@ test.describe('page editor (signed in)', () => {
     expect(JSON.stringify((await get(false)).layout)).not.toContain('Newer layout.')
   })
 
+  test('the board drawer says when a published page has an unpublished draft', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const note = page.getByRole('dialog').getByRole('note')
+    try {
+      const r = await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: story.updatedAt, publish: false } })
+      expect(r.ok()).toBe(true)
+      await page.goto('/admin/site')
+      await page.getByRole('button', { name: /^Our Story/ }).first().click()
+      await expect(note).toHaveText('This page has unpublished content changes. Menu and settings changes go live when you publish it in the page editor.')
+    } finally {
+      const now = (await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: now.updatedAt, publish: true } })
+    }
+    await page.reload()
+    await page.getByRole('button', { name: /^Our Story/ }).first().click()
+    await expect(page.getByRole('dialog').getByRole('button', { name: 'Save' })).toBeEnabled()
+    await expect(note).toHaveCount(0)
+  })
+
   test('the playlist preview endpoint is for signed-in editors only', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     expect((await page.request.get('/api/blocks/playlist?list=PLccmE2Efixture0000')).status()).toBe(403)

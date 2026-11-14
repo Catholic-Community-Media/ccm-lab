@@ -30,6 +30,8 @@ export const createCard = (body: Record<string, unknown>) => call<CreatedCard>('
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Doc = Record<string, any>
 export const loadDoc = (kind: RefKind, id: number | string) => call<Doc>(`/api/${COLLECTION[kind]}/${id}?depth=0&draft=true`)
+/** True when the page has been published (the live document's status; drafts never change it). */
+export const pageIsPublished = async (id: number | string) => (await call<Doc>(`/api/pages/${id}?depth=0&draft=false`))._status === 'published'
 
 /** Saves settings. Pages keep their published/draft status: published pages are re-published, drafts stay drafts. */
 export function patchDoc(kind: RefKind, id: number | string, data: Doc, status?: string) {
