@@ -2,10 +2,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { Market } from '@/lib/markets'
 import type { SiteChrome } from '@/lib/siteChromeModel'
+import type { FooterLinks } from '@/lib/site/publicMenu'
 import { ChromeLink } from './ChromeLink'
+import { MenuLink } from './MenuLink'
 import { Icon, SOCIAL_LABEL } from '@/components/icons'
 
-export function SiteFooter({ chrome, markets }: { chrome: SiteChrome; markets: Market[] }) {
+/** `links` are the footer link columns built on the site board (In menu + Hidden cards). */
+export function SiteFooter({ chrome, markets, links }: { chrome: SiteChrome; markets: Market[]; links: FooterLinks[] }) {
   const { contact } = chrome
   const year = new Date().getFullYear()
   return (
@@ -70,15 +73,15 @@ export function SiteFooter({ chrome, markets }: { chrome: SiteChrome; markets: M
           </section>
         ) : null}
 
-        {chrome.footerColumns.length ? (
+        {links.length ? (
           <div className="site-footer__columns">
-            {chrome.footerColumns.map((col) => (
-              <nav key={col.heading} aria-label={col.heading}>
+            {links.map((col, i) => (
+              <nav key={`${i}-${col.heading}`} aria-label={col.heading}>
                 <h2>{col.heading}</h2>
                 <ul>
-                  {col.links.map((l) => (
-                    <li key={`${l.label}-${l.href}`}>
-                      <ChromeLink link={l} />
+                  {col.items.map((l, j) => (
+                    <li key={`${j}-${l.href}`}>
+                      <MenuLink item={l}>{l.label}</MenuLink>
                     </li>
                   ))}
                 </ul>

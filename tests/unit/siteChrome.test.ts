@@ -9,7 +9,6 @@ describe('normalizeSiteChrome', () => {
     expect(c.primary).toEqual([])
     expect(c.quick.listen).toEqual({ label: 'Listen', href: '/listen', external: false })
     expect(c.quick.give.label).toBe('Give')
-    expect(c.footerColumns).toEqual([])
   })
 
   it('marks absolute http(s) links external and drops incomplete rows', () => {
@@ -22,7 +21,6 @@ describe('normalizeSiteChrome', () => {
           { label: '', href: '/nope' },
           { label: 'No href', href: '' },
         ],
-        footerColumns: [{ heading: 'Listen', links: [{ label: 'Listen Live', href: '/listen' }, { label: 'x' }] }],
       },
     )
     expect(c.primary).toEqual([
@@ -31,7 +29,6 @@ describe('normalizeSiteChrome', () => {
     ])
     expect(c.quick.watch.external).toBe(true)
     expect(c.quick.give).toEqual({ label: 'Give', href: '/give', external: false })
-    expect(c.footerColumns[0].links).toEqual([{ label: 'Listen Live', href: '/listen', external: false }])
   })
 
   it('rejects javascript: and protocol-relative hrefs', () => {

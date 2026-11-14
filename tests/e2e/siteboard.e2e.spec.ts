@@ -23,6 +23,18 @@ async function arrow(page: Page, key: 'ArrowUp' | 'ArrowDown' | 'ArrowLeft' | 'A
   await page.keyboard.press(key)
   await page.waitForTimeout(120)
 }
+/** Keyboard-steers a picked-up card toward `target` (by on-screen position) until `isOver()` is true: rows first, then sideways. */
+async function steerTo(page: Page, target: ReturnType<Page['locator']>, isOver: () => Promise<boolean>) {
+  for (let i = 0; i < 40 && !(await isOver()); i++) {
+    const t = (await target.boundingBox())!
+    const o = (await page.locator('.overlay').boundingBox())!
+    const ox = o.x + o.width / 2
+    const oy = o.y + o.height / 2
+    const inRow = oy > t.y && oy < t.y + t.height
+    await arrow(page, !inRow ? (oy < t.y ? 'ArrowDown' : 'ArrowUp') : ox < t.x ? 'ArrowRight' : ox > t.x + t.width ? 'ArrowLeft' : 'ArrowDown')
+  }
+  expect(await isOver()).toBe(true)
+}
 async function drop(page: Page) {
   await page.keyboard.press('Space')
   await expect(page.locator('.sb--dragging')).toHaveCount(0)
@@ -57,6 +69,7 @@ test.describe('site board (signed in)', () => {
           { id: 'watch', label: 'Watch', page: sysRef('/watch'), loose: [], groups: [] },
         ],
         quickLinks: [{ kind: 'link', id: links.find((l) => l.href === 'https://bible.usccb.org/')!.id }],
+        footer: [{ id: 'f-policies', heading: 'Policies', cards: [pageRef('footer-contact'), pageRef('privacy-notice'), pageRef('footer-draft')] }],
       }
       const r = await page.request.put(`${baseURL}/api/site-menu/tree`, { data: { tree } })
       expect(r.ok()).toBe(true)
@@ -94,9 +107,10 @@ test.describe('site board (signed in)', () => {
   test('keyboard move: Our Story into the Shows column, then Undo', async ({ page }) => {
     await openBoard(page)
     await pickUp(page, /^Our Story/)
-    await arrow(page, 'ArrowRight')
+    const shows = page.getByRole('region', { name: 'Column Shows' })
+    await steerTo(page, shows, async () => (await shows.locator('.slot--over').count()) > 0)
     await drop(page)
-    await expect(page.getByRole('region', { name: 'Column Shows' })).toContainText('Our Story')
+    await expect(shows).toContainText('Our Story')
     await page.getByRole('button', { name: 'Undo' }).click()
     await expect(page.getByRole('region', { name: 'Column About' })).toContainText('Our Story')
     await saved(page)
@@ -204,8 +218,7 @@ test.describe('site board (signed in)', () => {
       await expect(page.locator('.sb--dragging')).toHaveCount(1)
       await page.waitForTimeout(250)
       const local = page.getByRole('region', { name: 'Group Local' })
-      for (let i = 0; i < 30 && !(await local.locator('.slot--over').count()); i++) await arrow(page, 'ArrowUp')
-      await expect(local.locator('.slot--over')).toHaveCount(1)
+      await steerTo(page, local, async () => (await local.locator('.slot--over').count()) > 0)
       await drop(page)
       await expect(local.getByRole('button', { name: /^Schedule/ })).toBeVisible()
       await expect(page.getByText('Schedule is now In menu')).toBeVisible()
@@ -218,6 +231,57 @@ test.describe('site board (signed in)', () => {
       for (const c of tree.columns) for (const g of c.groups) g.cards = g.cards.filter((r: { kind: string; id: number }) => !(r.kind === 'system' && r.id === schedule.id))
       await page.request.put('/api/site-menu/tree', { data: { tree } })
     }
+  })
+
+  test('footer: drag Watch into a footer column (a copy), it shows publicly; drop the copy on the tray to remove it', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await openBoard(page)
+    const footer = page.getByRole('region', { name: 'Footer column Policies' })
+    const watchCol = page.getByRole('region', { name: 'Column Watch', exact: true })
+    await pickUp(page, /^Watch/)
+    // By keyboard the footer is reached through the tray (it sits under it), as a keyboard user would.
+    const trayRegion = page.getByRole('region', { name: 'Not on the menu' })
+    await steerTo(page, trayRegion, async () => (await trayRegion.getAttribute('data-over')) === 'true')
+    await steerTo(page, footer, async () => (await footer.locator('.slot--over').count()) > 0)
+    await drop(page)
+    await expect(footer.getByRole('button', { name: /^Watch/ })).toBeVisible()
+    await expect(watchCol.getByRole('button', { name: /^Watch/ })).toBeVisible() // still the column page
+    await saved(page)
+
+    const pub = await context.newPage()
+    const footerLinks = async () => {
+      await pub.goto('/listen')
+      return pub.getByRole('contentinfo').getByRole('navigation', { name: 'Policies' })
+    }
+    await expect(async () => expect((await footerLinks()).getByRole('link', { name: 'Watch' })).toBeVisible()).toPass({ timeout: 15_000 })
+
+    await footer.getByRole('button', { name: /^Watch/ }).focus()
+    await page.keyboard.press('Space')
+    await expect(page.locator('.sb--dragging')).toHaveCount(1)
+    await page.waitForTimeout(250)
+    const tray = page.getByRole('region', { name: 'Not on the menu' })
+    await steerTo(page, tray, async () => (await tray.getAttribute('data-over')) === 'true')
+    await drop(page)
+    await expect(footer.getByRole('button', { name: /^Watch/ })).toHaveCount(0)
+    await expect(watchCol.getByRole('button', { name: /^Watch/ })).toBeVisible()
+    await saved(page)
+    await expect(async () => expect((await footerLinks()).getByRole('link', { name: 'Watch' })).toHaveCount(0)).toPass({ timeout: 15_000 })
+  })
+
+  test('footer columns: add, rename, move left and remove', async ({ page }) => {
+    await openBoard(page)
+    await page.getByRole('button', { name: '+ Add footer column' }).click()
+    const heading = page.getByRole('textbox', { name: 'Footer column heading' })
+    await heading.fill('Get involved')
+    await heading.press('Enter')
+    await saved(page)
+    const cols = page.getByRole('region', { name: 'Footer' }).locator('.fcol__title')
+    await expect(cols).toHaveText(['Policies', 'Get involved'])
+    await page.getByRole('button', { name: 'Move footer column Get involved left' }).click()
+    await expect(cols).toHaveText(['Get involved', 'Policies'])
+    await page.getByRole('button', { name: 'Remove footer column Get involved' }).click()
+    await expect(cols).toHaveText(['Policies'])
+    await saved(page)
   })
 
   test('pointer drags: Wake Up! to the tray (Undo), and the Add column chip makes a column to rename and remove', async ({ page }) => {

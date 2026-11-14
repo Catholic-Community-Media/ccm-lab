@@ -5,13 +5,14 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
+  addColumn, addFooterColumn, addGroup, moveColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
 } from '@/lib/site/boardOps'
 import { collectRefs, refKey, removeRef, type CardRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData } from '@/lib/site/queries'
 import { AddBar, type AddKind } from './AddBar'
 import { AddDialog, type AddRequest, type AddResult } from './AddDialog'
 import { BoardColumn } from './BoardColumn'
+import { BoardFooter } from './BoardFooter'
 import { BoardQuickLinks } from './BoardQuickLinks'
 import { BoardTray } from './BoardTray'
 import { CardDrawer } from './CardDrawer'
@@ -41,8 +42,8 @@ export function Board({ data }: { data: BoardData }) {
   const announcements = useMemo(() => makeAnnouncements({ tree, items }), [tree, items])
   const columnChoices = tree.columns.map((c) => ({ id: c.id, label: c.label }))
 
-  const withNewId = (before: MenuTree, after: MenuTree, kind: 'column' | 'group') => {
-    const ids = (t: MenuTree) => (kind === 'column' ? t.columns.map((c) => c.id) : t.columns.flatMap((c) => c.groups.map((g) => g.id)))
+  const withNewId = (before: MenuTree, after: MenuTree, kind: 'column' | 'group' | 'footer') => {
+    const ids = (t: MenuTree) => (kind === 'column' ? t.columns.map((c) => c.id) : kind === 'footer' ? t.footer.map((f) => f.id) : t.columns.flatMap((c) => c.groups.map((g) => g.id)))
     const old = new Set(ids(before))
     const fresh = ids(after).find((i) => !old.has(i))
     if (fresh) setAutoRename(`${kind}:${fresh}`)
@@ -106,7 +107,10 @@ export function Board({ data }: { data: BoardData }) {
     const t = treeRef.current
     if (a.type === 'card') {
       const ref = a.ref as CardRef
-      if (o.type === 'tray') commit(a.scope === 'quick' ? removeQuick(t, a.key as string) : moveRef(t, ref, { area: 'tray' }))
+      if (o.type === 'tray') {
+        // Quick Links and footer cards are copies: dropping one on the tray removes just that copy.
+        commit(a.scope === 'quick' ? removeQuick(t, a.key as string) : a.scope === 'footer' ? removeFooterCard(t, a.key as string) : moveRef(t, ref, { area: 'tray' }))
+      }
       else if (o.type === 'card') place(ref, o.place)
       if (wasKeyboard) setTimeout(() => document.querySelector<HTMLElement>(`[data-card-key="${a.key}"]:not([data-scope="tray"])`)?.focus(), 80)
     } else if (a.type === 'column' && o.type === 'column') commit(moveColumn(t, a.columnId as string, o.index))
@@ -164,6 +168,15 @@ export function Board({ data }: { data: BoardData }) {
       withNewId(t, next, 'group')
       commit(next)
     },
+    addFooterColumn: () => {
+      const t = treeRef.current
+      const next = addFooterColumn(t, 'New footer column')
+      withNewId(t, next, 'footer')
+      commit(next)
+    },
+    renameFooterColumn: (id, heading) => commit(renameFooterColumn(treeRef.current, id, heading)),
+    removeFooterColumn: (id) => commit(removeFooterColumn(treeRef.current, id)),
+    moveFooterColumn: (id, delta) => commit(moveFooterColumn(treeRef.current, id, delta)),
   }
 
   const open = openKey ? items[openKey] : undefined
@@ -202,6 +215,7 @@ export function Board({ data }: { data: BoardData }) {
             {tree.columns.length === 0 ? <p className="hint">No columns yet. Use “Add column” below.</p> : null}
           </div>
           <BoardTray tree={tree} />
+          <BoardFooter footer={tree.footer} />
           <AddBar onAdd={onAdd} />
         </div>
         <DragOverlay dropAnimation={null}>{drag ? <div className="overlay">{drag.label}</div> : null}</DragOverlay>

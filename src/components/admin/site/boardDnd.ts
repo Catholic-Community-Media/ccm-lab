@@ -99,6 +99,7 @@ function describePlace(p: Place, { tree, items }: Ctx): string {
   if (p.area === 'tray') return 'Not on the menu'
   if (p.area === 'quick') return `Quick Links, position ${p.index + 1}`
   if (p.area === 'child') return `a child of ${items[p.parentKey]?.label ?? 'that page'}, position ${p.index + 1}`
+  if (p.area === 'footer') return `Footer, ${tree.footer.find((f) => f.id === p.columnId)?.heading ?? 'that column'}, position ${p.index + 1}`
   const col = tree.columns.find((c) => c.id === p.columnId)
   const name = col?.label ?? 'that column'
   if (p.zone === 'page') return `${name} as its column page`

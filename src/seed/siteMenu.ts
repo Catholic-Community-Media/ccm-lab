@@ -35,6 +35,10 @@ async function seedE2E() {
     content: lexical('Staff policies.'), secure: { mode: 'staff', roles: ['admin', 'editor'] },
   })
   await upsertPage({ menuLabel: 'Draft Page', name: 'Draft Page', url: 'draft-page', state: 'off', content: lexical('Not public.') })
+  // Footer-only pages (names no other test uses): In menu, Hidden (still shows in the footer) and Off (doesn't).
+  const fContact = await upsertPage({ menuLabel: 'Footer Contact', name: 'Footer Contact', url: 'footer-contact', state: 'inMenu', content: lexical('Reach us.') })
+  const fPrivacy = await upsertPage({ menuLabel: 'Privacy Notice', name: 'Privacy Notice', url: 'privacy-notice', state: 'hidden', content: lexical('Privacy.') })
+  const fDraft = await upsertPage({ menuLabel: 'Footer Draft', name: 'Footer Draft', url: 'footer-draft', state: 'off', content: lexical('Not yet.') })
 
   const linkData = { label: 'Mass Readings', href: 'https://bible.usccb.org/', state: 'inMenu' as const, newTab: true }
   const foundLink = await payload.find({ collection: 'menuLinks', where: { href: { equals: linkData.href } }, ...ctx })
@@ -65,11 +69,13 @@ async function seedE2E() {
       { id: 'watch', label: 'Watch', page: watch, loose: [], groups: [] },
     ],
     quickLinks: [{ kind: 'link', id: link.id }] as CardRef[],
+    // Footer: an In menu page, a Hidden page (shows in the footer) and an Off page (doesn't).
+    footer: [{ id: 'f-policies', heading: 'Policies', cards: [{ kind: 'page', id: fContact.id }, { kind: 'page', id: fPrivacy.id }, { kind: 'page', id: fDraft.id }] as CardRef[] }],
   }
   const v = validateMenuTree(tree)
   if (!v.ok) throw new Error(v.error)
   await payload.updateGlobal({ slug: 'siteMenu', data: { tree: v.tree }, overrideAccess: true })
-  console.log('E2E test board seeded: About / Shows / Watch + Quick Links [Mass Readings]')
+  console.log('E2E test board seeded: About / Shows / Watch + Quick Links [Mass Readings] + footer [Policies]')
 }
 
 // Seeds the site menu from the old Navigation "primary" list. Never overwrites a non-empty tree.

@@ -6,7 +6,7 @@ import type { BoardItem } from '@/lib/site/queries'
 import { useBoard } from './boardContext'
 import { Slot } from './Slot'
 
-export type CardScope = 'col' | 'quick' | 'tray' | 'child'
+export type CardScope = 'col' | 'quick' | 'tray' | 'child' | 'footer'
 
 const STATE_TEXT = { inMenu: 'In menu', hidden: 'Hidden', off: 'Off' } as const
 

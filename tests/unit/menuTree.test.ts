@@ -7,6 +7,7 @@ const tree: MenuTree = {
     { id: 'c2', label: 'Shows', page: { kind: 'system', id: 5 }, overviewLabel: 'All shows', loose: [], groups: [{ id: 'g1', title: 'Local', cards: [{ kind: 'system', id: 6 }] }] },
   ],
   quickLinks: [{ kind: 'link', id: 9 }],
+  footer: [{ id: 'f1', heading: 'About', cards: [{ kind: 'page', id: 1 }, { kind: 'link', id: 9 }] }],
 }
 
 describe('menu tree', () => {
@@ -29,7 +30,7 @@ describe('menu tree', () => {
     expect(validateMenuTree(t)).toMatchObject({ ok: true })
   })
   it('collects and removes refs everywhere', () => {
-    expect(collectRefs(tree).map((r) => `${r.kind}:${r.id}`).sort()).toEqual(['link:9', 'page:1', 'page:2', 'system:5', 'system:6'])
+    expect(collectRefs(tree).map((r) => `${r.kind}:${r.id}`).sort()).toEqual(['link:9', 'link:9', 'page:1', 'page:1', 'page:2', 'system:5', 'system:6'])
     const r = removeRef(tree, 'system:5')
     expect(r.columns[1].page).toBeNull()
     expect(collectRefs(removeRef(tree, 'page:1')).map((x) => `${x.kind}:${x.id}`)).not.toContain('page:2')
@@ -60,5 +61,29 @@ describe('menu tree', () => {
       const g = { id: 'same', title: 'G', cards: [] }
       err({ columns: [col(1, { groups: [g] }), col(2, { groups: [g] })], quickLinks: [] }, /share the id "same"/)
     })
+  })
+})
+
+describe('menu tree footer', () => {
+  it('reads trees saved before the footer existed as an empty footer', () => {
+    const { footer: _f, ...old } = tree
+    expect(validateMenuTree(old)).toEqual({ ok: true, tree: { ...old, footer: [] } })
+  })
+  it('a card may be in the menu, Quick Links and the footer at once, but only once in the footer', () => {
+    expect(validateMenuTree(tree)).toMatchObject({ ok: true })
+    const t = structuredClone(tree); t.footer.push({ id: 'f2', heading: 'More', cards: [{ kind: 'page', id: 1 }] })
+    expect(validateMenuTree(t)).toMatchObject({ ok: false, error: expect.stringMatching(/twice in the footer/) })
+  })
+  it('bounds the footer and refuses child pages and shared ids', () => {
+    const many = (n: number) => Array.from({ length: n }, (_, i) => ({ kind: 'link' as const, id: 100 + i }))
+    expect(validateMenuTree({ ...tree, footer: Array.from({ length: 5 }, (_, i) => ({ id: `f${i}`, heading: 'x', cards: [] })) })).toMatchObject({ ok: false, error: expect.stringMatching(/4 columns/) })
+    expect(validateMenuTree({ ...tree, footer: [{ id: 'f1', heading: 'x', cards: many(13) }] })).toMatchObject({ ok: false, error: expect.stringMatching(/12 links/) })
+    expect(validateMenuTree({ ...tree, footer: [{ id: 'f1', heading: 'x', cards: [{ kind: 'page', id: 1, children: [] }] }] })).toMatchObject({ ok: false })
+    expect(validateMenuTree({ ...tree, footer: [{ id: 'c1', heading: 'x', cards: [] }] })).toMatchObject({ ok: false, error: expect.stringMatching(/id/) })
+    expect(validateMenuTree({ ...tree, footer: [{ id: 'f1', heading: 'x' }] })).toMatchObject({ ok: false })
+  })
+  it('collects footer refs and removes a deleted card from the footer too', () => {
+    expect(collectRefs(tree).filter((r) => r.kind === 'link' && r.id === 9)).toHaveLength(2)
+    expect(removeRef(tree, 'link:9').footer[0].cards).toEqual([{ kind: 'page', id: 1 }])
   })
 })

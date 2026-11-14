@@ -43,6 +43,14 @@ test('footer lists radio frequencies and the station legal details', async ({ pa
   await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
 })
 
+test('footer link columns come from the board: In menu and Hidden pages show, Off pages do not', async ({ page }) => {
+  await page.goto('/')
+  const col = page.getByRole('contentinfo').getByRole('navigation', { name: 'Policies' })
+  await expect(col.getByRole('link', { name: 'Footer Contact' })).toHaveAttribute('href', '/footer-contact')
+  await expect(col.getByRole('link', { name: 'Privacy Notice' })).toHaveAttribute('href', '/privacy-notice')
+  await expect(col.getByRole('link', { name: 'Footer Draft' })).toHaveCount(0)
+})
+
 test('footer links to the Terms of Use page', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('contentinfo').getByRole('link', { name: 'Terms of Use' }).click()

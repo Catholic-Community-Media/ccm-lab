@@ -1,10 +1,11 @@
-import { collectRefs, refKey, type CardRef, type Column, type Group, type MenuTree } from './menuTree'
+import { collectRefs, refKey, type CardRef, type Column, type FooterColumn, type Group, type MenuTree } from './menuTree'
 
 /** Where a card can be dropped. `index` means "insert before the item currently at this index" (end of the list if past it). */
 export type Place =
   | { area: 'column'; columnId: string; zone: 'page' | 'loose' | { groupId: string }; index: number }
   | { area: 'child'; parentKey: string; index: number }
   | { area: 'quick'; index: number }
+  | { area: 'footer'; columnId: string; index: number }
   | { area: 'tray' }
 
 const clone = (t: MenuTree): MenuTree => structuredClone(t)
@@ -15,7 +16,7 @@ function newId(prefix: string, taken: Set<string>): string {
   while (taken.has(id))
   return id
 }
-const allIds = (t: MenuTree) => new Set(t.columns.flatMap((c) => [c.id, ...c.groups.map((g) => g.id)]))
+const allIds = (t: MenuTree) => new Set([...t.columns.flatMap((c) => [c.id, ...c.groups.map((g) => g.id)]), ...t.footer.map((f) => f.id)])
 
 function topLevelLists(c: Column): CardRef[][] {
   return [c.loose, ...c.groups.map((g) => g.cards)]
@@ -61,6 +62,7 @@ function stripFromColumns(t: MenuTree, key: string): void {
 
 function listFor(t: MenuTree, to: Place): CardRef[] | null {
   if (to.area === 'quick') return t.quickLinks
+  if (to.area === 'footer') return t.footer.find((f) => f.id === to.columnId)?.cards ?? null
   if (to.area === 'child') {
     const parent = findTopLevelPage(t, to.parentKey)
     if (!parent) return null
@@ -108,6 +110,10 @@ export function moveRef(tree: MenuTree, ref: CardRef, to: Place): MenuTree {
   if (to.area === 'quick') {
     t.quickLinks = t.quickLinks.filter((r) => refKey(r) !== key)
     delete mover.children
+  } else if (to.area === 'footer') {
+    // A copy, like Quick Links: the menu keeps the card; the footer holds it once.
+    for (const f of t.footer) f.cards = f.cards.filter((r) => refKey(r) !== key)
+    delete mover.children
   } else {
     stripFromColumns(t, key)
     if (to.area === 'child') delete mover.children
@@ -121,6 +127,47 @@ export function moveRef(tree: MenuTree, ref: CardRef, to: Place): MenuTree {
 export function removeQuick(tree: MenuTree, key: string): MenuTree {
   const t = clone(tree)
   t.quickLinks = t.quickLinks.filter((r) => refKey(r) !== key)
+  return t
+}
+
+export function removeFooterCard(tree: MenuTree, key: string): MenuTree {
+  const t = clone(tree)
+  for (const f of t.footer) f.cards = f.cards.filter((r) => refKey(r) !== key)
+  return t
+}
+
+export const MAX_FOOTER_COLUMNS = 4
+
+export function addFooterColumn(tree: MenuTree, heading: string): MenuTree {
+  if (tree.footer.length >= MAX_FOOTER_COLUMNS) return tree
+  const t = clone(tree)
+  const col: FooterColumn = { id: newId('foot', allIds(t)), heading, cards: [] }
+  t.footer.push(col)
+  return t
+}
+
+export function renameFooterColumn(tree: MenuTree, id: string, heading: string): MenuTree {
+  const t = clone(tree)
+  const f = t.footer.find((x) => x.id === id)
+  if (f) f.heading = heading
+  return t
+}
+
+/** Its links simply leave the footer; the cards stay wherever else they are. */
+export function removeFooterColumn(tree: MenuTree, id: string): MenuTree {
+  const t = clone(tree)
+  t.footer = t.footer.filter((f) => f.id !== id)
+  return t
+}
+
+/** `delta` -1 moves the column left, +1 right; past either end it's a no-op. */
+export function moveFooterColumn(tree: MenuTree, id: string, delta: -1 | 1): MenuTree {
+  const from = tree.footer.findIndex((f) => f.id === id)
+  const to = from + delta
+  if (from < 0 || to < 0 || to >= tree.footer.length) return tree
+  const t = clone(tree)
+  const [col] = t.footer.splice(from, 1)
+  t.footer.splice(to, 0, col)
   return t
 }
 
@@ -207,19 +254,20 @@ export function moveGroup(tree: MenuTree, columnId: string, groupId: string, ind
   return t
 }
 
-/** Keys not placed in a column (items only in Quick Links count as "not on the menu"). */
+/** Keys not placed in a column (items only in Quick Links or the footer count as "not on the menu"). */
 export function trayRefs(allKeys: string[], tree: MenuTree): string[] {
-  const placed = new Set(collectRefs({ columns: tree.columns, quickLinks: [] }).map(refKey))
+  const placed = new Set(collectRefs({ columns: tree.columns, quickLinks: [], footer: [] }).map(refKey))
   return allKeys.filter((k) => !placed.has(k))
 }
 
 /**
  * Whether dropping a card at `to` should switch a Hidden card to In menu: it came from the tray into the menu
- * (column, group or column page), or it went into Quick Links. Moves within the board leave the state alone, so a
+ * (column, group or column page), or it went into Quick Links. The footer never changes state (it shows Hidden cards). Moves within the board leave the state alone, so a
  * card staff hid on purpose stays hidden; children never show in menus.
  */
 export function revealsCard(before: MenuTree, key: string, to: Place): boolean {
   if (to.area === 'quick') return true
   if (to.area !== 'column') return false
-  return !collectRefs(before).some((r) => refKey(r) === key)
+  // Cards only in Quick Links or the footer still show in the tray, so they count as coming from it.
+  return !collectRefs({ columns: before.columns, quickLinks: [], footer: [] }).some((r) => refKey(r) === key)
 }
