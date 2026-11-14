@@ -20,7 +20,7 @@ export function SiteHeader({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
           <span className="visually-hidden">{chrome.orgName}</span>
           <img className="site-header__mark" src="/icons/ccr-logo-512x512.png" alt="" width={44} height={44} />
           <span className="site-header__logos" aria-hidden="true">
-            <img className="site-header__wordmark" src="/brand/ccm-logo-horizontal-black.svg" alt="" width={244} height={40} />
+            <img className="site-header__wordmark" src="/brand/ccm-logo-horizontal-black.svg" alt="" width={259} height={40} />
             <img className="site-header__vertical" src="/brand/ccm-logo-vertical-black.svg" alt="" width={225} height={88} />
           </span>
         </Link>

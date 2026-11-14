@@ -29,6 +29,15 @@ test('desktop header: vertical logo at the top of the page, horizontal once scro
   await expect(horizontal).toHaveCSS('opacity', '1')
   await expect(vertical).toHaveCSS('opacity', '0')
   await expect(page.locator('.site-header__inner')).toHaveCSS('height', '64px')
+  // The logo link stays inside the compact header (the faded vertical logo doesn't overhang it).
+  const brand = (await page.locator('.site-header__brand').boundingBox())!
+  const inner = (await page.locator('.site-header__inner').boundingBox())!
+  expect(brand.y).toBeGreaterThanOrEqual(inner.y)
+  expect(brand.y + brand.height).toBeLessThanOrEqual(inner.y + inner.height)
+  // The horizontal logo is the official artwork trimmed to its bounds, not the Penpot export whose 40px frame clipped the heart.
+  const svg = await (await page.request.get('/brand/ccm-logo-horizontal-black.svg')).text()
+  expect(svg).not.toContain('frame-clip')
+  expect(svg).toContain('viewBox="10.7 78.1 671 103.6"')
   await page.evaluate(() => window.scrollTo(0, 0))
   await expect(header).toHaveAttribute('data-tall', 'true')
 })
