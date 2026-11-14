@@ -15,7 +15,11 @@ const getFooterTop = unstable_cache(async () => {
 
 /** Optional strip above the site footer (banner/announcement), built in the page editor. */
 export async function FooterTop() {
-  const stored = await getFooterTop()
+  // Optional chrome: a database error here (e.g. a missing table) must not take down every page.
+  const stored = await getFooterTop().catch((err: unknown) => {
+    console.error('[FooterTop] skipped:', err instanceof Error ? err.message : err)
+    return null
+  })
   if (!stored) return null
   // People and Side menu aren't offered here (no page context); Latest videos is, and needs its feed.
   const lists = playlistIds(stored)

@@ -58,11 +58,9 @@ export const pageEditorSaveEndpoint: Endpoint = {
         if (replace !== null) await req.payload.db.deleteVersions({ collection: 'pages', where: { id: { equals: replace } }, req }).catch(() => undefined)
         return Response.json({ ok: true, version: saved.updatedAt })
       }
-      // Task 8 registers the footerTop global and removes this guard.
-      if (!req.payload.globals.config.some((g) => (g.slug as string) === 'footerTop')) return Response.json({ error: 'Footer top isn’t available yet' }, { status: 400 })
-      const current = (await req.payload.findGlobal({ slug: 'footerTop' as never, depth: 0, req, overrideAccess: false })) as { updatedAt?: string }
+      const current = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req, overrideAccess: false })) as { updatedAt?: string }
       if (isStale(plan.base, current?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
-      const saved = (await req.payload.updateGlobal({ slug: 'footerTop' as never, data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
+      const saved = (await req.payload.updateGlobal({ slug: 'footerTop', data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
       return Response.json({ ok: true, version: saved.updatedAt })
     } catch (err) {
       return Response.json({ error: errorText(err) }, { status: 400 })
