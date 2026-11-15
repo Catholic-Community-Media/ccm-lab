@@ -14,14 +14,15 @@ export const ShowExtras: CollectionConfig = {
   slug: 'showExtras',
   labels: { singular: 'Show extras', plural: 'Show extras' },
   admin: { hidden: true },
-  access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
+  access: { // Mirrors Shows: staff see everything, the public only extras of visible shows.
+    read: ({ req }) => (req.user ? true : { 'show.visible': { equals: true } }), create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isAdmin },
   fields: [
     { name: 'show', type: 'relationship', relationTo: 'shows', required: true, unique: true, index: true },
     { name: 'layout', type: 'json' },
   ],
   hooks: {
     beforeChange: [({ data, originalDoc, req }) => guardLayoutData(data, originalDoc, req)],
-    afterChange: [({ doc }) => { safeRevalidateTag(SHOW_EXTRAS_TAG); safeRevalidateTag(`${SHOW_EXTRAS_TAG}-${typeof doc.show === 'object' ? doc.show?.id : doc.show}`) }],
-    afterDelete: [({ doc }) => { safeRevalidateTag(SHOW_EXTRAS_TAG); safeRevalidateTag(`${SHOW_EXTRAS_TAG}-${typeof doc.show === 'object' ? doc.show?.id : doc.show}`) }],
+    afterChange: [() => { safeRevalidateTag(SHOW_EXTRAS_TAG) }],
+    afterDelete: [() => { safeRevalidateTag(SHOW_EXTRAS_TAG) }],
   },
 }

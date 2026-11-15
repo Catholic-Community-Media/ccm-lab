@@ -65,9 +65,19 @@ export const pageEditorSaveEndpoint: Endpoint = {
         const found = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req, overrideAccess: false })
         const existing = found.docs[0] as { id: number; updatedAt: string } | undefined
         if (isStale(plan.base, existing?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
-        const saved = (existing
-          ? await req.payload.update({ collection: 'showExtras', id: existing.id, data: { layout: plan.layout } as never, req, overrideAccess: false })
-          : await req.payload.create({ collection: 'showExtras', data: { show: showId, layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
+        let saved: { updatedAt: string }
+        if (existing) {
+          saved = (await req.payload.update({ collection: 'showExtras', id: existing.id, data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
+        } else {
+          try {
+            saved = (await req.payload.create({ collection: 'showExtras', data: { show: showId, layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
+          } catch (err) {
+            // Two first saves raced: the other one won (unique show), so this tab is stale, not broken.
+            const now = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req })
+            if (now.docs.length) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
+            throw err
+          }
+        }
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       const current = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req, overrideAccess: false })) as { updatedAt?: string }

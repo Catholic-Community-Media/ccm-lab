@@ -5,7 +5,7 @@ import { hasRole } from '@/access/roles'
 import './editThisPage.css'
 
 // Rendered on cached public pages, so the signed-in check happens here in the browser, never on the server.
-export function EditThisPage({ pageId, showId }: { pageId?: number | string; showId?: number | string }) {
+export function EditThisPage(props: { pageId: number | string } | { showId: number | string }) {
   const [show, setShow] = useState(false)
   useEffect(() => {
     const ctl = new AbortController()
@@ -19,7 +19,7 @@ export function EditThisPage({ pageId, showId }: { pageId?: number | string; sho
   }, [])
   if (!show) return null
   return (
-    <a className="edit-this-page" href={showId !== undefined ? `/admin/page-editor?show=${showId}` : `/admin/page-editor?page=${pageId}`}>
+    <a className="edit-this-page" href={'showId' in props ? `/admin/page-editor?show=${props.showId}` : `/admin/page-editor?page=${props.pageId}`}>
       Edit this page
     </a>
   )

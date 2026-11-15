@@ -30,18 +30,7 @@ export const pageLayoutBeforeChange: CollectionBeforeChangeHook = ({ data, origi
     else delete data.layout
     return data
   }
-  const nonAdmin = !!req.user && !hasRole(req.user as { role?: string } | null, 'admin')
-  const old = originalDoc?.layout ? validateLayout(originalDoc.layout) : null
-  const prev = old?.ok ? old.layout : null
-  if (data.layout === null) {
-    if (nonAdmin && adminBlocksChanged(null, prev)) throw refuse(EMBED_ONLY)
-    return data
-  }
-  const r = validateLayout(data.layout)
-  if (!r.ok) throw refuse(r.error)
-  if (nonAdmin && adminBlocksChanged(r.layout, prev)) throw refuse(EMBED_ONLY)
-  data.layout = sanitizeLayout(r.layout)
-  return data
+  return guardLayoutData(data, originalDoc, req)
 }
 
 /**

@@ -30,7 +30,8 @@ describe('showExtras layout guard', () => {
   it('is public to read, staff to write, admins to delete', () => {
     const a = ShowExtras.access!
     const ctx = (role?: string) => ({ req: { user: role ? { role } : null } }) as never
-    expect(a.read!(ctx())).toBe(true)
+    expect(a.read!(ctx('editor'))).toBe(true)
+    expect(a.read!(ctx())).toEqual({ 'show.visible': { equals: true } })
     expect(a.create!(ctx('editor'))).toBe(true)
     expect(a.update!(ctx('volunteer'))).toBe(false)
     expect(a.delete!(ctx('editor'))).toBe(false)
