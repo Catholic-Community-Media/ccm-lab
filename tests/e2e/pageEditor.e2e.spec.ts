@@ -395,7 +395,10 @@ test.describe('page editor (signed in)', () => {
       expect(stale.status()).toBe(409)
       await page.goto('/shows/wake-up')
       await page.setViewportSize({ width: 1280, height: 900 })
-      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/showextras-public.png', fullPage: true })
+      // Extras start at the show column's left edge (not centred in a 46rem column).
+      const left = async (sel: string) => (await page.locator(sel).first().boundingBox())!.x
+      expect(Math.abs((await left('.show__extras .blk')) - (await left('.show__head')))).toBeLessThan(1)
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/toolbar2-showextras.png', fullPage: true })
       await page.getByRole('link', { name: 'Edit this page' }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
       await expect(page.frameLocator('iframe').first().getByText('Extras test')).toBeVisible()
