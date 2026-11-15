@@ -25,6 +25,9 @@ describe('validateLayout', () => {
     // Missing rich text is fine (Puck fills the default); a string is fine.
     expect(validateLayout({ root: {}, content: [{ type: 'Text', props: { id: 'a' } }] })).toMatchObject({ ok: true })
     expect(validateLayout(bad('<p>ok</p>'))).toMatchObject({ ok: true })
+    // Text + image's text is rich text too.
+    expect(validateLayout({ root: {}, content: [{ type: 'TextImage', props: { id: 'a', text: ['<img src=x onerror=alert(1)>'] } }] })).toMatchObject({ ok: false, error: expect.stringMatching(/TextImage/) })
+    expect(validateLayout({ root: {}, content: [{ type: 'TextImage', props: { id: 'a', text: '<p>ok</p>', image: null } }] })).toMatchObject({ ok: true })
   })
 })
 

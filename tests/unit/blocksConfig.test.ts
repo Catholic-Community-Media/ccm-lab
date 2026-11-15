@@ -4,11 +4,21 @@ import { buildBlocksConfig } from '@/blocks/config'
 describe('buildBlocksConfig', () => {
   it('registers the core modules in the Core tab with a Size option each', () => {
     const c = buildBlocksConfig({ role: 'editor' })
-    for (const name of ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav']) {
+    for (const name of ['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav']) {
       expect(c.components[name], name).toBeDefined()
       expect(c.components[name].fields?.width).toMatchObject({ type: 'custom', label: 'Size' })
     }
-    expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+    expect(c.categories?.core?.components).toEqual(['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+  })
+  it('Text + image: same rich text as Text, the media field, a side and a size (defaults: right, small)', () => {
+    const c = buildBlocksConfig({ role: 'editor' })
+    const ti = c.components.TextImage
+    expect(ti.label).toBe('Text + image')
+    expect(ti.fields?.text).toBe(c.components.Text.fields?.text)
+    expect(ti.fields?.image).toMatchObject({ type: 'custom', label: 'Image' })
+    expect(ti.fields?.side).toMatchObject({ type: 'radio', options: [{ label: 'Image on the left', value: 'left' }, { label: 'Image on the right', value: 'right' }] })
+    expect(ti.fields?.imageSize).toMatchObject({ type: 'radio', options: [{ value: 'small' }, { value: 'medium' }] })
+    expect(ti.defaultProps).toMatchObject({ side: 'right', imageSize: 'small', image: null })
   })
   it('uses plain module names and a custom media field that stores the same pick', () => {
     const c = buildBlocksConfig({ role: 'admin' })

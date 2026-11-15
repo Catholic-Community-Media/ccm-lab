@@ -4,6 +4,7 @@ import { blockWarning } from '@/lib/blocks/warnings'
 describe('blockWarning', () => {
   it('explains what is missing, in plain words', () => {
     expect(blockWarning('Image', { image: null })).toBe('Choose or upload an image.')
+    expect(blockWarning('TextImage', { image: null, text: '<p>x</p>' })).toBe('Choose or upload an image.')
     expect(blockWarning('YouTube', { url: 'https://vimeo.com/1' })).toMatch(/isn’t a YouTube/)
     expect(blockWarning('Vimeo', { url: 'https://youtu.be/dQw4w9WgXcQ' })).toBe('That isn’t a Vimeo video link.')
     expect(blockWarning('LatestVideos', { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })).toMatch(/list=/)
@@ -17,6 +18,7 @@ describe('blockWarning', () => {
   it('is quiet when the module is fine', () => {
     expect(blockWarning('YouTube', { url: 'https://youtu.be/dQw4w9WgXcQ' })).toBeNull()
     expect(blockWarning('Text', { text: '<p>x</p>' })).toBeNull()
+    expect(blockWarning('TextImage', { image: { url: '/m/a.png' } })).toBeNull()
     expect(blockWarning('Buttons', { items: [{ label: 'Give', href: '/give' }] })).toBeNull()
     expect(blockWarning('Buttons', { items: [] })).toBeNull()
     expect(blockWarning('GoogleMap', { place: '11924 Sunray Ave, Baton Rouge, LA' })).toBeNull()

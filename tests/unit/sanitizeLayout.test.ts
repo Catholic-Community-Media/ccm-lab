@@ -32,4 +32,14 @@ describe('sanitizeLayout', () => {
     ] }
     expect(sanitizeLayout(l).content[0].props.text).toBe('<p>a</p>')
   })
+  it('sanitizes Text + image text too, and stores empty rich text as an empty string', () => {
+    const l = { root: { props: {} }, content: [
+      { type: 'TextImage', props: { id: 'a', text: '<p onclick="x()">a<script>x</script></p>' } },
+      { type: 'TextImage', props: { id: 'b', text: '<p></p><p> &nbsp;</p>' } },
+      { type: 'Text', props: { id: 'c', text: '<p><script>x</script></p>' } },
+      { type: 'Text', props: { id: 'd', text: '<hr>' } },
+    ] }
+    const out = sanitizeLayout(l).content.map((b) => b.props.text)
+    expect(out).toEqual(['<p>a</p>', '', '', '<hr />'])
+  })
 })

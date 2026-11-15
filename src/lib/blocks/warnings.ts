@@ -16,6 +16,7 @@ function badLink(items: unknown): string | null {
 export function blockWarning(type: string, props: Props): string | null {
   switch (type) {
     case 'Image':
+    case 'TextImage':
       return (props.image as { url?: string } | null | undefined)?.url ? null : 'Choose or upload an image.'
     case 'YouTube':
       return youtubeEmbed(str(props.url)) ? null : 'That isn’t a YouTube video or playlist link. Copy the address from YouTube’s Share button.'

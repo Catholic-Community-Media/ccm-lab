@@ -13,6 +13,7 @@ import { PeopleBlock } from './People'
 import { PeoplePreview } from './PeoplePreview'
 import { SideNavBlock } from './SideNav'
 import { TextBlock } from './Text'
+import { TextImageBlock } from './TextImage'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
 import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
@@ -21,25 +22,40 @@ import { mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
 
+// contentEditable: staff type straight into the preview (Puck's inline editor). The value lands in the prop and is sanitized on save.
+// Toolbar: Puck's default has no strike/link/quote/rule/numbered list in one row, so renderMenu builds it from Puck's own controls (Safari-safe, see RichTextToolbar).
+// Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1), left/center/right alignment, no code.
+const richTextField = {
+  type: 'richtext' as const, label: 'Text', contentEditable: true,
+  options: { heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] }, code: false as const, codeBlock: false as const, textAlign: { types: ['heading', 'paragraph', 'blockquote'], alignments: ['left', 'center', 'right'] as ('left' | 'center' | 'right')[] } },
+  renderMenu: RichTextToolbar,
+  renderInlineMenu: RichTextInlineToolbar,
+}
+
 /** One Puck config for the editor (admin/editor) and the public renderer; admin-only modules are left out for editors. */
 export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; zone?: 'page' | 'footer-top' | 'show' }): Config {
   const components: Config['components'] = {
     Text: {
       label: 'Text',
-      // contentEditable: staff type straight into the preview (Puck's inline editor). The value lands in props.text and is sanitized on save.
-      // Toolbar: Puck's default has no strike/link/quote/rule/numbered list in one row, so renderMenu builds it from Puck's own controls (Safari-safe, see RichTextToolbar).
-      // Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1), left/center/right alignment, no code.
       fields: {
-        text: {
-          type: 'richtext', label: 'Text', contentEditable: true,
-          options: { heading: { levels: [2, 3, 4] }, code: false, codeBlock: false, textAlign: { types: ['heading', 'paragraph', 'blockquote'], alignments: ['left', 'center', 'right'] } },
-          renderMenu: RichTextToolbar,
-          renderInlineMenu: RichTextInlineToolbar,
-        },
+        text: richTextField,
         width: widthField,
       },
       defaultProps: { text: '<p>Write something…</p>', width: 'normal' },
       render: ({ text, width }) => <TextBlock text={text} width={width} />,
+    },
+    TextImage: {
+      label: 'Text + image',
+      fields: {
+        text: richTextField,
+        image: mediaField('image', 'Image'),
+        caption: { type: 'text', label: 'Caption', contentEditable: true, placeholder: 'Caption' },
+        side: { type: 'radio', label: 'Image position', options: [{ label: 'Image on the left', value: 'left' }, { label: 'Image on the right', value: 'right' }] },
+        imageSize: { type: 'radio', label: 'Image size', options: [{ label: 'Small', value: 'small' }, { label: 'Medium', value: 'medium' }] },
+        width: widthField,
+      },
+      defaultProps: { text: '<p>Write something…</p>', image: null, caption: '', side: 'right', imageSize: 'small', width: 'normal' },
+      render: ({ text, image, caption, side, imageSize, width, puck }) => <TextImageBlock text={text} image={image} caption={caption} side={side} imageSize={imageSize} width={width} editing={puck?.isEditing} />,
     },
     Image: {
       label: 'Image',
@@ -166,7 +182,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   // The footer top and show extras have no page context (no menu position), so People and Side menu aren't offered there.
   const noPageContext = zone !== 'page'
   const categories = {
-    core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
+    core: { title: 'Core', components: noPageContext ? ['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: ['Donate'] },

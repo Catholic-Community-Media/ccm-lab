@@ -15,6 +15,17 @@
 .blk-image figure { margin: 0; }
 .blk-image img { width: 100%; height: auto; border-radius: var(--radius-md); }
 .blk-image figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
+/* Text + image: phones stack the image above the text at full width; from 640px it floats to its side and the text wraps. flow-root clears the float. */
+.blk-textimage { display: flow-root; }
+.blk-textimage__figure { margin: 0 0 var(--space-4); }
+.blk-textimage__figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.blk-textimage__figure figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
+@media (min-width: 640px) {
+  .blk-textimage--small .blk-textimage__figure { width: calc(100% / 3); }
+  .blk-textimage--medium .blk-textimage__figure { width: 50%; }
+  .blk-textimage--right .blk-textimage__figure { float: right; margin: 0 0 var(--space-3) var(--space-5); }
+  .blk-textimage--left .blk-textimage__figure { float: left; margin: 0 var(--space-5) var(--space-3) 0; }
+}
 .blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
 .blk-buttons .btn--secondary { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }

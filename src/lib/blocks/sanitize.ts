@@ -16,12 +16,20 @@ const OPTIONS: sanitizeHtml.IOptions = {
 
 export const sanitizeRichHtml = (html: string): string => sanitizeHtml(html, OPTIONS)
 
+/** True for rich text with nothing to show (e.g. the editor's empty `<p></p>`): no text and no rule. */
+export const richTextIsEmpty = (html: string): boolean => !/<hr\b/i.test(html) && html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === ''
+
+/** Sanitizes the rich fields of every block; empty rich text is stored as '' (so modules can tell it's empty). */
 export function sanitizeLayout(l: PageLayout): PageLayout {
   return mapBlocks(l, (b) => {
     const fields = RICH_FIELDS[b.type]
     if (!fields) return b
     const props = { ...b.props }
-    for (const f of fields) if (typeof props[f] === 'string') props[f] = sanitizeRichHtml(props[f] as string)
+    for (const f of fields) {
+      if (typeof props[f] !== 'string') continue
+      const clean = sanitizeRichHtml(props[f] as string)
+      props[f] = richTextIsEmpty(clean) ? '' : clean
+    }
     return { ...b, props }
   })
 }
