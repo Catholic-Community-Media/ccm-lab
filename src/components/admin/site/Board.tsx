@@ -185,6 +185,7 @@ export function Board({ data }: { data: BoardData }) {
 
   return (
     <BoardContext.Provider value={ctx}>
+      <div className="sbx">
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetection}
@@ -251,6 +252,7 @@ export function Board({ data }: { data: BoardData }) {
         {toasts.map((t) => (
           <p key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`toast toast--${t.kind}`}>{t.text}</p>
         ))}
+      </div>
       </div>
     </BoardContext.Provider>
   )
