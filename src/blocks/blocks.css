@@ -5,6 +5,13 @@
 .blk--wide { max-width: 72rem; }
 .blk--full { max-width: none; }
 .blk-text :where(h2, h3, h4) { font-family: var(--font-heading); }
+.blk-text :where(ul, ol) { padding-left: 1.5em; }
+.blk-text :where(blockquote) { margin: var(--space-4) 0; padding: var(--space-1) var(--space-4); border-left: 4px solid var(--color-brand); color: var(--color-text-muted); font-style: italic; }
+.blk-text :where(blockquote) > :where(:first-child) { margin-top: 0; }
+.blk-text :where(blockquote) > :where(:last-child) { margin-bottom: 0; }
+.blk-text :where(hr) { border: 0; border-top: 2px solid var(--color-border); margin: var(--space-5) 0; }
+.blk-text :where(u) { text-decoration: underline; text-underline-offset: .15em; }
+.blk-text :where(s) { text-decoration: line-through; }
 .blk-image figure { margin: 0; }
 .blk-image img { width: 100%; height: auto; border-radius: var(--radius-md); }
 .blk-image figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
@@ -36,3 +43,7 @@
 
 /* Editor-only note while a module is unusable (amber outline, dark ink on a light tint in both themes). */
 .blk-warning { margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); border: 2px solid #b7791f; border-radius: var(--radius-md, 8px); background: #fffbeb; color: #0b1220; font-weight: 600; }
+
+/* Inside a left-aligned column (show page extras, the footer strip) normal and wide modules start at the column's left edge instead of centring. */
+.show__extras .blk, .footer-top .blk { margin-inline: 0; }
+.show__extras .blk:not(.blk--full) { margin-bottom: 0; } /* .show section adds its own bottom margin; the flex gap spaces modules */

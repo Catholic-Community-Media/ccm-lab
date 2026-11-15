@@ -15,6 +15,7 @@ import { SideNavBlock } from './SideNav'
 import { TextBlock } from './Text'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
+import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
 import { textFieldWithHelp } from './FieldShell'
 import { mediaField, staffSectionField } from './fields'
 
@@ -25,9 +26,18 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   const components: Config['components'] = {
     Text: {
       label: 'Text',
-      // contentEditable: staff type straight into the preview (Puck's inline editor, same toolbar). The value still lands in props.text and is sanitized on save.
-      // Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1) and no inline alignment styles.
-      fields: { text: { type: 'richtext', label: 'Text', contentEditable: true, options: { heading: { levels: [2, 3, 4] }, textAlign: false } }, width: widthField },
+      // contentEditable: staff type straight into the preview (Puck's inline editor). The value lands in props.text and is sanitized on save.
+      // Toolbar: Puck's default has no strike/link/quote/rule/numbered list in one row, so renderMenu builds it from Puck's own controls (Safari-safe, see RichTextToolbar).
+      // Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1), left/center/right alignment, no code.
+      fields: {
+        text: {
+          type: 'richtext', label: 'Text', contentEditable: true,
+          options: { heading: { levels: [2, 3, 4] }, code: false, codeBlock: false, textAlign: { types: ['heading', 'paragraph', 'blockquote'], alignments: ['left', 'center', 'right'] } },
+          renderMenu: RichTextToolbar,
+          renderInlineMenu: RichTextInlineToolbar,
+        },
+        width: widthField,
+      },
       defaultProps: { text: '<p>Write something…</p>', width: 'normal' },
       render: ({ text, width }) => <TextBlock text={text} width={width} />,
     },

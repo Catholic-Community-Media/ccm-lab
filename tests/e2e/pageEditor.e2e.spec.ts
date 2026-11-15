@@ -122,35 +122,57 @@ test.describe('page editor (signed in)', () => {
     const target = { kind: 'page', id: story.id }
     await page.setViewportSize({ width: 1600, height: 900 })
     const draftText = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: { content: { props: { text: string } }[] } }).layout.content[0].props.text
-    // Puck's dropdown menus (heading, list) are portaled Radix popovers: they must open above the full-screen editor.
-    const choose = async (menu: number, item: string, shot?: string) => {
-      await page.locator('[class*="RichTextMenu"] button[title="Select"]:visible').nth(menu).click()
-      if (shot) await page.screenshot({ path: shot })
-      await page.getByRole('button', { name: item, exact: true }).click()
-    }
+    // The toolbar is plain buttons (no popovers). Pressing one must not pull focus/selection out of the editor (Safari does that unless mousedown is cancelled).
+    const tool = (title: string) => page.locator(`[class*="RichTextMenu"] button[title="${title}"]:visible`).first()
+    const publicHtml = async () => (await (await page.request.get('/our-story')).text())
     try {
       await page.goto(`/admin/page-editor?page=${story.id}`)
       const preview = page.frameLocator('iframe').first()
       await expect(preview.getByText('We began in 1999.')).toBeVisible()
       await preview.getByText('We began in 1999.').click()
 
+      // Every control the staff were promised is on the toolbar.
+      for (const t of ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Link', 'Heading 2', 'Heading 3', 'Heading 4', 'Bullet list', 'Ordered list', 'Blockquote', 'Horizontal rule', 'Align left', 'Align center', 'Align right']) await expect(tool(t), t).toBeVisible()
+      await expect(page.locator('[class*="RichTextMenu"] button[title="Inline code"]:visible')).toHaveCount(0)
+      await expect(page.locator('[class*="RichTextMenu"] button[title="Code block"]:visible')).toHaveCount(0)
+      // Safari root cause guard: mousedown on a toolbar button is cancelled, so the editor keeps its selection.
+      expect(await tool('Bullet list').evaluate((b) => { const ev = new MouseEvent('mousedown', { bubbles: true, cancelable: true }); b.dispatchEvent(ev); return ev.defaultPrevented })).toBe(true)
+
       // Toolbar: the whole line becomes a bullet list.
       await page.getByRole('textbox').first().click()
       await page.keyboard.press('Control+A')
-      await choose(1, 'Bullet list', process.env.RICHTEXT_SHOT) // RICHTEXT_SHOT: optional path for a screenshot of the open list menu
+      await tool('Bullet list').click()
+      if (process.env.RICHTEXT_SHOT) await page.screenshot({ path: process.env.RICHTEXT_SHOT }) // optional screenshot of the toolbar
       await expect(preview.locator('.blk-text ul li')).toContainText('We began in 1999.')
       await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
       await page.getByRole('button', { name: /^Publish/ }).click()
       await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
       expect(await draftText()).toMatch(/<ul>\s*<li>/)
-      await expect.poll(async () => (await (await page.request.get('/our-story')).text()).match(/<ul>\s*<li>(<p>)?We began in 1999\./)?.[0], { timeout: 15_000 }).toBeTruthy()
+      await expect.poll(async () => (await publicHtml()).match(/<ul>\s*<li>(<p>)?We began in 1999\./)?.[0], { timeout: 15_000 }).toBeTruthy()
 
-      // Back to a plain paragraph, then a heading via the toolbar.
+      // Bullets off, numbered list on, published.
       await page.getByRole('textbox').first().click()
       await page.keyboard.press('Control+A')
-      await choose(1, 'Bullet list') // toggles the list off
+      await tool('Bullet list').click()
       await expect(preview.locator('.blk-text ul')).toHaveCount(0)
-      await choose(0, 'Heading 2')
+      await tool('Ordered list').click()
+      await expect(preview.locator('.blk-text ol li')).toContainText('We began in 1999.')
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      await expect.poll(async () => (await publicHtml()).match(/<ol>\s*<li>(<p>)?We began in 1999\./)?.[0], { timeout: 15_000 }).toBeTruthy()
+      await tool('Ordered list').click() // off again
+
+      // Centre alignment survives the sanitizer and reaches the public page.
+      await tool('Align center').click()
+      await expect(preview.locator('.blk-text p')).toHaveCSS('text-align', 'center')
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      expect(await draftText()).toMatch(/<p style="text-align:\s*center;?">We began in 1999\.<\/p>/)
+      await expect.poll(async () => (await publicHtml()).match(/<p style="text-align:\s*center;?">We began in 1999\./)?.[0], { timeout: 15_000 }).toBeTruthy()
+
+      // Back to left, then a heading via the toolbar.
+      await tool('Align left').click()
+      await tool('Heading 2').click()
       await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
 
       // Inline: click into the text in the preview and type there (focus must survive the first keystroke).
@@ -163,7 +185,7 @@ test.describe('page editor (signed in)', () => {
       await expect(page.getByRole('textbox').first()).toContainText('We began in 1999. inline')
       await page.getByRole('button', { name: 'Save draft' }).click()
       await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible()
-      expect(await draftText()).toBe('<h2>We began in 1999. inline</h2>')
+      expect(await draftText()).toMatch(/^<h2( style="text-align:\s*left;?")?>We began in 1999\. inline<\/h2>$/)
     } finally {
       const now = (await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }
       await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: now.updatedAt, publish: true } })

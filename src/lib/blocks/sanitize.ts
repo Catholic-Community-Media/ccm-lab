@@ -4,7 +4,9 @@ import { RICH_FIELDS } from './schema'
 
 const OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'a', 'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote', 'hr', 'code', 'pre'],
-  allowedAttributes: { a: ['href', 'target', 'rel'] },
+  // Alignment only: p, h2–h4 and blockquote may keep `text-align: left|center|right`; every other style is dropped.
+  allowedAttributes: { a: ['href', 'target', 'rel'], p: ['style'], h2: ['style'], h3: ['style'], h4: ['style'], blockquote: ['style'] },
+  allowedStyles: { '*': { 'text-align': [/^(left|center|right)$/] } },
   allowedSchemes: ['http', 'https', 'mailto', 'tel'],
   allowProtocolRelative: false,
   transformTags: {

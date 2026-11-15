@@ -16,9 +16,11 @@ describe('buildBlocksConfig', () => {
     expect(names).toMatchObject({ Documents: 'Documents (PDFs)', People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos', GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)' })
     expect(c.components.Image.fields?.image).toMatchObject({ type: 'custom', label: 'Image' })
   })
-  it('the Text toolbar offers only what the sanitizer keeps: headings 2–4, no text alignment', () => {
+  it('the Text toolbar offers only what the sanitizer keeps: headings 2–4, left/center/right alignment, no code', () => {
     const text = buildBlocksConfig({ role: 'editor' }).components.Text.fields?.text
-    expect(text).toMatchObject({ type: 'richtext', options: { heading: { levels: [2, 3, 4] }, textAlign: false } })
+    expect(text).toMatchObject({ type: 'richtext', options: { heading: { levels: [2, 3, 4] }, code: false, codeBlock: false, textAlign: { alignments: ['left', 'center', 'right'] } } })
+    expect(text).toHaveProperty('renderMenu')
+    expect(text).toHaveProperty('renderInlineMenu')
   })
   it('Catholic tab holds the Donate module', () => {
     expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate'])

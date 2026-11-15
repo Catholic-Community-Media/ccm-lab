@@ -11,6 +11,14 @@ describe('sanitizeRichHtml', () => {
     expect(sanitizeRichHtml('<a href="javascript:alert(1)">x</a>')).toBe('<a>x</a>')
     expect(sanitizeRichHtml('<p style="color:red">a</p>')).toBe('<p>a</p>')
   })
+  it('keeps left/center/right alignment on paragraphs, h2-h4 and quotes, and nothing else', () => {
+    expect(sanitizeRichHtml('<p style="text-align: center">a</p>')).toBe('<p style="text-align:center">a</p>')
+    expect(sanitizeRichHtml('<h3 style="text-align:right">a</h3><blockquote style="text-align:left"><p>q</p></blockquote>')).toBe('<h3 style="text-align:right">a</h3><blockquote style="text-align:left"><p>q</p></blockquote>')
+    expect(sanitizeRichHtml('<p style="color:red; text-align:center; position:fixed">a</p>')).toBe('<p style="text-align:center">a</p>')
+    expect(sanitizeRichHtml('<p style="text-align:justify">a</p>')).toBe('<p>a</p>')
+    expect(sanitizeRichHtml('<p style="color:red">a</p>')).toBe('<p>a</p>')
+    expect(sanitizeRichHtml('<li style="text-align:center">a</li><a style="text-align:center" href="/x">b</a>')).toBe('<li>a</li><a href="/x">b</a>')
+  })
   it('adds rel to links that open a new tab', () => {
     expect(sanitizeRichHtml('<a href="https://x.org" target="_blank">x</a>')).toBe('<a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a>')
   })
