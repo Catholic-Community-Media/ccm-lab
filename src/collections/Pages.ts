@@ -30,6 +30,7 @@ export const Pages: CollectionConfig = {
     delete: isEditorOrAdmin,
   },
   fields: [
+    { name: 'editContent', type: 'ui', admin: { components: { Field: '/components/admin/EditContentField#EditContentField' } } },
     {
       name: 'kind', type: 'select', required: true, defaultValue: 'page',
       options: [{ label: 'Page', value: 'page' }, { label: 'Secure page', value: 'secure' }],
