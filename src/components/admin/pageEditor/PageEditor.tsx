@@ -31,7 +31,7 @@ const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot }
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
 
 export function PageEditor(p: Props) {
-  const config = useMemo(() => buildBlocksConfig({ role: p.role, zone: p.target.kind === 'footerTop' ? 'footer-top' : 'page' }), [p.role, p.target.kind])
+  const config = useMemo(() => buildBlocksConfig({ role: p.role, zone: p.target.kind === 'footerTop' ? 'footer-top' : p.target.kind === 'show' ? 'show' : 'page' }), [p.role, p.target.kind])
   const [dirty, setDirtyState] = useState(false)
   const dirtyRef = useRef(false)
   const lastChange = useRef(0)

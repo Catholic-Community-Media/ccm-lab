@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     shows: Show;
+    showExtras: ShowExtra;
     networks: Network;
     episodes: Episode;
     scheduleSlots: ScheduleSlot;
@@ -90,6 +91,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     shows: ShowsSelect<false> | ShowsSelect<true>;
+    showExtras: ShowExtrasSelect<false> | ShowExtrasSelect<true>;
     networks: NetworksSelect<false> | NetworksSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     scheduleSlots: ScheduleSlotsSelect<false> | ScheduleSlotsSelect<true>;
@@ -350,6 +352,25 @@ export interface Network {
    * Fallback “More from …” link for shows without their own link
    */
   website?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showExtras".
+ */
+export interface ShowExtra {
+  id: number;
+  show: number | Show;
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1151,6 +1172,10 @@ export interface PayloadLockedDocument {
         value: number | Show;
       } | null)
     | ({
+        relationTo: 'showExtras';
+        value: number | ShowExtra;
+      } | null)
+    | ({
         relationTo: 'networks';
         value: number | Network;
       } | null)
@@ -1345,6 +1370,16 @@ export interface ShowsSelect<T extends boolean = true> {
       };
   lastFetchedAt?: T;
   lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showExtras_select".
+ */
+export interface ShowExtrasSelect<T extends boolean = true> {
+  show?: T;
+  layout?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -1,6 +1,6 @@
 import type { PageLayout } from '@/lib/blocks/layout'
 
-export type EditorTarget = { kind: 'page'; id: number } | { kind: 'footerTop' }
+export type EditorTarget = { kind: 'page'; id: number } | { kind: 'footerTop' } | { kind: 'show'; id: number }
 export class SaveError extends Error { constructor(message: string, readonly stale: boolean) { super(message) } }
 
 export async function saveLayout(target: EditorTarget, layout: PageLayout, base: string, publish: boolean, autosave = false): Promise<string> {

@@ -1,3 +1,4 @@
+import { EditShowExtrasField as EditShowExtrasField_b556f5b669bbb83319dddbd20b5396aa } from '../../../components/admin/EditShowExtrasField'
 import { EwtnFillButton as EwtnFillButton_b6fed42dd1c0e34796669dda82de8f47 } from '../../../components/admin/EwtnFillButton'
 import { OverridePrefill as OverridePrefill_58ac0b502caea5299131c67bf1eb86b8 } from '../../../components/admin/OverridePrefill'
 import { EditContentField as EditContentField_09612517eab1d70cc37368b5bd49fb1a } from '../../../components/admin/EditContentField'
@@ -37,6 +38,7 @@ import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc056
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/components/admin/EditShowExtrasField#EditShowExtrasField": EditShowExtrasField_b556f5b669bbb83319dddbd20b5396aa,
   "/components/admin/EwtnFillButton#EwtnFillButton": EwtnFillButton_b6fed42dd1c0e34796669dda82de8f47,
   "/components/admin/OverridePrefill#OverridePrefill": OverridePrefill_58ac0b502caea5299131c67bf1eb86b8,
   "/components/admin/EditContentField#EditContentField": EditContentField_09612517eab1d70cc37368b5bd49fb1a,

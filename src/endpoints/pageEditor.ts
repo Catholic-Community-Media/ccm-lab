@@ -4,13 +4,13 @@ import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
 import type { PageWriteContext } from '@/lib/blocks/pageLayoutHook'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
 
-type Target = { kind: 'page'; id: number } | { kind: 'footerTop' }
+type Target = { kind: 'page'; id: number } | { kind: 'footerTop' } | { kind: 'show'; id: number }
 type Plan = { ok: true; target: Target; layout: PageLayout; base: string; publish: boolean; autosave: boolean } | { ok: false; error: string }
 
 export function planEditorSave(input: unknown): Plan {
   const b = (input ?? {}) as Record<string, unknown>
   const t = b.target as { kind?: string; id?: unknown } | undefined
-  const target: Target | null = t?.kind === 'page' && typeof t.id === 'number' ? { kind: 'page', id: t.id } : t?.kind === 'footerTop' ? { kind: 'footerTop' } : null
+  const target: Target | null = t?.kind === 'page' && typeof t.id === 'number' ? { kind: 'page', id: t.id } : t?.kind === 'footerTop' ? { kind: 'footerTop' } : t?.kind === 'show' && typeof t.id === 'number' ? { kind: 'show', id: t.id } : null
   if (!target) return { ok: false, error: 'Nothing to save' }
   if (typeof b.base !== 'string' || !b.base) return { ok: false, error: STALE_MESSAGE }
   const v = validateLayout(b.layout)
@@ -56,6 +56,18 @@ export const pageEditorSaveEndpoint: Endpoint = {
         })
         // The new version is now the latest; the replaced one is a plain older row. If deleting it fails, history just keeps one extra.
         if (replace !== null) await req.payload.db.deleteVersions({ collection: 'pages', where: { id: { equals: replace } }, req }).catch(() => undefined)
+        return Response.json({ ok: true, version: saved.updatedAt })
+      }
+      if (plan.target.kind === 'show') {
+        const showId = plan.target.id
+        // The show must be visible to this user (overrideAccess: false), then find its extras doc, if any.
+        await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req, overrideAccess: false })
+        const found = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req, overrideAccess: false })
+        const existing = found.docs[0] as { id: number; updatedAt: string } | undefined
+        if (isStale(plan.base, existing?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
+        const saved = (existing
+          ? await req.payload.update({ collection: 'showExtras', id: existing.id, data: { layout: plan.layout } as never, req, overrideAccess: false })
+          : await req.payload.create({ collection: 'showExtras', data: { show: showId, layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       const current = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req, overrideAccess: false })) as { updatedAt?: string }

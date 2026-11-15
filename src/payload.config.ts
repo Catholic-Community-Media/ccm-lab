@@ -11,6 +11,7 @@ import { resendAdapter } from '@payloadcms/email-resend'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
+import { ShowExtras } from './collections/ShowExtras'
 import { Networks } from './collections/Networks'
 import { Pages } from './collections/Pages'
 import { MenuLinks } from './collections/MenuLinks'
@@ -58,7 +59,7 @@ export default buildConfig({
       afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },
   },
-  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],

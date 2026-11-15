@@ -43,3 +43,24 @@ export const pageLayoutBeforeChange: CollectionBeforeChangeHook = ({ data, origi
   data.layout = sanitizeLayout(r.layout)
   return data
 }
+
+/**
+ * Layout guard for the "no drafts" homes of a layout (Footer top, show extras): validates, applies the admin-only Embed rule
+ * (including a `layout: null` that would clear an admin's Embed) and sanitizes. Mutates and returns `data`.
+ * Seeds and scripts run without req.user and are trusted.
+ */
+export function guardLayoutData<T extends { layout?: unknown }>(data: T | undefined, originalDoc: { layout?: unknown } | undefined, req: { user?: unknown }): T | undefined {
+  if (!data || data.layout === undefined) return data
+  const nonAdmin = !!req.user && !hasRole(req.user as { role?: string } | null, 'admin')
+  const old = originalDoc?.layout ? validateLayout(originalDoc.layout) : null
+  const prev = old?.ok ? old.layout : null
+  if (data.layout === null) {
+    if (nonAdmin && adminBlocksChanged(null, prev)) throw refuse(EMBED_ONLY)
+    return data
+  }
+  const r = validateLayout(data.layout)
+  if (!r.ok) throw refuse(r.error)
+  if (nonAdmin && adminBlocksChanged(r.layout, prev)) throw refuse(EMBED_ONLY)
+  data.layout = sanitizeLayout(r.layout)
+  return data
+}

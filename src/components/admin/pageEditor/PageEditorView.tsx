@@ -17,7 +17,7 @@ function LoadError({ message }: { message: string }) {
   )
 }
 
-/** Full-screen module editor: /admin/page-editor?page=<id> or /admin/page-editor?zone=footer-top. No admin chrome. */
+/** Full-screen module editor: /admin/page-editor?page=<id>, ?show=<show id> or ?zone=footer-top. No admin chrome. */
 export async function PageEditorView({ initPageResult, searchParams }: AdminViewServerProps) {
   const { req } = initPageResult
   if (!req.user) redirect('/admin/login')
@@ -34,6 +34,22 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
       <PageEditor
         target={{ kind: 'footerTop' }} title="Footer top" viewHref="/" status="published" role={role}
         initial={gv?.ok ? gv.layout : emptyLayout()} previewCss={previewCss} version={g?.updatedAt ?? 'new'}
+      />
+    )
+  }
+  if (sp.show !== undefined) {
+    const showId = Number(sp.show)
+    if (!Number.isInteger(showId) || showId <= 0) redirect('/admin/site')
+    const show = (await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req }).catch(() => null)) as { name: string; slug: string } | null
+    if (!show) redirect('/admin/site')
+    const found = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req }).catch(() => null)
+    const ex = found?.docs[0] as { layout?: unknown; updatedAt?: string } | undefined
+    const ev = ex?.layout ? validateLayout(ex.layout) : null
+    if (ev && !ev.ok) return <LoadError message={ev.error} />
+    return (
+      <PageEditor
+        target={{ kind: 'show', id: showId }} title={`${show.name} — page extras`} viewHref={`/shows/${show.slug}`} status="published" role={role}
+        initial={ev?.ok ? ev.layout : emptyLayout()} previewCss={previewCss} version={ex?.updatedAt ?? 'new'}
       />
     )
   }

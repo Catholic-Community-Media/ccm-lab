@@ -2,6 +2,9 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { LayoutView } from '@/blocks/LayoutView'
+import { EditThisPage } from '@/components/EditThisPage'
+import { getShowExtras } from '@/lib/shows/extras'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
 import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
@@ -40,10 +43,11 @@ export default async function ShowPage({ params }: Props) {
   const show = await getShowBySlug(slug)
   if (!show) notFound()
   const hasEpisodes = show.onDemandSource === 'podbean' || show.onDemandSource === 'youtube'
-  const [episodes, airtimes, allShows] = await Promise.all([
+  const [episodes, airtimes, allShows, extras] = await Promise.all([
     hasEpisodes ? getEpisodes({ showSlug: slug, limit: 3 }) : null,
     getRegularAirtimes(slug),
     getVisibleShows(),
+    getShowExtras(show.id),
   ])
   const archive = archiveLink(show)
   const attribution = attributionLine(show)
@@ -82,6 +86,9 @@ export default async function ShowPage({ params }: Props) {
       {show.callIn ? (
         <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p>
       ) : null}
+      {extras ? (
+        <section className="show__extras" aria-label="More about this show"><LayoutView layout={extras} /></section>
+      ) : null}
       {showEpisodes || archive ? (
         <section aria-labelledby={showEpisodes ? 'eps-h' : undefined}>
           {showEpisodes ? <h2 id="eps-h">Latest episodes</h2> : null}
@@ -109,6 +116,7 @@ export default async function ShowPage({ params }: Props) {
         <EmbedFacade src={`https://www.lightcast.com/embed/player.php?id=${encodeURIComponent(show.lightcastVodId!)}&type=vod`} title={show.name} label={`Play ${show.name}`} aspect="audio" />
       ) : null}
       <MorePrograms shows={pickMorePrograms(allShows, slug)} />
+      <EditThisPage showId={show.id} />
     </main>
   )
 }

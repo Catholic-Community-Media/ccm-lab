@@ -21,7 +21,7 @@ import { mediaField, staffSectionField } from './fields'
 export type BlocksRole = 'admin' | 'editor' | 'public'
 
 /** One Puck config for the editor (admin/editor) and the public renderer; admin-only modules are left out for editors. */
-export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; zone?: 'page' | 'footer-top' }): Config {
+export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; zone?: 'page' | 'footer-top' | 'show' }): Config {
   const components: Config['components'] = {
     Text: {
       label: 'Text',
@@ -153,13 +153,14 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       render: ({ url, html, title, height, width }) => <EmbedBlock url={url} html={html} title={title} height={height} width={width} />,
     }
   }
-  // The footer top has no page context, so People and Side menu aren't offered there.
+  // The footer top and show extras have no page context (no menu position), so People and Side menu aren't offered there.
+  const noPageContext = zone !== 'page'
   const categories = {
-    core: { title: 'Core', components: zone === 'footer-top' ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
+    core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: ['Donate'] },
   }
-  if (zone === 'footer-top') { delete components.People; delete components.SideNav }
+  if (noPageContext) { delete components.People; delete components.SideNav }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

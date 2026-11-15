@@ -17,6 +17,7 @@ export const Shows: CollectionConfig = {
   access: { read: ({ req }) => (req.user ? true : { visible: { equals: true } }), create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   endpoints: [ewtnFillEndpoint],
   fields: [
+    { name: 'editExtras', type: 'ui', admin: { components: { Field: '/components/admin/EditShowExtrasField#EditShowExtrasField' } } },
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'URL: /shows/<slug>' } },
     { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet' } },
@@ -65,6 +66,10 @@ export const Shows: CollectionConfig = {
     afterChange: [async ({ doc, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
       try { await syncShowPage(req.payload, doc.id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${doc.id}: ${e instanceof Error ? e.message : e}`) }
+    }],
+    // showExtras.show is required, so the extras go first (the FK would otherwise try to null it).
+    beforeDelete: [async ({ id, req }) => {
+      await req.payload.delete({ collection: 'showExtras', where: { show: { equals: id } }, req, overrideAccess: true })
     }],
     afterDelete: [async ({ id, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)

@@ -346,4 +346,51 @@ test.describe('page editor (signed in)', () => {
       expect(await (await page.request.get('/listen')).text()).not.toContain('aria-label="Announcement"')
     }).toPass({ timeout: 20_000 })
   })
+  test('show extras: an editor adds modules to a show page, a stale save is refused, and the Shows form opens the editor', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const show = (await (await page.request.get('/api/shows?where[slug][equals]=wake-up&depth=0')).json()).docs[0] as { id: number; name: string }
+    const extrasUpdatedAt = async () => ((await (await page.request.get(`/api/showExtras?where[show][equals]=${show.id}&depth=0`)).json()).docs[0]?.updatedAt as string | undefined) ?? 'new'
+    const layout = (t: string) => ({ root: { props: {} }, content: [
+      { type: 'Text', props: { id: 'se1', text: `<p>${t}</p>`, width: 'normal' } },
+      { type: 'Buttons', props: { id: 'se2', items: [{ label: 'Extras link', href: '/schedule', style: 'primary' }], width: 'normal' } },
+    ] })
+    const empty = { root: { props: {} }, content: [] }
+    const save = (l: unknown, base: string) => page.request.post('/api/page-editor/save', { data: { target: { kind: 'show', id: show.id }, layout: l, base, publish: true } })
+    try {
+      const base0 = await extrasUpdatedAt()
+      const r1 = await save(layout('Extras test'), base0)
+      expect(r1.status()).toBe(200)
+      await expect(async () => {
+        const html = await (await page.request.get('/shows/wake-up')).text()
+        const at = html.indexOf('aria-label="More about this show"')
+        expect(at).toBeGreaterThan(-1)
+        expect(html.indexOf('Extras test')).toBeGreaterThan(at)
+        expect(html.indexOf('Latest episodes')).toBeGreaterThan(html.indexOf('Extras test'))
+      }).toPass({ timeout: 20_000 })
+      const stale = await save(layout('Old tab'), base0)
+      expect(stale.status()).toBe(409)
+      await page.goto('/shows/wake-up')
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/showextras-public.png', fullPage: true })
+      await page.getByRole('link', { name: 'Edit this page' }).click()
+      await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
+      await expect(page.frameLocator('iframe').first().getByText('Extras test')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Publish changes' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/showextras-editor.png' })
+      await page.goto(`/admin/collections/shows/${show.id}`)
+      await page.getByRole('link', { name: 'Edit page extras' }).click()
+      await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
+      await expect(page.getByText(`${show.name} — page extras`).first()).toBeVisible()
+      await page.goto('/admin/collections/shows/create')
+      await expect(page.getByText('Save the show first, then add page extras')).toBeVisible()
+    } finally {
+      await save(empty, await extrasUpdatedAt())
+    }
+    await expect(async () => {
+      expect(await (await page.request.get('/shows/wake-up')).text()).not.toContain('More about this show')
+    }).toPass({ timeout: 20_000 })
+  })
 })
