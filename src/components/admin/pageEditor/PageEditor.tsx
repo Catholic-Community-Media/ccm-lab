@@ -1,7 +1,7 @@
 'use client'
 import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { savedAgo } from '@/lib/blocks/autosave'
 import type { PageLayout } from '@/lib/blocks/layout'
@@ -16,6 +16,17 @@ type Props = {
   target: EditorTarget; title: string; viewHref: string | null; status: 'draft' | 'published'
   state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
 }
+
+// Puck's `overrides` must keep the SAME component identity across renders: a fresh function component each render makes React
+// remount everything beneath it (the whole preview and any inline editor, dropping focus after the first keystroke).
+// So the override components are stable and the changing header comes in through context.
+const HeaderContext = createContext<ReactNode>(null)
+const HeaderSlot = () => <>{useContext(HeaderContext)}</>
+const PreviewCssContext = createContext('')
+function PreviewFrame({ children }: { children: ReactNode }) {
+  return <><style>{useContext(PreviewCssContext)}</style>{children}</>
+}
+const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot }
 
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
 
@@ -89,21 +100,22 @@ export function PageEditor(p: Props) {
 
   return (
     <div className="pe">
-      <Puck
-        config={config}
-        data={p.initial}
-        headerTitle={p.title}
-        viewports={[{ width: 390, height: 'auto', label: 'Phone' }, { width: 1280, height: 'auto', label: 'Desktop' }]}
-        onChange={(d) => onChange(d as PageLayout)}
-        overrides={{
-          iframe: ({ children }) => <><style>{p.previewCss}</style>{children}</>,
-          headerActions: () => (
-            <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
-              busy={busy} stale={stale} message={message} status={status} puckRef={puck}
-              onHistory={() => setHistoryOpen(true)} onSave={save} />
-          ),
-        }}
-      />
+      <PreviewCssContext.Provider value={p.previewCss}>
+        <HeaderContext.Provider value={(
+          <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
+            busy={busy} stale={stale} message={message} status={status} puckRef={puck}
+            onHistory={() => setHistoryOpen(true)} onSave={save} />
+        )}>
+          <Puck
+            config={config}
+            data={p.initial}
+            headerTitle={p.title}
+            viewports={[{ width: 390, height: 'auto', label: 'Phone' }, { width: 1280, height: 'auto', label: 'Desktop' }]}
+            onChange={(d) => onChange(d as PageLayout)}
+            overrides={OVERRIDES}
+          />
+        </HeaderContext.Provider>
+      </PreviewCssContext.Provider>
       {historyOpen && p.target.kind === 'page' ? (
         <HistoryPanel pageId={p.target.id} onClose={() => setHistoryOpen(false)} onRestore={(layout, when) => {
           const getPuck = puck.current

@@ -38,3 +38,7 @@
 .pe-media__item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
 .pe-media__pdf { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 4px; background: var(--pe-navy); color: #fff; font-weight: 700; }
 .pe-media__foot { margin-top: 16px; }
+
+/* Puck's dropdowns (rich-text heading/list menus, selects) are Radix popovers portaled to <body> with an inline z-index:auto.
+   .pe is a fixed layer at z-index 100, so without this they open underneath the editor and swallow nothing but clicks. */
+body:has(.pe) [data-radix-popper-content-wrapper] { z-index: 300 !important; }

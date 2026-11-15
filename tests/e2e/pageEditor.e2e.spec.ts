@@ -103,6 +103,65 @@ test.describe('page editor (signed in)', () => {
     expect(await (await page.request.get('/our-story')).text()).toContain('We began in 1999.')
   })
 
+  test('the Text toolbar makes a bullet list that publishes to a <ul><li>, and the preview takes inline typing and headings', async ({ page, context, baseURL }) => {
+    test.setTimeout(90_000)
+    await addLabCookie(context, baseURL)
+    await page.emulateMedia({ colorScheme: 'dark' }) // Payload's dark admin theme
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    await page.setViewportSize({ width: 1600, height: 900 })
+    const draftText = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: { content: { props: { text: string } }[] } }).layout.content[0].props.text
+    // Puck's dropdown menus (heading, list) are portaled Radix popovers: they must open above the full-screen editor.
+    const choose = async (menu: number, item: string, shot?: string) => {
+      await page.locator('[class*="RichTextMenu"] button[title="Select"]:visible').nth(menu).click()
+      if (shot) await page.screenshot({ path: shot })
+      await page.getByRole('button', { name: item, exact: true }).click()
+    }
+    try {
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await expect(preview.getByText('We began in 1999.')).toBeVisible()
+      await preview.getByText('We began in 1999.').click()
+
+      // Toolbar: the whole line becomes a bullet list.
+      await page.getByRole('textbox').first().click()
+      await page.keyboard.press('Control+A')
+      await choose(1, 'Bullet list', process.env.RICHTEXT_SHOT) // RICHTEXT_SHOT: optional path for a screenshot of the open list menu
+      await expect(preview.locator('.blk-text ul li')).toContainText('We began in 1999.')
+      await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toBeVisible()
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      expect(await draftText()).toMatch(/<ul>\s*<li>/)
+      await expect.poll(async () => (await (await page.request.get('/our-story')).text()).match(/<ul>\s*<li>(<p>)?We began in 1999\./)?.[0], { timeout: 15_000 }).toBeTruthy()
+
+      // Back to a plain paragraph, then a heading via the toolbar.
+      await page.getByRole('textbox').first().click()
+      await page.keyboard.press('Control+A')
+      await choose(1, 'Bullet list') // toggles the list off
+      await expect(preview.locator('.blk-text ul')).toHaveCount(0)
+      await choose(0, 'Heading 2')
+      await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
+
+      // Inline: click into the text in the preview and type there (focus must survive the first keystroke).
+      const inline = preview.locator('.blk-text [contenteditable="true"]')
+      await inline.click()
+      await expect(inline).toBeFocused()
+      for (let i = 0; i < 4; i++) await page.keyboard.press('ArrowRight') // End does not move the caret inside the scaled preview iframe
+      await page.keyboard.type(' inline', { delay: 30 })
+      await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999. inline')
+      await expect(page.getByRole('textbox').first()).toContainText('We began in 1999. inline')
+      await page.getByRole('button', { name: 'Save draft' }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible()
+      expect(await draftText()).toBe('<h2>We began in 1999. inline</h2>')
+    } finally {
+      const now = (await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: now.updatedAt, publish: true } })
+    }
+    expect(await draftText()).toBe('<p>We began in 1999.</p>')
+    expect(await (await page.request.get('/our-story')).text()).not.toMatch(/<h2>We began in 1999/)
+  })
+
   test('editors cannot save an Embed module through the API', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')

@@ -25,14 +25,15 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   const components: Config['components'] = {
     Text: {
       label: 'Text',
+      // contentEditable: staff type straight into the preview (Puck's inline editor, same toolbar). The value still lands in props.text and is sanitized on save.
       // Only what sanitizeRichHtml keeps: h2–h4 (the page name is the h1) and no inline alignment styles.
-      fields: { text: { type: 'richtext', label: 'Text', options: { heading: { levels: [2, 3, 4] }, textAlign: false } }, width: widthField },
+      fields: { text: { type: 'richtext', label: 'Text', contentEditable: true, options: { heading: { levels: [2, 3, 4] }, textAlign: false } }, width: widthField },
       defaultProps: { text: '<p>Write something…</p>', width: 'normal' },
       render: ({ text, width }) => <TextBlock text={text} width={width} />,
     },
     Image: {
       label: 'Image',
-      fields: { image: mediaField('image', 'Image'), caption: { type: 'text', label: 'Caption' }, width: widthField },
+      fields: { image: mediaField('image', 'Image'), caption: { type: 'text', label: 'Caption', contentEditable: true, placeholder: 'Caption' }, width: widthField },
       defaultProps: { image: null, caption: '', width: 'normal' },
       render: ({ image, caption, width, puck }) => <ImageBlock image={image} caption={caption} width={width} editing={puck?.isEditing} />,
     },
@@ -57,7 +58,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     Links: {
       label: 'Links',
       fields: {
-        title: { type: 'text', label: 'Heading' },
+        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
         items: {
           type: 'array', label: 'Links',
           arrayFields: { label: { type: 'text', label: 'Label' }, href: textFieldWithHelp('Goes to', 'A page on this site (/about) or a website (https://…)'), description: { type: 'textarea', label: 'Description' } },
@@ -71,7 +72,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     Documents: {
       label: 'Documents (PDFs)',
       fields: {
-        title: { type: 'text', label: 'Heading' },
+        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
         items: { type: 'array', label: 'Documents', arrayFields: { file: mediaField('pdf', 'PDF'), label: { type: 'text', label: 'Label (defaults to file name)' } }, getItemSummary: (i: { label?: string }) => i.label || 'Document' },
         width: widthField,
       },
@@ -80,7 +81,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     },
     People: {
       label: 'People (staff)',
-      fields: { section: staffSectionField, title: { type: 'text', label: 'Heading' }, showHeadings: { type: 'radio', label: 'Section headings', options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] }, width: widthField },
+      fields: { section: staffSectionField, title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' }, showHeadings: { type: 'radio', label: 'Section headings', options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] }, width: widthField },
       defaultProps: { section: null, title: '', showHeadings: true, width: 'normal' },
       // In the editor the live staff are fetched by the preview itself (nothing is stored in the layout); the public page gets them through hydrateLayout.
       render: ({ sections, section, title, showHeadings, width, puck }) =>
@@ -108,7 +109,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       label: 'Latest videos',
       fields: {
         url: { type: 'text', label: 'YouTube playlist link' },
-        title: { type: 'text', label: 'Heading' },
+        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
         count: { type: 'radio', label: 'How many', options: [{ label: '3', value: 3 }, { label: '4', value: 4 }, { label: '6', value: 6 }] },
         width: widthField,
       },
