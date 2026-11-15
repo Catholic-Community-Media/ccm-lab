@@ -328,6 +328,110 @@ test.describe('page editor (signed in)', () => {
     if (uploadedId != null) expect((await page.request.get(`/api/media/${uploadedId}?depth=0`)).status()).toBe(404)
     expect(await (await page.request.get('/our-story')).text()).not.toContain('alt="CCM logo"')
   })
+  test('Text + image and Columns: publish, image beside text and columns side by side on desktop, stacked on a phone; no Embed in a column', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const latest = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }).updatedAt
+    const dir = '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor'
+    let mediaId: number | undefined
+    try {
+      // Upload a test image (deleted again at the end).
+      const { readFileSync } = await import('node:fs')
+      const up = await page.request.post('/api/media', { multipart: {
+        file: { name: 'tic-test-logo.png', mimeType: 'image/png', buffer: readFileSync('public/icons/ccr-logo-512x512.png') },
+        _payload: JSON.stringify({ alt: 'TIC test logo' }),
+      } })
+      expect(up.ok(), await up.text()).toBe(true)
+      const m = (await up.json()).doc as { id: number; url: string; alt: string; width: number; height: number; filename: string; mimeType: string }
+      mediaId = m.id
+      const pick = { id: m.id, url: m.url, alt: m.alt, width: m.width, height: m.height, filename: m.filename, mimeType: m.mimeType }
+      const words = 'Catholic Community Media brings the Good News to Baton Rouge and New Orleans every day. '.repeat(6)
+      const layout = { ...story.layout, content: [
+        ...story.layout.content,
+        { type: 'TextImage', props: { id: 'tic-ti', text: `<p>TIC wrap text. ${words}</p>`, image: pick, caption: 'TIC caption', side: 'right', imageSize: 'small', width: 'normal' } },
+        { type: 'Columns', props: { id: 'tic-cols', layout: 'equal', width: 'wide', col3: [],
+          col1: [{ type: 'Text', props: { id: 'tic-c1', text: '<p>TIC left column.</p>', width: 'full' } }],
+          col2: [{ type: 'Text', props: { id: 'tic-c2', text: '<p>TIC right column.</p>', width: 'normal' } }] } },
+      ] }
+      const r = await page.request.post('/api/page-editor/save', { data: { target, layout, base: story.updatedAt, publish: true } })
+      expect(r.status(), await r.text()).toBe(200)
+
+      // An editor can't put an Embed in a column (the column allowlist refuses it before the Embed guard).
+      const evil = { ...layout, content: layout.content.map((b: { type: string; props: Record<string, unknown> }) => (b.props.id === 'tic-cols'
+        ? { ...b, props: { ...b.props, col2: [{ type: 'Embed', props: { id: 'tic-evil', html: '<script>x</script>', height: 200, title: 'x' } }] } } : b)) }
+      const bad = await page.request.post('/api/page-editor/save', { data: { target, layout: evil, base: await latest(), publish: false } })
+      expect(bad.status()).toBe(400)
+      expect(JSON.stringify(await bad.json())).toMatch(/column can’t hold a “Embed” module/)
+
+      // Public page, desktop: the image floats right of the wrapping text; the two columns sit side by side.
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await expect(async () => {
+        await page.goto('/our-story')
+        await expect(page.getByText('TIC left column.')).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 20_000 })
+      const box = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!
+      const img = page.locator('img[alt="TIC test logo"]')
+      const wrap = page.getByText(/^TIC wrap text\./)
+      await expect(img).toBeVisible()
+      await expect(page.getByText('TIC caption')).toBeVisible()
+      let [i, t] = [await box(img), await box(wrap)]
+      expect(i.x).toBeGreaterThan(t.x + t.width / 2) // floated to the right half
+      expect(i.y).toBeLessThan(t.y + t.height) // beside the text, not below it
+      const section = await box(page.locator('.blk-textimage'))
+      expect(i.width).toBeGreaterThan(section.width * 0.3)
+      expect(i.width).toBeLessThan(section.width * 0.36)
+      let [a, b] = [await box(page.getByText('TIC left column.')), await box(page.getByText('TIC right column.'))]
+      expect(Math.abs(a.y - b.y)).toBeLessThan(2)
+      expect(b.x).toBeGreaterThan(a.x + a.width)
+      await page.locator('.blk-textimage').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: `${dir}/tic-public-desktop.png`, fullPage: true })
+
+      // Phone: image above the text at full width; columns stacked in order; nothing sticks out to the right.
+      await page.setViewportSize({ width: 390, height: 844 })
+      ;[i, t] = [await box(img), await box(wrap)]
+      expect(i.y + i.height).toBeLessThanOrEqual(t.y)
+      expect(i.width).toBeGreaterThan((await box(page.locator('.blk-textimage'))).width - 2)
+      ;[a, b] = [await box(page.getByText('TIC left column.')), await box(page.getByText('TIC right column.'))]
+      expect(b.y).toBeGreaterThanOrEqual(a.y + a.height)
+      expect(Math.abs(a.x - b.x)).toBeLessThan(2)
+      // (Our Story's People list overflows on phones on its own — a separate issue — so only these modules are checked.)
+      expect(await page.evaluate(() => Array.from(document.querySelectorAll('.blk-textimage, .blk-textimage *, .blk-columns, .blk-columns *')).every((el) => el.getBoundingClientRect().right <= window.innerWidth))).toBe(true)
+      await page.screenshot({ path: `${dir}/tic-public-phone.png`, fullPage: true })
+
+      // The editor shows both modules.
+      await page.setViewportSize({ width: 1600, height: 1000 })
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await expect(preview.getByText('TIC right column.')).toBeVisible()
+      await expect(preview.locator('img[alt="TIC test logo"]')).toBeVisible()
+      // A module inside a column has no Size option; the same module at the top level has one.
+      await preview.getByText('TIC left column.').click()
+      await expect(page.getByText('Text', { exact: true }).last()).toBeVisible() // the nested Text's own fields are showing
+      await expect(page.getByRole('radiogroup', { name: 'Image size' })).toHaveCount(0)
+      await page.screenshot({ path: `${dir}/tic-editor-nested.png` })
+      await expect(page.getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(0)
+      await preview.getByText(/^TIC wrap text\./).click()
+      await expect(page.getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(1)
+      // Scrolling the canvas (Puck re-walks the data, putting Columns' slot props first) is not an edit.
+      const canvas = (await page.locator('iframe').first().boundingBox())!
+      await page.mouse.move(canvas.x + canvas.width / 2, canvas.y + 200)
+      for (let n = 0; n < 5; n++) await page.mouse.wheel(0, 200)
+      await page.waitForTimeout(1000)
+      await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toHaveCount(0)
+      // A taller window so both modules are in the screenshot.
+      await page.setViewportSize({ width: 1600, height: 1500 })
+      await page.waitForTimeout(800)
+      await page.screenshot({ path: `${dir}/tic-editor.png` })
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await latest(), publish: true } })
+      if (mediaId != null) await page.request.delete(`/api/media/${mediaId}`)
+    }
+    expect(JSON.stringify(((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: unknown }).layout)).not.toContain('tic-')
+  })
+
   test('footer top: an editor builds it, it shows above the footer, an editor cannot clear an Embed', async ({ page, browser, context, baseURL }) => {
     test.setTimeout(120_000)
     await addLabCookie(context, baseURL)

@@ -1,7 +1,7 @@
 import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Media, Page } from '@/payload-types'
 import { parseHeadCode } from '@/lib/site/headCode'
-import { validateLayout } from '@/lib/blocks/layout'
+import { allBlocks, validateLayout } from '@/lib/blocks/layout'
 import { hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
 import { getSideNavFor } from '@/lib/site/queries'
 import { getStaffDirectory } from '@/lib/staff/queries'
@@ -19,7 +19,7 @@ export async function PageView({ page }: { page: Page }) {
   const tags = parsed && 'tags' in parsed ? parsed.tags : []
   const v = page.layout ? validateLayout(page.layout) : null
   const layoutResult = v?.ok ? v : null
-  const needsData = !!layoutResult && layoutResult.layout.content.some((b) => b.type === 'People' || b.type === 'SideNav')
+  const needsData = !!layoutResult && allBlocks(layoutResult.layout).some((b) => b.type === 'People' || b.type === 'SideNav')
   const [directory, sideNav] = needsData ? await Promise.all([getStaffDirectory(), getSideNavFor(`page:${page.id}`)]) : [null, null]
   const lists = layoutResult ? playlistIds(layoutResult.layout) : []
   const videos: Record<string, FeedVideo[]> = Object.fromEntries(await Promise.all(lists.map(async (id) => [id, await getPlaylistVideos(id)] as const)))

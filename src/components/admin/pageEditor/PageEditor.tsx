@@ -3,7 +3,7 @@ import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
-import { savedAgo } from '@/lib/blocks/autosave'
+import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
 import type { PageLayout } from '@/lib/blocks/layout'
 import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { EditorActions, type SaveMessage } from './EditorActions'
@@ -37,7 +37,7 @@ export function PageEditor(p: Props) {
   const lastChange = useRef(0)
   const hold = useRef<string | null>(null) // JSON of a just-restored layout: no autosave until staff edit further or save
   const latest = useRef<PageLayout>(p.initial) // newest layout Puck reported
-  const savedJson = useRef(JSON.stringify(p.initial)) // what the server has; onChange on mount/no-op re-renders must not read as an edit
+  const savedJson = useRef(layoutJson(p.initial)) // what the server has; onChange on mount/no-op re-renders must not read as an edit
   const puck = useRef<(() => ReturnType<ReturnType<typeof useGetPuck>>) | null>(null)
   const base = useRef(p.version) // the updatedAt this tab last saw; every save is checked against it
   const [busy, setBusy] = useState(false)
@@ -59,7 +59,7 @@ export function PageEditor(p: Props) {
 
   function onChange(data: PageLayout) {
     latest.current = data
-    const json = JSON.stringify(data)
+    const json = layoutJson(data)
     if (hold.current !== null && json !== hold.current) hold.current = null // a further edit lifts the hold
     if (json === savedJson.current) return
     if (hold.current !== null) return // the restore's own change event
@@ -70,14 +70,14 @@ export function PageEditor(p: Props) {
   async function save(layout: PageLayout, publish: boolean, autosave = false) {
     setBusy(true)
     setMessage(null)
-    const json = JSON.stringify(layout)
+    const json = layoutJson(layout)
     try {
       base.current = await saveLayout(p.target, layout, base.current, publish, autosave)
       savedJson.current = json
       hold.current = null
       if (publish) setPublished(true)
       // Edits made while the save was in flight keep the editor dirty.
-      setDirty(JSON.stringify(latest.current) !== json)
+      setDirty(layoutJson(latest.current) !== json)
       setRestored(null)
       setSaved({ kind: publish ? 'Published' : 'Draft saved', at: Date.now() })
     } catch (e) {
@@ -121,7 +121,7 @@ export function PageEditor(p: Props) {
           const getPuck = puck.current
           if (!getPuck) { setMessage({ kind: 'error', text: 'Couldn’t restore that version' }); setHistoryOpen(false); return }
           getPuck().dispatch({ type: 'setData', data: layout })
-          hold.current = JSON.stringify(getPuck().appState.data)
+          hold.current = layoutJson(getPuck().appState.data)
           lastChange.current = Date.now()
           setRestored(when)
           setMessage(null)

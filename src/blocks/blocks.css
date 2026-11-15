@@ -26,6 +26,19 @@
   .blk-textimage--right .blk-textimage__figure { float: right; margin: 0 0 var(--space-3) var(--space-5); }
   .blk-textimage--left .blk-textimage__figure { float: left; margin: 0 var(--space-5) var(--space-3) 0; }
 }
+/* Columns: phones stack the columns in order; from 640px two columns sit side by side (three from 800px). Modules inside a
+   column always fill it, whatever Size they hold. min-width: 0 keeps wide content (videos, long words) from forcing a horizontal scroll. */
+.blk-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.blk-columns__col { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.blk-columns__col .blk { max-width: none; margin-inline: 0; }
+@media (min-width: 640px) {
+  .blk-columns--equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blk-columns--wide-left { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .blk-columns--wide-right { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+@media (min-width: 800px) {
+  .blk-columns--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
 .blk-buttons .btn--secondary { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }

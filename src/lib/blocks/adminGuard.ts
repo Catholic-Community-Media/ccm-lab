@@ -1,8 +1,9 @@
-import type { LayoutBlock, PageLayout } from './layout'
+import { allBlocks, type PageLayout } from './layout'
 import { ADMIN_ONLY_BLOCKS } from './schema'
 
 const adminBlocks = (l: PageLayout | null) => {
-  const all: LayoutBlock[] = l ? [...l.content, ...Object.values(l.zones ?? {}).flat()] : []
+  // allBlocks walks into Columns slots: an Embed inside a column is guarded like any other.
+  const all = l ? allBlocks(l) : []
   return new Map(all.filter((b) => ADMIN_ONLY_BLOCKS.includes(b.type)).map((b) => [b.props.id, JSON.stringify(b.props)]))
 }
 

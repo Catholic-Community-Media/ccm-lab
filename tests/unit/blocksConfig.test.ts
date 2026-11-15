@@ -8,7 +8,7 @@ describe('buildBlocksConfig', () => {
       expect(c.components[name], name).toBeDefined()
       expect(c.components[name].fields?.width).toMatchObject({ type: 'custom', label: 'Size' })
     }
-    expect(c.categories?.core?.components).toEqual(['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+    expect(c.categories?.core?.components).toEqual(['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
   })
   it('Text + image: same rich text as Text, the media field, a side and a size (defaults: right, small)', () => {
     const c = buildBlocksConfig({ role: 'editor' })

@@ -19,7 +19,7 @@ export const sanitizeRichHtml = (html: string): string => sanitizeHtml(html, OPT
 /** True for rich text with nothing to show (e.g. the editor's empty `<p></p>`): no text and no rule. */
 export const richTextIsEmpty = (html: string): boolean => !/<hr\b/i.test(html) && html.replace(/<[^>]*>/g, '').replace(/&nbsp;|\s/g, '') === ''
 
-/** Sanitizes the rich fields of every block; empty rich text is stored as '' (so modules can tell it's empty). */
+/** Sanitizes the rich fields of every block, nested ones included; empty rich text is stored as '' (so modules can tell it's empty). */
 export function sanitizeLayout(l: PageLayout): PageLayout {
   return mapBlocks(l, (b) => {
     const fields = RICH_FIELDS[b.type]

@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
-import type { Config } from '@puckeditor/core'
+import type { ComponentConfig, Config } from '@puckeditor/core'
+import { COLUMN_BLOCKS } from '@/lib/blocks/schema'
 import { ButtonsBlock } from './Buttons'
+import { ColumnsBlock } from './Columns'
 import { DocumentsBlock } from './Documents'
 import { DonateBlock } from './Donate'
 import { EmbedBlock } from './Embed'
@@ -21,6 +23,14 @@ import { textFieldWithHelp } from './FieldShell'
 import { mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
+
+/** resolveFields for modules allowed in a column: inside a Columns slot the Size field is left out. */
+const hideSizeInColumn: NonNullable<ComponentConfig['resolveFields']> = (_data, { fields, parent }) => {
+  if (parent?.type !== 'Columns') return fields
+  const rest = { ...fields }
+  delete rest.width
+  return rest
+}
 
 // contentEditable: staff type straight into the preview (Puck's inline editor). The value lands in the prop and is sanitized on save.
 // Toolbar: Puck's default has no strike/link/quote/rule/numbered list in one row, so renderMenu builds it from Puck's own controls (Safari-safe, see RichTextToolbar).
@@ -56,6 +66,23 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       },
       defaultProps: { text: '<p>Write something…</p>', image: null, caption: '', side: 'right', imageSize: 'small', width: 'normal' },
       render: ({ text, image, caption, side, imageSize, width, puck }) => <TextImageBlock text={text} image={image} caption={caption} side={side} imageSize={imageSize} width={width} editing={puck?.isEditing} />,
+    },
+    Columns: {
+      label: 'Columns',
+      // Fixed presets only. Slots take only COLUMN_BLOCKS (so no Columns in Columns, and nothing that needs page data or is
+      // admin-only); validateLayout enforces the same list and the per-column / per-page caps on every save.
+      fields: {
+        layout: { type: 'radio', label: 'Layout', options: [
+          { label: 'Two equal', value: 'equal' }, { label: 'Wide + narrow', value: 'wide-left' },
+          { label: 'Narrow + wide', value: 'wide-right' }, { label: 'Three equal', value: 'three' },
+        ] },
+        col1: { type: 'slot', label: 'Column 1', allow: [...COLUMN_BLOCKS] },
+        col2: { type: 'slot', label: 'Column 2', allow: [...COLUMN_BLOCKS] },
+        col3: { type: 'slot', label: 'Column 3', allow: [...COLUMN_BLOCKS] },
+        width: widthField,
+      },
+      defaultProps: { layout: 'equal', col1: [], col2: [], col3: [], width: 'wide' },
+      render: ({ layout, col1, col2, col3, width }) => <ColumnsBlock layout={layout} col1={col1} col2={col2} col3={col3} width={width} />,
     },
     Image: {
       label: 'Image',
@@ -179,10 +206,15 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       render: ({ url, html, title, height, width }) => <EmbedBlock url={url} html={html} title={title} height={height} width={width} />,
     }
   }
+  // A module inside a column always fills it: no Size option there (and the public CSS ignores a stored width).
+  for (const name of COLUMN_BLOCKS) {
+    const c = components[name] as ComponentConfig | undefined
+    if (c?.fields?.width) c.resolveFields = hideSizeInColumn
+  }
   // The footer top and show extras have no page context (no menu position), so People and Side menu aren't offered there.
   const noPageContext = zone !== 'page'
   const categories = {
-    core: { title: 'Core', components: noPageContext ? ['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'TextImage', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
+    core: { title: 'Core', components: noPageContext ? ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: ['Donate'] },
