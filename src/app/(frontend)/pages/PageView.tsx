@@ -7,6 +7,7 @@ import { getSideNavFor } from '@/lib/site/queries'
 import { getStaffDirectory } from '@/lib/staff/queries'
 import { getPlaylistVideos, type FeedVideo } from '@/lib/blocks/youtubeFeed'
 import { LayoutView } from '@/blocks/LayoutView'
+import { EditThisPage } from '@/components/EditThisPage'
 import { HeadTags } from './HeadTags'
 import './page.css'
 
@@ -37,6 +38,7 @@ export async function PageView({ page }: { page: Page }) {
       ) : page.content ? (
         <div className="cms-body"><RichText data={page.content} /></div>
       ) : null}
+      <EditThisPage pageId={page.id} />
     </main>
   )
 }

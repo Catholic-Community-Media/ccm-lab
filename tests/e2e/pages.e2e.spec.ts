@@ -5,10 +5,14 @@ import { addLabCookie } from './helpers'
 test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 
 test('a page renders with heading, content and head tags', async ({ page }) => {
+  const me = page.waitForResponse((r) => r.url().includes('/api/users/me'))
   await page.goto('/our-story')
   await expect(page.getByRole('heading', { level: 1, name: 'Our Story' })).toBeVisible()
   await expect(page.getByText('We began in 1999.')).toBeVisible()
   await expect(page.locator('meta[name="ccm-test"]')).toHaveAttribute('content', 'yes')
+  // Signed out: the browser-side staff check has answered, and the link is still absent.
+  await me
+  await expect(page.getByRole('link', { name: 'Edit this page' })).toHaveCount(0)
 })
 
 test('a page built from modules renders its Text and Buttons', async ({ page }) => {

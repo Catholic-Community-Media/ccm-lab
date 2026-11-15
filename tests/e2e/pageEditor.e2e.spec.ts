@@ -18,6 +18,16 @@ test.describe('page editor (signed in)', () => {
     await expect(page.getByRole('link', { name: 'Edit content' })).toHaveCount(0)
   })
 
+  test('signed-in staff see Edit this page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    await page.goto('/our-story')
+    await page.getByRole('link', { name: 'Edit this page' }).click()
+    await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
+    await expect(page.frameLocator('iframe').first().getByText('We began in 1999.')).toBeVisible()
+  })
+
   test('opens from the board, shows the page modules, publishes, and refuses a stale save', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
