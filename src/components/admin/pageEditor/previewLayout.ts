@@ -13,15 +13,29 @@ const FIELDS_WIDTH = 264
 const COLLAPSE_TRAY_BELOW = 1200
 const MIN_COMFORTABLE_ZOOM = 0.7
 
-/** Starting layout for the editor on this screen: the tray collapses on narrow screens, panels are slimmer than Puck's, and the
- *  preview starts at the widest size that still shows at a comfortable zoom (auto-fit does the rest). Browser only. */
-export function initialUi(screenWidth: number, savedWidths: boolean) {
+const PUCK_MIN_PANEL = 192 // Puck's own resize minimum
+const MAX_PANEL_SHARE = 0.3
+
+/** A saved panel width (Puck stores any width, with no upper bound) kept to 30% of the screen, never under Puck's minimum. */
+export function clampPanel(saved: unknown, screenWidth: number, fallback: number): number {
+  if (typeof saved !== 'number' || !Number.isFinite(saved)) return fallback
+  return Math.round(Math.max(PUCK_MIN_PANEL, Math.min(saved, MAX_PANEL_SHARE * screenWidth)))
+}
+
+/** Starting layout for the editor on this screen: the tray collapses on narrow screens, panels are slimmer than Puck's (saved
+ *  widths are honoured but capped), and the preview starts at the widest size that still shows at a comfortable zoom. Browser only.
+ *  `saved` is the parsed puck-sidebar-widths value (anything else counts as none). */
+export function initialUi(screenWidth: number, saved?: unknown) {
+  const s = saved && typeof saved === 'object' ? (saved as Record<string, unknown>) : {}
+  const left = clampPanel(s.left, screenWidth, TRAY_WIDTH)
+  const right = clampPanel(s.right, screenWidth, FIELDS_WIDTH)
   const tray = screenWidth >= COLLAPSE_TRAY_BELOW
-  const frame = screenWidth - PLUGIN_BAR - (tray ? TRAY_WIDTH : 0) - FIELDS_WIDTH
+  const frame = screenWidth - PLUGIN_BAR - (tray ? left : 0) - right
   const fit = [...VIEWPORTS].reverse().find((v) => frame / v.width >= MIN_COMFORTABLE_ZOOM) ?? VIEWPORTS[0]
   return {
     leftSideBarVisible: tray,
-    ...(savedWidths ? {} : { leftSideBarWidth: TRAY_WIDTH, rightSideBarWidth: FIELDS_WIDTH }),
+    leftSideBarWidth: left,
+    rightSideBarWidth: right,
     viewports: { current: { width: fit.width, height: fit.height }, controlsVisible: true, options: [] },
   }
 }
@@ -30,8 +44,8 @@ let measured: ReturnType<typeof initialUi> | null = null
 const never = () => () => {}
 function measure() {
   if (!measured) {
-    let saved = false
-    try { saved = !!localStorage.getItem('puck-sidebar-widths') } catch { /* private mode: use the defaults */ }
+    let saved: unknown
+    try { saved = JSON.parse(localStorage.getItem('puck-sidebar-widths') ?? 'null') } catch { /* private mode or malformed: use the defaults */ }
     measured = initialUi(window.innerWidth, saved)
   }
   return measured

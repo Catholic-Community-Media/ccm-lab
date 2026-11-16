@@ -13,7 +13,7 @@ export type CardsStyle = 'images' | 'text'
  */
 export function CardsBlock({ items = [], style, editing }: { items?: CardItem[]; style?: CardsStyle; editing?: boolean }) {
   const shown = items.filter((i) => i && (i.title || i.text || i.image?.url))
-  const warning = editing ? blockWarning('Cards', { items }) : null
+  const warning = editing ? blockWarning('Cards', { items: shown }) : null
   if (!shown.length) return warning ? <Block width="wide"><Warning text={warning} /></Block> : null
   const withImages = style !== 'text'
   return (

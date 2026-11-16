@@ -66,6 +66,10 @@ describe('CardsBlock', () => {
     expect(out.match(/Learn more/g)).toHaveLength(1)
     expect(out).toContain('blk-cards--2 blk-cards--text')
   })
+  it('the “at least two cards” note counts the cards that show, not blank ones', () => {
+    expect(cards({ items: [card(), { title: '', text: '', image: null }], editing: true })).toContain('at least two cards')
+    expect(cards({ items: [card(), card()], editing: true })).not.toContain('at least two cards')
+  })
   it('an unusable link makes a plain card; empty cards are dropped; nothing publicly when there are none', () => {
     expect(cards({ items: [card({ href: 'about' })] })).not.toContain('<a ')
     expect(cards({ items: [{ title: '', text: '', image: null }] })).toBe('')
@@ -113,6 +117,15 @@ describe('every plain-text prop must be a string (an object would crash the serv
         expect(refused(type, { [p]: evil }), `${type}.${p} object`).toMatchObject({ ok: false })
         expect(refused(type, { [p]: ['x'] }), `${type}.${p} array`).toMatchObject({ ok: false })
         expect(refused(type, { [p]: 'ok' }), `${type}.${p} string`).toMatchObject({ ok: true })
+      }
+    }
+  })
+  it('null (or absent) text props are accepted and stored as absent, so renderers never see null', () => {
+    for (const [type, props] of Object.entries(STRING_PROPS)) {
+      for (const p of props) {
+        const r = refused(type, { [p]: null })
+        expect(r, `${type}.${p} null`).toMatchObject({ ok: true })
+        expect(r.ok && p in r.layout.content[0].props, `${type}.${p} dropped`).toBe(false)
       }
     }
   })

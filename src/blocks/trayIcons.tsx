@@ -64,7 +64,7 @@ export const TRAY_LABELS: Record<string, string> = {
  * drag handle, drag preview and keyboard drag behave exactly as before. Module-level so its identity never changes.
  */
 export function TrayItem({ children, name }: { children: ReactNode; name: string }) {
-  const type = name in TRAY_ICONS ? name : Object.keys(TRAY_LABELS).find((k) => TRAY_LABELS[k] === name)
+  const type = Object.hasOwn(TRAY_ICONS, name) ? name : Object.keys(TRAY_LABELS).find((k) => TRAY_LABELS[k] === name)
   return (
     <div className="pe-tile">
       {type ? TRAY_ICONS[type] : null}

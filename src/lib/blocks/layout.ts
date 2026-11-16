@@ -43,7 +43,7 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
       if (f in b.props && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
     }
     for (const f of STRING_PROPS[b.type] ?? []) {
-      if (f in b.props && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
+      if (!absent(b.props[f]) && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
     }
     const bad = (f: string) => fail(`A ${b.type} module’s ${f} is not valid`)
     for (const [f, [min, max]] of Object.entries(NUMBER_PROPS[b.type] ?? {})) {
@@ -103,7 +103,15 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
     else out.zones![where] = list as LayoutBlock[]
   }
   // Missing slots become [] (what Puck's defaultSlots does on load), so a stored layout and the editor's copy match.
-  return { ok: true, layout: mapBlocks(out, (b) => (SLOT_FIELDS[b.type] ? { ...b, props: { ...Object.fromEntries(SLOT_FIELDS[b.type].map((k) => [k, []])), ...b.props } } : b)) }
+  // A null text prop is stored as absent (renderers only ever see a string or nothing).
+  const clean = (b: LayoutBlock): LayoutBlock => {
+    const nulls = (STRING_PROPS[b.type] ?? []).filter((k) => b.props[k] === null)
+    if (!nulls.length) return b
+    const props = { ...b.props }
+    for (const k of nulls) delete props[k]
+    return { ...b, props }
+  }
+  return { ok: true, layout: mapBlocks(out, (b0) => { const b = clean(b0); return SLOT_FIELDS[b.type] ? { ...b, props: { ...Object.fromEntries(SLOT_FIELDS[b.type].map((k) => [k, []])), ...b.props } } : b }) }
 }
 
 /**
