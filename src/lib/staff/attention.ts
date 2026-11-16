@@ -1,0 +1,54 @@
+import { addDays, ymdOf } from '@/lib/schedule/chicago'
+import { editorHref } from './editorNav'
+import type { PageStatus } from './pageStatus'
+import { dayLabel, relativeTime } from './time'
+
+export const ATTENTION_MAX = 6
+const OFF_RECENT_MS = 14 * 86_400_000
+const ONE_OFF_WINDOW_DAYS = 7
+
+export type OneOff = { id: number | string; title: string; date: string; endDate?: string | null }
+export type EwtnStatus = { importedAt?: string | null; lastAttemptAt?: string | null; lastError?: string | null }
+export type AttentionRow = { key: string; title: string; detail: string; href: string }
+
+/** The last import attempt failed (an attempt after the last success, with an error). */
+export const ewtnFailed = (g: EwtnStatus): boolean => !!g.lastError && (!g.importedAt || (!!g.lastAttemptAt && g.lastAttemptAt > g.importedAt))
+
+const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.updatedAt)
+
+/**
+ * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
+ */
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; today: string; now: number }): AttentionRow[] {
+  const rows: AttentionRow[] = []
+  // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
+  if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
+  for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
+    rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })
+  }
+  for (const p of i.pages.filter((p) => !p.draftChanges && p.state === 'off' && i.now - Date.parse(p.updatedAt) <= OFF_RECENT_MS).sort(newest)) {
+    rows.push({ key: `off:${p.id}`, title: `${p.name} is Off`, detail: 'Finished but not switched on? Set it to In menu or Hidden in Menu & pages.', href: editorHref({ kind: 'page', id: p.id }, 'home') })
+  }
+  const last = addDays(i.today, ONE_OFF_WINDOW_DAYS)
+  const soon = i.oneOffs
+    .flatMap((o) => {
+      const start = ymdOf(o.date)
+      const end = o.endDate ? ymdOf(o.endDate) : null
+      if (start >= i.today && start <= last) return [{ o, when: start, verb: 'starts' }]
+      if (end && end >= i.today && end <= last) return [{ o, when: end, verb: 'ends' }]
+      return []
+    })
+    .sort((a, b) => a.when.localeCompare(b.when))
+  for (const s of soon) rows.push({ key: `oneoff:${s.o.id}`, title: `${s.o.title} — ${s.verb} ${dayLabel(s.when)}`, detail: 'One-off schedule change', href: `/admin/collections/scheduleOverrides/${s.o.id}` })
+  return rows.slice(0, ATTENTION_MAX)
+}
+
+/** One-off changes that touch this week (today … today+6). */
+export function changesThisWeek(oneOffs: OneOff[], today: string): number {
+  const last = addDays(today, 6)
+  return oneOffs.filter((o) => {
+    const start = ymdOf(o.date)
+    const end = o.endDate ? ymdOf(o.endDate) : start
+    return start <= last && end >= today
+  }).length
+}
