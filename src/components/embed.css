@@ -1,0 +1,13 @@
+/* Click-to-load video/audio facade (EmbedFacade). Lives with the component so every page using it, and the editor
+   preview (scripts/gen-preview-css.mjs), gets it. */
+.embed { margin-block: var(--space-4); border-radius: var(--radius-lg); overflow: hidden; }
+.embed iframe { width: 100%; height: 100%; border: 0; display: block; }
+.embed--video { aspect-ratio: 16 / 9; }
+.embed--audio { height: 26rem; }
+@media (min-width: 48rem) { .embed--audio { height: 22rem; } }
+.embed__facade {
+  width: 100%; height: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
+  padding: var(--space-4); background: var(--color-brand) center / cover; color: var(--color-brand-contrast); border: 0; font: inherit; font-weight: 700; text-align: center; cursor: pointer;
+}
+.embed__play { width: 4rem; height: 4rem; display: grid; place-items: center; border-radius: 50%; background: var(--c-sky); color: var(--color-text); }
+.embed__play svg { width: 1.75rem; height: 1.75rem; }

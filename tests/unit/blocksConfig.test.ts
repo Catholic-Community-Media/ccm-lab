@@ -82,4 +82,7 @@ describe('buildBlocksConfig', () => {
       expect(allow).not.toContain('Cards')
     }
   })
+  it('People: the heading is edited in the side panel only, so an empty heading shows nothing in the preview', () => {
+    expect(buildBlocksConfig({ role: 'editor' }).components.People.fields?.title).toEqual({ type: 'text', label: 'Heading' })
+  })
 })

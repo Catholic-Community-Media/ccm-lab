@@ -6,4 +6,7 @@ describe('editor preview CSS bundle', () => {
   it('is up to date (run npm run gen:preview-css)', () => {
     expect(readFileSync(OUT, 'utf8')).toBe(render())
   })
+  it('includes the video facade styles (Latest videos play icons in the preview)', () => {
+    expect(render()).toContain('.embed__play')
+  })
 })
