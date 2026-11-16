@@ -14,25 +14,25 @@ test.describe('edit log (signed in)', () => {
     const save = async (publish: boolean, autosave = false) =>
       expect((await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await base(), publish, autosave } })).ok()).toBe(true)
     const mine = async () => {
-      const q = `where[and][0][user][equals]=${me.id}&where[and][1][target][equals]=page&where[and][2][targetId][equals]=${story.id}&sort=-updatedAt&limit=10&depth=0`
-      return ((await (await page.request.get(`/api/editLog?${q}`)).json()) as { docs: { action: string; label: string }[] }).docs
+      const q = `where[and][0][user][equals]=${me.id}&where[and][1][target][equals]=page&where[and][2][targetId][equals]=${story.id}&sort=-updatedAt&limit=1&depth=0`
+      return (await (await page.request.get(`/api/editLog?${q}`)).json()) as { totalDocs: number; docs: { action: string; label: string }[] }
     }
     try {
-      const before = (await mine()).length
+      const before = (await mine()).totalDocs
       await save(false)
       const afterDraft = await mine()
-      expect(afterDraft.length).toBe(before + 1)
-      expect(afterDraft[0]).toMatchObject({ action: 'draft', label: story.name })
+      expect(afterDraft.totalDocs).toBe(before + 1)
+      expect(afterDraft.docs[0]).toMatchObject({ action: 'draft', label: story.name })
       await save(false, true)
       await save(false, true)
       const afterAutos = await mine()
-      expect(afterAutos.length).toBe(before + 2)
-      expect(afterAutos[0].action).toBe('autosave')
+      expect(afterAutos.totalDocs).toBe(before + 2)
+      expect(afterAutos.docs[0].action).toBe('autosave')
       const created = await page.request.post('/api/editLog', { data: { target: 'page', targetId: 1, label: 'x', action: 'draft' } })
       expect(created.status()).toBe(403)
     } finally {
       await save(true)
     }
-    expect((await mine())[0].action).toBe('publish')
+    expect((await mine()).docs[0].action).toBe('publish')
   })
 })
