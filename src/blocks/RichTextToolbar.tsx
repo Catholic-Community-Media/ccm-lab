@@ -1,6 +1,6 @@
 'use client'
 import { createUsePuck, RichTextMenu } from '@puckeditor/core'
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Editor } from '@tiptap/core'
 import { HIGHLIGHTS, TEXT_COLORS, type HighlightName, type TextColorName } from '@/styles/richColors'
 import { TEXT_STYLES, applyStyle, clearFormatting, styleAt, type TextStyle } from './richExtensions'
@@ -52,6 +52,15 @@ type Option = { id: string; label: string; hint?: string; swatch: string | null;
 /** Colour / highlight picker: a toggle that opens a row of named swatches inside the toolbar (no popover, nothing portaled). */
 function Swatches({ editor, kind }: { editor: Editor | null; kind: 'text' | 'highlight' }) {
   const [open, setOpen] = useState(false)
+  const wrap = useRef<HTMLSpanElement>(null)
+  const rowId = useId()
+  useEffect(() => {
+    const b = wrap.current?.querySelector('button')
+    if (!b) return
+    b.setAttribute('aria-expanded', String(open))
+    if (open) b.setAttribute('aria-controls', rowId)
+    else b.removeAttribute('aria-controls')
+  })
   const title = kind === 'text' ? 'Text colour' : 'Highlight'
   const options: Option[] = kind === 'text'
     ? TEXT_COLORS.map((c) => ({ id: c.name, label: c.label, hint: c.hint, swatch: c.light, active: c.name === 'default' ? !editor?.isActive('textColor') : !!editor?.isActive('textColor', { color: c.name }) }))
@@ -71,9 +80,12 @@ function Swatches({ editor, kind }: { editor: Editor | null; kind: 'text' | 'hig
     : <Glyph style={{ background: '#ffe08a', color: '#0b1220', padding: '0 3px', fontWeight: 700 }}>H</Glyph>
   return (
     <>
-      <RichTextMenu.Control icon={icon} title={title} active={open} disabled={!editor} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }} />
+      {/* Puck's Control drops unknown props, so the toggle's ARIA state is set on its button here. */}
+      <span ref={wrap} style={{ display: 'contents' }}>
+        <RichTextMenu.Control icon={icon} title={title} active={open} disabled={!editor} onClick={(e) => { e.stopPropagation(); setOpen((o) => !o) }} />
+      </span>
       {open ? (
-        <span className="pe-rt-swatches" role="group" aria-label={title}>
+        <span id={rowId} className="pe-rt-swatches" role="group" aria-label={title}>
           {options.map((o) => (
             <button key={o.id} type="button" className="pe-rt-swatch" title={o.hint ? `${o.label} (${o.hint})` : o.label} aria-pressed={o.active}
               onClick={(e) => { e.stopPropagation(); pick(o.id) }}>
