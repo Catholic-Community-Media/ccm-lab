@@ -77,8 +77,8 @@ test.describe('admin schedule (signed in)', () => {
   test('editor: sees the Schedule group and can open the create form', async ({ page }) => {
     await signIn(page, 'editor')
     await page.goto('/admin/schedule')
-    await expect(page.getByRole('link', { name: 'Add weekly slot' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Weekly slots' }).first()).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add weekly program' })).toBeVisible()
+    await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Weekly programs' })).toBeVisible()
     await page.goto('/admin/collections/scheduleSlots/create')
     await expect(page.getByLabel('Title')).toBeVisible()
   })
@@ -90,7 +90,7 @@ test.describe('admin schedule (signed in)', () => {
     // The calendar view redirects non-editors back to the dashboard, and the nav link is absent.
     await page.goto('/admin/schedule')
     await expect(page).not.toHaveURL(/\/admin\/schedule/)
-    await expect(page.getByRole('link', { name: 'Schedule calendar' })).toHaveCount(0)
+    await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Schedule', exact: true })).toHaveCount(0)
   })
 })
 

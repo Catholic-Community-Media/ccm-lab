@@ -40,7 +40,7 @@ const expire = () => safeRevalidateTag(SCHEDULE_TAG)
 
 export const ScheduleSlots: CollectionConfig = {
   slug: 'scheduleSlots',
-  labels: { singular: 'Weekly slot', plural: 'Weekly slots' },
+  labels: { singular: 'Weekly program', plural: 'Weekly programs' },
   admin: { group: 'Schedule', useAsTitle: 'title', defaultColumns: ['title', 'days', 'start', 'end', 'market'], description: 'Local programs that repeat every week. They replace EWTN at those times.' },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [

@@ -5,7 +5,7 @@ import { STAFF_TAG } from '@/lib/staff/directory'
 
 export const Staff: CollectionConfig = {
   slug: 'staff',
-  labels: { singular: 'Staff member', plural: 'Staff' },
+  labels: { singular: 'Person', plural: 'People' },
   orderable: true,
   admin: {
     useAsTitle: 'name', group: 'Staff', defaultColumns: ['name', 'title', 'section', 'visible'],

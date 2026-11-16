@@ -7,7 +7,7 @@ const revalidate = () => safeRevalidateTag('site-menu')
 
 export const MenuLinks: CollectionConfig = {
   slug: 'menuLinks',
-  admin: { useAsTitle: 'label', group: 'Site', defaultColumns: ['label', 'href', 'state'] },
+  admin: { components: { views: { list: { Component: '/components/admin/nav/RawListGate#RawListGate' } } }, useAsTitle: 'label', group: 'Site', defaultColumns: ['label', 'href', 'state'] },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [
     { name: 'label', type: 'text', required: true },

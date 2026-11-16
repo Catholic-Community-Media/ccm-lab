@@ -19,7 +19,7 @@ const revalidate = () => {
 
 export const Pages: CollectionConfig = {
   slug: 'pages',
-  admin: { useAsTitle: 'name', group: 'Site', defaultColumns: ['name', 'url', 'state', 'kind', 'updatedAt'] },
+  admin: { components: { views: { list: { Component: '/components/admin/nav/RawListGate#RawListGate' } } }, useAsTitle: 'name', group: 'Site', defaultColumns: ['name', 'url', 'state', 'kind', 'updatedAt'] },
   versions: { drafts: true, maxPerDoc: 25 },
   access: {
     read: ({ req }) =>

@@ -32,7 +32,7 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
         </p>
         <p><small>Past weeks show only the last 8 days of EWTN and one-off history.</small></p>
         <p>
-          <Link className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly slot</Link>{' '}
+          <Link className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly program</Link>{' '}
           <Link className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</Link>
         </p>
         <Legend />

@@ -12,6 +12,7 @@ const revalidate = () => {
 export const SystemPages: CollectionConfig = {
   slug: 'systemPages',
   admin: {
+    components: { views: { list: { Component: '/components/admin/nav/RawListGate#RawListGate' } } },
     useAsTitle: 'menuLabel', group: 'Site', defaultColumns: ['menuLabel', 'route', 'state'],
     description: 'Pages served by the website code. They can be moved and renamed in menus but not deleted.',
   },
