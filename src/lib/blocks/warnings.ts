@@ -1,5 +1,6 @@
 import { mapsEmbed, vimeoEmbed, youtubeEmbed, youtubePlaylistId, zeffyEmbed } from './embeds'
 import { safeHref } from './links'
+import { MAX_COLUMNS_MODULES, MAX_PER_COLUMN, SLOT_FIELDS, visibleSlots } from './schema'
 
 type Props = Record<string, unknown>
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -10,6 +11,21 @@ function badLink(items: unknown): string | null {
     if (label && !safeHref(str(i?.href).trim())) return `“${label}” needs a link: a page like /about, or a full https:// address.`
   }
   return null
+}
+
+export const COLUMN_FULL = `A column can hold at most ${MAX_PER_COLUMN} modules — remove one to save.`
+export const TOO_MANY_COLUMNS = `A page can hold at most ${MAX_COLUMNS_MODULES} Columns modules — remove one to save.`
+export const COLUMN3_HIDDEN = 'Column 3 is hidden in this layout. Its modules are kept, but they won’t show.'
+
+/** Editor notes for a Columns block: a shown column over the cap, too many Columns on the page, modules kept in a hidden column 3. */
+export function columnsNotes(props: Props, columnsOnPage: number): string[] {
+  const notes: string[] = []
+  const w = blockWarning('Columns', props)
+  if (w) notes.push(w)
+  if (columnsOnPage > MAX_COLUMNS_MODULES) notes.push(TOO_MANY_COLUMNS)
+  const shown = visibleSlots('Columns', props)
+  if (SLOT_FIELDS.Columns.some((k) => !shown.includes(k) && Array.isArray(props[k]) && (props[k] as unknown[]).length > 0)) notes.push(COLUMN3_HIDDEN)
+  return notes
 }
 
 /** A plain-language reason a module shows nothing (or less than expected) on the page; null when it is fine. Shown only in the editor. */
@@ -28,6 +44,8 @@ export function blockWarning(type: string, props: Props): string | null {
       return mapsEmbed(str(props.place)) ? null : 'Type an address, e.g. 11924 Sunray Ave, Baton Rouge, LA.'
     case 'Donate':
       return zeffyEmbed(str(props.formUrl)) ? null : 'Paste the link to a Zeffy donation form (it contains “donation-form”).'
+    case 'Columns':
+      return visibleSlots('Columns', props).some((k) => Array.isArray(props[k]) && (props[k] as unknown[]).length > MAX_PER_COLUMN) ? COLUMN_FULL : null
     case 'Buttons':
     case 'Links':
       return badLink(props.items)

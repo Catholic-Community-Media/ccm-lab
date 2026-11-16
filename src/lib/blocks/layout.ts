@@ -1,4 +1,4 @@
-import { BLOCK_TYPES, COLUMN_BLOCKS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, RICH_FIELDS, SLOT_FIELDS } from './schema'
+import { BLOCK_TYPES, COLUMN_BLOCKS, ENUM_PROPS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, RICH_FIELDS, SLOT_FIELDS, STRING_PROPS, visibleSlots, WIDTHS } from './schema'
 
 export type LayoutBlock = { type: string; props: { id: string } & Record<string, unknown> }
 export type PageLayout = { root: { props?: Record<string, unknown> }; content: LayoutBlock[]; zones?: Record<string, LayoutBlock[]> }
@@ -16,8 +16,9 @@ const fail = (error: string): Fail => ({ ok: false, error })
 /**
  * Checks a layout from the client (or the database) before anything stores or renders it. Nested blocks (Columns slots)
  * are checked like top-level ones: known type, id unique across the whole tree, rich text a string, counted toward the limit.
- * A column holds at most MAX_PER_COLUMN modules of the COLUMN_BLOCKS types (so Columns never nest), and a layout has at most
- * MAX_COLUMNS_MODULES Columns.
+ * A shown column holds at most MAX_PER_COLUMN modules; every column (hidden ones too) holds only COLUMN_BLOCKS types (so Columns
+ * never nest); a layout has at most MAX_COLUMNS_MODULES Columns. Fixed-choice props (width, ENUM_PROPS) and plain-text props
+ * (STRING_PROPS) are checked. The returned layout has every slot present (missing ones as []).
  */
 export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | Fail {
   if (!isObj(v) || !Array.isArray(v.content)) return fail('The page layout is not valid')
@@ -39,14 +40,24 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
     for (const f of RICH_FIELDS[b.type] ?? []) {
       if (f in b.props && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
     }
+    for (const f of STRING_PROPS[b.type] ?? []) {
+      if (f in b.props && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
+    }
+    // Fixed choices (they become class names): width on every module (a nested module's width is ignored when rendering), plus ENUM_PROPS.
+    const enums: Record<string, readonly unknown[]> = { width: WIDTHS, ...ENUM_PROPS[b.type] }
+    for (const [f, allowed] of Object.entries(enums)) {
+      if (f in b.props && !allowed.includes(b.props[f])) return fail(`A ${b.type} module’s ${f} is not valid`)
+    }
     if (++count > MAX_BLOCKS) return fail(`A page can have at most ${MAX_BLOCKS} modules`)
     const slots = SLOT_FIELDS[b.type]
     if (!slots) return null
     if (b.type === 'Columns' && ++columns > MAX_COLUMNS_MODULES) return fail(`A page can have at most ${MAX_COLUMNS_MODULES} Columns modules`)
+    const shown = visibleSlots(b.type, b.props)
     for (const [k, val] of Object.entries(b.props)) {
       if (slots.includes(k)) {
         if (!Array.isArray(val)) return fail('A column is not valid')
-        if (val.length > MAX_PER_COLUMN) return fail(`A column can hold at most ${MAX_PER_COLUMN} modules`)
+        // A hidden column (col3 outside "Three equal") isn't capped, but its modules are still checked below.
+        if (shown.includes(k) && val.length > MAX_PER_COLUMN) return fail(`A column can hold at most ${MAX_PER_COLUMN} modules`)
         for (const child of val) {
           const r = check(child, true)
           if (r) return r
@@ -70,7 +81,8 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
     if (where === 'content') out.content = list as LayoutBlock[]
     else out.zones![where] = list as LayoutBlock[]
   }
-  return { ok: true, layout: out }
+  // Missing slots become [] (what Puck's defaultSlots does on load), so a stored layout and the editor's copy match.
+  return { ok: true, layout: mapBlocks(out, (b) => (SLOT_FIELDS[b.type] ? { ...b, props: { ...Object.fromEntries(SLOT_FIELDS[b.type].map((k) => [k, []])), ...b.props } } : b)) }
 }
 
 /**

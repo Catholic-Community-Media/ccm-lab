@@ -432,6 +432,72 @@ test.describe('page editor (signed in)', () => {
     expect(JSON.stringify(((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: unknown }).layout)).not.toContain('tic-')
   })
 
+  test('Columns built in the editor: drag in Columns and a Text, save; hidden column 3 note; an empty Text loads clean', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const latest = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string; layout: { content: { type: string; props: Record<string, unknown> }[] } })
+    const dir = '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor'
+    // dnd-kit needs real pointer moves.
+    const drag = async (from: { x: number; y: number; width: number; height: number }, to: { x: number; y: number }) => {
+      await page.mouse.move(from.x + 20, from.y + 10)
+      await page.mouse.down()
+      await page.mouse.move(from.x + 60, from.y + 30, { steps: 5 })
+      await page.mouse.move(to.x, to.y, { steps: 15 })
+      await page.waitForTimeout(300)
+      await page.mouse.move(to.x + 2, to.y + 2, { steps: 3 })
+      await page.mouse.up()
+    }
+    try {
+      await page.setViewportSize({ width: 1600, height: 1400 })
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await expect(preview.getByText('We began in 1999.')).toBeVisible()
+      const tray = (name: string) => page.locator('[class*="Drawer"]').getByText(name, { exact: true }).first()
+      const anchorText = (await preview.getByText('We began in 1999.').boundingBox())!
+      await drag((await tray('Columns').boundingBox())!, { x: anchorText.x + 20, y: anchorText.y + anchorText.height + 30 })
+      const col = preview.locator('.blk-columns__col').first()
+      await expect(col).toBeVisible()
+      const c = (await col.boundingBox())!
+      await drag((await tray('Text').boundingBox())!, { x: c.x + c.width / 2, y: c.y + c.height / 2 })
+      await expect(preview.locator('.blk-columns__col').first().getByText('Write something…')).toBeVisible()
+      await page.getByRole('button', { name: 'Save draft' }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Draft saved' })).toBeVisible()
+      const saved = (await latest()).layout.content.find((b) => b.type === 'Columns')!
+      expect(saved.props).toMatchObject({ layout: 'equal', width: 'wide', col2: [], col3: [] })
+      expect((saved.props.col1 as { type: string }[]).map((b) => b.type)).toEqual(['Text'])
+      await page.screenshot({ path: `${dir}/tic-editor-dragged.png` })
+
+      // Modules kept in column 3 under a two-column layout: the editor says so (the public page doesn't show them).
+      const now = await latest()
+      const hidden = { ...now.layout, content: now.layout.content.map((b) => (b.type === 'Columns' ? { ...b, props: { ...b.props, col3: [{ type: 'Text', props: { id: 'tic-hidden', text: '<p>TIC hidden col3.</p>', width: 'normal' } }] } } : b)) }
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: hidden, base: now.updatedAt, publish: false } })).status()).toBe(200)
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      await expect(preview.getByRole('note').filter({ hasText: 'Column 3 is hidden in this layout. Its modules are kept, but they won’t show.' })).toBeVisible()
+      await expect(preview.getByText('TIC hidden col3.')).toHaveCount(0)
+      await page.waitForTimeout(2500)
+      await expect(page.getByRole('status').filter({ hasText: 'Unsaved changes' })).toHaveCount(0)
+
+      // A page with an empty Text (stored as '') opens without "Unsaved changes" and doesn't autosave.
+      const n2 = await latest()
+      const empty = { ...story.layout, content: [...story.layout.content, { type: 'Text', props: { id: 'tic-empty', text: '<p></p>', width: 'normal' } }] }
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: empty, base: n2.updatedAt, publish: false } })).status()).toBe(200)
+      const stored = await latest()
+      expect(stored.layout.content.find((b) => b.props.id === 'tic-empty')!.props.text).toBe('')
+      await page.addInitScript(() => { (window as unknown as { __AUTOSAVE_MS: number }).__AUTOSAVE_MS = 1000 })
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      await expect(preview.getByText('We began in 1999.')).toBeVisible()
+      await page.waitForTimeout(3500)
+      await expect(page.getByRole('status').filter({ hasText: /Unsaved|Saving|saved/ })).toHaveCount(0)
+      expect((await latest()).updatedAt).toBe(stored.updatedAt)
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: (await latest()).updatedAt, publish: true } })
+    }
+    expect(JSON.stringify((await latest()).layout)).not.toContain('Columns')
+  })
+
   test('footer top: an editor builds it, it shows above the footer, an editor cannot clear an Embed', async ({ page, browser, context, baseURL }) => {
     test.setTimeout(120_000)
     await addLabCookie(context, baseURL)

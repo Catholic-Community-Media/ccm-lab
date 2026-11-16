@@ -31,6 +31,7 @@
 .blk-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .blk-columns__col { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
 .blk-columns__col .blk { max-width: none; margin-inline: 0; }
+.blk-columns > .blk-warning { grid-column: 1 / -1; } /* editor notes span the columns */
 @media (min-width: 640px) {
   .blk-columns--equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .blk-columns--wide-left { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }

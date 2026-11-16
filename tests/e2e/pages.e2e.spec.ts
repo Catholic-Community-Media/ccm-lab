@@ -89,3 +89,12 @@ test('a Donate module opens the Zeffy form in a dialog; Esc closes it', async ({
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
 })
+
+test('staff lists fit a phone: no sideways scroll on /staff or a page with a People module', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const url of ['/staff', '/our-story']) {
+    await page.goto(url)
+    await expect(page.locator('.staff__person').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(390)
+  }
+})

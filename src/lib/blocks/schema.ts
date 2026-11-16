@@ -15,3 +15,15 @@ export const COLUMN_LAYOUTS = ['equal', 'wide-left', 'wide-right', 'three'] as c
 export type ColumnLayout = (typeof COLUMN_LAYOUTS)[number]
 export const MAX_PER_COLUMN = 3
 export const MAX_COLUMNS_MODULES = 3
+/** Props limited to a fixed set of values (checked by validateLayout when present). `width` is checked on every module. */
+export const ENUM_PROPS: Record<string, Record<string, readonly unknown[]>> = {
+  Columns: { layout: COLUMN_LAYOUTS },
+  TextImage: { side: ['left', 'right'], imageSize: ['small', 'medium'] },
+}
+/** Plain-text props rendered as React children: anything but a string (or absent) would crash the page. */
+export const STRING_PROPS: Record<string, string[]> = { Image: ['caption'], TextImage: ['caption'] }
+/** The slots of a block that show: Columns shows col3 only in the "three" layout (hidden content is kept and still checked). */
+export function visibleSlots(type: string, props: Record<string, unknown>): readonly string[] {
+  const slots = SLOT_FIELDS[type] ?? []
+  return type === 'Columns' && props.layout !== 'three' ? slots.filter((s) => s !== 'col3') : slots
+}

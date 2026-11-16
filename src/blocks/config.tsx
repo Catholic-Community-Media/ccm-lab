@@ -3,6 +3,7 @@ import type { ComponentConfig, Config } from '@puckeditor/core'
 import { COLUMN_BLOCKS } from '@/lib/blocks/schema'
 import { ButtonsBlock } from './Buttons'
 import { ColumnsBlock } from './Columns'
+import { ColumnsEditorNotes } from './ColumnsEditorNotes'
 import { DocumentsBlock } from './Documents'
 import { DonateBlock } from './Donate'
 import { EmbedBlock } from './Embed'
@@ -82,7 +83,9 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
         width: widthField,
       },
       defaultProps: { layout: 'equal', col1: [], col2: [], col3: [], width: 'wide' },
-      render: ({ layout, col1, col2, col3, width }) => <ColumnsBlock layout={layout} col1={col1} col2={col2} col3={col3} width={width} />,
+      render: ({ id, layout, col1, col2, col3, width, puck }) => (
+        <ColumnsBlock layout={layout} col1={col1} col2={col2} col3={col3} width={width} notes={puck?.isEditing ? <ColumnsEditorNotes id={id} /> : null} />
+      ),
     },
     Image: {
       label: 'Image',

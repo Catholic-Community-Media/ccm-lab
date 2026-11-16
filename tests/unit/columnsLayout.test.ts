@@ -8,7 +8,7 @@ import { hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
 import { allBlocks, mapBlocks, validateLayout, type LayoutBlock, type PageLayout } from '@/lib/blocks/layout'
 import { pageLayoutBeforeChange } from '@/lib/blocks/pageLayoutHook'
 import { sanitizeLayout } from '@/lib/blocks/sanitize'
-import { COLUMN_BLOCKS } from '@/lib/blocks/schema'
+import { COLUMN_BLOCKS, SLOT_FIELDS } from '@/lib/blocks/schema'
 
 type B = { type: string; props: Record<string, unknown> & { id: string } }
 const text = (id: string, html: unknown = '<p>Hi</p>'): B => ({ type: 'Text', props: { id, text: html, width: 'normal' } })
@@ -45,8 +45,12 @@ describe('validateLayout with Columns', () => {
   it('caps a column at 3 modules and a layout at 3 Columns modules', () => {
     expect(validateLayout(L(cols('c', [text('a'), text('b'), text('d')])))).toMatchObject({ ok: true })
     expect(validateLayout(L(cols('c', [text('a'), text('b'), text('d'), text('e')])))).toEqual({ ok: false, error: 'A column can hold at most 3 modules' })
-    // A hidden third column is capped too.
-    expect(validateLayout(L(cols('c', [], [], { col3: [text('a'), text('b'), text('d'), text('e')] })))).toMatchObject({ ok: false })
+    // Column 3 is capped only when it shows (Three equal); hidden, it isn't capped but its modules are still checked.
+    const four = [text('a'), text('b'), text('d'), text('e')]
+    expect(validateLayout(L(cols('c', [], [], { layout: 'three', col3: four })))).toEqual({ ok: false, error: 'A column can hold at most 3 modules' })
+    expect(validateLayout(L(cols('c', [], [], { col3: four })))).toMatchObject({ ok: true })
+    expect(validateLayout(L(cols('c', [], [], { col3: [embed('e')] })))).toMatchObject({ ok: false, error: expect.stringMatching(/Embed/) })
+    expect(validateLayout(L(cols('c', [], [], { col3: [text('x', ['<b>'])] })))).toMatchObject({ ok: false })
     expect(validateLayout(L(cols('c1'), cols('c2'), cols('c3')))).toMatchObject({ ok: true })
     expect(validateLayout(L(cols('c1'), cols('c2'), cols('c3'), cols('c4')))).toEqual({ ok: false, error: 'A page can have at most 3 Columns modules' })
     // Zones count toward the same layout.
@@ -63,6 +67,31 @@ describe('validateLayout with Columns', () => {
     expect(validateLayout(L(cols('c', 'nope' as never)))).toMatchObject({ ok: false })
     expect(validateLayout(L({ type: 'Columns', props: { id: 'c', col1: { 0: text('a') } } }))).toMatchObject({ ok: false })
     expect(validateLayout(L(cols('c', [], [], { layout: { col1: [embed('e')] } })))).toMatchObject({ ok: false, error: expect.stringMatching(/layout/) })
+  })
+})
+
+describe('validateLayout: fixed choices, plain-text props and missing slots', () => {
+  it('checks Columns layout, Text + image side and size, and width (top level and nested) against their choices', () => {
+    expect(validateLayout(L(cols('c', [], [], { layout: 'four' })))).toMatchObject({ ok: false, error: expect.stringMatching(/layout/) })
+    const ti = (props: Record<string, unknown>) => L({ type: 'TextImage', props: { id: 't', text: '<p>x</p>', ...props } })
+    expect(validateLayout(ti({ side: 'top' }))).toMatchObject({ ok: false, error: expect.stringMatching(/side/) })
+    expect(validateLayout(ti({ imageSize: 'huge' }))).toMatchObject({ ok: false, error: expect.stringMatching(/imageSize/) })
+    expect(validateLayout(ti({ side: 'left', imageSize: 'medium', width: 'full' }))).toMatchObject({ ok: true })
+    expect(validateLayout(L(text('a'), { type: 'Buttons', props: { id: 'b', width: 'x" onmouseover="' } }))).toMatchObject({ ok: false, error: expect.stringMatching(/width/) })
+    expect(validateLayout(L(cols('c', [{ type: 'Text', props: { id: 'n', text: '<p>x</p>', width: 'giant' } }])))).toMatchObject({ ok: false, error: expect.stringMatching(/width/) })
+    // Any of the three widths is fine nested (a module moved into a column keeps its width; the column ignores it).
+    expect(validateLayout(L(cols('c', [{ type: 'Text', props: { id: 'n', text: '<p>x</p>', width: 'full' } }])))).toMatchObject({ ok: true })
+  })
+  it('refuses a caption that is not a string (it would crash the public page)', () => {
+    expect(validateLayout(L({ type: 'Image', props: { id: 'i', caption: { a: 1 } } }))).toMatchObject({ ok: false, error: expect.stringMatching(/caption/) })
+    expect(validateLayout(L(cols('c', [{ type: 'TextImage', props: { id: 't', caption: ['x'] } }])))).toMatchObject({ ok: false, error: expect.stringMatching(/caption/) })
+    expect(validateLayout(L({ type: 'Image', props: { id: 'i', caption: 'ok' } }, { type: 'Image', props: { id: 'j' } }))).toMatchObject({ ok: true })
+  })
+  it('fills in missing slots as [] (as Puck does on load), leaving the input alone', () => {
+    const input = L({ type: 'Columns', props: { id: 'c', layout: 'equal', col1: [text('a')] } })
+    const r = validateLayout(input)
+    expect(r.ok && r.layout.content[0].props).toEqual({ id: 'c', layout: 'equal', col1: [text('a')], col2: [], col3: [] })
+    expect((input.content[0] as B).props.col2).toBeUndefined()
   })
 })
 
@@ -118,6 +147,19 @@ describe('saving Columns through the page hook', () => {
 })
 
 describe('Columns in the editor config', () => {
+  it('SLOT_FIELDS matches the slot fields of every config (all roles and zones), so no tree walk misses a slot', () => {
+    for (const role of ['admin', 'editor', 'public'] as const) {
+      for (const zone of ['page', 'footer-top', 'show'] as const) {
+        const c = buildBlocksConfig({ role, zone })
+        const found: Record<string, string[]> = {}
+        for (const [name, comp] of Object.entries(c.components)) {
+          const slots = Object.entries(comp.fields ?? {}).filter(([, f]) => (f as { type?: string }).type === 'slot').map(([k]) => k)
+          if (slots.length) found[name] = slots
+        }
+        expect(found, `${role} ${zone}`).toEqual(SLOT_FIELDS)
+      }
+    }
+  })
   it('sits in Core after Text + image (all zones), with preset layouts and slots limited to the column allowlist', () => {
     for (const zone of ['page', 'footer-top', 'show'] as const) {
       const c = buildBlocksConfig({ role: 'editor', zone })
@@ -166,5 +208,24 @@ describe('layoutJson (editor dirty check)', () => {
     expect(layoutJson(a)).not.toBe(layoutJson(L(cols('c', [text('a', '<p>Changed</p>')]))))
     // Array order still matters (moving modules is an edit).
     expect(layoutJson(L(text('a'), text('b')))).not.toBe(layoutJson(L(text('b'), text('a'))))
+  })
+})
+
+describe('Columns editor notes', () => {
+  it('warns about a full shown column, too many Columns on the page, and modules kept in a hidden column 3', async () => {
+    const { blockWarning, columnsNotes, COLUMN_FULL, COLUMN3_HIDDEN, TOO_MANY_COLUMNS } = await import('@/lib/blocks/warnings')
+    const four = [text('a'), text('b'), text('d'), text('e')]
+    expect(COLUMN_FULL).toBe('A column can hold at most 3 modules — remove one to save.')
+    expect(COLUMN3_HIDDEN).toBe('Column 3 is hidden in this layout. Its modules are kept, but they won’t show.')
+    expect(blockWarning('Columns', cols('c', four).props)).toBe(COLUMN_FULL)
+    expect(blockWarning('Columns', cols('c', [], [], { col3: four }).props)).toBeNull()
+    expect(columnsNotes(cols('c').props, 1)).toEqual([])
+    expect(columnsNotes(cols('c', four).props, 4)).toEqual([COLUMN_FULL, TOO_MANY_COLUMNS])
+    expect(columnsNotes(cols('c', [], [], { col3: [text('x')] }).props, 1)).toEqual([COLUMN3_HIDDEN])
+    expect(columnsNotes(cols('c', [], [], { layout: 'three', col3: [text('x')] }).props, 1)).toEqual([])
+  })
+  it('ColumnsBlock puts the notes above the columns', () => {
+    const out = renderToStaticMarkup(createElement(ColumnsBlock, { notes: createElement('p', { className: 'blk-warning' }, 'N') }))
+    expect(out).toMatch(/^<section[^>]*><p class="blk-warning">N<\/p><div class="blk-columns__col">/)
   })
 })
