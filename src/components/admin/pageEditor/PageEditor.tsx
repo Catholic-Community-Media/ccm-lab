@@ -10,6 +10,7 @@ import { EditorActions, type SaveMessage } from './EditorActions'
 import { HistoryPanel } from './HistoryPanel'
 import { saveLayout, SaveError, type EditorTarget } from './editorApi'
 import { useAutosave } from './useAutosave'
+import { useInitialUi, VIEWPORTS } from './previewLayout'
 import './pageEditor.css'
 
 type Props = {
@@ -48,6 +49,8 @@ export function PageEditor(p: Props) {
   const [restored, setRestored] = useState<string | null>(null)
   const [historyOpen, setHistoryOpen] = useState(false)
   const isPage = p.target.kind === 'page'
+  // Puck reads `ui` once, at start-up, and it needs the screen size: Puck mounts once the browser has measured (null on the server).
+  const ui = useInitialUi()
 
   const setDirty = (d: boolean) => { dirtyRef.current = d; setDirtyState(d) }
 
@@ -106,14 +109,15 @@ export function PageEditor(p: Props) {
             busy={busy} stale={stale} message={message} status={status} puckRef={puck}
             onHistory={() => setHistoryOpen(true)} onSave={save} />
         )}>
-          <Puck
+          {ui ? <Puck
             config={config}
             data={p.initial}
             headerTitle={p.title}
-            viewports={[{ width: 390, height: 'auto', label: 'Phone' }, { width: 1280, height: 'auto', label: 'Desktop' }]}
+            viewports={VIEWPORTS}
+            ui={ui}
             onChange={(d) => onChange(d as PageLayout)}
             overrides={OVERRIDES}
-          />
+          /> : null}
         </HeaderContext.Provider>
       </PreviewCssContext.Provider>
       {historyOpen && p.target.kind === 'page' ? (
