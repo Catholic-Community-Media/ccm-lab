@@ -780,6 +780,9 @@ test.describe('page editor (signed in)', () => {
     const layout = { root: { props: {} }, content: [
       { type: 'LatestVideos', props: { id: 'lv', url: 'https://www.youtube.com/playlist?list=PLtest1234567', title: 'Latest videos', count: 3, width: 'wide' } },
       { type: 'People', props: { id: 'pp', section: null, title: '', showHeadings: true, width: 'normal' } },
+      { type: 'Links', props: { id: 'ln', title: '', items: [{ label: 'A link', href: '/' }], width: 'normal' } },
+      { type: 'Documents', props: { id: 'dc', title: '', items: [], width: 'normal' } },
+      { type: 'LatestVideos', props: { id: 'lv2', url: 'https://www.youtube.com/playlist?list=PLtest1234567', title: '', count: 3, width: 'wide' } },
     ] }
     expect((await page.request.post('/api/page-editor/save', { data: { target, layout, base: await base(), publish: false } })).ok()).toBe(true)
     try {
@@ -792,6 +795,8 @@ test.describe('page editor (signed in)', () => {
       expect(box.width).toBeLessThanOrEqual(72) // 4rem at most, after the preview's zoom
       await expect(play).toHaveCSS('background-color', 'rgb(108, 199, 254)')
       await expect(preview.locator('.blk-people h2')).toHaveCount(0)
+      // Links, Documents, People and Latest videos have no inline heading field: an empty heading shows no "Heading" placeholder
+      await expect(preview.locator('.blk-links')).toBeVisible()
       await expect(preview.getByText('Heading', { exact: true })).toHaveCount(0)
     } finally {
       await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await base(), publish: true } })
