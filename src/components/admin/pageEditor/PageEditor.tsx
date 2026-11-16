@@ -1,7 +1,8 @@
 'use client'
 import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { fontVariables } from '@/styles/fonts'
 import { TrayItem } from '@/blocks/trayIcons'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
@@ -25,7 +26,29 @@ type Props = {
 const HeaderContext = createContext<ReactNode>(null)
 const HeaderSlot = () => <>{useContext(HeaderContext)}</>
 const PreviewCssContext = createContext('')
-function PreviewFrame({ children }: { children: ReactNode }) {
+/** Puts the public site's next/font on the preview document: the variable classes, plus the matching @font-face and class rules copied from this (admin) document. */
+function useSiteFonts(doc: Document | undefined) {
+  useLayoutEffect(() => {
+    if (!doc) return
+    const classes = fontVariables.split(' ')
+    doc.documentElement.classList.add(...classes)
+    const copied: string[] = []
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules: CSSRuleList
+      try { rules = sheet.cssRules } catch { continue }
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSFontFaceRule || (r instanceof CSSStyleRule && classes.some((c) => r.selectorText.includes(`.${c}`)))) copied.push(r.cssText)
+      }
+    }
+    const el = doc.createElement('style')
+    el.dataset.siteFonts = ''
+    el.textContent = copied.join('\n')
+    doc.head.appendChild(el)
+    return () => { el.remove(); doc.documentElement.classList.remove(...classes) }
+  }, [doc])
+}
+function PreviewFrame({ children, document: doc }: { children: ReactNode; document?: Document }) {
+  useSiteFonts(doc)
   return <><style>{useContext(PreviewCssContext)}</style>{children}</>
 }
 const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot, drawerItem: TrayItem }

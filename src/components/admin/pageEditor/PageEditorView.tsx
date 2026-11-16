@@ -1,10 +1,9 @@
 import type { AdminViewServerProps } from 'payload'
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
 import { emptyLayout, validateLayout } from '@/lib/blocks/layout'
 import { PageEditor } from './PageEditor'
+import { PREVIEW_CSS } from './previewCss.generated'
 
 function LoadError({ message }: { message: string }) {
   return (
@@ -25,7 +24,7 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
   const role = hasRole(req.user as never, 'admin') ? 'admin' : 'editor'
   const sp = (searchParams ?? {}) as Record<string, string | undefined>
   // The preview iframe gets the public site's CSS as text, so it never leaks into the admin chrome.
-  const previewCss = (await Promise.all(['src/styles/tokens.css', 'src/styles/base.css', 'src/blocks/blocks.css'].map((f) => readFile(path.join(process.cwd(), f), 'utf8').catch(() => '')))).join('\n')
+  const previewCss = PREVIEW_CSS
   if (sp.zone === 'footer-top') {
     const g = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req }).catch(() => null)) as { layout?: unknown; updatedAt?: string } | null
     const gv = g?.layout ? validateLayout(g.layout) : null

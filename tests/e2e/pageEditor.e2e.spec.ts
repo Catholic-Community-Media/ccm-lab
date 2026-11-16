@@ -18,6 +18,18 @@ test.describe('page editor (signed in)', () => {
     await expect(page.getByRole('link', { name: 'Edit content' })).toHaveCount(0)
   })
 
+  test('the preview uses the public site fonts', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    await page.goto(`/admin/page-editor?page=${story.id}`)
+    const para = page.frameLocator('iframe').first().getByText('We began in 1999.')
+    await expect(para).toBeVisible()
+    await expect.poll(() => para.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Nunito Sans')
+    const heading = page.frameLocator('iframe').first().locator('h1, h2, h3').first()
+    await expect.poll(() => heading.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Barlow')
+  })
+
   test('signed-in staff see Edit this page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
