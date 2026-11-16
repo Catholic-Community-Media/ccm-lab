@@ -21,9 +21,13 @@ export async function loadPageStatuses(payload: Payload): Promise<PageStatus[]> 
   return pageStatuses(latest.docs as never, live.docs as never)
 }
 
-/** Newest first; depth 1 so each row carries its user's name. */
+/** Newest first; only the columns the screens read, and just each user's name/email (depth 1 populates the user). */
 export async function loadEditLog(payload: Payload, limit: number): Promise<EditLogRow[]> {
-  const res = await payload.find({ collection: 'editLog', sort: '-updatedAt', limit, depth: 1, overrideAccess: true })
+  const res = await payload.find({
+    collection: 'editLog', sort: '-updatedAt', limit, depth: 1, pagination: false, overrideAccess: true,
+    select: { target: true, targetId: true, user: true, label: true, action: true, updatedAt: true },
+    populate: { users: { name: true, email: true } },
+  })
   return res.docs as unknown as EditLogRow[]
 }
 
@@ -45,7 +49,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
     loadAnnouncementOn(payload),
-    loadEditLog(payload, 50),
+    loadEditLog(payload, 200),
   ])
   const oneOffs = overrides.docs as unknown as OneOff[]
   return {
