@@ -22,6 +22,7 @@ import { TextImageBlock } from './TextImage'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
 import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
+import { RICH_EXTENSIONS, richSelector } from './richExtensions'
 import { textFieldWithHelp } from './FieldShell'
 import { mediaField, staffSectionField } from './fields'
 
@@ -41,6 +42,8 @@ const hideSizeInColumn: NonNullable<ComponentConfig['resolveFields']> = (_data, 
 const richTextField = {
   type: 'richtext' as const, label: 'Text', contentEditable: true,
   options: { heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] }, code: false as const, codeBlock: false as const, textAlign: { types: ['heading', 'paragraph', 'blockquote'], alignments: ['left', 'center', 'right'] as ('left' | 'center' | 'right')[] } },
+  // Brand colour/highlight marks, paste cleanup and Cmd/Ctrl+K. Also used by the public render (Puck re-parses rich text through them).
+  tiptap: { extensions: RICH_EXTENSIONS, selector: richSelector },
   renderMenu: RichTextToolbar,
   renderInlineMenu: RichTextInlineToolbar,
 }

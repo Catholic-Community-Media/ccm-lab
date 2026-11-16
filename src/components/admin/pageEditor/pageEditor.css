@@ -59,3 +59,13 @@ body:has(.pe) [data-radix-popper-content-wrapper] { z-index: 300 !important; }
 .pe-tile [class*="DrawerItem-draggable"] { border: 0; background: transparent; padding: 6px 2px 4px; min-height: 0; align-items: flex-start; gap: 4px; }
 .pe-tile [class*="DrawerItem-name"] { white-space: normal; overflow: visible; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--pe-ink); }
 .pe-tile:hover, .pe-tile:focus-within { border-color: var(--pe-navy); }
+
+/* Word-processor toolbar. Sticky at the top of the fields panel while typing in a long module. */
+.pe [class*="RichTextEditor-menu"] { position: sticky; top: 0; z-index: 2; background: #fff; }
+.pe-rt-style { min-height: 32px; max-width: 9.5rem; border: 1px solid #c3d4ea; border-radius: 6px; padding: 0 6px; background: #fff; color: #0b1220; font: inherit; font-size: 13px; }
+.pe-rt-glyph { display: inline-block; min-width: 14px; font-size: 13px; line-height: 1.1; text-align: center; }
+.pe-rt-swatches { display: flex; flex-wrap: wrap; gap: 4px; flex-basis: 100%; padding: 4px 0; }
+.pe-rt-swatch { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid #c3d4ea; border-radius: 999px; background: #fff; color: #0b1220; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.pe-rt-swatch[aria-pressed='true'] { border-color: #1f2f66; box-shadow: inset 0 0 0 1px #1f2f66; }
+.pe-rt-swatch:focus-visible { outline: 2px solid #1f2f66; outline-offset: 1px; }
+.pe-rt-swatch__chip { width: 14px; height: 14px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .25); }

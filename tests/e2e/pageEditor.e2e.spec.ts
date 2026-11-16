@@ -144,7 +144,8 @@ test.describe('page editor (signed in)', () => {
       await preview.getByText('We began in 1999.').click()
 
       // Every control the staff were promised is on the toolbar.
-      for (const t of ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Link', 'Heading 2', 'Heading 3', 'Heading 4', 'Bullet list', 'Ordered list', 'Blockquote', 'Horizontal rule', 'Align left', 'Align center', 'Align right']) await expect(tool(t), t).toBeVisible()
+      for (const t of ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Link', 'Text colour', 'Highlight', 'Clear formatting', 'Bullet list', 'Ordered list', 'Outdent', 'Indent', 'Blockquote', 'Horizontal rule', 'Align left', 'Align center', 'Align right', 'Undo', 'Redo']) await expect(tool(t), t).toBeVisible()
+      await expect(page.locator('select[aria-label="Text style"]:visible').first()).toBeVisible()
       await expect(page.locator('[class*="RichTextMenu"] button[title="Inline code"]:visible')).toHaveCount(0)
       await expect(page.locator('[class*="RichTextMenu"] button[title="Code block"]:visible')).toHaveCount(0)
       // Safari root cause guard: mousedown on a toolbar button is cancelled, so the editor keeps its selection.
@@ -152,7 +153,7 @@ test.describe('page editor (signed in)', () => {
 
       // Toolbar: the whole line becomes a bullet list.
       await page.getByRole('textbox').first().click()
-      await page.keyboard.press('Control+A')
+      await page.keyboard.press('ControlOrMeta+A')
       await tool('Bullet list').click()
       if (process.env.RICHTEXT_SHOT) await page.screenshot({ path: process.env.RICHTEXT_SHOT }) // optional screenshot of the toolbar
       await expect(preview.locator('.blk-text ul li')).toContainText('We began in 1999.')
@@ -164,7 +165,7 @@ test.describe('page editor (signed in)', () => {
 
       // Bullets off, numbered list on, published.
       await page.getByRole('textbox').first().click()
-      await page.keyboard.press('Control+A')
+      await page.keyboard.press('ControlOrMeta+A')
       await tool('Bullet list').click()
       await expect(preview.locator('.blk-text ul')).toHaveCount(0)
       await tool('Ordered list').click()
@@ -184,7 +185,7 @@ test.describe('page editor (signed in)', () => {
 
       // Back to left, then a heading via the toolbar.
       await tool('Align left').click()
-      await tool('Heading 2').click()
+      await page.locator('select[aria-label="Text style"]:visible').first().selectOption('h2')
       await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
 
       // Inline: click into the text in the preview and type there (focus must survive the first keystroke).
@@ -700,5 +701,68 @@ test.describe('page editor (signed in)', () => {
     await expect(async () => {
       expect(await (await page.request.get('/shows/wake-up')).text()).not.toContain('More about this show')
     }).toPass({ timeout: 20_000 })
+  })
+  test('Text style, brand colour and highlight: survive Publish and render on the public page; Paragraph turns a heading back into text; the toolbar stays in view', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const latest = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string; layout: { content: { props: { text: string } }[] } })
+    const tool = (title: string) => page.locator(`[class*="RichTextMenu"] button[title="${title}"]:visible`).first()
+    const style = page.locator('select[aria-label="Text style"]:visible').first()
+    const publicHtml = async () => (await (await page.request.get('/our-story')).text())
+    await page.setViewportSize({ width: 1600, height: 900 })
+    try {
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await preview.getByText('We began in 1999.').click()
+      const box = page.getByRole('textbox').first()
+
+      // Heading, then Paragraph: back to body text.
+      await box.click()
+      await style.selectOption('h2')
+      await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
+      await expect(style).toHaveValue('h2')
+      await style.selectOption('p')
+      await expect(preview.locator('.blk-text h2')).toHaveCount(0)
+      await expect(preview.locator('.blk-text p')).toHaveText('We began in 1999.')
+
+      // Navy text and a gold highlight, stored as classes.
+      await box.click()
+      await page.keyboard.press('ControlOrMeta+A')
+      await tool('Text colour').click()
+      await expect(page.getByRole('group', { name: 'Text colour' }).getByRole('button')).toHaveText(['Default', 'Navy', 'Red', 'Green', 'Sky', 'Gold'])
+      await page.getByRole('group', { name: 'Text colour' }).getByRole('button', { name: 'Navy' }).click()
+      await tool('Highlight').click()
+      await page.getByRole('group', { name: 'Highlight' }).getByRole('button', { name: 'Gold' }).click()
+      await expect(preview.locator('.blk-text .tc-navy')).toHaveCount(1)
+      await expect(preview.locator('.blk-text .hl-gold')).toHaveCount(1)
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-16-ccm-lab-07c-staff-admin/toolbar-dark.png' })
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      expect((await latest()).layout.content[0].props.text).toMatch(/class="tc-navy"/)
+      expect((await latest()).layout.content[0].props.text).toMatch(/class="hl-gold"/)
+      await expect.poll(async () => /class="tc-navy"/.test(await publicHtml()) && /class="hl-gold"/.test(await publicHtml()), { timeout: 15_000 }).toBe(true)
+      await page.goto('/our-story')
+      await expect(page.locator('.blk-text .tc-navy').first()).toHaveCSS('color', 'rgb(31, 47, 102)')
+      await expect(page.locator('.blk-text .hl-gold').first()).toHaveCSS('background-color', 'rgb(255, 224, 138)')
+
+      // A long module: scroll the fields panel to its end; the toolbar is still on screen.
+      const long = { root: { props: {} }, content: [{ type: 'Text', props: { id: 'long', text: Array.from({ length: 40 }, (_, i) => `<p>Line ${i + 1}</p>`).join(''), width: 'normal' } }] }
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: long, base: (await latest()).updatedAt, publish: false } })).ok()).toBe(true)
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      await page.frameLocator('iframe').first().getByText('Line 1', { exact: true }).click()
+      await page.getByRole('textbox').first().click({ position: { x: 20, y: 10 } })
+      await page.getByRole('textbox').first().evaluate((el) => {
+        let p = el.parentElement
+        while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement
+        p?.scrollTo(0, p.scrollHeight)
+      })
+      await expect(page.locator('select[aria-label="Text style"]:visible').first()).toBeInViewport()
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: (await latest()).updatedAt, publish: true } })
+    }
   })
 })

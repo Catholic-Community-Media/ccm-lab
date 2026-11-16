@@ -3,6 +3,7 @@ import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fontVariables } from '@/styles/fonts'
+import { richPanelCss } from '@/styles/richColors'
 import { TrayItem } from '@/blocks/trayIcons'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
@@ -54,6 +55,9 @@ function PreviewFrame({ children, document: doc }: { children: ReactNode; docume
 const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot, drawerItem: TrayItem }
 
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
+
+// The side-panel editor is in the admin document (no tokens.css): show the brand colours with their light shades.
+const RICH_PANEL_CSS = richPanelCss()
 
 export function PageEditor(p: Props) {
   const config = useMemo(() => buildBlocksConfig({ role: p.role, zone: p.target.kind === 'footerTop' ? 'footer-top' : p.target.kind === 'show' ? 'show' : 'page' }), [p.role, p.target.kind])
@@ -127,6 +131,7 @@ export function PageEditor(p: Props) {
 
   return (
     <div className="pe">
+      <style>{RICH_PANEL_CSS}</style>
       <PreviewCssContext.Provider value={p.previewCss}>
         <HeaderContext.Provider value={(
           <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
