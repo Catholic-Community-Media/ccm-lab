@@ -56,6 +56,7 @@ export default buildConfig({
         schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
         site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
+        showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
       },
       afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },

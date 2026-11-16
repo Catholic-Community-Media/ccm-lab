@@ -41,3 +41,20 @@ html[data-theme='dark'] .cs { --cs-ink: #e8eef8; --cs-muted: #b4c0d4; --cs-line:
 .cs .cs__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--cs-line); border-radius: 8px; color: var(--cs-ink); font-weight: 700; text-decoration: none; }
 .cs .cs__main { max-width: 60rem; padding: 16px 24px 48px; }
 @media (max-width: 40rem) { .cs .cs__bar, .cs .cs__main { padding-inline: 16px; } }
+
+/* Lists of things to edit (Show pages, picker). */
+.cs .cs__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cs .cs__row { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--cs-line); border-radius: 10px; background: var(--cs-surface); color: var(--cs-ink); text-decoration: none; }
+.cs a.cs__row:hover, .cs a.cs__row[data-active='true'] { border-color: var(--cs-navy); box-shadow: inset 0 0 0 1px var(--cs-navy); }
+.cs .cs__row--child { margin-left: 28px; }
+.cs .cs__thumb { flex: none; width: 48px; height: 48px; border-radius: 8px; object-fit: cover; background: var(--cs-wash); border: 1px solid var(--cs-line); }
+.cs .cs__rowtext { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cs .cs__rowtitle { font-weight: 700; overflow-wrap: anywhere; }
+.cs .cs__sub { font-size: 14px; color: var(--cs-muted); overflow-wrap: anywhere; }
+.cs .cs__chip { flex: none; padding: 2px 10px; border: 1px solid transparent; border-radius: 999px; color: #0b1220; font-size: 13px; font-weight: 700; }
+.cs .cs__chip--live { background: var(--cs-green); }
+.cs .cs__chip--draft { background: var(--cs-gold); }
+.cs .cs__chip--hidden { background: var(--cs-sky); }
+.cs .cs__chip--off { background: transparent; border: 1px dashed var(--cs-muted); color: var(--cs-ink); }
+.cs .cs__btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--cs-navy); color: var(--cs-on-navy); font-weight: 700; text-decoration: none; }
+@media (max-width: 40rem) { .cs .cs__row { flex-wrap: wrap; } .cs .cs__row--child { margin-left: 16px; } }
