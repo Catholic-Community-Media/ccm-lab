@@ -51,3 +51,11 @@ body:has(.pe) [data-radix-popper-content-wrapper] { z-index: 300 !important; }
 .pe [class*="PuckHeader-leftSideBarToggle"] button, .pe [class*="PuckHeader-rightSideBarToggle"] button { width: auto; height: 36px; padding: 0 10px; gap: 6px; border: 1px solid var(--pe-line); border-radius: 8px; color: var(--pe-ink); font: inherit; font-size: 13px; font-weight: 600; }
 .pe [class*="PuckHeader-leftSideBarToggle"] button::after { content: 'Modules'; }
 .pe [class*="PuckHeader-rightSideBarToggle"] button::after { content: 'Settings'; }
+
+/* Picture tray: modules are tiles in two columns, a sketch above each name. Puck's own item (name + drag handle) stays inside the tile. */
+.pe [class*="_Drawer_"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pe-tile { border: 1px solid var(--pe-line); border-radius: 8px; background: #fff; padding: 6px 6px 2px; cursor: grab; }
+.pe-tile__art { display: block; width: 100%; height: auto; }
+.pe-tile [class*="DrawerItem-draggable"] { border: 0; background: transparent; padding: 6px 2px 4px; min-height: 0; align-items: flex-start; gap: 4px; }
+.pe-tile [class*="DrawerItem-name"] { white-space: normal; overflow: visible; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--pe-ink); }
+.pe-tile:hover, .pe-tile:focus-within { border-color: var(--pe-navy); }

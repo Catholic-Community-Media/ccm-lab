@@ -2,6 +2,7 @@
 import { Puck, type useGetPuck } from '@puckeditor/core'
 import '@puckeditor/core/puck.css'
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { TrayItem } from '@/blocks/trayIcons'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
 import type { PageLayout } from '@/lib/blocks/layout'
@@ -27,7 +28,7 @@ const PreviewCssContext = createContext('')
 function PreviewFrame({ children }: { children: ReactNode }) {
   return <><style>{useContext(PreviewCssContext)}</style>{children}</>
 }
-const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot }
+const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot, drawerItem: TrayItem }
 
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
 
