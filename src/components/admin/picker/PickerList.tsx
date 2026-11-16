@@ -5,16 +5,18 @@ import { filterPicker, type PickerGroup } from '@/lib/staff/picker'
 /** Search as you type; ↑/↓ move through the results, Enter opens the highlighted one. Rows are plain links (Tab works too). */
 export function PickerList({ groups }: { groups: PickerGroup[] }) {
   const [q, setQ] = useState('')
-  const [active, setActive] = useState(0)
+  const [activeRaw, setActive] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const shown = useMemo(() => filterPicker(groups, q), [groups, q])
   const flat = useMemo(() => shown.flatMap((g) => g.rows), [shown])
+  const active = Math.min(Math.max(activeRaw, 0), Math.max(flat.length - 1, 0)) // never past the filtered list
   const indexOf = useMemo(() => new Map(flat.map((r, i) => [r.key, i])), [flat])
   useEffect(() => { input.current?.focus() }, [])
   useEffect(() => { document.querySelector('.cs [data-active="true"]')?.scrollIntoView({ block: 'nearest' }) }, [active])
   const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setActive((i) => Math.min(i + 1, flat.length - 1)) }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); setActive((i) => Math.max(i - 1, 0)) }
+    if (e.nativeEvent.isComposing) return // IME composition in progress
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (flat.length) setActive(Math.min(active + 1, flat.length - 1)) }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); if (flat.length) setActive(Math.max(active - 1, 0)) }
     else if (e.key === 'Enter' && flat[active]) { e.preventDefault(); window.location.assign(flat[active].href) }
   }
   return (

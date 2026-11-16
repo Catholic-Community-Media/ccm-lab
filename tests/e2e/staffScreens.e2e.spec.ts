@@ -105,4 +105,16 @@ test.describe('staff screens (signed in)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Announcement bar' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Menu & pages' })).toBeVisible()
   })
+
+  test('picker: ArrowDown on empty results does not lose the highlight once results return', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    await page.goto('/admin/pages-picker')
+    const search = page.getByRole('searchbox', { name: 'Find a page' })
+    await search.fill('zzzzzz')
+    await search.press('ArrowDown')
+    await search.fill('')
+    await expect(page.locator('.cs [data-active="true"]')).toHaveCount(1)
+    await expect(page.locator('.cs a.cs__row').first()).toHaveAttribute('data-active', 'true')
+  })
 })
