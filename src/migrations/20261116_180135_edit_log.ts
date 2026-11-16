@@ -27,9 +27,9 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
 
 export async function down({ db, payload, req }: MigrateDownArgs): Promise<void> {
   await db.execute(sql`
-   ALTER TABLE "edit_log" DISABLE ROW LEVEL SECURITY;
+   ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_edit_log_fk";
+  ALTER TABLE "edit_log" DISABLE ROW LEVEL SECURITY;
   DROP TABLE "edit_log" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_edit_log_fk";
   
   DROP INDEX "payload_locked_documents_rels_edit_log_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "edit_log_id";
