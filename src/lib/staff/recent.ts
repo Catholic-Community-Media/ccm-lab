@@ -20,12 +20,17 @@ function hrefOf(r: EditLogRow): string | null {
   return editorHref({ kind: r.target, id: r.targetId }, 'home')
 }
 
-/** `rows` newest first (sort -updatedAt). */
+/** `rows` newest first (sort -updatedAt). Each item appears once, with its latest action and author. */
 export function buildRecentlyEdited(rows: EditLogRow[], userId: number | string, now: number, max = 8): RecentRow[] {
   const out: RecentRow[] = []
+  const seen = new Set<string>()
   for (const r of rows) {
     const href = hrefOf(r)
     if (!href) continue
+    // One row per item: the newest save wins (rows are newest first).
+    const k = editKey(r.target, r.targetId)
+    if (seen.has(k)) continue
+    seen.add(k)
     out.push({ key: String(r.id), title: r.target === 'show' ? `${r.label} (show page)` : r.label, who: whoOf(r.user, userId), verb: VERB[r.action], when: relativeTime(r.updatedAt, now), href })
     if (out.length === max) break
   }

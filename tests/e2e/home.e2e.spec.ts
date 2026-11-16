@@ -40,6 +40,30 @@ test.describe('staff home (signed in)', () => {
     }
   })
 
+  test('publishing clears Needs attention and Recently edited shows the page once', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const base = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }).updatedAt
+    const save = async (publish: boolean) =>
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await base(), publish } })).ok()).toBe(true)
+    try {
+      await save(false)
+      await page.goto('/admin')
+      await expect(page.getByRole('region', { name: 'Needs attention' }).getByText('Our Story — unpublished changes')).toBeVisible()
+      await save(true)
+      await page.reload()
+      await expect(page.getByRole('heading', { level: 1, name: 'Hello, E2E' })).toBeVisible()
+      await expect(page.getByText('Our Story — unpublished changes')).toHaveCount(0)
+      const items = page.getByRole('region', { name: 'Recently edited' }).getByRole('listitem').filter({ hasText: 'Our Story' })
+      await expect(items).toHaveCount(1)
+      await expect(items.first()).toContainText(/you published/i)
+    } finally {
+      await save(true)
+    }
+  })
+
   test('admin: the Admin tile group comes last', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'admin')

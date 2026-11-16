@@ -15,8 +15,8 @@ export type StaffUser = { id: number | string; role?: string | null; name?: stri
 
 export async function loadPageStatuses(payload: Payload): Promise<PageStatus[]> {
   const [latest, live] = await Promise.all([
-    payload.find({ collection: 'pages', draft: true, ...all }),
-    payload.find({ collection: 'pages', draft: false, ...all }),
+    payload.find({ collection: 'pages', draft: true, select: { name: true, url: true, state: true, _status: true, updatedAt: true }, ...all }),
+    payload.find({ collection: 'pages', draft: false, select: { _status: true }, ...all }),
   ])
   return pageStatuses(latest.docs as never, live.docs as never)
 }
@@ -45,7 +45,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
     loadAnnouncementOn(payload),
-    loadEditLog(payload, 8),
+    loadEditLog(payload, 50),
   ])
   const oneOffs = overrides.docs as unknown as OneOff[]
   return {

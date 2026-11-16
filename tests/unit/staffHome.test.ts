@@ -102,15 +102,24 @@ describe('Recently edited', () => {
       row(1, { user: { id: 7, name: 'Me Myself' }, action: 'publish' }),
       row(2, { user: { id: 8, name: 'Andy Smith' }, target: 'show', targetId: 5, label: 'Wake Up!', action: 'draft' }),
       row(3, { user: null, target: 'announcement', targetId: null, label: 'Announcement bar', action: 'publish' }),
-      row(4, { user: 7, action: 'autosave' }),
+      row(4, { user: 7, target: 'show', targetId: 6, label: 'Other', action: 'autosave' }),
     ], 7, NOW)
     expect(rows.map((r) => [r.title, r.who, r.verb, r.when, r.href])).toEqual([
       ['Our Story', 'you', 'published', '1 h ago', '/admin/page-editor?page=3&from=home'],
       ['Wake Up! (show page)', 'Andy', 'saved a draft', '2 h ago', '/admin/page-editor?show=5&from=home'],
       ['Announcement bar', 'someone', 'published', '3 h ago', '/admin/page-editor?zone=footer-top&from=home'],
-      ['Our Story', 'you', 'autosaved', '4 h ago', '/admin/page-editor?page=3&from=home'],
+      ['Other (show page)', 'you', 'autosaved', '4 h ago', '/admin/page-editor?show=6&from=home'],
     ])
-    expect(buildRecentlyEdited(Array.from({ length: 12 }, (_, i) => row(i + 1, {})), 7, NOW)).toHaveLength(8)
+    expect(buildRecentlyEdited(Array.from({ length: 12 }, (_, i) => row(i + 1, { targetId: i + 1 })), 7, NOW)).toHaveLength(8)
+  })
+  it('shows each item once, with its latest action and author', () => {
+    const rows = buildRecentlyEdited([
+      row(1, { user: 7, action: 'publish' }),
+      row(2, { user: { id: 8, name: 'Andy Smith' }, action: 'draft' }),
+      row(3, { user: 7, action: 'autosave' }),
+      row(4, { user: 7, target: 'show', targetId: 5, label: 'Wake Up!', action: 'draft' }),
+    ], 7, NOW)
+    expect(rows.map((r) => [r.title, r.who, r.verb])).toEqual([['Our Story', 'you', 'published'], ['Wake Up! (show page)', 'you', 'saved a draft']])
   })
   it('knows the last edit per target, and words it', () => {
     const m = lastEditByTarget([row(1, { user: { id: 8, name: 'Andy' } }), row(2, { user: 7 })], 7)
