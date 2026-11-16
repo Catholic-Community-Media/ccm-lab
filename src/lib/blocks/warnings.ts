@@ -13,6 +13,12 @@ function badLink(items: unknown): string | null {
   return null
 }
 
+/** Cards: a card with a title and a link that is typed but unusable (an empty link just means the card isn't clickable). */
+function badCardLink(items: unknown): string | null {
+  return badLink((Array.isArray(items) ? (items as Props[]) : []).map((i) => ({ label: i?.title, href: i?.href })).filter((i) => str(i.href).trim()))
+}
+
+export const MIN_CARDS = 2
 export const COLUMN_FULL = `A column can hold at most ${MAX_PER_COLUMN} modules — remove one to save.`
 export const TOO_MANY_COLUMNS = `A page can hold at most ${MAX_COLUMNS_MODULES} Columns modules — remove one to save.`
 export const COLUMN3_HIDDEN = 'Column 3 is hidden in this layout. Its modules are kept, but they won’t show.'
@@ -46,6 +52,13 @@ export function blockWarning(type: string, props: Props): string | null {
       return zeffyEmbed(str(props.formUrl)) ? null : 'Paste the link to a Zeffy donation form (it contains “donation-form”).'
     case 'Columns':
       return visibleSlots('Columns', props).some((k) => Array.isArray(props[k]) && (props[k] as unknown[]).length > MAX_PER_COLUMN) ? COLUMN_FULL : null
+    case 'Headline':
+      if (!(props.image as { url?: string } | null | undefined)?.url) return 'Choose or upload an image.'
+      if (!str(props.title).trim()) return 'Add a title.'
+      return badLink([{ label: props.buttonLabel, href: props.buttonHref }])
+    case 'Cards':
+      if ((Array.isArray(props.items) ? props.items.length : 0) < MIN_CARDS) return 'Add at least two cards: a row holds two to four.'
+      return badCardLink(props.items)
     case 'Buttons':
     case 'Links':
       return badLink(props.items)

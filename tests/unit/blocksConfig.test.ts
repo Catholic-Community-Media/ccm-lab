@@ -8,7 +8,7 @@ describe('buildBlocksConfig', () => {
       expect(c.components[name], name).toBeDefined()
       expect(c.components[name].fields?.width).toMatchObject({ type: 'custom', label: 'Size' })
     }
-    expect(c.categories?.core?.components).toEqual(['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+    expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
   })
   it('Text + image: same rich text as Text, the media field, a side and a size (defaults: right, small)', () => {
     const c = buildBlocksConfig({ role: 'editor' })
@@ -42,5 +42,44 @@ describe('buildBlocksConfig', () => {
     expect(editor.categories?.social?.components).not.toContain('Embed')
     expect(editor.components.Embed?.permissions).toMatchObject({ insert: false, edit: false })
     expect(buildBlocksConfig({ role: 'public' }).components.Embed).toBeDefined()
+  })
+  it('Sections is the first tray category (Headline, Cards, Text + image, Columns); footer and show zones drop only People and Side menu', () => {
+    const c = buildBlocksConfig({ role: 'editor' })
+    expect(Object.keys(c.categories!)[0]).toBe('sections')
+    expect(c.categories?.sections).toEqual({ title: 'Sections', components: ['Headline', 'Cards', 'TextImage', 'Columns'] })
+    for (const zone of ['footer-top', 'show'] as const) {
+      const z = buildBlocksConfig({ role: 'editor', zone })
+      expect(z.categories?.sections?.components).toContain('Headline')
+      expect(z.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents'])
+      expect(z.components.People).toBeUndefined()
+    }
+  })
+  it('Headline: image, contentEditable title, short line, button, Short/Tall and Left/Centre; always full width (no Size field)', () => {
+    const h = buildBlocksConfig({ role: 'editor' }).components.Headline
+    expect(h.label).toBe('Headline')
+    expect(h.fields).not.toHaveProperty('width')
+    expect(h.fields?.image).toMatchObject({ type: 'custom' })
+    expect(h.fields?.title).toMatchObject({ type: 'text', contentEditable: true })
+    expect(h.fields?.subtitle).toMatchObject({ type: 'textarea' })
+    expect(h.fields?.buttonHref).toMatchObject({ type: 'custom', label: 'Button goes to' })
+    expect(h.fields?.height).toMatchObject({ type: 'radio', options: [{ label: 'Short', value: 'short' }, { label: 'Tall', value: 'tall' }] })
+    expect(h.fields?.align).toMatchObject({ type: 'radio', options: [{ label: 'Left', value: 'left' }, { label: 'Centre', value: 'center' }] })
+  })
+  it('Cards: two to four items with picture, title, text, link and link words; With images / Text only; fixed Wide', () => {
+    const k = buildBlocksConfig({ role: 'editor' }).components.Cards
+    expect(k.fields).not.toHaveProperty('width')
+    expect(k.fields?.items).toMatchObject({ type: 'array', min: 2, max: 4 })
+    expect(Object.keys((k.fields?.items as { arrayFields: object }).arrayFields)).toEqual(['image', 'title', 'text', 'href', 'linkLabel'])
+    expect((k.fields?.items as { defaultItemProps: { linkLabel: string } }).defaultItemProps.linkLabel).toBe('Learn more')
+    expect(k.fields?.style).toMatchObject({ type: 'radio', options: [{ label: 'With images', value: 'images' }, { label: 'Text only', value: 'text' }] })
+    expect((k.defaultProps as { items: unknown[] }).items).toHaveLength(2)
+  })
+  it('neither Headline nor Cards may go in a column', () => {
+    const c = buildBlocksConfig({ role: 'admin' })
+    for (const slot of ['col1', 'col2', 'col3']) {
+      const allow = (c.components.Columns.fields as Record<string, { allow: string[] }>)[slot].allow
+      expect(allow).not.toContain('Headline')
+      expect(allow).not.toContain('Cards')
+    }
   })
 })

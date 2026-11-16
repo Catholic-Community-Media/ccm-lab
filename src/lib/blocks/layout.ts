@@ -1,4 +1,4 @@
-import { BLOCK_TYPES, COLUMN_BLOCKS, ENUM_PROPS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, RICH_FIELDS, SLOT_FIELDS, STRING_PROPS, visibleSlots, WIDTHS } from './schema'
+import { BLOCK_TYPES, COLUMN_BLOCKS, ENUM_PROPS, ITEM_PROPS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, MEDIA_PROPS, NUMBER_PROPS, RICH_FIELDS, SLOT_FIELDS, STRING_PROPS, visibleSlots, WIDTHS } from './schema'
 
 export type LayoutBlock = { type: string; props: { id: string } & Record<string, unknown> }
 export type PageLayout = { root: { props?: Record<string, unknown> }; content: LayoutBlock[]; zones?: Record<string, LayoutBlock[]> }
@@ -6,6 +6,8 @@ export type PageLayout = { root: { props?: Record<string, unknown> }; content: L
 const MAX_BLOCKS = 200
 const MAX_BYTES = 500_000
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
+const absent = (v: unknown) => v === undefined || v === null
+const isMedia = (v: unknown) => absent(v) || (isObj(v) && (absent(v.url) || typeof v.url === 'string') && ['alt', 'filename', 'mimeType'].every((k) => absent(v[k]) || typeof v[k] === 'string') && ['width', 'height'].every((k) => absent(v[k]) || typeof v[k] === 'number'))
 const isPrimitive = (v: unknown) => v === null || ['string', 'number', 'boolean'].includes(typeof v)
 
 export const emptyLayout = (): PageLayout => ({ root: { props: {} }, content: [], zones: {} })
@@ -42,6 +44,25 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
     }
     for (const f of STRING_PROPS[b.type] ?? []) {
       if (f in b.props && typeof b.props[f] !== 'string') return fail(`A ${b.type} module’s ${f} is not valid`)
+    }
+    const bad = (f: string) => fail(`A ${b.type} module’s ${f} is not valid`)
+    for (const [f, [min, max]] of Object.entries(NUMBER_PROPS[b.type] ?? {})) {
+      const n = (b.props as Record<string, unknown>)[f]
+      if (!absent(n) && !(typeof n === 'number' && Number.isFinite(n) && n >= min && n <= max)) return bad(f)
+    }
+    for (const f of MEDIA_PROPS[b.type] ?? []) {
+      if (!isMedia(b.props[f])) return bad(f)
+    }
+    for (const [f, spec] of Object.entries(ITEM_PROPS[b.type] ?? {})) {
+      const list = b.props[f]
+      if (absent(list)) continue
+      if (!Array.isArray(list) || (spec.max !== undefined && list.length > spec.max)) return bad(f)
+      for (const it of list) {
+        if (!isObj(it)) return bad(f)
+        if (spec.strings.some((k) => !absent(it[k]) && typeof it[k] !== 'string')) return bad(f)
+        if (spec.media?.some((k) => !isMedia(it[k]))) return bad(f)
+        if (Object.entries(spec.enums ?? {}).some(([k, allowed]) => !absent(it[k]) && !allowed.includes(it[k]))) return bad(f)
+      }
     }
     // Fixed choices (they become class names): width on every module (a nested module's width is ignored when rendering), plus ENUM_PROPS.
     const enums: Record<string, readonly unknown[]> = { width: WIDTHS, ...ENUM_PROPS[b.type] }

@@ -432,6 +432,107 @@ test.describe('page editor (signed in)', () => {
     expect(JSON.stringify(((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: unknown }).layout)).not.toContain('tic-')
   })
 
+  test('Headline and Cards: publish, banner text and button over the image, cards in a row on desktop, 2 on a tablet, stacked on a phone; the picture tray lists them', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const latest = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }).updatedAt
+    const dir = '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor'
+    let mediaId: number | undefined
+    try {
+      const { readFileSync } = await import('node:fs')
+      const up = await page.request.post('/api/media', { multipart: {
+        file: { name: 'thc-test-logo.png', mimeType: 'image/png', buffer: readFileSync('public/icons/ccr-logo-512x512.png') },
+        _payload: JSON.stringify({ alt: 'THC test logo' }),
+      } })
+      expect(up.ok(), await up.text()).toBe(true)
+      const m = (await up.json()).doc as { id: number; url: string; alt: string; width: number; height: number; filename: string; mimeType: string }
+      mediaId = m.id
+      const pick = { id: m.id, url: m.url, alt: m.alt, width: m.width, height: m.height, filename: m.filename, mimeType: m.mimeType }
+      const layout = { ...story.layout, content: [
+        { type: 'Headline', props: { id: 'thc-head', image: pick, title: 'THC Welcome to Catholic Community Media', subtitle: 'Good news every day, on the radio and online.', buttonLabel: 'Listen live', buttonHref: '/listen', height: 'tall', align: 'center' } },
+        ...story.layout.content,
+        { type: 'Cards', props: { id: 'thc-cards', style: 'images', items: [
+          { image: pick, title: 'THC Card One', text: 'First card text.', href: '/about', linkLabel: 'Learn more' },
+          { image: pick, title: 'THC Card Two', text: 'Second card text.', href: 'https://example.com/two', linkLabel: 'Read it' },
+          { image: pick, title: 'THC Card Three', text: 'Third card, not clickable.', href: '', linkLabel: 'Learn more' },
+        ] } },
+      ] }
+      const r = await page.request.post('/api/page-editor/save', { data: { target, layout, base: story.updatedAt, publish: true } })
+      expect(r.status(), await r.text()).toBe(200)
+
+      // Hardening: an object where text belongs is refused, not stored.
+      const evil = { ...layout, content: layout.content.map((b: { type: string; props: Record<string, unknown> }) => (b.props.id === 'thc-head' ? { ...b, props: { ...b.props, title: { x: 1 } } } : b)) }
+      const bad = await page.request.post('/api/page-editor/save', { data: { target, layout: evil, base: await latest(), publish: false } })
+      expect(bad.status()).toBe(400)
+
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await expect(async () => {
+        await page.goto('/our-story')
+        await expect(page.getByRole('heading', { level: 2, name: 'THC Welcome to Catholic Community Media' })).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 20_000 })
+      const box = async (l: import('@playwright/test').Locator) => (await l.boundingBox())!
+      const banner = page.locator('.blk-headline')
+      const btn = banner.getByRole('link', { name: 'Listen live' })
+      await expect(btn).toHaveAttribute('href', '/listen')
+      const [bb, tb, hb] = [await box(btn), await box(banner), await box(page.getByRole('heading', { level: 2, name: /^THC Welcome/ }))]
+      expect(bb.y).toBeGreaterThan(hb.y + hb.height - 2) // the button sits under the title, inside the banner
+      expect(bb.y + bb.height).toBeLessThanOrEqual(tb.y + tb.height)
+      expect(bb.height).toBeGreaterThanOrEqual(44)
+      expect(tb.height).toBeGreaterThan(380) // Tall
+      await expect(banner.locator('img')).toBeVisible()
+      // Three cards in one row, equal width; two of them are whole-card links (one <a> each), the third is plain.
+      const cards = page.locator('.blk-cards li')
+      await expect(cards).toHaveCount(3)
+      const cb = [await box(cards.nth(0)), await box(cards.nth(1)), await box(cards.nth(2))]
+      expect(Math.abs(cb[0].y - cb[2].y)).toBeLessThan(2)
+      expect(Math.abs(cb[0].width - cb[1].width)).toBeLessThan(2)
+      expect(cb[1].x).toBeGreaterThan(cb[0].x + cb[0].width - 1)
+      await expect(page.locator('.blk-cards li a')).toHaveCount(2)
+      await expect(page.locator('.blk-cards li a').first()).toHaveAttribute('href', '/about')
+      await expect(page.getByRole('heading', { level: 3, name: 'THC Card One' })).toBeVisible()
+      expect((await box(page.locator('.blk-cards li a').first())).height).toBeGreaterThanOrEqual(44)
+      await page.locator('.blk-cards').scrollIntoViewIfNeeded()
+      await page.screenshot({ path: `${dir}/thc-public-desktop.png`, fullPage: true })
+
+      // Tablet: two per row. Phone: stacked, nothing sticks out to the right.
+      await page.setViewportSize({ width: 768, height: 900 })
+      const [t0, t1, t2] = [await box(cards.nth(0)), await box(cards.nth(1)), await box(cards.nth(2))]
+      expect(Math.abs(t0.y - t1.y)).toBeLessThan(2)
+      expect(t2.y).toBeGreaterThan(t0.y + t0.height - 1)
+      await page.setViewportSize({ width: 390, height: 844 })
+      const p0 = await box(cards.nth(0))
+      const p1 = await box(cards.nth(1))
+      expect(p1.y).toBeGreaterThanOrEqual(p0.y + p0.height - 1)
+      expect(Math.abs(p0.x - p1.x)).toBeLessThan(2)
+      expect(await page.evaluate(() => Array.from(document.querySelectorAll('.blk-headline, .blk-headline *, .blk-cards, .blk-cards *')).every((el) => el.getBoundingClientRect().right <= window.innerWidth + 0.5))).toBe(true)
+      expect(await page.evaluate(() => document.querySelector('.blk-headline')!.getBoundingClientRect().height)).toBeGreaterThanOrEqual(400)
+      await page.screenshot({ path: `${dir}/thc-public-phone.png`, fullPage: true })
+
+      // The editor: the picture tray opens with Sections first, and both modules show in the preview.
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await expect(preview.getByRole('heading', { level: 2, name: /^THC Welcome/ })).toBeVisible()
+      await expect(preview.getByRole('heading', { level: 3, name: 'THC Card Two' })).toBeVisible()
+      // (Puck draws each tray item twice, a ghost and the live one; only the live one carries the test id.)
+      const tiles = page.locator('[data-testid^="drawer-item:"]')
+      expect((await tiles.allInnerTexts()).slice(0, 4).map((n) => n.trim())).toEqual(['Headline', 'Cards', 'Text + image', 'Columns'])
+      await expect(tiles.first().locator('svg[aria-hidden="true"]')).toBeVisible()
+      await page.screenshot({ path: `${dir}/thc-tray.png` })
+      // Headline has no Size field; Cards has none either.
+      await preview.getByRole('heading', { level: 2, name: /^THC Welcome/ }).click()
+      await expect(page.getByRole('radiogroup', { name: 'Size', exact: true })).toHaveCount(0)
+      await expect(page.getByText('Height', { exact: true }).locator('visible=true').first()).toBeVisible()
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await latest(), publish: true } })
+      if (mediaId != null) await page.request.delete(`/api/media/${mediaId}`)
+    }
+    expect(JSON.stringify(((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { layout: unknown }).layout)).not.toContain('thc-')
+  })
+
   test('Columns built in the editor: drag in Columns and a Text, save; hidden column 3 note; an empty Text loads clean', async ({ page, context, baseURL }) => {
     test.setTimeout(120_000)
     await addLabCookie(context, baseURL)

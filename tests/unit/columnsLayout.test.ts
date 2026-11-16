@@ -160,10 +160,10 @@ describe('Columns in the editor config', () => {
       }
     }
   })
-  it('sits in Core after Text + image (all zones), with preset layouts and slots limited to the column allowlist', () => {
+  it('sits in Sections after Headline, Cards and Text + image (all zones), with preset layouts and slots limited to the column allowlist', () => {
     for (const zone of ['page', 'footer-top', 'show'] as const) {
       const c = buildBlocksConfig({ role: 'editor', zone })
-      expect(c.categories?.core?.components?.slice(0, 3)).toEqual(['Text', 'TextImage', 'Columns'])
+      expect(c.categories?.sections?.components).toEqual(['Headline', 'Cards', 'TextImage', 'Columns'])
       const f = c.components.Columns.fields!
       for (const k of ['col1', 'col2', 'col3']) {
         expect(f[k]).toMatchObject({ type: 'slot', allow: [...COLUMN_BLOCKS] })

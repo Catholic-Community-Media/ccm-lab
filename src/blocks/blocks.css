@@ -40,6 +40,39 @@
 @media (min-width: 800px) {
   .blk-columns--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+/* Headline: a full-width banner. The picture covers it; a deep-navy veil (78%, so even a pure-white picture leaves white text at 5.7:1) sits between picture
+   and text. The tests check that ratio. Phones: the text wraps (long words break) and the banner has a minimum height, never a sideways scroll. */
+.blk-headline { position: relative; display: flex; align-items: center; overflow: hidden; min-height: 14rem; background: #1f2f66; color: #fff; }
+.blk-headline--tall { min-height: 26rem; }
+.blk-headline__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.blk-headline::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(31 47 102 / .78); }
+.blk-headline__inner { position: relative; z-index: 2; width: 100%; max-width: 72rem; margin-inline: auto; padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.blk-headline--center .blk-headline__inner { align-items: center; text-align: center; }
+.blk-headline h2 { margin: 0; max-width: 100%; color: #fff; font-family: var(--font-heading); font-size: var(--step-3); line-height: 1.1; overflow-wrap: anywhere; }
+.blk-headline p { margin: 0; max-width: 40rem; color: #fff; font-size: var(--step-1); overflow-wrap: anywhere; }
+.blk-headline .btn--give { margin-top: var(--space-2); }
+.blk-headline .blk-warning { align-self: stretch; }
+
+/* Cards: two to four equal cards. Phones stack them; from 640px two per row; from 1024px one row (2, 3 or 4 by how many there are). */
+.blk-cards__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.blk-cards__list > li { display: flex; min-width: 0; }
+.blk-card { display: flex; flex-direction: column; width: 100%; min-width: 0; overflow: hidden; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-1); text-decoration: none; }
+.blk-card--link:hover { border-color: var(--color-brand); }
+.blk-card--link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.blk-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.blk-card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); flex: 1; }
+.blk-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); line-height: 1.2; overflow-wrap: anywhere; }
+.blk-card__text { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.blk-card__more { margin: auto 0 0; padding-top: var(--space-2); font-weight: 700; color: var(--color-brand); }
+.blk-card--link .blk-card__more::after { content: ' \2192'; }
+@media (min-width: 640px) {
+  .blk-cards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .blk-cards--3 .blk-cards__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .blk-cards--4 .blk-cards__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
 .blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
 .blk-buttons .btn--secondary { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }

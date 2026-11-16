@@ -2,12 +2,14 @@ import type { ReactNode } from 'react'
 import type { ComponentConfig, Config } from '@puckeditor/core'
 import { COLUMN_BLOCKS } from '@/lib/blocks/schema'
 import { ButtonsBlock } from './Buttons'
+import { CardsBlock } from './Cards'
 import { ColumnsBlock } from './Columns'
 import { ColumnsEditorNotes } from './ColumnsEditorNotes'
 import { DocumentsBlock } from './Documents'
 import { DonateBlock } from './Donate'
 import { EmbedBlock } from './Embed'
 import { GoogleMapBlock } from './GoogleMap'
+import { HeadlineBlock } from './Headline'
 import { ImageBlock } from './Image'
 import { LatestVideosBlock } from './LatestVideos'
 import { LatestVideosPreview } from './LatestVideosPreview'
@@ -86,6 +88,45 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       render: ({ id, layout, col1, col2, col3, width, puck }) => (
         <ColumnsBlock layout={layout} col1={col1} col2={col2} col3={col3} width={width} notes={puck?.isEditing ? <ColumnsEditorNotes id={id} /> : null} />
       ),
+    },
+    Headline: {
+      label: 'Headline',
+      // A banner at full width: no Size field. Not allowed in a column (not in COLUMN_BLOCKS).
+      fields: {
+        image: mediaField('image', 'Banner image'),
+        title: { type: 'text', label: 'Title', contentEditable: true, placeholder: 'Title' },
+        subtitle: { type: 'textarea', label: 'Short line under the title' },
+        buttonLabel: { type: 'text', label: 'Button text' },
+        buttonHref: textFieldWithHelp('Button goes to', 'A page on this site (/about) or a website (https://…)'),
+        height: { type: 'radio', label: 'Height', options: [{ label: 'Short', value: 'short' }, { label: 'Tall', value: 'tall' }] },
+        align: { type: 'radio', label: 'Text position', options: [{ label: 'Left', value: 'left' }, { label: 'Centre', value: 'center' }] },
+      },
+      defaultProps: { image: null, title: 'Welcome', subtitle: '', buttonLabel: '', buttonHref: '', height: 'short', align: 'left' },
+      render: ({ image, title, subtitle, buttonLabel, buttonHref, height, align, puck }) => <HeadlineBlock image={image} title={title} subtitle={subtitle} buttonLabel={buttonLabel} buttonHref={buttonHref} height={height} align={align} editing={puck?.isEditing} />,
+    },
+    Cards: {
+      label: 'Cards',
+      // Two to four cards in a row, always Wide: no Size field. Not allowed in a column.
+      fields: {
+        items: {
+          type: 'array', label: 'Cards', min: 2, max: 4,
+          arrayFields: {
+            image: mediaField('image', 'Picture'),
+            title: { type: 'text', label: 'Title' },
+            text: { type: 'textarea', label: 'Short text' },
+            href: textFieldWithHelp('Goes to', 'A page on this site (/about) or a website (https://…). Leave empty for a card that isn’t clickable.'),
+            linkLabel: { type: 'text', label: 'Link words' },
+          },
+          defaultItemProps: { image: null, title: 'Card title', text: '', href: '', linkLabel: 'Learn more' },
+          getItemSummary: (i: { title?: string }) => i.title || 'Card',
+        },
+        style: { type: 'radio', label: 'Style', options: [{ label: 'With images', value: 'images' }, { label: 'Text only', value: 'text' }] },
+      },
+      defaultProps: {
+        items: [{ image: null, title: 'First card', text: 'A short description.', href: '', linkLabel: 'Learn more' }, { image: null, title: 'Second card', text: 'A short description.', href: '', linkLabel: 'Learn more' }],
+        style: 'images',
+      },
+      render: ({ items, style, puck }) => <CardsBlock items={items} style={style} editing={puck?.isEditing} />,
     },
     Image: {
       label: 'Image',
@@ -217,7 +258,8 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   // The footer top and show extras have no page context (no menu position), so People and Side menu aren't offered there.
   const noPageContext = zone !== 'page'
   const categories = {
-    core: { title: 'Core', components: noPageContext ? ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
+    sections: { title: 'Sections', components: ['Headline', 'Cards', 'TextImage', 'Columns'] },
+    core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: ['Donate'] },

@@ -24,4 +24,19 @@ describe('blockWarning', () => {
     expect(blockWarning('GoogleMap', { place: '11924 Sunray Ave, Baton Rouge, LA' })).toBeNull()
     expect(blockWarning('Documents', { items: [{ file: { url: '/x.pdf' } }] })).toBeNull()
   })
+  it('Headline asks for an image, then a title, then a usable button link', () => {
+    const img = { url: '/m/a.png' }
+    expect(blockWarning('Headline', { image: null, title: 'Hi' })).toBe('Choose or upload an image.')
+    expect(blockWarning('Headline', { image: img, title: '  ' })).toBe('Add a title.')
+    expect(blockWarning('Headline', { image: img, title: 'Hi', buttonLabel: 'Go', buttonHref: 'give' })).toBe('“Go” needs a link: a page like /about, or a full https:// address.')
+    expect(blockWarning('Headline', { image: img, title: 'Hi', buttonLabel: '', buttonHref: '' })).toBeNull()
+    expect(blockWarning('Headline', { image: img, title: 'Hi', buttonLabel: 'Go', buttonHref: '/give' })).toBeNull()
+  })
+  it('Cards want two or more cards and a usable link wherever one was typed', () => {
+    const c = (o: object = {}) => ({ title: 'A', text: '', href: '', linkLabel: 'Learn more', ...o })
+    expect(blockWarning('Cards', { items: [c()] })).toMatch(/at least two cards/)
+    expect(blockWarning('Cards', { items: [] })).toMatch(/at least two cards/)
+    expect(blockWarning('Cards', { items: [c(), c({ title: 'B', href: 'about' })] })).toBe('“B” needs a link: a page like /about, or a full https:// address.')
+    expect(blockWarning('Cards', { items: [c(), c({ title: 'B', href: '/about' })] })).toBeNull() // an empty link is fine: that card just isn't clickable
+  })
 })
