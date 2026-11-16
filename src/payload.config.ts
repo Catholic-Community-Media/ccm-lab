@@ -50,7 +50,9 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: { titleSuffix: ' · CCM Staff', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/ccm-mark.svg' }] },
     components: {
+      graphics: { Logo: '/components/admin/brand/Logo#Logo', Icon: '/components/admin/brand/Logo#Icon' },
       views: {
         dashboard: { Component: '/components/admin/home/HomeView#HomeView' },
         schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },

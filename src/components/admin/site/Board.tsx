@@ -22,6 +22,7 @@ import { BoardKeyboardSensor, collisionDetection, KEYBOARD_CODES, makeAnnounceme
 import { accepts, Slot, type SlotData } from './Slot'
 import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { useBoardState } from './useBoardState'
+import { fontVariables } from '@/styles/fonts'
 import './board.css'
 
 type Drag = { kind: DragKind; key: string | null; columnId: string | null; label: string; scope?: string; keyboard: boolean }
@@ -185,7 +186,7 @@ export function Board({ data }: { data: BoardData }) {
 
   return (
     <BoardContext.Provider value={ctx}>
-      <div className="sbx">
+      <div className={`sbx ${fontVariables}`}>
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetection}

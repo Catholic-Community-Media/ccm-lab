@@ -29,6 +29,8 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { RawListGate as RawListGate_42abbc7320be58680f6ffb0ba5bcea89 } from '../../../components/admin/nav/RawListGate'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
 import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
+import { Icon as Icon_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
+import { Logo as Logo_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
 import { StaffNavLinks as StaffNavLinks_baea46bd6d012ee47345d3f3aa06b90d } from '../../../components/admin/nav/StaffNavLinks'
 import { HomeView as HomeView_f5fee71f5008942f42e54bf8dc59d90c } from '../../../components/admin/home/HomeView'
 import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '../../../components/admin/ScheduleView'
@@ -72,6 +74,8 @@ export const importMap = {
   "/components/admin/nav/RawListGate#RawListGate": RawListGate_42abbc7320be58680f6ffb0ba5bcea89,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
   "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,
+  "/components/admin/brand/Logo#Icon": Icon_7437ce0231b5e4cebe7d43c1ff8171d3,
+  "/components/admin/brand/Logo#Logo": Logo_7437ce0231b5e4cebe7d43c1ff8171d3,
   "/components/admin/nav/StaffNavLinks#StaffNavLinks": StaffNavLinks_baea46bd6d012ee47345d3f3aa06b90d,
   "/components/admin/home/HomeView#HomeView": HomeView_f5fee71f5008942f42e54bf8dc59d90c,
   "/components/admin/ScheduleView#ScheduleView": ScheduleView_4dc43c9783debcdd02314eeed47829d0,

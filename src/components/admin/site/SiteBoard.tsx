@@ -1,4 +1,5 @@
 import type { AdminViewServerProps } from 'payload'
+import { fontVariables } from '@/styles/fonts'
 import { DefaultTemplate } from '@payloadcms/next/templates'
 import { Gutter } from '@payloadcms/ui'
 import { redirect } from 'next/navigation'
@@ -14,7 +15,7 @@ export async function SiteBoard({ initPageResult, params, searchParams }: AdminV
   return (
     <DefaultTemplate i18n={req.i18n} locale={locale} params={params} payload={req.payload} permissions={permissions} searchParams={searchParams} user={req.user} visibleEntities={visibleEntities}>
       <Gutter>
-        <div className="sbx">
+        <div className={`sbx ${fontVariables}`}>
           <h1 className="sb__title">Menu &amp; pages</h1>
           <p className="sb__intro">Decide which pages exist and where they appear in the menu. To change what’s <em>on</em> a page, use <strong>Edit page</strong>. Changes here save automatically and go live right away.</p>
         </div>

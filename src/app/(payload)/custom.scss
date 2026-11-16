@@ -1,0 +1,24 @@
+/* CCM brand on Payload's stock screens (spec §9, option A). Our own screens carry their own scoped CSS.
+   tests/unit/adminTheme.test.ts checks these values against Payload's light and dark backgrounds. */
+html[data-theme='light'] {
+  --ccm-accent: #1f2f66;
+  --accessibility-outline: 2px solid #1f2f66;
+}
+html[data-theme='dark'] {
+  --ccm-accent: #a9b8ec;
+  --accessibility-outline: 2px solid #a9b8ec;
+}
+.nav__link-indicator {
+  background: var(--ccm-accent);
+}
+/* Gold only on primary actions (Save, Publish, Create New): ink text on gold in both themes. */
+.btn--style-primary:not(.btn--disabled) {
+  --bg-color: #ffbd00;
+  --color: #0b1220;
+  --hover-bg: #e6aa00;
+  --hover-color: #0b1220;
+}
+/* Sidebar group labels (Website, Radio, Staff list): Payload's elevation-400 is too dim on both backgrounds. */
+.nav-group__toggle:not(:hover):not(:focus-visible) {
+  color: var(--theme-elevation-800);
+}
