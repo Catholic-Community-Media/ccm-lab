@@ -27,4 +27,32 @@ test.describe('staff screens (signed in)', () => {
     await page.goto('/admin/show-pages')
     await expect(page).toHaveURL(/\/admin\/?$/)
   })
+
+  test('Change a page → search → Enter opens the editor; groups and chips are shown', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    await page.getByRole('region', { name: 'Your tools' }).getByRole('link', { name: /^Change a page/ }).click()
+    await expect(page).toHaveURL(/\/admin\/pages-picker$/)
+    for (const g of ['Show pages', 'Announcement bar']) await expect(page.getByRole('heading', { level: 2, name: g })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Our Story/ }).first()).toContainText(/Live|Hidden|Off|Not published yet/)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.screenshot({ path: `${SHOTS}/picker-dark.png`, fullPage: true })
+    const search = page.getByRole('searchbox', { name: 'Find a page' })
+    await expect(search).toBeFocused()
+    await search.fill('our sto')
+    await expect(page.getByRole('link', { name: /Our Story/ })).toHaveCount(1)
+    await expect(page.getByRole('heading', { level: 2, name: 'Show pages' })).toHaveCount(0)
+    await search.press('Enter')
+    await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}&from=picker`))
+  })
+
+  test('picker on a phone: one column, no sideways scroll', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    await page.setViewportSize({ width: 390, height: 800 })
+    await page.goto('/admin/pages-picker')
+    await expect(page.getByRole('searchbox', { name: 'Find a page' })).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
+  })
 })

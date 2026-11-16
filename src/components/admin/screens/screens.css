@@ -58,3 +58,10 @@ html[data-theme='dark'] .cs { --cs-ink: #e8eef8; --cs-muted: #b4c0d4; --cs-line:
 .cs .cs__chip--off { background: transparent; border: 1px dashed var(--cs-muted); color: var(--cs-ink); }
 .cs .cs__btn { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--cs-navy); color: var(--cs-on-navy); font-weight: 700; text-decoration: none; }
 @media (max-width: 40rem) { .cs .cs__row { flex-wrap: wrap; } .cs .cs__row--child { margin-left: 16px; } }
+
+/* Picker */
+.cs .cs__search { display: block; position: sticky; top: 0; z-index: 1; padding: 8px 0 12px; background: var(--cs-wash); }
+.cs .cs__search input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border: 2px solid var(--cs-line); border-radius: 10px; background: var(--cs-surface); color: var(--cs-ink); font: inherit; font-size: 18px; }
+.cs .cs__search input:focus { border-color: var(--cs-navy); outline: none; }
+.cs .cs__group { margin-top: 20px; }
+.cs .cs__group h2 { font-size: 18px; margin-bottom: 8px; }
