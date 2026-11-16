@@ -1,16 +1,20 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, parseBlockTokens } from '@/styles/contrast'
+import { contrastRatio, parseBlockTokens, parseRootTokens } from '@/styles/contrast'
 import {
-  HIGHLIGHTS, HIGHLIGHT_CLASSES, TEXT_COLORS, TEXT_COLOR_CLASSES, highlightFromClass, richColorVars, richContrastChecks, richPanelCss, textColorFromClass,
+  DARK_PAGE_BACKGROUND, HIGHLIGHTS, HIGHLIGHT_CLASSES, LIGHT_BACKGROUND_TOKENS, TEXT_COLORS, TEXT_COLOR_CLASSES, highlightFromClass, richColorVars, richContrastChecks, richPanelCss, textColorFromClass,
 } from '@/styles/richColors'
 
 const css = readFileSync('src/styles/tokens.css', 'utf8')
+const root = parseRootTokens(css)
+// The light backgrounds come from tokens.css itself, so the contrast test follows token changes.
+const backgrounds = { light: LIGHT_BACKGROUND_TOKENS.map((t) => root[t]), dark: [DARK_PAGE_BACKGROUND] }
 const rt = (o: Record<string, string>) => Object.fromEntries(Object.entries(o).filter(([k]) => k.startsWith('--rt-')))
 
 describe('brand text colours', () => {
   it('every text colour and highlight reaches 4.5:1 in both themes', () => {
-    const checks = richContrastChecks()
+    for (const t of LIGHT_BACKGROUND_TOKENS) expect(root[t], t).toMatch(/^#[0-9a-f]{6}$/i)
+    const checks = richContrastChecks(backgrounds)
     expect(checks.length).toBe(28) // light: 3 backgrounds × 6 colours + 2 highlights; dark: 1 × 6 + 2
     for (const c of checks) expect(c.ratio, c.what).toBeGreaterThanOrEqual(4.5)
   })

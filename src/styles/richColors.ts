@@ -20,8 +20,11 @@ export const HIGHLIGHTS: readonly { name: HighlightName; label: string; light: {
   { name: 'gold', label: 'Gold', light: { fill: '#ffe08a', ink: '#0b1220' }, dark: { fill: '#ffbd00', ink: '#0b1220' } },
   { name: 'sky', label: 'Sky', light: { fill: '#cdeeff', ink: '#0b1220' }, dark: { fill: '#6cc7fe', ink: '#0b1220' } },
 ]
-/** Backgrounds rich text sits on: the public page, cards and the pale sky band (light); the future dark page (dark). */
-export const PAGE_BACKGROUNDS: Record<Theme, readonly string[]> = { light: ['#f5f9ff', '#ffffff', '#e6f4ff'], dark: ['#0e1420'] }
+export type PageBackgrounds = Record<Theme, readonly string[]>
+/** tokens.css names the light page backgrounds (page, cards, pale sky band) — read them from there, never copy them. */
+export const LIGHT_BACKGROUND_TOKENS = ['--color-bg', '--color-surface', '--color-surface-2'] as const
+/** The future dark page has no token yet; this is its planned background. Move it to tokens.css when the dark theme lands. */
+export const DARK_PAGE_BACKGROUND = '#0e1420'
 
 export const TEXT_COLOR_NAMES = TEXT_COLORS.filter((c) => c.name !== 'default').map((c) => c.name as TextColorName)
 export const HIGHLIGHT_NAMES = HIGHLIGHTS.map((h) => h.name)
@@ -47,10 +50,10 @@ export function richColorVars(theme: Theme): Record<string, string> {
 
 export type ContrastCheck = { what: string; fg: string; bg: string; ratio: number }
 /** Every text colour on every page background, and every highlight's ink on its fill, in both themes. */
-export function richContrastChecks(): ContrastCheck[] {
+export function richContrastChecks(backgrounds: PageBackgrounds): ContrastCheck[] {
   const out: ContrastCheck[] = []
   for (const theme of ['light', 'dark'] as const) {
-    for (const bg of PAGE_BACKGROUNDS[theme]) for (const c of TEXT_COLORS) out.push({ what: `${theme}: ${c.label} text on ${bg}`, fg: c[theme], bg, ratio: contrastRatio(c[theme], bg) })
+    for (const bg of backgrounds[theme]) for (const c of TEXT_COLORS) out.push({ what: `${theme}: ${c.label} text on ${bg}`, fg: c[theme], bg, ratio: contrastRatio(c[theme], bg) })
     for (const h of HIGHLIGHTS) out.push({ what: `${theme}: ${h.label} highlight`, fg: h[theme].ink, bg: h[theme].fill, ratio: contrastRatio(h[theme].ink, h[theme].fill) })
   }
   return out
