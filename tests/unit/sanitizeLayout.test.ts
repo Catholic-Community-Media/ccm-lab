@@ -22,6 +22,14 @@ describe('sanitizeRichHtml', () => {
   it('adds rel to links that open a new tab', () => {
     expect(sanitizeRichHtml('<a href="https://x.org" target="_blank">x</a>')).toBe('<a href="https://x.org" target="_blank" rel="noopener noreferrer">x</a>')
   })
+  it('keeps exactly the brand colour and highlight classes on span/mark, and strips every other class and inline colour', () => {
+    expect(sanitizeRichHtml('<p><span class="tc-navy">a</span><mark class="hl-gold">b</mark></p>')).toBe('<p><span class="tc-navy">a</span><mark class="hl-gold">b</mark></p>')
+    expect(sanitizeRichHtml('<p><span class="tc-navy foo" style="color:red">a</span></p>')).toBe('<p><span class="tc-navy">a</span></p>')
+    expect(sanitizeRichHtml('<p><span style="color:red;font-size:30px">a</span><span class="foo">b</span></p>')).toBe('<p>ab</p>')
+    expect(sanitizeRichHtml('<p><mark>a</mark><mark class="hl-purple">b</mark><span class="hl-gold">c</span><mark class="tc-navy">d</mark></p>')).toBe('<p>abcd</p>')
+    expect(sanitizeRichHtml('<p><span><span class="tc-red">n</span></span><span class="tc-sky">s</span></p>')).toBe('<p><span class="tc-red">n</span><span class="tc-sky">s</span></p>')
+    expect(sanitizeRichHtml('<p class="tc-navy">x</p><h2 class="hl-gold">y</h2>')).toBe('<p>x</p><h2>y</h2>')
+  })
 })
 
 describe('sanitizeLayout', () => {
