@@ -133,3 +133,4 @@
 .sbx .toasts { position: fixed; right: 16px; bottom: 80px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
 .sbx .toast { margin: 0; padding: 12px 14px; border-radius: 8px; background: #0b1220; color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); }
 .sbx .toast--error { background: #8f1d14; }
+.sbx .sb__title { margin: 0 0 4px; }

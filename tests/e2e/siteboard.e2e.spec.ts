@@ -10,7 +10,7 @@ const saved = (page: Page) => expect(page.locator('.sb__status')).toHaveText('Al
 async function openBoard(page: Page, alreadySignedIn = false) {
   if (!alreadySignedIn) await signIn(page, 'editor')
   await page.goto('/admin/site')
-  await expect(page.getByRole('heading', { level: 1, name: 'Site' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Menu & pages' })).toBeVisible()
 }
 
 // Keyboard drags: pick up with Space, then give dnd-kit a moment to measure the drop spots before each arrow key.

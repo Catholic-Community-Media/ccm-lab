@@ -12,7 +12,7 @@ test('a page renders with heading, content and head tags', async ({ page }) => {
   await expect(page.locator('meta[name="ccm-test"]')).toHaveAttribute('content', 'yes')
   // Signed out: the browser-side staff check has answered, and the link is still absent.
   await me
-  await expect(page.getByRole('link', { name: 'Edit this page' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Edit page' })).toHaveCount(0)
 })
 
 test('a page built from modules renders its Text and Buttons', async ({ page }) => {

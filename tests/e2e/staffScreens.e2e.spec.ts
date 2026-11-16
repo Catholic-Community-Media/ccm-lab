@@ -55,4 +55,54 @@ test.describe('staff screens (signed in)', () => {
     await expect(page.getByRole('searchbox', { name: 'Find a page' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)).toBe(true)
   })
+
+  test('editor header names what is edited, and ← Back returns where the user came from', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const show = (await (await page.request.get('/api/shows?where[slug][equals]=wake-up&depth=0')).json()).docs[0] as { id: number; name: string }
+
+    // Picker → editor → Back → picker
+    await page.goto('/admin/pages-picker')
+    await page.getByRole('searchbox', { name: 'Find a page' }).fill('our story')
+    await page.getByRole('searchbox', { name: 'Find a page' }).press('Enter')
+    await expect(page.getByRole('heading', { level: 1, name: `Page · ${story.name}` })).toBeVisible()
+    await expect(page.getByText('Changes go live when you Publish. Save draft keeps them private.')).toBeVisible()
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await page.screenshot({ path: `${SHOTS}/editor-dark.png` })
+    await page.getByRole('link', { name: 'Back to Page editor' }).click()
+    await expect(page).toHaveURL(/\/admin\/pages-picker$/)
+
+    // Board drawer → Edit page → Back → board
+    await page.goto('/admin/site')
+    await expect(page.getByRole('heading', { level: 1, name: 'Menu & pages' })).toBeVisible()
+    await page.getByRole('button', { name: /^Our Story/ }).first().click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
+    await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}&from=board`))
+    await page.getByRole('link', { name: 'Back to Menu & pages' }).click()
+    await expect(page).toHaveURL(/\/admin\/site$/)
+
+    // Pages form → Edit page → Back → form
+    await page.goto(`/admin/collections/pages/${story.id}`)
+    await page.getByRole('link', { name: 'Edit page' }).click()
+    await page.getByRole('link', { name: 'Back to the page settings' }).click()
+    await expect(page).toHaveURL(new RegExp(`/admin/collections/pages/${story.id}$`))
+
+    // Public pill → Edit page → Back → the public page
+    await page.goto('/our-story')
+    await page.getByRole('link', { name: 'Edit page' }).click()
+    await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}&from=public`))
+    await page.getByRole('link', { name: 'Back to the page' }).click()
+    await expect(page).toHaveURL(/\/our-story$/)
+
+    // Show page and announcement bar headers; an unknown `from` goes Home.
+    await page.goto(`/admin/page-editor?show=${show.id}&from=https://evil.example`)
+    await expect(page.getByRole('heading', { level: 1, name: `Show page · ${show.name}` })).toBeVisible()
+    await expect(page.getByText('Changes go live when you Publish.', { exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/admin')
+    await page.goto('/admin/site')
+    await page.getByRole('link', { name: 'Edit announcement bar' }).click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Announcement bar' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Back to Menu & pages' })).toBeVisible()
+  })
 })

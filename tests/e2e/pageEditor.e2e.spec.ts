@@ -5,17 +5,17 @@ test.describe('page editor (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
   test.describe.configure({ mode: 'serial' })
 
-  test('the Pages edit form has an Edit content button that opens the editor', async ({ page, context, baseURL }) => {
+  test('the Pages edit form has an Edit page button that opens the editor', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto(`/admin/collections/pages/${story.id}`)
-    await page.getByRole('link', { name: 'Edit content' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     await expect(page.frameLocator('iframe').first().getByText('We began in 1999.')).toBeVisible()
     await page.goto('/admin/collections/pages/create')
     await expect(page.getByText('Save the page first, then edit its content')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Edit content' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Edit page' })).toHaveCount(0)
   })
 
   test('the preview uses the public site fonts', async ({ page, context, baseURL }) => {
@@ -30,12 +30,12 @@ test.describe('page editor (signed in)', () => {
     await expect.poll(() => heading.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Barlow')
   })
 
-  test('signed-in staff see Edit this page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
+  test('signed-in staff see Edit page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto('/our-story')
-    await page.getByRole('link', { name: 'Edit this page' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     await expect(page.frameLocator('iframe').first().getByText('We began in 1999.')).toBeVisible()
   })
@@ -46,7 +46,7 @@ test.describe('page editor (signed in)', () => {
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto('/admin/site')
     await page.getByRole('button', { name: /^Our Story/ }).first().click()
-    await page.getByRole('link', { name: 'Edit content' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     const preview = page.frameLocator('iframe').first()
     await expect(preview.getByText('We began in 1999.')).toBeVisible()
@@ -627,7 +627,7 @@ test.describe('page editor (signed in)', () => {
       await signIn(admin, 'admin')
       await save(admin, empty, await current(admin)) // start from an empty footer top
       await page.goto('/admin/page-editor?zone=footer-top')
-      await expect(page.getByText('Footer top', { exact: true }).first()).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Announcement bar' })).toBeVisible()
       await page.setViewportSize({ width: 1600, height: 900 })
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/task-8.png' })
 
@@ -683,18 +683,18 @@ test.describe('page editor (signed in)', () => {
       const left = async (sel: string) => (await page.locator(sel).first().boundingBox())!.x
       expect(Math.abs((await left('.show__extras .blk')) - (await left('.show__head')))).toBeLessThan(1)
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/toolbar2-showextras.png', fullPage: true })
-      await page.getByRole('link', { name: 'Edit this page' }).click()
+      await page.getByRole('link', { name: 'Edit page' }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
       await expect(page.frameLocator('iframe').first().getByText('Extras test')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Publish changes' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/showextras-editor.png' })
       await page.goto(`/admin/collections/shows/${show.id}`)
-      await page.getByRole('link', { name: 'Edit page extras' }).click()
+      await page.getByRole('link', { name: 'Edit page' }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
-      await expect(page.getByText(`${show.name} — page extras`).first()).toBeVisible()
+      await expect(page.getByText(`Show page · ${show.name}`).first()).toBeVisible()
       await page.goto('/admin/collections/shows/create')
-      await expect(page.getByText('Save the show first, then add page extras')).toBeVisible()
+      await expect(page.getByText('Save the show first, then edit its page')).toBeVisible()
     } finally {
       await save(empty, await extrasUpdatedAt())
     }

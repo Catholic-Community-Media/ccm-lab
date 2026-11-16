@@ -4,6 +4,7 @@ import '@puckeditor/core/puck.css'
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { fontVariables } from '@/styles/fonts'
 import { richPanelCss } from '@/styles/richColors'
+import type { BackLink } from '@/lib/staff/editorNav'
 import { TrayItem } from '@/blocks/trayIcons'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
@@ -17,7 +18,7 @@ import { useInitialUi, VIEWPORTS } from './previewLayout'
 import './pageEditor.css'
 
 type Props = {
-  target: EditorTarget; title: string; viewHref: string | null; status: 'draft' | 'published'
+  target: EditorTarget; title: string; hint: string; back: BackLink; viewHref: string | null; status: 'draft' | 'published'
   state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
 }
 
@@ -52,7 +53,25 @@ function PreviewFrame({ children, document: doc }: { children: ReactNode; docume
   useSiteFonts(doc)
   return <><style>{useContext(PreviewCssContext)}</style>{children}</>
 }
-const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot, drawerItem: TrayItem }
+const TopContext = createContext<ReactNode>(null)
+/** Puck's `header` override: our bar (Back, what is being edited, the hint) above Puck's own header. */
+function HeaderWithTop({ children }: { children?: ReactNode; actions?: ReactNode }) {
+  return <div className="pe-head">{useContext(TopContext)}{children}</div>
+}
+function EditorTop({ title, hint, back }: { title: string; hint: string; back: BackLink }) {
+  return (
+    <div className="pe-top">
+      {/* A full page load on purpose: leaving the editor drops Puck and its state entirely. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a className="pe-top__back" href={back.href} aria-label={back.label}>← Back</a>
+      <div className="pe-top__text">
+        <h1 className="pe-top__title">{title}</h1>
+        <p className="pe-top__hint">{hint}</p>
+      </div>
+    </div>
+  )
+}
+const OVERRIDES = { iframe: PreviewFrame, header: HeaderWithTop, headerActions: HeaderSlot, drawerItem: TrayItem }
 
 type Saved = { kind: 'Draft saved' | 'Published'; at: number }
 
@@ -130,8 +149,9 @@ export function PageEditor(p: Props) {
   else if (saved) status = `${saved.kind} ${savedAgo(now - saved.at)}`
 
   return (
-    <div className="pe">
+    <div className={`pe ${fontVariables}`}>
       <style>{RICH_PANEL_CSS}</style>
+      <TopContext.Provider value={<EditorTop title={p.title} hint={p.hint} back={p.back} />}>
       <PreviewCssContext.Provider value={p.previewCss}>
         <HeaderContext.Provider value={(
           <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
@@ -149,6 +169,7 @@ export function PageEditor(p: Props) {
           /> : null}
         </HeaderContext.Provider>
       </PreviewCssContext.Provider>
+      </TopContext.Provider>
       {historyOpen && p.target.kind === 'page' ? (
         <HistoryPanel pageId={p.target.id} onClose={() => setHistoryOpen(false)} onRestore={(layout, when) => {
           const getPuck = puck.current

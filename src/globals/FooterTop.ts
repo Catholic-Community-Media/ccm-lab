@@ -7,7 +7,7 @@ export const FOOTER_TOP_TAG = 'footer-top'
 
 export const FooterTop: GlobalConfig = {
   slug: 'footerTop',
-  label: 'Footer top',
+  label: 'Announcement bar',
   admin: { hidden: true },
   access: { read: () => true, update: isEditorOrAdmin },
   fields: [{ name: 'layout', type: 'json' }],
