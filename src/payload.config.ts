@@ -21,6 +21,7 @@ import { Staff } from './collections/Staff'
 import { Episodes } from './collections/Episodes'
 import { ScheduleSlots } from './collections/ScheduleSlots'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
+import { EditLog } from './collections/EditLog'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -59,7 +60,7 @@ export default buildConfig({
       afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],

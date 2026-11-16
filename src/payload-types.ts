@@ -80,6 +80,7 @@ export interface Config {
     systemPages: SystemPage;
     staff: Staff;
     staffSections: StaffSection;
+    editLog: EditLog;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -101,6 +102,7 @@ export interface Config {
     systemPages: SystemPagesSelect<false> | SystemPagesSelect<true>;
     staff: StaffSelect<false> | StaffSelect<true>;
     staffSections: StaffSectionsSelect<false> | StaffSectionsSelect<true>;
+    editLog: EditLogSelect<false> | EditLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -1045,6 +1047,20 @@ export interface StaffSection {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "editLog".
+ */
+export interface EditLog {
+  id: number;
+  user?: (number | null) | User;
+  target: 'page' | 'show' | 'announcement';
+  targetId?: number | null;
+  label: string;
+  action: 'draft' | 'publish' | 'autosave';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -1210,6 +1226,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'staffSections';
         value: number | StaffSection;
+      } | null)
+    | ({
+        relationTo: 'editLog';
+        value: number | EditLog;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1547,6 +1567,19 @@ export interface StaffSelect<T extends boolean = true> {
 export interface StaffSectionsSelect<T extends boolean = true> {
   _order?: T;
   name?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "editLog_select".
+ */
+export interface EditLogSelect<T extends boolean = true> {
+  user?: T;
+  target?: T;
+  targetId?: T;
+  label?: T;
+  action?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -3,6 +3,7 @@ import { hasRole } from '@/access/roles'
 import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
 import type { PageWriteContext } from '@/lib/blocks/pageLayoutHook'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
+import { ANNOUNCEMENT_LABEL, editEntry, recordEdit, type EditLogPayload } from '@/lib/editLog/record'
 
 type Target = { kind: 'page'; id: number } | { kind: 'footerTop' } | { kind: 'show'; id: number }
 type Plan = { ok: true; target: Target; layout: PageLayout; base: string; publish: boolean; autosave: boolean } | { ok: false; error: string }
@@ -25,6 +26,15 @@ async function previousAutosave(req: PayloadRequest, id: number): Promise<number
   const { docs } = await req.payload.db.findVersions({ collection: 'pages', where: { parent: { equals: id } }, sort: '-updatedAt', limit: 1, pagination: false, req })
   const v = docs[0] as { id: number | string; version?: { _status?: string; editorAutosave?: boolean | null } } | undefined
   return v && v.version?._status === 'draft' && v.version.editorAutosave === true ? v.id : null
+}
+
+/** Adds the save to the edit log. Never fails the save: a log error is only logged. */
+async function logEdit(req: PayloadRequest, plan: Extract<Plan, { ok: true }>, label: string) {
+  try {
+    await recordEdit(req.payload as unknown as EditLogPayload, editEntry(plan.target, plan, req.user!.id, label), { req })
+  } catch (err) {
+    req.payload.logger.error(`edit log write failed: ${err instanceof Error ? err.message : err}`)
+  }
 }
 
 const errorText = (err: unknown) => {
@@ -56,12 +66,13 @@ export const pageEditorSaveEndpoint: Endpoint = {
         })
         // The new version is now the latest; the replaced one is a plain older row. If deleting it fails, history just keeps one extra.
         if (replace !== null) await req.payload.db.deleteVersions({ collection: 'pages', where: { id: { equals: replace } }, req }).catch(() => undefined)
+        await logEdit(req, plan, current.name)
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       if (plan.target.kind === 'show') {
         const showId = plan.target.id
         // The show must be visible to this user (overrideAccess: false), then find its extras doc, if any.
-        await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req, overrideAccess: false })
+        const show = (await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req, overrideAccess: false })) as { name: string }
         const found = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req, overrideAccess: false })
         const existing = found.docs[0] as { id: number; updatedAt: string } | undefined
         if (isStale(plan.base, existing?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
@@ -78,11 +89,13 @@ export const pageEditorSaveEndpoint: Endpoint = {
             throw err
           }
         }
+        await logEdit(req, plan, show.name)
         return Response.json({ ok: true, version: saved.updatedAt })
       }
       const current = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req, overrideAccess: false })) as { updatedAt?: string }
       if (isStale(plan.base, current?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
       const saved = (await req.payload.updateGlobal({ slug: 'footerTop', data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
+      await logEdit(req, plan, ANNOUNCEMENT_LABEL)
       return Response.json({ ok: true, version: saved.updatedAt })
     } catch (err) {
       return Response.json({ error: errorText(err) }, { status: 400 })
