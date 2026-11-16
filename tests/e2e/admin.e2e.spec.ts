@@ -14,9 +14,9 @@ const PASSWORD = process.env.E2E_PASSWORD
 test.describe('admin schedule (signed in)', () => {
   test.skip(!PASSWORD, 'E2E_PASSWORD not set')
 
-  test('admin: dashboard shows schedule status; calendar lists Wake Up! with an edit link', async ({ page }) => {
+  test('admin: Home has the Schedule tile; calendar lists Wake Up! with an edit link', async ({ page }) => {
     await signIn(page, 'admin')
-    await expect(page.getByRole('region', { name: 'Schedule status' })).toContainText('EWTN import')
+    await expect(page.getByRole('region', { name: 'Your tools' }).getByRole('link', { name: /^Schedule/ })).toContainText(/change/)
     await page.goto('/admin/schedule')
     await expect(page.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible()
     const wake = page.locator('.sched__item[data-source="local"]', { hasText: 'Wake Up!' }).first()
@@ -26,6 +26,7 @@ test.describe('admin schedule (signed in)', () => {
   for (const role of ['admin', 'editor'] as const) {
     test(`${role}: "Import EWTN now" runs and reports the count (EWTN is never called)`, async ({ page }) => {
       await signIn(page, role)
+      await page.goto('/admin/globals/ewtnSchedule')
       await page.route('**/api/schedule/import-ewtn', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, count: 252 }) }))
       const btn = page.getByRole('button', { name: 'Import EWTN now' })
       await expect(btn).toBeVisible()

@@ -27,9 +27,9 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
-import { ScheduleDashboard as ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104 } from '../../../components/admin/ScheduleDashboard'
 import { ScheduleNavLink as ScheduleNavLink_e27b502d680d458df1756a4fc0076e97 } from '../../../components/admin/ScheduleNavLink'
 import { SiteNavLink as SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f } from '../../../components/admin/SiteNavLink'
+import { HomeView as HomeView_f5fee71f5008942f42e54bf8dc59d90c } from '../../../components/admin/home/HomeView'
 import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '../../../components/admin/ScheduleView'
 import { SiteBoard as SiteBoard_f0f054885e27995b0426806471743116 } from '../../../components/admin/site/SiteBoard'
 import { PageEditorView as PageEditorView_fee71ea28914b85c0cc19d90b7b7332f } from '../../../components/admin/pageEditor/PageEditorView'
@@ -67,9 +67,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
-  "/components/admin/ScheduleDashboard#ScheduleDashboard": ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104,
   "/components/admin/ScheduleNavLink#ScheduleNavLink": ScheduleNavLink_e27b502d680d458df1756a4fc0076e97,
   "/components/admin/SiteNavLink#SiteNavLink": SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f,
+  "/components/admin/home/HomeView#HomeView": HomeView_f5fee71f5008942f42e54bf8dc59d90c,
   "/components/admin/ScheduleView#ScheduleView": ScheduleView_4dc43c9783debcdd02314eeed47829d0,
   "/components/admin/site/SiteBoard#SiteBoard": SiteBoard_f0f054885e27995b0426806471743116,
   "/components/admin/pageEditor/PageEditorView#PageEditorView": PageEditorView_fee71ea28914b85c0cc19d90b7b7332f,

@@ -51,8 +51,8 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
     components: {
-      afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
       views: {
+        dashboard: { Component: '/components/admin/home/HomeView#HomeView' },
         schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
         site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
