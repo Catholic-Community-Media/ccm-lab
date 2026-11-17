@@ -44,3 +44,17 @@ export async function fetchStaffSections(pick: SectionPick | null | undefined): 
   )
   return pick?.id != null ? all.filter((s) => String(s.id) === String(pick.id)) : all
 }
+
+export type FormPick = { id: number; title: string }
+/** Puck "external" field listing forms (editors and admins can read them). */
+export const formPickField = {
+  type: 'external' as const,
+  label: 'Form',
+  placeholder: 'Choose a form',
+  fetchList: async (): Promise<FormPick[]> => {
+    const res = await fetch('/api/forms?limit=100&sort=title&depth=0&select[title]=true', { credentials: 'include' })
+    const body = (await res.json()) as { docs?: FormPick[] }
+    return (body.docs ?? []).map((f) => ({ id: f.id, title: f.title }))
+  },
+  getItemSummary: (f: FormPick) => f.title,
+}

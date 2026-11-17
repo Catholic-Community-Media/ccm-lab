@@ -1,4 +1,4 @@
-import { BLOCK_TYPES, COLUMN_BLOCKS, ENUM_PROPS, ITEM_PROPS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, MEDIA_PROPS, NUMBER_PROPS, RICH_FIELDS, SLOT_FIELDS, STRING_PROPS, visibleSlots, WIDTHS } from './schema'
+import { BLOCK_TYPES, COLUMN_BLOCKS, ENUM_PROPS, ITEM_PROPS, MAX_COLUMNS_MODULES, MAX_PER_COLUMN, MEDIA_PROPS, NUMBER_PROPS, PICK_PROPS, RICH_FIELDS, SLOT_FIELDS, STRING_PROPS, visibleSlots, WIDTHS } from './schema'
 
 export type LayoutBlock = { type: string; props: { id: string } & Record<string, unknown> }
 export type PageLayout = { root: { props?: Record<string, unknown> }; content: LayoutBlock[]; zones?: Record<string, LayoutBlock[]> }
@@ -8,6 +8,7 @@ const MAX_BYTES = 500_000
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 const absent = (v: unknown) => v === undefined || v === null
 const isMedia = (v: unknown) => absent(v) || (isObj(v) && (absent(v.url) || typeof v.url === 'string') && ['alt', 'filename', 'mimeType'].every((k) => absent(v[k]) || typeof v[k] === 'string') && ['width', 'height'].every((k) => absent(v[k]) || typeof v[k] === 'number'))
+const isPick = (v: unknown) => absent(v) || (isObj(v) && typeof v.id === 'number' && typeof v.title === 'string')
 const isPrimitive = (v: unknown) => v === null || ['string', 'number', 'boolean'].includes(typeof v)
 
 export const emptyLayout = (): PageLayout => ({ root: { props: {} }, content: [], zones: {} })
@@ -52,6 +53,9 @@ export function validateLayout(v: unknown): { ok: true; layout: PageLayout } | F
     }
     for (const f of MEDIA_PROPS[b.type] ?? []) {
       if (!isMedia(b.props[f])) return bad(f)
+    }
+    for (const f of PICK_PROPS[b.type] ?? []) {
+      if (!isPick(b.props[f])) return bad(f)
     }
     for (const [f, spec] of Object.entries(ITEM_PROPS[b.type] ?? {})) {
       const list = b.props[f]

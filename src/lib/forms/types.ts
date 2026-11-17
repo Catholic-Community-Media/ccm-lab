@@ -18,3 +18,7 @@ export const ADDRESS_PARTS = ['street', 'line2', 'city', 'state', 'zip'] as cons
 export type AddressPart = (typeof ADDRESS_PARTS)[number]
 /** Cache tag for public form data (revalidated by the forms collection hooks). */
 export const FORMS_TAG = 'forms'
+
+export type PublicField = Exclude<FormField, { blockType: 'message' }> | { blockType: 'message'; html: string }
+/** What the public Form module needs (no recipients, nothing private). */
+export type PublicForm = { id: number; title: string; fields: PublicField[]; submitLabel: string; thankYouHtml: string; contactPhone?: string }

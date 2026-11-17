@@ -2,7 +2,8 @@ import type { Block, Field } from 'payload'
 import type { PluginConfig as FormBuilderPluginConfig } from '@payloadcms/plugin-form-builder/types'
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { isEditorOrAdmin } from '@/access/roles'
-import { EMAIL_STATUSES } from './types'
+import { safeRevalidateTag } from '@/lib/revalidate'
+import { EMAIL_STATUSES, FORMS_TAG } from './types'
 
 /** Address field type (spec §3): one block, rendered as Street / Line 2 / City / State / ZIP. */
 export const addressBlock: Block = {
@@ -30,6 +31,7 @@ export const formBuilderOptions: FormBuilderPluginConfig = {
   formOverrides: {
     admin: { group: 'Forms', useAsTitle: 'title', description: 'Forms for any page (add one with the Form module in the Page editor).' },
     access: { read: isEditorOrAdmin, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
+    hooks: { afterChange: [() => safeRevalidateTag(FORMS_TAG)], afterDelete: [() => safeRevalidateTag(FORMS_TAG)] },
     fields: ({ defaultFields }) => [
       ...defaultFields.filter((f) => !DROPPED.some((n) => named(f, n))).map((f): Field => {
         // Only "message" confirmations: keep the radio (the plugin reads it) but hide it, and show the message unconditionally.

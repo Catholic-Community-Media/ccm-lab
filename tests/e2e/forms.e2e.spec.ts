@@ -1,0 +1,100 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test, type Page } from '@playwright/test'
+import { addLabCookie, signIn } from './helpers'
+
+test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
+test.describe.configure({ mode: 'serial' })
+test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
+
+let formId = 0
+let pageUrl = ''
+const stamp = Date.now()
+
+async function api(page: Page, method: 'post' | 'delete', path: string, data?: unknown) {
+  const r = await page.request[method](path, data ? { data } : undefined)
+  expect(r.ok(), `${method} ${path}: ${r.status()}`).toBeTruthy()
+  return r.json()
+}
+
+test('set up: a form on a page', async ({ page }) => {
+  await signIn(page, 'admin')
+  const form = await api(page, 'post', '/api/forms', {
+    title: `E2E form ${stamp}`, submitButtonLabel: 'Send',
+    confirmationMessage: { root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text: 'Thanks, E2E!', format: 0, detail: 0, mode: 'normal', style: '' }] }] } },
+    recipients: [{ email: 'e2e-recipient@example.test' }],
+    fields: [
+      { blockType: 'text', name: 'name', label: 'Name', required: true },
+      { blockType: 'email', name: 'email', label: 'Email', required: true },
+      { blockType: 'address', name: 'mail', label: 'Mailing address' },
+      { blockType: 'textarea', name: 'message', label: 'Message', required: true },
+    ],
+  })
+  formId = form.doc.id
+  pageUrl = `e2e-form-${stamp}`
+  await api(page, 'post', '/api/pages', { kind: 'page', menuLabel: 'E2E form', name: 'E2E form', url: pageUrl, state: 'hidden', _status: 'published',
+    layout: { root: { props: {} }, content: [{ type: 'Form', props: { id: `Form-${stamp}`, form: { id: formId, title: `E2E form ${stamp}` }, heading: 'Write to us', width: 'normal' } }], zones: {} } })
+})
+
+test('a visitor sends the form and sees the thank-you, focused', async ({ page }) => {
+  await page.goto(`/${pageUrl}`)
+  await expect(page.getByRole('heading', { name: 'Write to us' })).toBeVisible()
+  await page.getByLabel('Name').fill('Jane Smith')
+  await page.getByLabel('Email').fill('jane@example.com')
+  await page.getByLabel('Street address').fill('1 Main St')
+  await page.getByLabel('City').fill('Baton Rouge')
+  await expect(page.getByLabel('State')).toHaveValue('LA')
+  await page.getByLabel('ZIP').fill('70801')
+  await page.getByLabel('Message').fill('Hello from e2e')
+  await page.waitForTimeout(3100) // the 3-second minimum
+  await page.getByRole('button', { name: 'Send' }).click()
+  const thanks = page.getByRole('status')
+  await expect(thanks).toHaveText('Thanks, E2E!')
+  await expect(thanks).toBeFocused()
+})
+
+test('server errors appear on the fields', async ({ page }) => {
+  await page.goto(`/${pageUrl}`)
+  await page.getByLabel('Name').fill('Jane')
+  await page.getByLabel('Email').fill('jane@example.com')
+  await page.getByLabel('Street address').fill('1 Main St') // started address, no city/ZIP
+  await page.getByLabel('Message').fill('x')
+  await page.waitForTimeout(3100)
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByText('Please enter a 5-digit ZIP code.')).toBeVisible()
+  await expect(page.getByLabel('City')).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('a too-fast submission is dropped silently (thank-you shown, nothing stored)', async ({ page, browser, baseURL }) => {
+  await page.goto(`/${pageUrl}`)
+  await page.getByLabel('Name').fill('Speedy Bot')
+  await page.getByLabel('Email').fill('bot@example.com')
+  await page.getByLabel('Message').fill('fast')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('status')).toBeVisible()
+  const ctx = await browser.newContext({ baseURL })
+  const admin = await ctx.newPage()
+  await signIn(admin, 'admin')
+  const subs = await (await admin.request.get(`/api/form-submissions?where[form][equals]=${formId}&depth=0&limit=50`)).json()
+  expect(subs.docs.some((d: { submissionData: { value: string }[] }) => d.submissionData.some((r) => r.value === 'Speedy Bot'))).toBe(false)
+  const jane = subs.docs.find((d: { submissionData: { value: string }[] }) => d.submissionData.some((r) => r.value === 'Jane Smith'))
+  expect(jane.emailStatus).toBe('notConfigured') // dev has no SMTP_PASS
+  await ctx.close()
+})
+
+test('the form passes axe and works at phone width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/${pageUrl}`)
+  const r = await new AxeBuilder({ page }).include('main').analyze()
+  expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
+  const zip = await page.getByLabel('ZIP').boundingBox()
+  const city = await page.getByLabel('City').boundingBox()
+  expect(zip!.y).toBeGreaterThan(city!.y) // stacked
+})
+
+test('clean up', async ({ page }) => {
+  await signIn(page, 'admin')
+  const pages = await (await page.request.get(`/api/pages?where[url][equals]=${pageUrl}&depth=0&limit=5`)).json()
+  for (const d of pages.docs) await api(page, 'delete', `/api/pages/${d.id}`)
+  await api(page, 'delete', `/api/form-submissions?where[form][equals]=${formId}`)
+  await api(page, 'delete', `/api/forms/${formId}`)
+})

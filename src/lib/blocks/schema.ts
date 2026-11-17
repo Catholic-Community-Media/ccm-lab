@@ -1,5 +1,5 @@
 // Block names shared by the editor config, the public renderer and server hooks (no React here).
-export const BLOCK_TYPES = ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'YouTube', 'Vimeo', 'LatestVideos', 'GoogleMap', 'Embed', 'People', 'SideNav', 'Donate', 'Headline', 'Cards'] as const
+export const BLOCK_TYPES = ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'YouTube', 'Vimeo', 'LatestVideos', 'GoogleMap', 'Embed', 'People', 'SideNav', 'Donate', 'Headline', 'Cards', 'Form'] as const
 export type BlockType = (typeof BLOCK_TYPES)[number]
 export const ADMIN_ONLY_BLOCKS: readonly string[] = ['Embed']
 /** Props holding Puck rich text (HTML), sanitized on every save. */
@@ -28,7 +28,7 @@ export const STRING_PROPS: Record<string, string[]> = {
   Image: ['caption'], TextImage: ['caption'],
   Links: ['title'], Documents: ['title'], People: ['title'], LatestVideos: ['title', 'url'],
   Donate: ['label', 'formUrl'], YouTube: ['url', 'title'], Vimeo: ['url', 'title'], GoogleMap: ['place', 'title'], Embed: ['url', 'title'],
-  Headline: ['title', 'subtitle', 'buttonLabel', 'buttonHref'],
+  Headline: ['title', 'subtitle', 'buttonLabel', 'buttonHref'], Form: ['heading'],
 }
 /** Number props with the min/max of their editor field (Puck's number input never stores a value outside them). */
 export const NUMBER_PROPS: Record<string, Record<string, readonly [number, number]>> = {
@@ -36,6 +36,8 @@ export const NUMBER_PROPS: Record<string, Record<string, readonly [number, numbe
 }
 /** Props holding a picked media item (or null): its url / alt / filename must be strings, width / height numbers. */
 export const MEDIA_PROPS: Record<string, string[]> = { Image: ['image'], TextImage: ['image'], Headline: ['image'] }
+/** Props holding a picked record (or null): `{ id: number, title: string }`. */
+export const PICK_PROPS: Record<string, string[]> = { Form: ['form'] }
 export type ItemSpec = { max?: number; strings: string[]; media?: string[]; enums?: Record<string, readonly unknown[]> }
 /** Array props (the items of Buttons, Links, Documents, Cards): an array of objects whose plain-text fields are strings. */
 export const ITEM_PROPS: Record<string, Record<string, ItemSpec>> = {

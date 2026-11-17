@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { hydrateLayout } from '@/lib/blocks/hydrate'
+import { formIds, hydrateLayout } from '@/lib/blocks/hydrate'
 
 const staff = [
   { id: 1, name: 'General Staff', people: [{ id: 10, name: 'David Dawson', title: 'President' }] },
@@ -26,5 +26,19 @@ describe('hydrateLayout', () => {
   it('leaves other blocks alone', () => {
     const l = layout({ text: '<p>x</p>' }, 'Text')
     expect(hydrateLayout(l, { staff, sideNav: null })).toEqual(l)
+  })
+})
+
+describe('Form module data', () => {
+  const layout = { root: {}, content: [
+    { type: 'Form', props: { id: 'f1', form: { id: 7, title: 'General inquiry' }, heading: '' } },
+    { type: 'Form', props: { id: 'f2', form: null, heading: '' } },
+  ] }
+  const def = { id: 7, title: 'General inquiry', fields: [], submitLabel: 'Send', thankYouHtml: '<p>Thanks</p>' }
+  it('lists the picked form ids', () => expect(formIds(layout as never)).toEqual([7]))
+  it('fills def from the loaded forms (null when missing)', () => {
+    const out = hydrateLayout(layout as never, { staff: [], sideNav: null, forms: { 7: def } })
+    expect(out.content[0].props.def).toEqual(def)
+    expect(out.content[1].props.def).toBeNull()
   })
 })

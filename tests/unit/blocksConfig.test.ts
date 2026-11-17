@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildBlocksConfig } from '@/blocks/config'
+import { COLUMN_BLOCKS } from '@/lib/blocks/schema'
 
 describe('buildBlocksConfig', () => {
   it('registers the core modules in the Core tab with a Size option each', () => {
@@ -8,7 +9,7 @@ describe('buildBlocksConfig', () => {
       expect(c.components[name], name).toBeDefined()
       expect(c.components[name].fields?.width).toMatchObject({ type: 'custom', label: 'Size' })
     }
-    expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'])
+    expect(c.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav', 'Form'])
   })
   it('Text + image: same rich text as Text, the media field, a side and a size (defaults: right, small)', () => {
     const c = buildBlocksConfig({ role: 'editor' })
@@ -93,5 +94,19 @@ describe('buildBlocksConfig', () => {
   })
   it('People: the heading is edited in the side panel only, so an empty heading shows nothing in the preview', () => {
     expect(buildBlocksConfig({ role: 'editor' }).components.People.fields?.title).toEqual({ type: 'text', label: 'Heading' })
+  })
+})
+
+describe('Form module', () => {
+  it('is offered on pages only (not footer-top or show zones) and never in Columns', () => {
+    const c = buildBlocksConfig({ role: 'editor' })
+    expect(c.components.Form).toBeDefined()
+    expect(c.categories?.core?.components).toContain('Form')
+    expect(COLUMN_BLOCKS).not.toContain('Form')
+    for (const zone of ['footer-top', 'show'] as const) {
+      const z = buildBlocksConfig({ role: 'editor', zone })
+      expect(z.components.Form).toBeUndefined()
+      expect(z.categories?.core?.components).not.toContain('Form')
+    }
   })
 })
