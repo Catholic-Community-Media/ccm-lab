@@ -32,3 +32,14 @@ export function parseRootTokens(css: string): Record<string, string> {
   for (const m of block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim()
   return out
 }
+
+/** Custom properties of every flat `selector { … }` block whose selector is exactly `selector` (later blocks win). Comments ignored. */
+export function parseBlockTokens(css: string, selector: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (m[1].trim() !== selector) continue
+    for (const d of m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[d[1]] = d[2].trim()
+  }
+  return out
+}

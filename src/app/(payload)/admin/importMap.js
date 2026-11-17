@@ -26,13 +26,18 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { RawListGate as RawListGate_42abbc7320be58680f6ffb0ba5bcea89 } from '../../../components/admin/nav/RawListGate'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
-import { ScheduleDashboard as ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104 } from '../../../components/admin/ScheduleDashboard'
-import { ScheduleNavLink as ScheduleNavLink_e27b502d680d458df1756a4fc0076e97 } from '../../../components/admin/ScheduleNavLink'
-import { SiteNavLink as SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f } from '../../../components/admin/SiteNavLink'
+import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
+import { Icon as Icon_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
+import { Logo as Logo_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
+import { StaffNavLinks as StaffNavLinks_baea46bd6d012ee47345d3f3aa06b90d } from '../../../components/admin/nav/StaffNavLinks'
+import { HomeView as HomeView_f5fee71f5008942f42e54bf8dc59d90c } from '../../../components/admin/home/HomeView'
 import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '../../../components/admin/ScheduleView'
 import { SiteBoard as SiteBoard_f0f054885e27995b0426806471743116 } from '../../../components/admin/site/SiteBoard'
 import { PageEditorView as PageEditorView_fee71ea28914b85c0cc19d90b7b7332f } from '../../../components/admin/pageEditor/PageEditorView'
+import { ShowPagesView as ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead } from '../../../components/admin/showPages/ShowPagesView'
+import { PickerView as PickerView_df3d8b67f6b0dd6ba9199224111685bc } from '../../../components/admin/picker/PickerView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -66,13 +71,18 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/nav/RawListGate#RawListGate": RawListGate_42abbc7320be58680f6ffb0ba5bcea89,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
-  "/components/admin/ScheduleDashboard#ScheduleDashboard": ScheduleDashboard_fd39b54a38c9dfc3a19fe35481b28104,
-  "/components/admin/ScheduleNavLink#ScheduleNavLink": ScheduleNavLink_e27b502d680d458df1756a4fc0076e97,
-  "/components/admin/SiteNavLink#SiteNavLink": SiteNavLink_af05b5f6b3b56cf909ecdfce8ee6c34f,
+  "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,
+  "/components/admin/brand/Logo#Icon": Icon_7437ce0231b5e4cebe7d43c1ff8171d3,
+  "/components/admin/brand/Logo#Logo": Logo_7437ce0231b5e4cebe7d43c1ff8171d3,
+  "/components/admin/nav/StaffNavLinks#StaffNavLinks": StaffNavLinks_baea46bd6d012ee47345d3f3aa06b90d,
+  "/components/admin/home/HomeView#HomeView": HomeView_f5fee71f5008942f42e54bf8dc59d90c,
   "/components/admin/ScheduleView#ScheduleView": ScheduleView_4dc43c9783debcdd02314eeed47829d0,
   "/components/admin/site/SiteBoard#SiteBoard": SiteBoard_f0f054885e27995b0426806471743116,
   "/components/admin/pageEditor/PageEditorView#PageEditorView": PageEditorView_fee71ea28914b85c0cc19d90b7b7332f,
+  "/components/admin/showPages/ShowPagesView#ShowPagesView": ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead,
+  "/components/admin/picker/PickerView#PickerView": PickerView_df3d8b67f6b0dd6ba9199224111685bc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

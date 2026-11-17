@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/icons'
+import './embed.css'
 
 export function EmbedFacade({ src, title, label, aspect = '16/9', poster }: { src: string; title: string; label: string; aspect?: '16/9' | 'audio'; poster?: string }) {
   const [on, setOn] = useState(false)

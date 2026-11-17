@@ -1,6 +1,8 @@
 /* Site board. Every rule sits under .sbx, the wrapper Board.tsx renders around everything it paints (drawers, modals, toasts too): Payload bundles admin CSS into one sheet, so a bare .card/.btn restyles the dashboard. The board paints its own light surface so it reads the same in Payload's light and dark admin themes.
    Tokens live on every root the board renders, not just .sb: the drag overlay, modals and toasts render outside .sb,
    and an undefined var() falls back to the inherited admin colour (white text in dark mode). */
+.sbx { font-family: var(--font-body-src), 'Nunito Sans', system-ui, sans-serif; }
+.sbx :where(h1, h2, h3) { font-family: var(--font-heading-src), 'Barlow', 'Helvetica Neue', Arial, sans-serif; }
 .sbx .sb, .sbx .overlay, .sbx .modal, .sbx .toasts { --sb-ink: #0b1220; --sb-muted: #4a5a73; --sb-line: #c3d4ea; --sb-surface: #fff; --sb-wash: #eef5ff; --sb-navy: #1f2f66; --sb-blue: #3954a5; --sb-green: #74aa21; --sb-focus: #d13239; --sb-warn: #b42318; }
 .sbx .sb { background: var(--sb-wash); color: var(--sb-ink); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 15px; line-height: 1.35; }
 .sbx .sb *:focus-visible, .sbx .modal *:focus-visible { outline: 3px solid var(--sb-focus); outline-offset: 2px; }
@@ -133,3 +135,4 @@
 .sbx .toasts { position: fixed; right: 16px; bottom: 80px; z-index: 120; display: flex; flex-direction: column; gap: 8px; max-width: min(420px, calc(100vw - 32px)); }
 .sbx .toast { margin: 0; padding: 12px 14px; border-radius: 8px; background: #0b1220; color: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.3); }
 .sbx .toast--error { background: #8f1d14; }
+.sbx .sb__title { margin: 0 0 4px; }

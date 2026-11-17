@@ -22,6 +22,7 @@ import { TextImageBlock } from './TextImage'
 import { VideoBlock } from './VideoEmbed'
 import { widthField } from './Block'
 import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
+import { RICH_EXTENSIONS, richSelector } from './richExtensions'
 import { textFieldWithHelp } from './FieldShell'
 import { mediaField, staffSectionField } from './fields'
 
@@ -41,6 +42,8 @@ const hideSizeInColumn: NonNullable<ComponentConfig['resolveFields']> = (_data, 
 const richTextField = {
   type: 'richtext' as const, label: 'Text', contentEditable: true,
   options: { heading: { levels: [2, 3, 4] as (2 | 3 | 4)[] }, code: false as const, codeBlock: false as const, textAlign: { types: ['heading', 'paragraph', 'blockquote'], alignments: ['left', 'center', 'right'] as ('left' | 'center' | 'right')[] } },
+  // Brand colour/highlight marks, paste cleanup and Cmd/Ctrl+K. Also used by the public render (Puck re-parses rich text through them).
+  tiptap: { extensions: RICH_EXTENSIONS, selector: richSelector },
   renderMenu: RichTextToolbar,
   renderInlineMenu: RichTextInlineToolbar,
 }
@@ -155,7 +158,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     Links: {
       label: 'Links',
       fields: {
-        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
+        title: { type: 'text', label: 'Heading' },
         items: {
           type: 'array', label: 'Links',
           arrayFields: { label: { type: 'text', label: 'Label' }, href: textFieldWithHelp('Goes to', 'A page on this site (/about) or a website (https://…)'), description: { type: 'textarea', label: 'Description' } },
@@ -169,7 +172,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     Documents: {
       label: 'Documents (PDFs)',
       fields: {
-        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
+        title: { type: 'text', label: 'Heading' },
         items: { type: 'array', label: 'Documents', arrayFields: { file: mediaField('pdf', 'PDF'), label: { type: 'text', label: 'Label (defaults to file name)' } }, getItemSummary: (i: { label?: string }) => i.label || 'Document' },
         width: widthField,
       },
@@ -178,7 +181,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     },
     People: {
       label: 'People (staff)',
-      fields: { section: staffSectionField, title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' }, showHeadings: { type: 'radio', label: 'Section headings', options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] }, width: widthField },
+      fields: { section: staffSectionField, title: { type: 'text', label: 'Heading' }, showHeadings: { type: 'radio', label: 'Section headings', options: [{ label: 'Show', value: true }, { label: 'Hide', value: false }] }, width: widthField },
       defaultProps: { section: null, title: '', showHeadings: true, width: 'normal' },
       // In the editor the live staff are fetched by the preview itself (nothing is stored in the layout); the public page gets them through hydrateLayout.
       render: ({ sections, section, title, showHeadings, width, puck }) =>
@@ -206,7 +209,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       label: 'Latest videos',
       fields: {
         url: { type: 'text', label: 'YouTube playlist link' },
-        title: { type: 'text', label: 'Heading', contentEditable: true, placeholder: 'Heading' },
+        title: { type: 'text', label: 'Heading' },
         count: { type: 'radio', label: 'How many', options: [{ label: '3', value: 3 }, { label: '4', value: 4 }, { label: '6', value: 6 }] },
         width: widthField,
       },

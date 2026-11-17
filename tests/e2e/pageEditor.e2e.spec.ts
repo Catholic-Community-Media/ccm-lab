@@ -5,17 +5,17 @@ test.describe('page editor (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
   test.describe.configure({ mode: 'serial' })
 
-  test('the Pages edit form has an Edit content button that opens the editor', async ({ page, context, baseURL }) => {
+  test('the Pages edit form has an Edit page button that opens the editor', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto(`/admin/collections/pages/${story.id}`)
-    await page.getByRole('link', { name: 'Edit content' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     await expect(page.frameLocator('iframe').first().getByText('We began in 1999.')).toBeVisible()
     await page.goto('/admin/collections/pages/create')
     await expect(page.getByText('Save the page first, then edit its content')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Edit content' })).toHaveCount(0)
+    await expect(page.getByRole('link', { name: 'Edit page' })).toHaveCount(0)
   })
 
   test('the preview uses the public site fonts', async ({ page, context, baseURL }) => {
@@ -30,12 +30,12 @@ test.describe('page editor (signed in)', () => {
     await expect.poll(() => heading.evaluate((el) => getComputedStyle(el).fontFamily)).toContain('Barlow')
   })
 
-  test('signed-in staff see Edit this page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
+  test('signed-in staff see Edit page on a public page and it opens that page in the editor', async ({ page, context, baseURL }) => {
     await addLabCookie(context, baseURL)
     await signIn(page, 'editor')
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto('/our-story')
-    await page.getByRole('link', { name: 'Edit this page' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     await expect(page.frameLocator('iframe').first().getByText('We began in 1999.')).toBeVisible()
   })
@@ -46,7 +46,7 @@ test.describe('page editor (signed in)', () => {
     const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
     await page.goto('/admin/site')
     await page.getByRole('button', { name: /^Our Story/ }).first().click()
-    await page.getByRole('link', { name: 'Edit content' }).click()
+    await page.getByRole('link', { name: 'Edit page' }).click()
     await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?page=${story.id}`))
     const preview = page.frameLocator('iframe').first()
     await expect(preview.getByText('We began in 1999.')).toBeVisible()
@@ -144,7 +144,8 @@ test.describe('page editor (signed in)', () => {
       await preview.getByText('We began in 1999.').click()
 
       // Every control the staff were promised is on the toolbar.
-      for (const t of ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Link', 'Heading 2', 'Heading 3', 'Heading 4', 'Bullet list', 'Ordered list', 'Blockquote', 'Horizontal rule', 'Align left', 'Align center', 'Align right']) await expect(tool(t), t).toBeVisible()
+      for (const t of ['Bold', 'Italic', 'Underline', 'Strikethrough', 'Link', 'Text colour', 'Highlight', 'Clear formatting', 'Bullet list', 'Ordered list', 'Outdent', 'Indent', 'Blockquote', 'Horizontal rule', 'Align left', 'Align center', 'Align right', 'Undo', 'Redo']) await expect(tool(t), t).toBeVisible()
+      await expect(page.locator('select[aria-label="Text style"]:visible').first()).toBeVisible()
       await expect(page.locator('[class*="RichTextMenu"] button[title="Inline code"]:visible')).toHaveCount(0)
       await expect(page.locator('[class*="RichTextMenu"] button[title="Code block"]:visible')).toHaveCount(0)
       // Safari root cause guard: mousedown on a toolbar button is cancelled, so the editor keeps its selection.
@@ -152,7 +153,7 @@ test.describe('page editor (signed in)', () => {
 
       // Toolbar: the whole line becomes a bullet list.
       await page.getByRole('textbox').first().click()
-      await page.keyboard.press('Control+A')
+      await page.keyboard.press('ControlOrMeta+A')
       await tool('Bullet list').click()
       if (process.env.RICHTEXT_SHOT) await page.screenshot({ path: process.env.RICHTEXT_SHOT }) // optional screenshot of the toolbar
       await expect(preview.locator('.blk-text ul li')).toContainText('We began in 1999.')
@@ -164,7 +165,7 @@ test.describe('page editor (signed in)', () => {
 
       // Bullets off, numbered list on, published.
       await page.getByRole('textbox').first().click()
-      await page.keyboard.press('Control+A')
+      await page.keyboard.press('ControlOrMeta+A')
       await tool('Bullet list').click()
       await expect(preview.locator('.blk-text ul')).toHaveCount(0)
       await tool('Ordered list').click()
@@ -184,7 +185,7 @@ test.describe('page editor (signed in)', () => {
 
       // Back to left, then a heading via the toolbar.
       await tool('Align left').click()
-      await tool('Heading 2').click()
+      await page.locator('select[aria-label="Text style"]:visible').first().selectOption('h2')
       await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
 
       // Inline: click into the text in the preview and type there (focus must survive the first keystroke).
@@ -626,7 +627,7 @@ test.describe('page editor (signed in)', () => {
       await signIn(admin, 'admin')
       await save(admin, empty, await current(admin)) // start from an empty footer top
       await page.goto('/admin/page-editor?zone=footer-top')
-      await expect(page.getByText('Footer top', { exact: true }).first()).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: 'Announcement bar' })).toBeVisible()
       await page.setViewportSize({ width: 1600, height: 900 })
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/task-8.png' })
 
@@ -682,23 +683,123 @@ test.describe('page editor (signed in)', () => {
       const left = async (sel: string) => (await page.locator(sel).first().boundingBox())!.x
       expect(Math.abs((await left('.show__extras .blk')) - (await left('.show__head')))).toBeLessThan(1)
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/toolbar2-showextras.png', fullPage: true })
-      await page.getByRole('link', { name: 'Edit this page' }).click()
+      await page.getByRole('link', { name: 'Edit page' }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
       await expect(page.frameLocator('iframe').first().getByText('Extras test')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Publish changes' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Save draft' })).toHaveCount(0)
       await page.screenshot({ path: '.superpowers/sdd/2026-11-14-ccm-lab-07b-puck-editor/showextras-editor.png' })
       await page.goto(`/admin/collections/shows/${show.id}`)
-      await page.getByRole('link', { name: 'Edit page extras' }).click()
+      await page.getByRole('link', { name: 'Edit page' }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/page-editor\\?show=${show.id}`))
-      await expect(page.getByText(`${show.name} — page extras`).first()).toBeVisible()
+      await expect(page.getByText(`Show page · ${show.name}`).first()).toBeVisible()
       await page.goto('/admin/collections/shows/create')
-      await expect(page.getByText('Save the show first, then add page extras')).toBeVisible()
+      await expect(page.getByText('Save the show first, then edit its page')).toBeVisible()
     } finally {
       await save(empty, await extrasUpdatedAt())
     }
     await expect(async () => {
       expect(await (await page.request.get('/shows/wake-up')).text()).not.toContain('More about this show')
     }).toPass({ timeout: 20_000 })
+  })
+  test('Text style, brand colour and highlight: survive Publish and render on the public page; Paragraph turns a heading back into text; the toolbar stays in view', async ({ page, context, baseURL }) => {
+    test.setTimeout(120_000)
+    await addLabCookie(context, baseURL)
+    await page.emulateMedia({ colorScheme: 'dark' })
+    await signIn(page, 'editor')
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const latest = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string; layout: { content: { props: { text: string } }[] } })
+    const tool = (title: string) => page.locator(`[class*="RichTextMenu"] button[title="${title}"]:visible`).first()
+    const style = page.locator('select[aria-label="Text style"]:visible').first()
+    const publicHtml = async () => (await (await page.request.get('/our-story')).text())
+    await page.setViewportSize({ width: 1600, height: 900 })
+    try {
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      const preview = page.frameLocator('iframe').first()
+      await preview.getByText('We began in 1999.').click()
+      const box = page.getByRole('textbox').first()
+
+      // Heading, then Paragraph: back to body text.
+      await box.click()
+      await style.selectOption('h2')
+      await expect(preview.locator('.blk-text h2')).toHaveText('We began in 1999.')
+      await expect(style).toHaveValue('h2')
+      await style.selectOption('p')
+      await expect(preview.locator('.blk-text h2')).toHaveCount(0)
+      await expect(preview.locator('.blk-text p')).toHaveText('We began in 1999.')
+
+      // Navy text and a gold highlight, stored as classes.
+      await box.click()
+      await page.keyboard.press('ControlOrMeta+A')
+      await tool('Text colour').click()
+      await expect(page.getByRole('group', { name: 'Text colour' }).getByRole('button')).toHaveText(['Default', 'Navy', 'Red', 'Green', 'Sky', 'Gold'])
+      await page.getByRole('group', { name: 'Text colour' }).getByRole('button', { name: 'Navy' }).click()
+      await tool('Highlight').click()
+      await page.getByRole('group', { name: 'Highlight' }).getByRole('button', { name: 'Gold' }).click()
+      await expect(preview.locator('.blk-text .tc-navy')).toHaveCount(1)
+      await expect(preview.locator('.blk-text .hl-gold')).toHaveCount(1)
+      await page.screenshot({ path: '.superpowers/sdd/2026-11-16-ccm-lab-07c-staff-admin/toolbar-dark.png' })
+      await page.getByRole('button', { name: /^Publish/ }).click()
+      await expect(page.getByRole('status').filter({ hasText: 'Published' })).toBeVisible()
+      expect((await latest()).layout.content[0].props.text).toMatch(/class="tc-navy"/)
+      expect((await latest()).layout.content[0].props.text).toMatch(/class="hl-gold"/)
+      await expect.poll(async () => /class="tc-navy"/.test(await publicHtml()) && /class="hl-gold"/.test(await publicHtml()), { timeout: 15_000 }).toBe(true)
+      await page.goto('/our-story')
+      await expect(page.locator('.blk-text .tc-navy').first()).toHaveCSS('color', 'rgb(31, 47, 102)')
+      await expect(page.locator('.blk-text .hl-gold').first()).toHaveCSS('background-color', 'rgb(255, 224, 138)')
+
+      // A long module: scroll the fields panel to its end; the toolbar is still on screen.
+      const long = { root: { props: {} }, content: [{ type: 'Text', props: { id: 'long', text: Array.from({ length: 40 }, (_, i) => `<p>Line ${i + 1}</p>`).join(''), width: 'normal' } }] }
+      expect((await page.request.post('/api/page-editor/save', { data: { target, layout: long, base: (await latest()).updatedAt, publish: false } })).ok()).toBe(true)
+      await page.goto(`/admin/page-editor?page=${story.id}`)
+      await page.frameLocator('iframe').first().getByText('Line 1', { exact: true }).click()
+      await page.getByRole('textbox').first().click({ position: { x: 20, y: 10 } })
+      await page.getByRole('textbox').first().evaluate((el) => {
+        let p = el.parentElement
+        while (p && !(p.scrollHeight > p.clientHeight && /(auto|scroll)/.test(getComputedStyle(p).overflowY))) p = p.parentElement
+        p?.scrollTo(0, p.scrollHeight)
+      })
+      await expect(page.locator('select[aria-label="Text style"]:visible').first()).toBeInViewport()
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: (await latest()).updatedAt, publish: true } })
+    }
+  })
+
+  test('preview: Latest videos play icons keep their size and colour; an empty People heading shows nothing', async ({ page, context, baseURL }) => {
+    await addLabCookie(context, baseURL)
+    await signIn(page, 'editor')
+    await page.route('**/api/blocks/playlist*', (route) => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ videos: [
+      { videoId: 'aaaaaaaaaaa', title: 'One', publishedAt: '2026-11-10T12:00:00Z', thumbnail: '' },
+      { videoId: 'bbbbbbbbbbb', title: 'Two', publishedAt: '2026-11-09T12:00:00Z', thumbnail: '' },
+      { videoId: 'ccccccccccc', title: 'Three', publishedAt: '2026-11-08T12:00:00Z', thumbnail: '' },
+    ] }) }))
+    const story = (await (await page.request.get('/api/pages?where[url][equals]=our-story&depth=0&draft=true')).json()).docs[0]
+    const target = { kind: 'page', id: story.id }
+    const base = async () => ((await (await page.request.get(`/api/pages/${story.id}?depth=0&draft=true`)).json()) as { updatedAt: string }).updatedAt
+    const layout = { root: { props: {} }, content: [
+      { type: 'LatestVideos', props: { id: 'lv', url: 'https://www.youtube.com/playlist?list=PLtest1234567', title: 'Latest videos', count: 3, width: 'wide' } },
+      { type: 'People', props: { id: 'pp', section: null, title: '', showHeadings: true, width: 'normal' } },
+      { type: 'Links', props: { id: 'ln', title: '', items: [{ label: 'A link', href: '/' }], width: 'normal' } },
+      { type: 'Documents', props: { id: 'dc', title: '', items: [], width: 'normal' } },
+      { type: 'LatestVideos', props: { id: 'lv2', url: 'https://www.youtube.com/playlist?list=PLtest1234567', title: '', count: 3, width: 'wide' } },
+    ] }
+    expect((await page.request.post('/api/page-editor/save', { data: { target, layout, base: await base(), publish: false } })).ok()).toBe(true)
+    try {
+      await page.setViewportSize({ width: 1600, height: 900 })
+      await page.goto(`/admin/page-editor?page=${story.id}&from=home`)
+      const preview = page.frameLocator('iframe').first()
+      const play = preview.locator('.embed__play').first()
+      await expect(play).toBeVisible()
+      const box = (await play.boundingBox())!
+      expect(box.width).toBeLessThanOrEqual(72) // 4rem at most, after the preview's zoom
+      await expect(play).toHaveCSS('background-color', 'rgb(108, 199, 254)')
+      await expect(preview.locator('.blk-people h2')).toHaveCount(0)
+      // Links, Documents, People and Latest videos have no inline heading field: an empty heading shows no "Heading" placeholder
+      await expect(preview.locator('.blk-links')).toBeVisible()
+      await expect(preview.getByText('Heading', { exact: true })).toHaveCount(0)
+    } finally {
+      await page.request.post('/api/page-editor/save', { data: { target, layout: story.layout, base: await base(), publish: true } })
+    }
   })
 })

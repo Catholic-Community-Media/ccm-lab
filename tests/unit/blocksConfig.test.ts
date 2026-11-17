@@ -32,6 +32,15 @@ describe('buildBlocksConfig', () => {
     expect(text).toHaveProperty('renderMenu')
     expect(text).toHaveProperty('renderInlineMenu')
   })
+  it('the heading of Links, Documents, People and Latest videos is a plain panel field, not contentEditable (no placeholder in the preview)', () => {
+    const c = buildBlocksConfig({ role: 'editor' })
+    for (const name of ['Links', 'Documents', 'People', 'LatestVideos']) {
+      const f = c.components[name].fields?.title as { type?: string; label?: string; contentEditable?: boolean; placeholder?: string }
+      expect(f, name).toMatchObject({ type: 'text', label: 'Heading' })
+      expect(f.contentEditable, name).toBeFalsy()
+      expect(f.placeholder, name).toBeUndefined()
+    }
+  })
   it('Catholic tab holds the Donate module', () => {
     expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate'])
   })
@@ -81,5 +90,8 @@ describe('buildBlocksConfig', () => {
       expect(allow).not.toContain('Headline')
       expect(allow).not.toContain('Cards')
     }
+  })
+  it('People: the heading is edited in the side panel only, so an empty heading shows nothing in the preview', () => {
+    expect(buildBlocksConfig({ role: 'editor' }).components.People.fields?.title).toEqual({ type: 'text', label: 'Heading' })
   })
 })

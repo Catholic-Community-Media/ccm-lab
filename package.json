@@ -29,6 +29,8 @@
     "@payloadcms/storage-s3": "3.93.0",
     "@payloadcms/ui": "3.93.0",
     "@puckeditor/core": "0.24.0",
+    "@tiptap/core": "3.34.0",
+    "@tiptap/pm": "3.34.0",
     "cross-env": "^7.0.3",
     "dotenv": "16.4.7",
     "fast-xml-parser": "^5.12.0",

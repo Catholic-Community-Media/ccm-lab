@@ -105,3 +105,14 @@
 /* Inside a left-aligned column (show page extras, the footer strip) normal and wide modules start at the column's left edge instead of centring. */
 .show__extras .blk, .footer-top .blk { margin-inline: 0; }
 .show__extras .blk:not(.blk--full) { margin-bottom: 0; } /* .show section adds its own bottom margin; the flex gap spaces modules */
+
+/* Rich-text brand colours: classes only (sanitizeRichHtml keeps exactly these), values from tokens.css. Inside a highlight
+   the highlight's ink wins, so its contrast is the one the unit test checks. */
+.tc-navy { color: var(--rt-navy); }
+.tc-red { color: var(--rt-red); }
+.tc-green { color: var(--rt-green); }
+.tc-sky { color: var(--rt-sky); }
+.tc-gold { color: var(--rt-gold); }
+.hl-gold { background: var(--rt-hl-gold); color: var(--rt-hl-gold-ink); padding: 0 .1em; border-radius: 2px; }
+.hl-sky { background: var(--rt-hl-sky); color: var(--rt-hl-sky-ink); padding: 0 .1em; border-radius: 2px; }
+.hl-gold [class*='tc-'], .hl-sky [class*='tc-'] { color: inherit; }

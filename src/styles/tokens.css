@@ -48,3 +48,32 @@
 :root {
   --c-sky: #6cc7fe;
 }
+
+/* Rich-text colours (Text and Text + image). Content stores class names only (tc-*, hl-*); values come from
+   src/styles/richColors.ts, and tests/unit/richColors.test.ts keeps these two blocks equal to it. */
+:root {
+  --rt-default: #0b1220;
+  --rt-navy: #1f2f66;
+  --rt-red: #b42318;
+  --rt-green: #3d6b10;
+  --rt-sky: #0b6699;
+  --rt-gold: #8a5a00;
+  --rt-hl-gold: #ffe08a;
+  --rt-hl-gold-ink: #0b1220;
+  --rt-hl-sky: #cdeeff;
+  --rt-hl-sky-ink: #0b1220;
+}
+
+/* A future site dark mode sets data-site-theme="dark" on <html>; stored content needs no change. */
+:root[data-site-theme='dark'] {
+  --rt-default: #e8eef8;
+  --rt-navy: #a9b8ec;
+  --rt-red: #ff9a9e;
+  --rt-green: #a3d45f;
+  --rt-sky: #6cc7fe;
+  --rt-gold: #ffbd00;
+  --rt-hl-gold: #ffbd00;
+  --rt-hl-gold-ink: #0b1220;
+  --rt-hl-sky: #6cc7fe;
+  --rt-hl-sky-ink: #0b1220;
+}

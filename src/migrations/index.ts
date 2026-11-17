@@ -19,6 +19,7 @@ import * as migration_20261114_181532_page_layout from './20261114_181532_page_l
 import * as migration_20261114_192702_footer_top from './20261114_192702_footer_top';
 import * as migration_20261114_195304_editor_autosave from './20261114_195304_editor_autosave';
 import * as migration_20261115_231029_show_extras from './20261115_231029_show_extras';
+import * as migration_20261116_180135_edit_log from './20261116_180135_edit_log';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261115_231029_show_extras.up,
     down: migration_20261115_231029_show_extras.down,
-    name: '20261115_231029_show_extras'
+    name: '20261115_231029_show_extras',
+  },
+  {
+    up: migration_20261116_180135_edit_log.up,
+    down: migration_20261116_180135_edit_log.down,
+    name: '20261116_180135_edit_log'
   },
 ];

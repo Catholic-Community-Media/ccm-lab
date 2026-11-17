@@ -31,9 +31,6 @@ export function EditorActions({ target, state, viewHref, published, busy, stale,
   const save = (publish: boolean) => onSave(getPuck().appState.data as PageLayout, publish)
   return (
     <div className="pe-actions">
-      {/* A full page load on purpose: leaving the editor drops Puck and its state entirely. */}
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-      <a className="pe-btn" href="/admin/site">Back to Site</a>
       {viewHref ? <a className="pe-btn" href={viewHref} target="_blank" rel="noopener noreferrer">View page</a> : null}
       {target.kind === 'page' && state === 'off' ? <span className="pe-note">This page is Off: it won’t show on the site until you set it to In menu or Hidden on the board.</span> : null}
       {message?.kind === 'error' ? <span role="alert" className="pe-msg pe-msg--error">{message.text}</span> : status ? <span role="status" className="pe-status">{status}</span> : null}

@@ -21,6 +21,7 @@ import { Staff } from './collections/Staff'
 import { Episodes } from './collections/Episodes'
 import { ScheduleSlots } from './collections/ScheduleSlots'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
+import { EditLog } from './collections/EditLog'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -49,17 +50,22 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: { titleSuffix: ' · CCM Staff', icons: [{ rel: 'icon', type: 'image/svg+xml', url: '/brand/ccm-mark.svg' }] },
     components: {
-      afterDashboard: ['/components/admin/ScheduleDashboard#ScheduleDashboard'],
+      graphics: { Logo: '/components/admin/brand/Logo#Logo', Icon: '/components/admin/brand/Logo#Icon' },
       views: {
+        dashboard: { Component: '/components/admin/home/HomeView#HomeView' },
         schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
         site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
+        showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
+        pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
-      afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
+      Nav: '/components/admin/nav/StaffNav#StaffNav',
+      beforeNavLinks: ['/components/admin/nav/StaffNavLinks#StaffNavLinks'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],
