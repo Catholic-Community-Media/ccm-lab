@@ -107,6 +107,27 @@ describe('buildWeekGrid', () => {
     expect(pick(at(g, 0, '00:00'))).toEqual({ day: 0, row: 0, rowSpan: 2, colSpan: 7, title: 'Rosary', type: 'ewtn' })
   })
 
+  it('joins back-to-back airings of one program: two one-hour "Catholic Answers Live" Mon–Fri become one 5 x 4 block', () => {
+    const segs = [1, 2, 3, 4, 5].flatMap((d) => [seg(d, '17:00', '18:00', 'Catholic Answers Live', 'ewtn'), seg(d, '18:00', '19:00', 'Catholic Answers Live', 'ewtn')])
+    const g = build(segs)
+    expect(pick(at(g, 1, '17:00'))).toEqual({ day: 1, row: 34, rowSpan: 4, colSpan: 5, title: 'Catholic Answers Live', type: 'ewtn' })
+    expect(all(g).filter((c) => c.title === 'Catholic Answers Live')).toHaveLength(1)
+  })
+
+  it('a Thu/Fri two-hour split and a Mon–Wed single block merge into one Mon–Fri cell (title variants, first kept)', () => {
+    const g = build([
+      ...[1, 2, 3].map((d) => seg(d, '06:00', '08:00', 'The Son Rise Morning Show', 'ewtn')),
+      ...[4, 5].flatMap((d) => [seg(d, '06:00', '07:00', 'Son Rise Morning Show', 'ewtn'), seg(d, '07:00', '08:00', 'Son Rise Morning Show', 'ewtn')]),
+    ])
+    expect(pick(at(g, 1, '06:00'))).toEqual({ day: 1, row: 12, rowSpan: 4, colSpan: 5, title: 'The Son Rise Morning Show', type: 'ewtn' })
+  })
+
+  it('back-to-back different programs or types are not joined', () => {
+    const g = build([seg(1, '17:00', '18:00', 'Show A', 'ewtn'), seg(1, '18:00', '19:00', 'Show B', 'ewtn'), seg(2, '17:00', '18:00', 'Show A', 'ewtn'), seg(2, '18:00', '19:00', 'Show A', 'partner')])
+    expect(at(g, 1, '18:00').title).toBe('Show B')
+    expect(at(g, 2, '18:00').type).toBe('partner')
+  })
+
   it('DST fall back (Sun 2026-11-01, 25 h): the repeated 1:00 am hour is kept and shares the 1:00 rows', () => {
     // Week of Sun Nov 1. 1:00 CDT = 06:00Z, 1:00 CST = 07:00Z, 2:00 CST = 08:00Z.
     const mk = (a: string, b: string, title: string): TypedSegment => ({ start: Date.parse(a), end: Date.parse(b), title, type: 'local', source: 'local', video: false, pledgeSegment: false })

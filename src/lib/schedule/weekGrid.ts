@@ -69,7 +69,17 @@ function cellsOf(p: Piece): number[] {
 type Run = { day: number; colSpan: number; key: string; title: string; type: ProgramType | null }
 
 export function buildWeekGrid(segments: TypedSegment[]): GridModel {
-  const pieces = segments.flatMap(piecesOf).sort((a, b) => a.day - b.day || a.s - b.s)
+  const sorted = segments.flatMap(piecesOf).sort((a, b) => a.day - b.day || a.s - b.s)
+  // EWTN often lists a two-hour show as two one-hour entries: join back-to-back airings of one program (same day, same
+  // type, same normalised title) so they read as one block and can merge across days. DST fold pieces overlap rather
+  // than touch (prev.e !== next.s), so they are left alone. The first title is kept.
+  const pieces: Piece[] = []
+  for (const p of sorted) {
+    const prev = pieces[pieces.length - 1]
+    if (prev && prev.day === p.day && prev.e === p.s && prev.type === p.type && normalizeTitle(prev.title) === normalizeTitle(p.title)) {
+      pieces[pieces.length - 1] = { ...prev, e: p.e }
+    } else pieces.push(p)
+  }
   const content: Piece[][][] = Array.from({ length: 7 }, () => Array.from({ length: GRID_ROWS }, () => [] as Piece[]))
   for (const p of pieces) for (const c of cellsOf(p)) content[p.day][c].push(p)
   // A half-hour fully on the air that nobody mostly fills goes to the piece filling most of it (ties: the earlier
