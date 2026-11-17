@@ -21,6 +21,7 @@ import * as migration_20261114_195304_editor_autosave from './20261114_195304_ed
 import * as migration_20261115_231029_show_extras from './20261115_231029_show_extras';
 import * as migration_20261116_180135_edit_log from './20261116_180135_edit_log';
 import * as migration_20261117_170817_forms from './20261117_170817_forms';
+import * as migration_20261117_205332_form_email_retry_task from './20261117_205332_form_email_retry_task';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261117_170817_forms.up,
     down: migration_20261117_170817_forms.down,
-    name: '20261117_170817_forms'
+    name: '20261117_170817_forms',
+  },
+  {
+    up: migration_20261117_205332_form_email_retry_task.up,
+    down: migration_20261117_205332_form_email_retry_task.down,
+    name: '20261117_205332_form_email_retry_task'
   },
 ];
