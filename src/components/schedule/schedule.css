@@ -1,4 +1,4 @@
-/* Schedule grid. Source colors are literal (EWTN grey, local brand blue, one-off orange); ink text on all three. */
+/* Schedule grid. Source colors are literal (EWTN grey, local brand blue, special programming orange); ink text on all three. */
 .sched__week { display: grid; gap: var(--space-4, 1rem); grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); }
 .sched__day { border: 1px solid var(--color-border, #d3e2f3); border-radius: var(--radius-md, 0.75rem); padding: var(--space-3, 0.75rem); background: var(--color-surface, #ffffff); color: #0b1220; min-width: 0; }
 .sched__day[data-today] { outline: 2px solid var(--color-brand, #3954a5); }

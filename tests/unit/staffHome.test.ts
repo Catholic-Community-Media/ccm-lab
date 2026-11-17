@@ -90,7 +90,7 @@ describe('Needs attention', () => {
     expect(ewtnFailed({ importedAt: ago(1), lastAttemptAt: ago(1), lastError: null })).toBe(false)
     expect(ewtnFailed({ importedAt: null, lastAttemptAt: ago(1), lastError: 'x' })).toBe(true)
   })
-  it('counts one-off changes this week (any overlap with today … today+6)', () => {
+  it('counts special programming this week (any overlap with today … today+6)', () => {
     expect(changesThisWeek([oneOff(1, '2026-11-16'), oneOff(2, '2026-11-22'), oneOff(3, '2026-11-23'), oneOff(4, '2026-11-01', '2026-11-16'), oneOff(5, '2026-11-01', '2026-11-15')], TODAY)).toBe(3)
   })
 })

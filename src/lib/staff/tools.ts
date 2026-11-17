@@ -1,4 +1,5 @@
 import { hasRole, type Role } from '@/access/roles'
+import { SPECIAL } from '@/lib/schedule/labels'
 
 export type Tool = { label: string; hint: string; href: string; roles: readonly Role[]; sub?: boolean }
 const STAFF: readonly Role[] = ['admin', 'editor', 'events', 'volunteer']
@@ -13,9 +14,9 @@ export const TOOLS = {
   showPages: { label: 'Show pages', hint: 'Add photos, videos or buttons to a show’s page', href: '/admin/show-pages', roles: EDITORS },
   announcement: { label: 'Announcement bar', hint: 'A notice above the footer on every page', href: '/admin/page-editor?zone=footer-top&from=home', roles: EDITORS },
   photos: { label: 'Photos & files', hint: 'Images and PDFs used on the site', href: '/admin/collections/media', roles: STAFF },
-  schedule: { label: 'Schedule', hint: 'Weekly programs and one-off changes', href: '/admin/schedule', roles: EDITORS },
+  schedule: { label: 'Schedule', hint: SPECIAL.scheduleHint, href: '/admin/schedule', roles: EDITORS },
   weeklyPrograms: { label: 'Weekly programs', hint: 'Local programs that repeat every week', href: '/admin/collections/scheduleSlots', roles: EDITORS, sub: true },
-  oneOffChanges: { label: 'One-off changes', hint: 'Specials, games, Best ofs', href: '/admin/collections/scheduleOverrides', roles: EDITORS, sub: true },
+  oneOffChanges: { label: SPECIAL.plural, hint: 'Specials, games, Best ofs', href: '/admin/collections/scheduleOverrides', roles: EDITORS, sub: true },
   ewtnImport: { label: 'EWTN import', hint: 'The nightly EWTN schedule import', href: '/admin/globals/ewtnSchedule', roles: EDITORS, sub: true },
   shows: { label: 'Shows', hint: 'Show records: feed, artwork, aliases', href: '/admin/collections/shows', roles: EDITORS },
   people: { label: 'People', hint: 'Who’s on staff', href: '/admin/collections/staff', roles: EDITORS },

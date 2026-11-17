@@ -3,9 +3,10 @@ import { formatChicagoTime } from '@/lib/schedule/chicago'
 import { overridePrefill } from '@/lib/schedule/overridePrefill'
 import type { ScheduleMarket, SegmentJSON } from '@/lib/schedule/types'
 import type { DayColumn } from '@/lib/schedule/week'
+import { SPECIAL } from '@/lib/schedule/labels'
 import './schedule.css'
 
-const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: 'One-off' } as const
+const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: SPECIAL.plural } as const
 
 export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket }) {
   const time = formatChicagoTime(Date.parse(s.start))
@@ -50,7 +51,7 @@ export function Legend() {
     <ul className="sched__legend" aria-label="Key">
       <li data-source="ewtn">EWTN</li>
       <li data-source="local">Local</li>
-      <li data-source="override">One-off</li>
+      <li data-source="override">{SPECIAL.plural}</li>
     </ul>
   )
 }

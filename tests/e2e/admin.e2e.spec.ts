@@ -55,7 +55,7 @@ test.describe('admin schedule (signed in)', () => {
     await expect(page.getByRole('button', { name: 'Import EWTN now' })).toHaveCount(0)
   })
 
-  test('admin: an EWTN item on the calendar has an Override link that pre-fills the one-off form', async ({ page }) => {
+  test('admin: an EWTN item on the calendar has an Override link that pre-fills the special programming form', async ({ page }) => {
     await signIn(page, 'admin')
     await page.goto('/admin/schedule')
     const item = page.locator('.sched__item[data-source="ewtn"]').first()
@@ -74,11 +74,16 @@ test.describe('admin schedule (signed in)', () => {
     await expect(page.locator('#field-market .rs__single-value')).toHaveText(q.get('market') === 'nola' ? 'New Orleans only' : 'Baton Rouge only')
   })
 
-  test('editor: sees the Schedule group and can open the create form', async ({ page }) => {
+  test('editor: sees the Schedule group, Special programming, and can open the create forms', async ({ page }) => {
     await signIn(page, 'editor')
     await page.goto('/admin/schedule')
     await expect(page.getByRole('link', { name: 'Add weekly program' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Add special program' })).toBeVisible()
+    await expect(page.locator('.sched__legend')).toContainText('Special programming')
     await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Weekly programs' })).toBeVisible()
+    await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Special programming', exact: true })).toBeVisible()
+    await page.goto('/admin/collections/scheduleOverrides')
+    await expect(page.getByRole('heading', { level: 1, name: 'Special programming' })).toBeVisible()
     await page.goto('/admin/collections/scheduleSlots/create')
     await expect(page.getByLabel('Title')).toBeVisible()
   })

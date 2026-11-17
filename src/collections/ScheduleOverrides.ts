@@ -1,6 +1,7 @@
 import type { CollectionBeforeValidateHook, CollectionConfig, Field } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
+import { SPECIAL } from '@/lib/schedule/labels'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { validateEndDate } from '@/lib/schedule/validators'
 import { timeAndFlagFields } from './ScheduleSlots'
@@ -23,7 +24,7 @@ const ewtnDefaults: CollectionBeforeValidateHook = ({ data }) => {
 
 export const ScheduleOverrides: CollectionConfig = {
   slug: 'scheduleOverrides',
-  labels: { singular: 'One-off change', plural: 'One-off changes' },
+  labels: { singular: SPECIAL.singular, plural: SPECIAL.plural },
   admin: { group: 'Schedule', useAsTitle: 'title', defaultColumns: ['date', 'endDate', 'title', 'start', 'end', 'market'], description: 'A change for one day or a run of days: a special, a game, a Best of, or EWTN in place of local programs. Beats weekly slots and EWTN.' },
   defaultSort: '-date',
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },

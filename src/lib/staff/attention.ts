@@ -1,3 +1,4 @@
+import { SPECIAL } from '@/lib/schedule/labels'
 import { addDays, ymdOf } from '@/lib/schedule/chicago'
 import { editorHref } from './editorNav'
 import type { PageStatus } from './pageStatus'
@@ -39,11 +40,11 @@ export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[];
       return []
     })
     .sort((a, b) => a.when.localeCompare(b.when))
-  for (const s of soon) rows.push({ key: `oneoff:${s.o.id}`, title: `${s.o.title} — ${s.verb} ${dayLabel(s.when)}`, detail: 'One-off schedule change', href: `/admin/collections/scheduleOverrides/${s.o.id}` })
+  for (const s of soon) rows.push({ key: `oneoff:${s.o.id}`, title: `${s.o.title} — ${s.verb} ${dayLabel(s.when)}`, detail: SPECIAL.attentionDetail, href: `/admin/collections/scheduleOverrides/${s.o.id}` })
   return rows.slice(0, ATTENTION_MAX)
 }
 
-/** One-off changes that touch this week (today … today+6). */
+/** Special programming that touches this week (today … today+6). */
 export function changesThisWeek(oneOffs: OneOff[], today: string): number {
   const last = addDays(today, 6)
   return oneOffs.filter((o) => {
