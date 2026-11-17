@@ -4,6 +4,7 @@ import type { Special } from '@/lib/schedule/typicalWeek'
 import { GRID_DAYS, type GridModel } from '@/lib/schedule/weekGrid'
 import { PrintButton } from './PrintButton'
 import './guide.css'
+import './print.css'
 
 type Props = { grid: GridModel; specials: Special[]; weekLabel: string; marketName: string; frequencies: string[]; printedOn: string }
 

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { addLabCookie, signIn } from './helpers'
-import { chicagoToday } from '../../src/lib/schedule/chicago'
+import { addDays, chicagoToday, weekdayOf } from '../../src/lib/schedule/chicago'
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
@@ -84,6 +84,75 @@ test.describe('program guide fixtures (signed in)', () => {
     } finally {
       await page.request.delete(`/api/scheduleSlots/${slot.id}`)
       await page.request.delete(`/api/scheduleOverrides/${special.id}`)
+    }
+  })
+})
+
+const SHOTS = '.superpowers/sdd/2026-11-16-ccm-lab-08-program-guide-grid'
+const LETTER = { width: 739, height: 979 } // 8.5 × 11 in less 0.4 in margins, at 96 dpi
+const pageCount = (pdf: Buffer) => (pdf.toString('latin1').match(/\/Type\s*\/Page(?!s)/g) ?? []).length
+
+for (const market of ['br', 'nola'] as const) {
+  test(`print (${market}): chrome hidden, horizontal logo, colour types, one letter page`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'page.pdf is Chromium-only')
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`/schedule?market=${market}`) // By day: printing still gives the grid
+    await page.emulateMedia({ media: 'print' })
+    await page.setViewportSize(LETTER)
+    for (const sel of ['.site-header', '.footer-top', '.site-footer', 'section.player', '.schedule > h1', '.schedule__controls', '.schedule__day', '.guide__actions', '.guide__lede']) {
+      await expect(page.locator(sel).first(), sel).toBeHidden()
+    }
+    const logo = page.locator('img.guide__logo')
+    await expect(logo).toBeVisible()
+    await expect(logo).toHaveAttribute('src', '/brand/ccm-logo-horizontal-black.svg')
+    await expect(page.locator('.guide__title')).toHaveText(market === 'br' ? 'Baton Rouge program guide' : 'New Orleans program guide')
+    await expect(page.locator('.guide__note')).toHaveText('All times Central · Schedule subject to change')
+    await expect(page.locator('.guide__printed')).toHaveText(/^catholiccommunityradio\.org\/schedule · Printed [A-Z][a-z]+ \d{1,2}, \d{4}$/)
+    const local = page.locator('.guide__table td[data-type="local"]').first()
+    await expect(local).toHaveCSS('background-color', 'rgb(253, 243, 196)')
+    expect(await local.evaluate((el) => { const s = getComputedStyle(el); return s.getPropertyValue('print-color-adjust') || s.getPropertyValue('-webkit-print-color-adjust') })).toBe('exact')
+    const fit = await page.evaluate(() => {
+      const g = document.querySelector('.guide') as HTMLElement
+      return { overflow: g.scrollHeight - g.clientHeight, doc: document.documentElement.scrollHeight }
+    })
+    expect(fit.overflow).toBeLessThanOrEqual(1)
+    expect(fit.doc).toBeLessThanOrEqual(LETTER.height)
+    await page.screenshot({ path: `${SHOTS}/print-${market}.png`, fullPage: true })
+    const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: true, path: `${SHOTS}/program-guide-${market}.pdf` })
+    expect(pageCount(pdf)).toBe(1)
+  })
+}
+
+test.describe('print with specials (signed in)', () => {
+  test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
+
+  test('eight specials this week still print on one page', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'page.pdf is Chromium-only')
+    await signIn(page, 'admin')
+    const today = chicagoToday()
+    const monday = addDays(today, -((weekdayOf(today) + 6) % 7))
+    const ids: number[] = []
+    try {
+      for (let i = 0; i < 8; i++) {
+        const r = await page.request.post('/api/scheduleOverrides', { data: {
+          airs: 'program', date: `${addDays(monday, i % 7)}T12:00:00.000Z`, start: `${String(10 + i).padStart(2, '0')}:00`, end: `${String(11 + i).padStart(2, '0')}:00`,
+          market: 'br', title: `E2E print special ${i + 1} with a longer title`, live: false, video: false, pledgeSegment: false,
+        } })
+        expect(r.ok()).toBe(true)
+        ids.push(((await r.json()).doc as { id: number }).id)
+      }
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await expect(async () => {
+        await page.goto('/schedule?market=br&view=grid')
+        await expect(page.getByRole('region', { name: /^Special programming this week/ }).getByRole('listitem').filter({ hasText: 'E2E print special' })).toHaveCount(8, { timeout: 2000 })
+      }).toPass({ timeout: 30_000 })
+      await page.emulateMedia({ media: 'print' })
+      await page.setViewportSize(LETTER)
+      await page.screenshot({ path: `${SHOTS}/print-br-specials.png`, fullPage: true })
+      const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: true, path: `${SHOTS}/program-guide-br-specials.pdf` })
+      expect(pageCount(pdf)).toBe(1)
+    } finally {
+      for (const id of ids) await page.request.delete(`/api/scheduleOverrides/${id}`)
     }
   })
 })
