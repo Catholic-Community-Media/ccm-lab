@@ -6,7 +6,7 @@ import type { DayColumn } from '@/lib/schedule/week'
 import { SPECIAL } from '@/lib/schedule/labels'
 import './schedule.css'
 
-const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: SPECIAL.plural } as const
+const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: SPECIAL.singular } as const
 
 export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket }) {
   const time = formatChicagoTime(Date.parse(s.start))
