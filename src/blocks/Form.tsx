@@ -58,7 +58,10 @@ function LiveForm({ def }: { def: PublicForm }) {
     const max = limitOf(f.blockType)
     return n > max * COUNTER_AT ? <p className="blk-form__count" aria-live="polite">{n.toLocaleString()} / {max.toLocaleString()}</p> : null
   }
-  const track = (name: string) => (e: { currentTarget: { value: string } }) => setLengths((l) => ({ ...l, [name]: e.currentTarget.value.length }))
+  const track = (name: string) => (e: { currentTarget: { value: string } }) => {
+    const n = e.currentTarget.value.length // read now: currentTarget is cleared once the handler returns
+    setLengths((l) => ({ ...l, [name]: n }))
+  }
 
   return (
     <form className="blk-form__form" noValidate={false} onSubmit={onSubmit}>

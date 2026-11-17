@@ -31,20 +31,24 @@ test('set up: a form on a page', async ({ page }) => {
   })
   formId = form.doc.id
   pageUrl = `e2e-form-${stamp}`
-  await api(page, 'post', '/api/pages', { kind: 'page', menuLabel: 'E2E form', name: 'E2E form', url: pageUrl, state: 'hidden', _status: 'published',
-    layout: { root: { props: {} }, content: [{ type: 'Form', props: { id: `Form-${stamp}`, form: { id: formId, title: `E2E form ${stamp}` }, heading: 'Write to us', width: 'normal' } }], zones: {} } })
+  const created = await api(page, 'post', '/api/pages', { kind: 'page', menuLabel: 'E2E form', name: 'E2E form', url: pageUrl, state: 'hidden', _status: 'published' })
+  // The layout is only writable through the editor's save endpoint.
+  await api(page, 'post', '/api/page-editor/save', {
+    target: { kind: 'page', id: created.doc.id }, base: created.doc.updatedAt, publish: true,
+    layout: { root: { props: {} }, content: [{ type: 'Form', props: { id: `Form-${stamp}`, form: { id: formId, title: `E2E form ${stamp}` }, heading: 'Write to us', width: 'normal' } }], zones: {} },
+  })
 })
 
 test('a visitor sends the form and sees the thank-you, focused', async ({ page }) => {
   await page.goto(`/${pageUrl}`)
   await expect(page.getByRole('heading', { name: 'Write to us' })).toBeVisible()
-  await page.getByLabel('Name').fill('Jane Smith')
-  await page.getByLabel('Email').fill('jane@example.com')
-  await page.getByLabel('Street address').fill('1 Main St')
-  await page.getByLabel('City').fill('Baton Rouge')
-  await expect(page.getByLabel('State')).toHaveValue('LA')
-  await page.getByLabel('ZIP').fill('70801')
-  await page.getByLabel('Message').fill('Hello from e2e')
+  await page.locator('main').getByLabel('Name').fill('Jane Smith')
+  await page.locator('main').getByLabel('Email').fill('jane@example.com')
+  await page.locator('main').getByLabel('Street address').fill('1 Main St')
+  await page.locator('main').getByLabel('City').fill('Baton Rouge')
+  await expect(page.locator('main').getByLabel('State')).toHaveValue('LA')
+  await page.locator('main').getByLabel('ZIP').fill('70801')
+  await page.locator('main').getByLabel('Message').fill('Hello from e2e')
   await page.waitForTimeout(3100) // the 3-second minimum
   await page.getByRole('button', { name: 'Send' }).click()
   const thanks = page.getByRole('status')
@@ -54,21 +58,22 @@ test('a visitor sends the form and sees the thank-you, focused', async ({ page }
 
 test('server errors appear on the fields', async ({ page }) => {
   await page.goto(`/${pageUrl}`)
-  await page.getByLabel('Name').fill('Jane')
-  await page.getByLabel('Email').fill('jane@example.com')
-  await page.getByLabel('Street address').fill('1 Main St') // started address, no city/ZIP
-  await page.getByLabel('Message').fill('x')
+  await page.locator('main').getByLabel('Name').fill('Jane')
+  await page.locator('main').getByLabel('Email').fill('jane@example.com')
+  await page.locator('main').getByLabel('Street address').fill('1 Main St') // started address with a bad ZIP and no city
+  await page.locator('main').getByLabel('ZIP').fill('12')
+  await page.locator('main').getByLabel('Message').fill('x')
   await page.waitForTimeout(3100)
   await page.getByRole('button', { name: 'Send' }).click()
   await expect(page.getByText('Please enter a 5-digit ZIP code.')).toBeVisible()
-  await expect(page.getByLabel('City')).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.locator('main').getByLabel('City')).toHaveAttribute('aria-invalid', 'true')
 })
 
 test('a too-fast submission is dropped silently (thank-you shown, nothing stored)', async ({ page, browser, baseURL }) => {
   await page.goto(`/${pageUrl}`)
-  await page.getByLabel('Name').fill('Speedy Bot')
-  await page.getByLabel('Email').fill('bot@example.com')
-  await page.getByLabel('Message').fill('fast')
+  await page.locator('main').getByLabel('Name').fill('Speedy Bot')
+  await page.locator('main').getByLabel('Email').fill('bot@example.com')
+  await page.locator('main').getByLabel('Message').fill('fast')
   await page.getByRole('button', { name: 'Send' }).click()
   await expect(page.getByRole('status')).toBeVisible()
   const ctx = await browser.newContext({ baseURL })
@@ -86,8 +91,8 @@ test('the form passes axe and works at phone width', async ({ page }) => {
   await page.goto(`/${pageUrl}`)
   const r = await new AxeBuilder({ page }).include('main').analyze()
   expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
-  const zip = await page.getByLabel('ZIP').boundingBox()
-  const city = await page.getByLabel('City').boundingBox()
+  const zip = await page.locator('main').getByLabel('ZIP').boundingBox()
+  const city = await page.locator('main').getByLabel('City').boundingBox()
   expect(zip!.y).toBeGreaterThan(city!.y) // stacked
 })
 
