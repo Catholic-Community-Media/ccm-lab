@@ -2,6 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { addLabCookie, signIn } from './helpers'
 
+// The launch-pages test needs the forms seed: npx payload run src/seed/forms.ts (see deploy/DEPLOY.md).
 test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
 test.describe.configure({ mode: 'serial' })
 test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
@@ -139,4 +140,13 @@ test('clean up', async ({ page }) => {
   for (const d of pages.docs) await api(page, 'delete', `/api/pages/${d.id}`)
   await api(page, 'delete', `/api/form-submissions?where[form][equals]=${formId}`)
   await api(page, 'delete', `/api/forms/${formId}`)
+})
+
+test('the launch pages show their forms', async ({ page }) => {
+  await page.goto('/underwriting')
+  await expect(page.locator('main').getByText('Sponsorship of Catholic Community Media')).toBeVisible()
+  await expect(page.getByLabel('Business / organization')).toBeVisible()
+  await expect(page.getByLabel('Markets of interest')).toBeVisible()
+  await page.goto('/contact')
+  await expect(page.getByLabel('Subject')).toBeVisible()
 })
