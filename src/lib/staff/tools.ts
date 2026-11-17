@@ -50,7 +50,7 @@ export function homeTiles(role: string | null | undefined, hints: { announcement
   return {
     primary: tile('pagePicker', { label: 'Change a page →', hint: 'Find a page and change what’s on it' }),
     main: keep([
-      tile('schedule', { badge: n === 0 ? 'No changes this week' : n === 1 ? '1 change this week' : `${n} changes this week` }),
+      tile('schedule', { badge: n === 0 ? 'No special programs this week' : n === 1 ? '1 special program this week' : `${n} special programs this week` }),
       tile('menuPages'),
       tile('showPages'),
       tile('announcement', { badge: hints.announcementOn ? 'On' : 'Off' }),
