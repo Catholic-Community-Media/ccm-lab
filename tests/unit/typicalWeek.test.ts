@@ -44,6 +44,11 @@ describe('pickTypicalWeek', () => {
   it('with no EWTN data, this week', () => {
     expect(pickTypicalWeek([], '2026-11-18')).toBe('2026-11-16')
   })
+  it('a hole in the middle of a bracketed week means it is not fully imported', () => {
+    const all = hourly('2026-11-08T06:00:00Z', 15 * 24)
+    const holey = all.filter((_, i) => i < 9 * 24 || i >= 10 * 24) // drop Tue Nov 17 entirely
+    expect(pickTypicalWeek(holey, '2026-11-18')).toBe('2026-11-09')
+  })
 })
 
 describe('typicalWeekSegments', () => {
@@ -86,6 +91,10 @@ describe('specialsThisWeek', () => {
       { id: 'a', title: 'Thanksgiving Mass', when: 'Thu 10:00 am' },
       { id: 'f', title: 'Midnight Mass rehearsal', when: 'Sun 12:00 am' },
     ])
+  })
+  it('shows an EWTN override as "EWTN programming in place of local shows", not its admin title', () => {
+    const list = specialsThisWeek([oneOff({ id: 'x', airs: 'ewtn', title: 'EWTN (local programming off)', date: '2026-11-19', start: '10:00' })], 'br', '2026-11-18')
+    expect(list).toEqual([{ id: 'x', title: 'EWTN programming in place of local shows', when: 'Thu 10:00 am' }])
   })
   it('is empty when nothing touches this week', () => {
     expect(specialsThisWeek([oneOff({ date: '2026-11-30' })], 'br', '2026-11-18')).toEqual([])

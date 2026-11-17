@@ -29,8 +29,9 @@ export function pickTypicalWeek(ewtn: EwtnEntry[], todayYmd: string): string {
   let bestCover = -1
   for (let m = mondayOf(chicagoParts(last).ymd); m >= mondayOf(chicagoParts(first).ymd); m = addDays(m, -7)) {
     const [ws, we] = weekWindow(m)
-    if (first <= ws && last >= we) return m
     const c = covered(ws, we)
+    // "Fully imported" means the whole week is on air, not just that the data's first and last entries bracket it.
+    if (first <= ws && last >= we && c >= we - ws) return m
     if (c > bestCover) { best = m; bestCover = c }
   }
   return best
@@ -60,7 +61,9 @@ export function specialsThisWeek(overrides: OneOff[], market: ScheduleMarket, to
     .sort((a, b) => a.first.localeCompare(b.first) || a.o.start.localeCompare(b.o.start) || a.o.title.localeCompare(b.o.title))
     .map(({ o, first, last }) => {
       const days = first === last ? DAY_ABBR[weekdayOf(first)] : `${DAY_ABBR[weekdayOf(first)]}–${DAY_ABBR[weekdayOf(last)]}`
-      return { id: o.id, title: o.title, when: `${days} ${wallTimeLabel(hhmmToMinutes(o.start))}` }
+      // An EWTN override's admin title ("EWTN (local programming off)") is bookkeeping, not something to show readers.
+      const title = o.airs === 'ewtn' ? 'EWTN programming in place of local shows' : o.title
+      return { id: o.id, title, when: `${days} ${wallTimeLabel(hhmmToMinutes(o.start))}` }
     })
 }
 
