@@ -81,7 +81,7 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
             <button type="button" onClick={() => show(r.id)}>
               <span className="forms-admin__card-date">{chicagoDateLabel(r.createdAt)}{r.emailStatus === 'failed' ? <span className="forms-admin__chip">Email failed</span> : null}</span>
               <strong>{r.name}</strong>
-              {sheet.columns.map((c) => r.cells[c.key]).filter(Boolean).slice(0, 2).map((v, i) => <span key={i} className="forms-admin__card-line">{v}</span>)}
+              {sheet.columns.map((c) => r.cells[c.key]).filter((v) => v && v !== r.name).slice(0, 2).map((v, i) => <span key={i} className="forms-admin__card-line">{v}</span>)}
             </button>
           </li>
         ))}

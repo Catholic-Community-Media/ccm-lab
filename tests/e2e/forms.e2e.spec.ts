@@ -107,7 +107,8 @@ test('Responses: table, search, sort, side panel, download', async ({ page }) =>
   await expect(page.getByText('0 responses')).toBeVisible()
   await page.getByLabel('Search responses').fill('')
   await table.getByRole('button', { name: 'Name' }).click()
-  await expect(table.getByRole('button', { name: 'Name' })).toHaveAttribute('aria-sort', /ascending|descending/)
+  // aria-sort is only valid on the column header itself, not on the button inside it.
+  await expect(table.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', /ascending|descending/)
   await table.getByRole('row').filter({ hasText: 'Jane Smith' }).getByRole('button').first().click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('Hello from e2e')).toBeVisible()
