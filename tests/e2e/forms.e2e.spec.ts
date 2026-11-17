@@ -7,6 +7,7 @@ test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
 test.describe.configure({ mode: 'serial' })
 test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 
+const remote = !!process.env.PLAYWRIGHT_BASE_URL
 let formId = 0
 let pageUrl = ''
 const stamp = Date.now()
@@ -22,7 +23,8 @@ test('set up: a form on a page', async ({ page }) => {
   const form = await api(page, 'post', '/api/forms', {
     title: `E2E form ${stamp}`, submitButtonLabel: 'Send',
     confirmationMessage: { root: { type: 'root', version: 1, direction: null, format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: null, format: '', indent: 0, textFormat: 0, children: [{ type: 'text', version: 1, text: 'Thanks, E2E!', format: 0, detail: 0, mode: 'normal', style: '' }] }] } },
-    recipients: [{ email: 'e2e-recipient@example.test' }],
+    // The lab sends real email; remote runs use no recipients so nothing bounces into website@.
+    recipients: remote ? [] : [{ email: 'e2e-recipient@example.test' }],
     fields: [
       { blockType: 'text', name: 'name', label: 'Name', required: true },
       { blockType: 'email', name: 'email', label: 'Email', required: true },
@@ -83,7 +85,7 @@ test('a too-fast submission is dropped silently (thank-you shown, nothing stored
   const subs = await (await admin.request.get(`/api/form-submissions?where[form][equals]=${formId}&depth=0&limit=50`)).json()
   expect(subs.docs.some((d: { submissionData: { value: string }[] }) => d.submissionData.some((r) => r.value === 'Speedy Bot'))).toBe(false)
   const jane = subs.docs.find((d: { submissionData: { value: string }[] }) => d.submissionData.some((r) => r.value === 'Jane Smith'))
-  expect(jane.emailStatus).toBe('notConfigured') // dev has no SMTP_PASS
+  expect(jane.emailStatus).toBe(remote ? 'skipped' : 'notConfigured') // dev has no SMTP_PASS
   await ctx.close()
 })
 
@@ -113,7 +115,7 @@ test('Responses: table, search, sort, side panel, download', async ({ page }) =>
   await table.getByRole('row').filter({ hasText: 'Jane Smith' }).getByRole('button').first().click()
   const dialog = page.getByRole('dialog')
   await expect(dialog.getByText('Hello from e2e')).toBeVisible()
-  await expect(dialog.getByText('Not emailed — email isn’t set up yet')).toBeVisible()
+  await expect(dialog.getByText(remote ? 'Not emailed — this form had no recipients' : 'Not emailed — email isn’t set up yet')).toBeVisible()
   await page.keyboard.press('Escape')
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download Excel (.xlsx)' }).click()])
   expect(download.suggestedFilename()).toMatch(/^e2e-form-\d+-responses-\d{4}-\d{2}-\d{2}\.xlsx$/)
