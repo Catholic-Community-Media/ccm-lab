@@ -41,6 +41,7 @@ import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
 import { securePageUnlockEndpoint } from './endpoints/securePage'
 import { pageEditorSaveEndpoint } from './endpoints/pageEditor'
+import { formSubmitEndpoint } from './endpoints/formSubmit'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 
 const filename = fileURLToPath(import.meta.url)
@@ -70,7 +71,7 @@ export default buildConfig({
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
