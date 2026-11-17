@@ -21,18 +21,21 @@
 .guide__lede { margin: 0 0 var(--space-2); }
 .guide__actions { margin: 0 0 var(--space-3); }
 .guide__wrap { overflow-x: auto; }
+.guide__wrap:focus-visible { outline: 3px solid #1f2f66; outline-offset: 2px; }
 .guide__table { width: 100%; min-width: 46rem; border-collapse: collapse; table-layout: fixed; background: #ffffff; color: #0b1220; font-size: 0.8125rem; line-height: 1.25; }
 .guide__table th, .guide__table td { border: 1px solid #c9d3e3; padding: 2px 4px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
 .guide__table thead th { background: #1f2f66; color: #ffffff; font-family: var(--font-heading); font-weight: 800; text-align: center; }
 .guide__corner, .guide__table tbody th { width: 4.75rem; }
 .guide__table tbody th { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: #4a5a73; }
 .guide__table td[data-type='local'] { background: #fdf3c4; color: #b42318; font-weight: 800; }
-.guide__table td[data-type='partner'] { background: #dff2fe; color: #0b1220; }
+.guide__table td[data-type='partner'] { background: #dff2fe; color: #0b1220; border-left: 3px solid #1b6fa8; }
 .guide__table td[data-type='ewtn'] { background: #ffffff; color: #0b1220; }
 .guide__key { display: flex; flex-wrap: wrap; gap: var(--space-4); list-style: none; padding: 0; margin: var(--space-3) 0; font-size: var(--step--1); }
 .guide__key li::before { content: ''; display: inline-block; width: 0.9rem; height: 0.9rem; margin-right: 0.35rem; vertical-align: -2px; border: 1px solid #8a8f9c; background: #ffffff; }
 .guide__key li[data-type='local']::before { background: #fdf3c4; }
-.guide__key li[data-type='partner']::before { background: #dff2fe; }
+.guide__key li[data-type='partner']::before { background: #dff2fe; border-left: 3px solid #1b6fa8; }
 .guide__specials { border: 2px solid #b42318; border-radius: var(--radius-sm); padding: var(--space-2) var(--space-3); margin: var(--space-3) 0; background: #ffffff; color: #0b1220; }
 .guide__specials h3 { font-size: var(--step-0); margin: 0 0 var(--space-1); }
 .guide__specials ul { margin: 0; padding-left: 1.1rem; }
+.guide__specials li { overflow-wrap: anywhere; }
+.guide__more { display: none; list-style: none; margin-left: -1.1rem; font-style: italic; }

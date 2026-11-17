@@ -6,6 +6,9 @@ import { PrintButton } from './PrintButton'
 import './guide.css'
 import './print.css'
 
+/** The printed box shows at most this many (print.css hides the rest) so it cannot push the guide to a second page; the web page lists all. */
+const SPECIALS_MAX = 12
+
 type Props = { grid: GridModel; specials: Special[]; weekLabel: string; marketName: string; frequencies: string[]; printedOn: string }
 
 /** The Weekly grid (spec §5) and its printout (spec §6, print.css). Always rendered; guide.css decides when it shows. */
@@ -22,7 +25,7 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
       </header>
       <p className="guide__lede">A typical week of {marketName} programming. This week’s special programming is listed below the grid.</p>
       <div className="guide__actions"><PrintButton /></div>
-      <div className="guide__wrap">
+      <div className="guide__wrap" role="region" aria-label="Weekly program grid" tabIndex={0}>
         <table className="guide__table">
           <caption className="visually-hidden">A typical week of {marketName} programming, by day and half-hour</caption>
           <thead>
@@ -54,7 +57,8 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
           <section className="guide__specials" aria-labelledby="guide-specials-h">
             <h3 id="guide-specials-h">{SPECIAL.thisWeek} · {weekLabel}</h3>
             <ul>
-              {specials.map((s) => <li key={s.id}><strong>{s.title}</strong>, {s.when}</li>)}
+              {specials.map((s, i) => <li key={s.id} className={i >= SPECIALS_MAX ? 'guide__extra' : undefined}><strong>{s.title}</strong>, {s.when}</li>)}
+              {specials.length > SPECIALS_MAX ? <li className="guide__more">+{specials.length - SPECIALS_MAX} more at catholiccommunityradio.org/schedule</li> : null}
             </ul>
           </section>
         ) : null}

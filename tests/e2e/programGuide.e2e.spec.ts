@@ -44,6 +44,18 @@ test('By day is the default; Weekly grid shows the typical week with its key, ke
   expect(await page.evaluate(() => (window as unknown as { __printed: number }).__printed)).toBe(1)
 })
 
+test('the grid region is keyboard-focusable and axe-clean at 768 and 800 px (where it can scroll)', async ({ page }) => {
+  for (const width of [768, 800]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/schedule?market=br&view=grid')
+    const region = page.getByRole('region', { name: 'Weekly program grid' })
+    await expect(region).toHaveAttribute('tabindex', '0')
+    await region.focus()
+    await expect(region).toBeFocused()
+    expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
+    }
+})
+
 test('phones: no view switch, and ?view=grid still shows By day', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/schedule?view=grid')
@@ -78,6 +90,7 @@ test.describe('program guide fixtures (signed in)', () => {
       await expect(kr).toHaveAttribute('rowspan', '2')
       await expect(kr).toContainText('Partner network program')
       await expect(kr).toHaveCSS('background-color', 'rgb(223, 242, 254)')
+      await expect(kr).toHaveCSS('border-left-width', '3px') // the non-colour cue
       await expect(table.getByText('E2E special (plan 8)')).toHaveCount(0) // the typical week has no specials
       const box = page.getByRole('region', { name: /^Special programming this week/ })
       await expect(box.getByRole('listitem').filter({ hasText: 'E2E special (plan 8)' })).toHaveText(/^E2E special \(plan 8\), (Sun|Mon|Tue|Wed|Thu|Fri|Sat) 4:00 am$/)
@@ -126,16 +139,16 @@ for (const market of ['br', 'nola'] as const) {
 test.describe('print with specials (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
 
-  test('eight specials this week still print on one page', async ({ page, browserName }) => {
+  for (const count of [8, 20]) test(`${count} specials this week still print on one page`, async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'page.pdf is Chromium-only')
     await signIn(page, 'admin')
     const today = chicagoToday()
     const monday = addDays(today, -((weekdayOf(today) + 6) % 7))
     const ids: number[] = []
     try {
-      for (let i = 0; i < 8; i++) {
+      for (let i = 0; i < count; i++) {
         const r = await page.request.post('/api/scheduleOverrides', { data: {
-          airs: 'program', date: `${addDays(monday, i % 7)}T12:00:00.000Z`, start: `${String(10 + i).padStart(2, '0')}:00`, end: `${String(11 + i).padStart(2, '0')}:00`,
+          airs: 'program', date: `${addDays(monday, i % 7)}T12:00:00.000Z`, start: `${String(i % 12).padStart(2, '0')}:00`, end: `${String((i % 12) + 1).padStart(2, '0')}:30`,
           market: 'br', title: `E2E print special ${i + 1} with a longer title`, live: false, video: false, pledgeSegment: false,
         } })
         expect(r.ok()).toBe(true)
@@ -144,12 +157,18 @@ test.describe('print with specials (signed in)', () => {
       await page.setViewportSize({ width: 1280, height: 900 })
       await expect(async () => {
         await page.goto('/schedule?market=br&view=grid')
-        await expect(page.getByRole('region', { name: /^Special programming this week/ }).getByRole('listitem').filter({ hasText: 'E2E print special' })).toHaveCount(8, { timeout: 2000 })
+        await expect(page.getByRole('region', { name: /^Special programming this week/ }).getByRole('listitem').filter({ hasText: 'E2E print special' })).toHaveCount(count, { timeout: 2000 })
       }).toPass({ timeout: 30_000 })
       await page.emulateMedia({ media: 'print' })
       await page.setViewportSize(LETTER)
-      await page.screenshot({ path: `${SHOTS}/print-br-specials.png`, fullPage: true })
-      const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: true, path: `${SHOTS}/program-guide-br-specials.pdf` })
+      const gap = await page.evaluate(() => (document.querySelector('.guide__key') as HTMLElement).getBoundingClientRect().top - (document.querySelector('.guide__table') as HTMLElement).getBoundingClientRect().bottom)
+      expect(gap, 'the grid must not run into the key').toBeGreaterThanOrEqual(0)
+      const printed = page.locator('.guide__specials li:visible')
+      await expect(printed).toHaveCount(Math.min(count, 13)) // 12 + the "+N more" line when capped
+      if (count > 12) await expect(page.locator('.guide__more')).toHaveText('+8 more at catholiccommunityradio.org/schedule')
+      else await expect(page.locator('.guide__more')).toHaveCount(0)
+      await page.screenshot({ path: `${SHOTS}/print-br-specials${count === 8 ? '' : `-${count}`}.png`, fullPage: true })
+      const pdf = await page.pdf({ format: 'Letter', preferCSSPageSize: true, printBackground: true, path: `${SHOTS}/program-guide-br-specials${count === 8 ? '' : `-${count}`}.pdf` })
       expect(pageCount(pdf)).toBe(1)
     } finally {
       for (const id of ids) await page.request.delete(`/api/scheduleOverrides/${id}`)

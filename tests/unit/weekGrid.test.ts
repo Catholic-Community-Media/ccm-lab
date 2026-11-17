@@ -163,4 +163,14 @@ describe('buildWeekGrid', () => {
       coverage(buildWeekGrid(segs))
     }
   })
+
+  it('merges spelling variants of one program into a single block', () => {
+    const variants = ['The Son Rise Morning Show', 'Son Rise Morning Show', 'The Son Rise Morning Show', 'Son Rise Morning Show', 'The Son Rise Morning Show']
+    const g = build([1, 2, 3, 4, 5].map((d) => seg(d, '05:00', '07:00', variants[d - 1], 'ewtn')))
+    const c = at(g, 1, '05:00')
+    expect(c).toMatchObject({ day: 1, colSpan: 5, rowSpan: 4, title: 'The Son Rise Morning Show' })
+    const w = build([1, 2].map((d) => seg(d, '08:00', '09:00', d === 1 ? 'Take 2 with Jerry & Debbie' : 'Take 2 w/Jerry & Debbie', 'ewtn')))
+    expect(at(w, 1, '08:00')).toMatchObject({ colSpan: 2, rowSpan: 2 })
+    expect(at(build([seg(1, '08:00', '09:00', 'Rosary', 'ewtn'), seg(2, '08:00', '09:00', 'Chaplet', 'ewtn')]), 1, '08:00').colSpan).toBe(1)
+  })
 })

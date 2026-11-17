@@ -1,4 +1,5 @@
 import { addDays, chicagoParts, chicagoWallToUtc, wallTimeLabel } from './chicago'
+import { normalizeTitle } from './matchShow'
 import type { ProgramType, TypedSegment } from './programType'
 
 export const GRID_ROWS = 48
@@ -87,7 +88,9 @@ export function buildWeekGrid(segments: TypedSegment[]): GridModel {
     }
   }
 
-  const keyOf = (ps: Piece[]) => ps.map((p) => `${p.title}\u0001${p.type}\u0001${p.s}\u0001${p.e}`).join('\u0002')
+  // Titles compare normalised ("The Son Rise Morning Show" = "Son Rise Morning Show", "w/" = "with", "&" = "and"), so EWTN's
+  // spelling variants of one program share a block; the cell shows the first variant met.
+  const keyOf = (ps: Piece[]) => ps.map((p) => `${normalizeTitle(p.title)}\u0001${p.type}\u0001${p.s}\u0001${p.e}`).join('\u0002')
   // Merge across: consecutive days in a row with the same content.
   const runs: Run[][] = Array.from({ length: GRID_ROWS }, (_, c) => {
     const out: Run[] = []

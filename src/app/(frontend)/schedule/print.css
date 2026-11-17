@@ -17,18 +17,23 @@
   .guide__freq, .guide__note { font-size: 8.5pt; color: #000000; }
 
   .guide__wrap { overflow: visible; min-height: 0; }
-  .guide__table { height: 100%; min-width: 0; font-size: 9.5px; line-height: 1.15; color: #000000; }
-  .guide__table th, .guide__table td { padding: 1px 3px; border-color: #777777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .guide__table td[rowspan] { white-space: normal; }
+  .guide__table { height: 100%; min-width: 0; font-size: 8.5px; line-height: 1.1; color: #000000; }
+  .guide__table th, .guide__table td { padding: 0 3px; border-color: #777777; overflow: hidden; }
+  .guide__table td { white-space: normal; line-height: 1.08; }
+  .guide__table tbody th { white-space: nowrap; }
   .guide__corner, .guide__table tbody th { width: 0.6in; }
   .guide__table thead th { background: #ffffff; color: #000000; border-bottom: 1.5px solid #000000; }
   .guide__table tbody th { color: #000000; }
+  .guide__table td[data-type='partner'], .guide__key li[data-type='partner']::before { border-left: 3px solid #1b6fa8; }
   .guide__table td, .guide__key li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   .guide__foot { font-size: 8.5pt; }
   .guide__key { margin: 0.06in 0 0.04in; gap: 0.2in; font-size: 8.5pt; }
   .guide__specials { margin: 0.04in 0; padding: 0.04in 0.1in; border-width: 1px; }
   .guide__specials h3 { font-size: 9pt; }
-  .guide__specials ul { columns: 2; column-gap: 0.3in; font-size: 8.5pt; }
+  .guide__extra { display: none !important; }
+  .guide__more { display: list-item; }
+  .guide__specials li { overflow-wrap: anywhere; break-inside: avoid; }
+  .guide__specials ul { columns: 3; column-gap: 0.3in; font-size: 8.5pt; }
   .guide__printed { display: block; margin: 0.04in 0 0; font-size: 8pt; }
 }
