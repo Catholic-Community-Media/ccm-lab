@@ -45,6 +45,11 @@ describe('sendSubmissionEmail', () => {
     expect(t.raw.sendEmail).not.toHaveBeenCalled()
     expect(t.raw.logger.info).toHaveBeenCalledWith(expect.objectContaining({ to: ['a@x.org'], replyTo: ['a@x.org'] }), expect.stringContaining('form email (SMTP not set up)'))
   })
+  it('only SMTP_PASS set (no user) → notConfigured, never marked sent', async () => {
+    const t = fakePayload()
+    expect(await sendSubmissionEmail(t.payload, 5, { SMTP_PASS: 'p' })).toBe('notConfigured')
+    expect(t.raw.sendEmail).not.toHaveBeenCalled()
+  })
   it('does nothing for a submission already sent', async () => {
     const t = fakePayload({ sub: { emailStatus: 'sent' } })
     expect(await sendSubmissionEmail(t.payload, 5, SMTP)).toBe('sent')
@@ -58,6 +63,19 @@ describe('retryFormEmails', () => {
     const r = await retryFormEmails(t.payload, Date.parse('2026-11-17T10:05:00Z'), SMTP)
     expect(r).toEqual({ retried: 1 })
     const where = (t.raw.find.mock.calls[0][0] as { where: unknown }).where
-    expect(where).toEqual({ and: [{ emailStatus: { equals: 'pending' } }, { emailAttempts: { equals: 1 } }, { updatedAt: { less_than: '2026-11-17T10:04:00.000Z' } }] })
+    expect(where).toEqual({ and: [{ emailStatus: { equals: 'pending' } }, { emailAttempts: { less_than: 2 } }, { updatedAt: { less_than: '2026-11-17T10:04:00.000Z' } }] })
+  })
+  it('retries a pending row with 0 attempts (never tried)', async () => {
+    const t = fakePayload({ sub: { emailAttempts: 0 } })
+    expect(await retryFormEmails(t.payload, Date.parse('2026-11-17T10:05:00Z'), SMTP)).toEqual({ retried: 1 })
+    expect(t.raw.sendEmail).toHaveBeenCalledTimes(1)
+  })
+  it('one throwing item does not abort the batch', async () => {
+    const t = fakePayload()
+    t.raw.find.mockResolvedValueOnce({ docs: [{ id: 5 }, { id: 5 }] } as never)
+    t.raw.findByID.mockRejectedValueOnce(new Error('db down'))
+    expect(await retryFormEmails(t.payload, Date.now(), SMTP)).toEqual({ retried: 2 })
+    expect(t.raw.sendEmail).toHaveBeenCalledTimes(1)
+    expect(t.raw.logger.error).toHaveBeenCalled()
   })
 })

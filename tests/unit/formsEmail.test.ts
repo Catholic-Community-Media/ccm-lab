@@ -22,6 +22,20 @@ describe('composeEmail', () => {
     expect(e.subject).toBe('[CCM Underwriting inquiry] Jane <b>Smith</b> — Spring sponsorship for the morning show (#123)')
     expect(e.subject).not.toMatch(/[\r\n]/)
   })
+  it('flattens CR/LF header injection in the subject', () => {
+    const evil = composeEmail({ form, rows: [{ field: 'name', value: 'x\r\nBcc: a@b.c' }, { field: 'email', value: 'jane@example.com' }], id: 1 })!
+    expect(evil.subject).not.toMatch(/[\r\n]/)
+    expect(evil.subject).toContain('x Bcc: a@b.c')
+    const evilForm = { ...form, title: 'T\r\nBcc: z@z.z' }
+    expect(composeEmail({ form: evilForm, rows, id: 1 })!.subject).not.toMatch(/[\r\n]/)
+  })
+  it('drops recipients with CR/LF or that are not valid addresses', () => {
+    const bad = { ...form, recipients: [{ email: 'ok@x.org' }, { email: 'a@x.org\r\nBcc: z@z.z' }, { email: 'not-an-email' }] }
+    const m = composeEmail({ form: bad, rows, id: 1 })!
+    expect(m.to).toEqual(['ok@x.org'])
+    expect(m.replyTo).toEqual(['ok@x.org'])
+    expect(composeEmail({ form: { ...form, recipients: [{ email: 'nope' }] }, rows, id: 1 })).toBeNull()
+  })
   it('puts a Reply-to button addressed to the submitter with Re: subject', () => {
     expect(e.html).toContain(`href="mailto:jane@example.com?subject=${encodeURIComponent(`Re: ${e.subject}`)}"`)
     expect(e.html).toContain('Reply to Jane &lt;b&gt;Smith&lt;/b&gt;')

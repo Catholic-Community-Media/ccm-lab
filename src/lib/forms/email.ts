@@ -1,10 +1,11 @@
 import { formatAddress, rowValue, submitter } from './submitter'
+import { EMAIL_RE } from './validate'
 import { isInput, type FormDef, type SubmissionRow } from './types'
 
 export type ComposedEmail = { to: string[]; replyTo: string[]; subject: string; html: string; text: string }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim()
+export const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' ').trim()
 
 export const responsesHref = (formId: number, submissionId?: number) =>
   `/admin/forms/responses?form=${formId}${submissionId != null ? `&open=${submissionId}` : ''}`
@@ -17,7 +18,7 @@ export function emailSubject(form: FormDef, rows: SubmissionRow[], id: number): 
 
 /** The one email for a submission (spec §4). null when the form has no recipients. */
 export function composeEmail(i: { form: FormDef; rows: SubmissionRow[]; id: number; siteUrl?: string }): ComposedEmail | null {
-  const to = (i.form.recipients ?? []).map((r) => r.email.trim()).filter(Boolean)
+  const to = (i.form.recipients ?? []).map((r) => r.email.trim()).filter((e) => e && !/[\r\n]/.test(e) && EMAIL_RE.test(e))
   if (to.length === 0) return null
   const who = submitter(i.form, i.rows)
   const subject = oneLine(emailSubject(i.form, i.rows, i.id))

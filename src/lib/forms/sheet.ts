@@ -1,4 +1,4 @@
-import { emailSubject } from './email'
+import { emailSubject, oneLine } from './email'
 import { formatAddress, rowValue, submitter } from './submitter'
 import { ADDRESS_PARTS, isInput, type EmailStatus, type FormDef, type StoredSubmission } from './types'
 
@@ -19,7 +19,7 @@ export function buildSheet(form: FormDef, subs: StoredSubmission[]): Sheet {
   const rows = subs.map((s): SheetRow => {
     const data = s.submissionData ?? []
     const who = submitter(form, data)
-    const subject = emailSubject(form, data, s.id)
+    const subject = oneLine(emailSubject(form, data, s.id))
     return {
       id: s.id, createdAt: s.createdAt, emailStatus: (s.emailStatus ?? 'pending') as EmailStatus, emailError: s.emailError ?? null, name: who.name,
       replyHref: who.email ? `mailto:${who.email}?subject=${encodeURIComponent(`Re: ${subject}`)}` : null,

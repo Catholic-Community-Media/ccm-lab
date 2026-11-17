@@ -62,11 +62,15 @@ export const formBuilderOptions: FormBuilderPluginConfig = {
 }
 
 /** Google Workspace SMTP as website@ (spec §4); undefined → Payload's console adapter (lab without the app password). */
+export const smtpConfigured = (env: Record<string, string | undefined>): boolean => !!(env.SMTP_USER && env.SMTP_PASS)
+
 export function emailAdapterFromEnv(env: Record<string, string | undefined>) {
-  if (!env.SMTP_PASS || !env.SMTP_USER) return undefined
+  const { SMTP_USER: user, SMTP_PASS: pass } = env
+  if (!user || !pass) return undefined
   return nodemailerAdapter({
-    defaultFromAddress: env.SMTP_USER,
+    defaultFromAddress: user,
     defaultFromName: 'CCM Website',
-    transportOptions: { host: 'smtp.gmail.com', port: 587, secure: false, requireTLS: true, auth: { user: env.SMTP_USER, pass: env.SMTP_PASS } },
+    // Short timeouts so a slow SMTP server is an ordinary failure (the cron retries), never a stuck visitor.
+    transportOptions: { host: 'smtp.gmail.com', port: 587, secure: false, requireTLS: true, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000, auth: { user, pass } },
   })
 }

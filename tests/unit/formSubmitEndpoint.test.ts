@@ -37,6 +37,20 @@ describe('POST /api/form-submit', () => {
     expect(await r.json()).toEqual({ errors: { name: 'Please fill this in.', email: 'Please enter a valid email address.' } })
     expect(t.create).not.toHaveBeenCalled()
   })
+  it('honeypot filled with invalid data still gets 200 ok, nothing stored or sent', async () => {
+    const t = setup()
+    const r = await t.handler(t.req(body({ hp: 'http://spam', data: { name: '', email: 'x' } })))
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ ok: true })
+    expect(t.create).not.toHaveBeenCalled()
+    expect(t.send).not.toHaveBeenCalled()
+  })
+  it('too-fast fill with invalid data also gets 200 ok', async () => {
+    const t = setup()
+    const r = await t.handler(t.req(body({ t: NOW - 500, data: {} })))
+    expect(r.status).toBe(200)
+    expect(t.create).not.toHaveBeenCalled()
+  })
   it('spam gets the normal success and nothing is stored or sent', async () => {
     for (const b of [body({ hp: 'x' }), body({ t: NOW - 500 }), body({ data: { name: 'http://a.co http://b.co http://c.co http://d.co', email: 'j@e.co' } })]) {
       const t = setup()

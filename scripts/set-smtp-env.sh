@@ -9,7 +9,8 @@ printf 'App password for website@catholiccommunityradio.org (input hidden): '
 read -rs PASS; echo
 PASS="${PASS// /}"   # Google shows it in groups of four
 [[ ${#PASS} -eq 16 ]] || { echo "Expected 16 characters, got ${#PASS}" >&2; exit 1; }
-TMP=$(mktemp)
+TMP=$(mktemp "$FILE.XXXXXX")
+trap 'rm -f "$TMP" "$TMP.2"' EXIT
 grep -vE '^(SMTP_USER|SMTP_PASS|EMAIL_FROM|RESEND_API_KEY)=' "$FILE" > "$TMP" || true
 {
   echo 'SMTP_USER=website@catholiccommunityradio.org'

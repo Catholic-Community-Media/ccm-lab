@@ -26,7 +26,6 @@
 .blk-form__thanks > :last-child { margin-bottom: 0; }
 @media (min-width: 700px) {
   .blk-form__field { flex: 0 1 calc(var(--w, 100%) - var(--space-4)); }
-  .blk-form__field[style] { flex-basis: calc(var(--w) - var(--space-4)); }
   .blk-form__address { grid-template-columns: 2fr 1fr 1fr; }
   .blk-form__address .blk-form__a-street, .blk-form__address .blk-form__a-line2 { grid-column: 1 / -1; }
   .blk-form__address .blk-form__field { flex: none; }

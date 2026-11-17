@@ -96,4 +96,5 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - Email: on the host run `scripts/set-smtp-env.sh ~/apps/ccm-lab/.env.production http://moonunitalpha.local:4177` (it prompts for the website@ app password), then restart `com.cdecker.ccm-lab`. Without it, form emails are logged and marked "not set up".
 - Staff then add **Recipients** to both forms and place `/underwriting` and `/contact` on Menu & pages (and add any old eCatholic addresses as aliases on those pages). Until recipients are added, Home shows "has no recipients" under Needs attention.
 - `deploy/cron.sh` now also runs `formEmailRetry`.
+- **December carry-forward:** production on Netlify has no retry until a Netlify scheduled function (`cron-formEmailRetry`, calling `retryFormEmails`) is added; without it a failed form email is never re-sent.
 - Before launch: send one real submission and check in Gmail that Reply all goes only to the recipients and **Reply to <name>** addresses the submitter.

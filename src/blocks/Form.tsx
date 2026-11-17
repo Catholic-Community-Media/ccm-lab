@@ -96,7 +96,7 @@ function LiveForm({ def }: { def: PublicForm }) {
               </fieldset>
             )
           default: {
-            const type = f.blockType === 'email' ? 'email' : f.blockType === 'number' ? 'text' : 'text'
+            const type = f.blockType === 'email' ? 'email' : 'text'
             const extra = f.blockType === 'email' ? { autoComplete: 'email' } : f.blockType === 'number' ? { inputMode: 'decimal' as const } : f.name.toLowerCase() === 'name' ? { autoComplete: 'name' } : f.name.toLowerCase() === 'phone' ? { autoComplete: 'tel', type: 'tel' } : {}
             return <div key={i} className="blk-form__field" style={style}><label htmlFor={common.id}>{label}</label><input type={type} {...common} {...extra} defaultValue={f.defaultValue ?? ''} maxLength={limitOf(f.blockType)} onInput={track(f.name)} />{counter(f)}{err(f.name)}</div>
           }

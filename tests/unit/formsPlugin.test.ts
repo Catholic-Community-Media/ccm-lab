@@ -33,6 +33,7 @@ describe('form-builder options', () => {
   })
   it('uses Gmail SMTP only when SMTP_PASS is set', () => {
     expect(emailAdapterFromEnv({})).toBeUndefined()
+    expect(emailAdapterFromEnv({ SMTP_PASS: 'x' })).toBeUndefined()
     expect(emailAdapterFromEnv({ SMTP_USER: 'website@catholiccommunityradio.org', SMTP_PASS: 'x' })).toBeDefined()
   })
 })
