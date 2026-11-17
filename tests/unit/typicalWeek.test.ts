@@ -96,6 +96,15 @@ describe('specialsThisWeek', () => {
     const list = specialsThisWeek([oneOff({ id: 'x', airs: 'ewtn', title: 'EWTN (local programming off)', date: '2026-11-19', start: '10:00' })], 'br', '2026-11-18')
     expect(list).toEqual([{ id: 'x', title: 'EWTN programming in place of local shows', when: 'Thu 10:00 am' }])
   })
+  it('works for nola, and a market "both" override appears for both markets', () => {
+    const list = [
+      oneOff({ id: 'n', title: 'New Orleans only', date: '2026-11-19', market: 'nola' }),
+      oneOff({ id: 'b', title: 'Br only', date: '2026-11-19', market: 'br' }),
+      oneOff({ id: 'x', title: 'Both markets', date: '2026-11-20', market: 'both' }),
+    ]
+    expect(specialsThisWeek(list, 'nola', '2026-11-18').map((s) => s.id)).toEqual(['n', 'x'])
+    expect(specialsThisWeek(list, 'br', '2026-11-18').map((s) => s.id)).toEqual(['b', 'x'])
+  })
   it('is empty when nothing touches this week', () => {
     expect(specialsThisWeek([oneOff({ date: '2026-11-30' })], 'br', '2026-11-18')).toEqual([])
   })
