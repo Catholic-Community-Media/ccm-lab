@@ -96,6 +96,42 @@ test('the form passes axe and works at phone width', async ({ page }) => {
   expect(zip!.y).toBeGreaterThan(city!.y) // stacked
 })
 
+test('Responses: table, search, sort, side panel, download', async ({ page }) => {
+  await signIn(page, 'editor')
+  await page.goto(`/admin/forms/responses?form=${formId}`)
+  await expect(page.getByRole('heading', { name: 'Responses', level: 1 })).toBeVisible()
+  const table = page.getByRole('region', { name: 'Responses table' })
+  await expect(table.getByRole('cell', { name: 'Jane Smith' })).toBeVisible()
+  await expect(table.getByRole('cell', { name: '1 Main St, Baton Rouge, LA 70801' })).toBeVisible()
+  await page.getByLabel('Search responses').fill('no-such-thing')
+  await expect(page.getByText('0 responses')).toBeVisible()
+  await page.getByLabel('Search responses').fill('')
+  await table.getByRole('button', { name: 'Name' }).click()
+  await expect(table.getByRole('button', { name: 'Name' })).toHaveAttribute('aria-sort', /ascending|descending/)
+  await table.getByRole('row').filter({ hasText: 'Jane Smith' }).getByRole('button').first().click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Hello from e2e')).toBeVisible()
+  await expect(dialog.getByText('Not emailed — email isn’t set up yet')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('link', { name: 'Download Excel (.xlsx)' }).click()])
+  expect(download.suggestedFilename()).toMatch(/^e2e-form-\d+-responses-\d{4}-\d{2}-\d{2}\.xlsx$/)
+})
+
+test('Responses in dark mode and at phone width', async ({ page }) => {
+  await signIn(page, 'editor')
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/admin/forms/responses?form=${formId}`)
+  await expect(page.getByRole('list').getByText('Jane Smith')).toBeVisible()
+  await page.screenshot({ path: '.superpowers/sdd/2026-11-17-ccm-lab-03-forms/responses-dark-390.png', fullPage: true })
+})
+
+test('volunteers and events staff cannot open Responses or download', async ({ page }) => {
+  await signIn(page, 'events')
+  expect((await page.request.get(`/api/form-responses/xlsx?form=${formId}`)).status()).toBe(403)
+  expect((await page.request.get(`/api/form-submissions?limit=1`)).status()).toBe(403)
+})
+
 test('clean up', async ({ page }) => {
   await signIn(page, 'admin')
   const pages = await (await page.request.get(`/api/pages?where[url][equals]=${pageUrl}&depth=0&limit=5`)).json()

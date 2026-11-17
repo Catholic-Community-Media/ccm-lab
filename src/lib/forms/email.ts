@@ -9,12 +9,18 @@ const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').replace(/\s{2,}/g, ' '
 export const responsesHref = (formId: number, submissionId?: number) =>
   `/admin/forms/responses?form=${formId}${submissionId != null ? `&open=${submissionId}` : ''}`
 
+/** `[CCM <form>] <name> — <subject> (#id)`, before header sanitising. */
+export function emailSubject(form: FormDef, rows: SubmissionRow[], id: number): string {
+  const who = submitter(form, rows)
+  return `[CCM ${form.title}] ${who.name} — ${who.subject} (#${id})`
+}
+
 /** The one email for a submission (spec §4). null when the form has no recipients. */
 export function composeEmail(i: { form: FormDef; rows: SubmissionRow[]; id: number; siteUrl?: string }): ComposedEmail | null {
   const to = (i.form.recipients ?? []).map((r) => r.email.trim()).filter(Boolean)
   if (to.length === 0) return null
   const who = submitter(i.form, i.rows)
-  const subject = oneLine(`[CCM ${i.form.title}] ${who.name} — ${who.subject} (#${i.id})`)
+  const subject = oneLine(emailSubject(i.form, i.rows, i.id))
   const lines = i.form.fields.filter(isInput).flatMap((f) => {
     const value = f.blockType === 'address' ? formatAddress(i.rows, f.name) : rowValue(i.rows, f.name)
     return value ? [{ label: f.label || f.name, value }] : []

@@ -37,6 +37,7 @@ import { ScheduleView as ScheduleView_4dc43c9783debcdd02314eeed47829d0 } from '.
 import { SiteBoard as SiteBoard_f0f054885e27995b0426806471743116 } from '../../../components/admin/site/SiteBoard'
 import { PageEditorView as PageEditorView_fee71ea28914b85c0cc19d90b7b7332f } from '../../../components/admin/pageEditor/PageEditorView'
 import { ShowPagesView as ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead } from '../../../components/admin/showPages/ShowPagesView'
+import { ResponsesView as ResponsesView_461a2fc2b1091060727038e35b143020 } from '../../../components/admin/forms/ResponsesView'
 import { PickerView as PickerView_df3d8b67f6b0dd6ba9199224111685bc } from '../../../components/admin/picker/PickerView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -82,6 +83,7 @@ export const importMap = {
   "/components/admin/site/SiteBoard#SiteBoard": SiteBoard_f0f054885e27995b0426806471743116,
   "/components/admin/pageEditor/PageEditorView#PageEditorView": PageEditorView_fee71ea28914b85c0cc19d90b7b7332f,
   "/components/admin/showPages/ShowPagesView#ShowPagesView": ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead,
+  "/components/admin/forms/ResponsesView#ResponsesView": ResponsesView_461a2fc2b1091060727038e35b143020,
   "/components/admin/picker/PickerView#PickerView": PickerView_df3d8b67f6b0dd6ba9199224111685bc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
