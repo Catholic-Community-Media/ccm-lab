@@ -147,6 +147,7 @@ export interface Config {
       heartbeat: TaskHeartbeat;
       fetchEpisodes: TaskFetchEpisodes;
       importEwtn: TaskImportEwtn;
+      formEmailRetry: TaskFormEmailRetry;
       inline: {
         input: unknown;
         output: unknown;
@@ -1293,7 +1294,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn';
+        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry';
         taskID: string;
         input?:
           | {
@@ -1326,7 +1327,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2352,6 +2353,16 @@ export interface TaskFetchEpisodes {
 export interface TaskImportEwtn {
   input?: unknown;
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskFormEmailRetry".
+ */
+export interface TaskFormEmailRetry {
+  input?: unknown;
+  output: {
+    retried?: number | null;
+  };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
