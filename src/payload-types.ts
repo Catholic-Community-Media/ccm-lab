@@ -148,6 +148,7 @@ export interface Config {
       fetchEpisodes: TaskFetchEpisodes;
       importEwtn: TaskImportEwtn;
       formEmailRetry: TaskFormEmailRetry;
+      purgeFormResponses: TaskPurgeFormResponses;
       inline: {
         input: unknown;
         output: unknown;
@@ -1202,6 +1203,10 @@ export interface Form {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Older responses are deleted automatically. The emails in Gmail aren’t affected.
+   */
+  keepResponses: '6m' | '1y' | '2y' | 'forever';
   updatedAt: string;
   createdAt: string;
 }
@@ -1294,7 +1299,7 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry';
+        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses';
         taskID: string;
         input?:
           | {
@@ -1327,7 +1332,7 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry') | null;
+  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses') | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1866,6 +1871,7 @@ export interface FormsSelect<T extends boolean = true> {
         email?: T;
         id?: T;
       };
+  keepResponses?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2362,6 +2368,16 @@ export interface TaskFormEmailRetry {
   input?: unknown;
   output: {
     retried?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPurgeFormResponses".
+ */
+export interface TaskPurgeFormResponses {
+  input?: unknown;
+  output: {
+    deleted?: number | null;
   };
 }
 /**

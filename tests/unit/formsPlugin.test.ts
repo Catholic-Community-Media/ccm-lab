@@ -15,9 +15,11 @@ describe('form-builder options', () => {
     expect(Object.entries(f).filter(([, v]) => v !== false).map(([k]) => k).sort()).toEqual(['address', 'checkbox', 'email', 'message', 'number', 'select', 'text', 'textarea'])
     expect([f.country, f.state, f.payment, f.date, f.upload]).toEqual([false, false, false, false, false])
   })
-  it('drops the email templates and redirect, keeps the thank-you message always visible, adds Recipients', () => {
+  it('drops the email templates and redirect, keeps the thank-you message always visible, adds Recipients and Keep responses for', () => {
     const fs = formFields()
-    expect(names(fs)).toEqual(['title', 'fields', 'submitButtonLabel', 'confirmationType', 'confirmationMessage', 'recipients'])
+    expect(names(fs)).toEqual(['title', 'fields', 'submitButtonLabel', 'confirmationType', 'confirmationMessage', 'recipients', 'keepResponses'])
+    const keep = fs.find((x) => 'name' in x && x.name === 'keepResponses') as { defaultValue?: string; required?: boolean; admin?: { position?: string } }
+    expect(keep).toMatchObject({ defaultValue: '1y', required: true, admin: { position: 'sidebar' } })
     const ct = fs.find((x) => 'name' in x && x.name === 'confirmationType') as { admin?: { hidden?: boolean } }
     expect(ct.admin?.hidden).toBe(true)
     const cm = fs.find((x) => 'name' in x && x.name === 'confirmationMessage') as { label?: string; admin?: { condition?: unknown } }

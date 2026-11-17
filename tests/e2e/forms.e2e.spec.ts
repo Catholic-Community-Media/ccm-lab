@@ -134,6 +134,30 @@ test('volunteers and events staff cannot open Responses or download', async ({ p
   expect((await page.request.get(`/api/form-submissions?limit=1`)).status()).toBe(403)
 })
 
+test('Responses: an editor selects and deletes, with a confirm (Cancel keeps it)', async ({ page }) => {
+  await signIn(page, 'editor')
+  const form = await (await page.request.get(`/api/forms/${formId}?depth=0`)).json()
+  expect(form.keepResponses).toBe('1y')
+  await page.goto(`/admin/forms/responses?form=${formId}`)
+  const table = page.getByRole('region', { name: 'Responses table' })
+  await expect(table.getByRole('cell', { name: 'Jane Smith' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /Delete selected/ })).toHaveCount(0)
+  await page.getByLabel('Select all shown responses').check()
+  await page.getByRole('button', { name: 'Delete selected (1)' }).click()
+  const confirm = page.getByRole('dialog', { name: 'Delete 1 response?' })
+  await expect(confirm.getByText('This can’t be undone. The emails in Gmail stay.')).toBeVisible()
+  await confirm.getByRole('button', { name: 'Cancel' }).click()
+  await expect(confirm).toBeHidden()
+  await expect(table.getByRole('cell', { name: 'Jane Smith' })).toBeVisible()
+  // Single delete from the side panel.
+  await table.getByRole('row').filter({ hasText: 'Jane Smith' }).getByRole('button').first().click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete this response' }).click()
+  await page.getByRole('dialog', { name: 'Delete 1 response?' }).getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByText('No responses yet.')).toBeVisible()
+  const left = await (await page.request.get(`/api/form-submissions?where[form][equals]=${formId}&depth=0&limit=5`)).json()
+  expect(left.totalDocs).toBe(0)
+})
+
 test('clean up', async ({ page }) => {
   await signIn(page, 'admin')
   const pages = await (await page.request.get(`/api/pages?where[url][equals]=${pageUrl}&depth=0&limit=5`)).json()

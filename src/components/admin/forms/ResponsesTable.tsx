@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { chicagoDateLabel, filterSort, type Sheet, type SheetRow } from '@/lib/forms/sheet'
 import './responses.css'
 
@@ -20,6 +21,13 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
   const [sort, setSort] = useState<Sort>({ key: 'date', dir: 'desc' })
   const [open, setOpen] = useState<number | null>(openId)
   const dlg = useRef<HTMLDialogElement>(null)
+  const confirmDlg = useRef<HTMLDialogElement>(null)
+  const selectAll = useRef<HTMLInputElement>(null)
+  const router = useRouter()
+  const [picked, setPicked] = useState<Set<number>>(new Set())
+  const [doomed, setDoomed] = useState<number[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const view = useMemo(() => filterSort(sheet, q, sort), [sheet, q, sort])
   const current = open != null ? sheet.rows.find((r) => r.id === open) ?? null : null
   const href = `/api/form-responses/xlsx?form=${formId}&q=${encodeURIComponent(q)}&sort=${encodeURIComponent(sort.key)}&dir=${sort.dir}`
@@ -42,12 +50,43 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
   const aria = (key: string) => (sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined)
   const mark = (key: string) => (sort.key === key ? (sort.dir === 'asc' ? ' ▲' : ' ▼') : '')
   const count = view.rows.length
+  // Only rows still shown count as selected (search narrows; deletes and refreshes drop rows).
+  const selected = view.rows.filter((r) => picked.has(r.id)).map((r) => r.id)
+  const allShown = count > 0 && selected.length === count
+
+  useEffect(() => {
+    if (selectAll.current) selectAll.current.indeterminate = selected.length > 0 && !allShown
+  }, [selected.length, allShown])
+
+  const pick = (id: number, on: boolean) => setPicked((p) => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n })
+  const pickAll = (on: boolean) => setPicked(on ? new Set(view.rows.map((r) => r.id)) : new Set())
+  const askDelete = (ids: number[]) => { setError(null); setDoomed(ids); confirmDlg.current?.showModal() }
+  const doDelete = async () => {
+    setBusy(true)
+    setError(null)
+    try {
+      const r = await fetch(`/api/form-submissions?where[id][in]=${doomed.join(',')}&depth=0`, { method: 'DELETE', credentials: 'include' })
+      if (!r.ok) throw new Error(String(r.status))
+      confirmDlg.current?.close()
+      if (current && doomed.includes(current.id)) dlg.current?.close()
+      setPicked((p) => new Set([...p].filter((id) => !doomed.includes(id))))
+      router.refresh()
+    } catch {
+      setError('Couldn’t delete. Check your connection and try again.')
+    } finally {
+      setBusy(false)
+    }
+  }
+  const nDoomed = doomed.length
 
   return (
     <>
       <div className="forms-admin__toolbar">
         <input type="search" className="forms-admin__search" aria-label="Search responses" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
         <span className="forms-admin__count" role="status">{count} {count === 1 ? 'response' : 'responses'}</span>
+        {selected.length > 0
+          ? <button type="button" className="forms-admin__btn forms-admin__btn--danger" onClick={() => askDelete(selected)}>Delete selected ({selected.length})</button>
+          : null}
         <a className="forms-admin__btn" href={href} download>Download Excel (.xlsx)</a>
       </div>
 
@@ -55,7 +94,10 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
         <table className="forms-admin__table">
           <thead>
             <tr>
-              <th scope="col" aria-sort={aria('date')}><button type="button" onClick={() => toggle('date')}>Date{mark('date')}</button></th>
+              <th scope="col" aria-sort={aria('date')}>
+                <input ref={selectAll} type="checkbox" className="forms-admin__check" aria-label="Select all shown responses" checked={allShown} onChange={(e) => pickAll(e.target.checked)} />
+                <button type="button" onClick={() => toggle('date')}>Date{mark('date')}</button>
+              </th>
               {sheet.columns.map((c) => (
                 <th key={c.key} scope="col" aria-sort={aria(c.key)}><button type="button" onClick={() => toggle(c.key)}>{c.label}{mark(c.key)}</button></th>
               ))}
@@ -65,6 +107,7 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
             {view.rows.map((r) => (
               <tr key={r.id} onClick={() => show(r.id)}>
                 <th scope="row" className="forms-admin__date">
+                  <input type="checkbox" className="forms-admin__check" aria-label={`Select response #${r.id} from ${r.name}`} checked={picked.has(r.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => pick(r.id, e.target.checked)} />
                   <button type="button" onClick={(e) => { e.stopPropagation(); show(r.id) }}>{chicagoDateLabel(r.createdAt)}</button>
                   {r.emailStatus === 'failed' ? <span className="forms-admin__chip">Email failed</span> : null}
                 </th>
@@ -78,6 +121,7 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
       <ul className="forms-admin__cards" aria-label="Responses">
         {view.rows.map((r) => (
           <li key={r.id}>
+            <input type="checkbox" className="forms-admin__check" aria-label={`Select response #${r.id} from ${r.name}`} checked={picked.has(r.id)} onChange={(e) => pick(r.id, e.target.checked)} />
             <button type="button" onClick={() => show(r.id)}>
               <span className="forms-admin__card-date">{chicagoDateLabel(r.createdAt)}{r.emailStatus === 'failed' ? <span className="forms-admin__chip">Email failed</span> : null}</span>
               <strong>{r.name}</strong>
@@ -113,8 +157,21 @@ export function ResponsesTable({ sheet, formId, openId }: { sheet: Sheet; formId
                 </div>
               ))}
             </dl>
+            <button type="button" className="forms-admin__btn forms-admin__btn--danger forms-admin__panel-delete" onClick={() => askDelete([current.id])}>Delete this response</button>
           </div>
         ) : null}
+      </dialog>
+
+      <dialog ref={confirmDlg} className="forms-admin__confirm" aria-labelledby="forms-admin-confirm-title" onClose={() => setError(null)}>
+        <div className="forms-admin__panel-body">
+          <h2 id="forms-admin-confirm-title">Delete {nDoomed === 1 ? '1 response' : `${nDoomed} responses`}?</h2>
+          <p className="forms-admin__meta">This can’t be undone. The emails in Gmail stay.</p>
+          {error ? <p className="forms-admin__error" role="alert">{error}</p> : null}
+          <div className="forms-admin__confirm-actions">
+            <button type="button" className="forms-admin__btn forms-admin__btn--ghost" onClick={() => confirmDlg.current?.close()} disabled={busy}>Cancel</button>
+            <button type="button" className="forms-admin__btn forms-admin__btn--danger" onClick={doDelete} disabled={busy}>{busy ? 'Deleting…' : 'Delete'}</button>
+          </div>
+        </div>
       </dialog>
     </>
   )

@@ -3,6 +3,7 @@ import type { PluginConfig as FormBuilderPluginConfig } from '@payloadcms/plugin
 import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
+import { KEEP_DEFAULT, KEEP_OPTIONS } from './retention'
 import { EMAIL_STATUSES, FORMS_TAG } from './types'
 
 /** Address field type (spec §3): one block, rendered as Street / Line 2 / City / State / ZIP. */
@@ -46,6 +47,11 @@ export const formBuilderOptions: FormBuilderPluginConfig = {
         name: 'recipients', type: 'array', label: 'Recipients', labels: { singular: 'Recipient', plural: 'Recipients' },
         admin: { description: 'Everyone here gets each submission by email (all in To). Replies go to this list, never to the person who filled out the form.' },
         fields: [{ name: 'email', type: 'email', required: true }],
+      },
+      {
+        name: 'keepResponses', type: 'select', label: 'Keep responses for', required: true, defaultValue: KEEP_DEFAULT,
+        options: KEEP_OPTIONS.map((o) => ({ ...o })),
+        admin: { position: 'sidebar', description: 'Older responses are deleted automatically. The emails in Gmail aren’t affected.' },
       },
     ],
   },
