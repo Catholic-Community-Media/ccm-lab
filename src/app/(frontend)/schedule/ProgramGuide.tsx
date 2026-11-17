@@ -13,6 +13,9 @@ type Props = { grid: GridModel; specials: Special[]; weekLabel: string; marketNa
 
 /** The Weekly grid (spec §5) and its printout (spec §6, print.css). Always rendered; guide.css decides when it shows. */
 export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencies, printedOn }: Props) {
+  // The key lists only the types that appear in this grid.
+  const present = new Set(grid.rows.flatMap((r) => r.cells.map((c) => c.type)))
+  const keyTypes = PROGRAM_TYPES.filter((t) => present.has(t))
   return (
     <section className="guide" aria-labelledby="guide-h">
       <header className="guide__head">
@@ -51,7 +54,7 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
       </div>
       <footer className="guide__foot">
         <ul className="guide__key" aria-label="Key">
-          {PROGRAM_TYPES.map((t) => <li key={t} data-type={t}>{PROGRAM_TYPE_KEY[t]}</li>)}
+          {keyTypes.map((t) => <li key={t} data-type={t}>{PROGRAM_TYPE_KEY[t]}</li>)}
         </ul>
         {specials.length ? (
           <section className="guide__specials" aria-labelledby="guide-specials-h">

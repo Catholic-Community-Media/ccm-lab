@@ -25,7 +25,10 @@ test('By day is the default; Weekly grid shows the typical week with its key, ke
   await expect(table.getByRole('rowheader')).toHaveCount(48)
   await expect(table.getByRole('rowheader').first()).toHaveText('12:00 am')
   await expect(page.locator('.sched__day').first()).toBeHidden()
-  await expect(page.getByRole('list', { name: 'Key' }).getByRole('listitem')).toHaveText(['Local programs', 'From our partner networks', 'EWTN'])
+  // The key lists only the types that appear in the grid.
+  const KEY: Record<string, string> = { local: 'Local programs', partner: 'From our partner networks', ewtn: 'EWTN' }
+  const present = await table.locator('td[data-type]').evaluateAll((tds) => [...new Set(tds.map((td) => td.getAttribute('data-type')))])
+  await expect(page.getByRole('list', { name: 'Key' }).getByRole('listitem')).toHaveText(['local', 'partner', 'ewtn'].filter((t) => present.includes(t)).map((t) => KEY[t]))
   await expect(table.locator('td[data-type="ewtn"]').first()).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
 
