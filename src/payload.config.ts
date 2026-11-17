@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url'
 import { migrations } from './migrations'
 import sharp from 'sharp'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { resendAdapter } from '@payloadcms/email-resend'
+import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+import { emailAdapterFromEnv, formBuilderOptions } from './lib/forms/plugin'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -69,13 +70,7 @@ export default buildConfig({
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],
-  email: process.env.RESEND_API_KEY
-    ? resendAdapter({
-        apiKey: process.env.RESEND_API_KEY,
-        defaultFromAddress: (process.env.EMAIL_FROM || '').replace(/^.*<|>$/g, ''),
-        defaultFromName: 'CCM Lab',
-      })
-    : undefined,
+  email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -102,5 +97,6 @@ export default buildConfig({
         },
       },
     }),
+    formBuilderPlugin(formBuilderOptions),
   ],
 })
