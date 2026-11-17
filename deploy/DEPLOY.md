@@ -63,6 +63,10 @@ Admin edits don't need this; they refresh the site straight away.
 
 `importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. On Netlify the function runs hourly 07:00–12:00 UTC (1/2–6/7 AM Central); early runs are no-ops until due, later ones retry a failure. The lab's launchd cron still calls it every 30 min, where that is free. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.
 
+## Site board saves
+
+The site board refuses stale saves: `PUT /api/site-menu/tree` must send the `base` it was loaded from (the menu's `updatedAt`, or `"new"` if never saved) and answers 409 when it is out of date. Scripts that write the tree through the API must send `base`; seeds use the local API and are unaffected. Pages keep Payload's default document locking (`lockDocuments` on).
+
 ## Logs and restart
 
 - Server: `~/apps/ccm-lab/logs/ccm-lab.{out,err}.log`. Jobs: `~/apps/ccm-lab/logs/cron.log` (each run logs `heartbeat`, `fetchEpisodes` and `importEwtn`).
@@ -80,3 +84,7 @@ back automatically. If a bad migration ran, use `npx payload migrate:down` again
 2. Push `main`; Netlify's build runs migrations as before. Production data stays on Neon, so nothing moves.
 3. `COOKIE_SECURE` is never set on Netlify (it stays https with Secure cookies).
 4. `fetchEpisodes` and Netlify limits: on a first import or backfill the job can exceed Netlify's function limits (about 50 s for 100 episode creates; steady state is about 2.5 s). A Background Function that merely calls `/api/lab/cron` would still hit the synchronous endpoint's request timeout. So in December either run the job inside a Netlify Background Function (calling `payload.jobs` directly) or change the endpoint to queue the job and return immediately. The lab (launchd, no time limit) does the initial import, so production starts populated.
+
+## Plan 7b: page layouts
+
+After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the host, then redeploy. It prints converted / skipped / failed counts: pages listed as skipped have images, tables or embedded blocks in their old content and must be rebuilt by hand in the page editor; failed pages are listed with the error (re-running is safe, converted pages are left alone).

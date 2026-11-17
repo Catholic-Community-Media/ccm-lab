@@ -32,14 +32,20 @@ test.describe('staff directory (signed in)', () => {
     expect(created.ok()).toBe(true)
     const id = (await created.json()).doc.id
     try {
-      await page.goto('/staff')
+      // Next applies a route handler's revalidateTag after the response is sent (waitUntil), so the first /staff
+      // right after the API call can still be the cached directory: reload until the change shows.
       const region = page.getByRole('region', { name: 'Volunteers' })
-      await expect(region.getByRole('heading', { name: 'E2E Volunteer' })).toBeVisible()
+      await expect(async () => {
+        await page.goto('/staff')
+        await expect(region.getByRole('heading', { name: 'E2E Volunteer' })).toBeVisible({ timeout: 1000 })
+      }).toPass({ timeout: 15_000 })
       await expect(region.getByText('Board operator')).toBeVisible()
 
       expect((await page.request.patch(`/api/staff/${id}`, { data: { visible: false } })).ok()).toBe(true)
-      await page.goto('/staff')
-      await expect(page.getByRole('heading', { name: 'E2E Volunteer' })).toHaveCount(0)
+      await expect(async () => {
+        await page.goto('/staff')
+        await expect(page.getByRole('heading', { name: 'E2E Volunteer' })).toHaveCount(0, { timeout: 1000 })
+      }).toPass({ timeout: 15_000 })
       // The Volunteers section has nobody else shown, so it's left off.
       await expect(page.getByRole('heading', { level: 2, name: 'Volunteers' })).toHaveCount(0)
       // Visitors can't read hidden people (or their contact details) through the API either.

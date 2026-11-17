@@ -1,0 +1,52 @@
+const YT_ID = /^[A-Za-z0-9_-]{11}$/
+const LIST_ID = /^[A-Za-z0-9_-]{10,64}$/
+
+/** The playlist id of a youtube.com link carrying `list=` (playlist page or a video inside a playlist). */
+export function youtubePlaylistId(input: string): string | null {
+  let u: URL
+  try { u = new URL(input.trim()) } catch { return null }
+  const host = u.hostname.replace(/^www\.|^m\./, '')
+  if (host !== 'youtube.com' && host !== 'youtu.be' && host !== 'youtube-nocookie.com') return null
+  const list = u.searchParams.get('list')
+  return list && LIST_ID.test(list) ? list : null
+}
+
+export function youtubeEmbed(input: string): string | null {
+  const s = input.trim()
+  if (YT_ID.test(s)) return `https://www.youtube-nocookie.com/embed/${s}`
+  const list = youtubePlaylistId(s)
+  if (list) return `https://www.youtube-nocookie.com/embed/videoseries?list=${list}`
+  let u: URL
+  try { u = new URL(s) } catch { return null }
+  const host = u.hostname.replace(/^www\.|^m\./, '')
+  let id: string | null = null
+  if (host === 'youtu.be') id = u.pathname.slice(1)
+  else if (host === 'youtube.com' || host === 'youtube-nocookie.com') {
+    id = u.searchParams.get('v') ?? u.pathname.match(/^\/(?:embed|shorts|live)\/([^/?]+)/)?.[1] ?? null
+  }
+  return id && YT_ID.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : null
+}
+
+export function vimeoEmbed(input: string): string | null {
+  let u: URL
+  try { u = new URL(input.trim()) } catch { return null }
+  const host = u.hostname.replace(/^www\./, '')
+  const id = host === 'vimeo.com' ? u.pathname.match(/^\/(\d+)/)?.[1] : host === 'player.vimeo.com' ? u.pathname.match(/^\/video\/(\d+)/)?.[1] : null
+  return id ? `https://player.vimeo.com/video/${id}` : null
+}
+
+export function mapsEmbed(input: string): string | null {
+  const s = input.trim()
+  if (!s) return null
+  if (/^https:\/\/www\.google\.com\/maps\/embed\?/.test(s)) return s
+  if (/^https?:\/\//.test(s)) return null
+  return `https://www.google.com/maps?q=${encodeURIComponent(s)}&output=embed`
+}
+
+export function zeffyEmbed(input: string): string | null {
+  let u: URL
+  try { u = new URL(input.trim()) } catch { return null }
+  if (u.protocol !== 'https:' || u.hostname !== 'www.zeffy.com') return null
+  const slug = u.pathname.match(/\/(?:embed\/)?donation-form\/([^/?#]+)/)?.[1]
+  return slug ? `https://www.zeffy.com/embed/donation-form/${slug}` : null
+}

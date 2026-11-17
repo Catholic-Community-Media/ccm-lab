@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { collectRefs, refKey, removeRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData, BoardItem } from '@/lib/site/queries'
 import { createSaveQueue } from '@/lib/site/saveQueue'
-import { putTree } from './boardApi'
+import { STALE_MESSAGE } from '@/lib/site/staleSave'
+import { ApiError, putTree } from './boardApi'
 
 export type Toast = { id: number; kind: 'info' | 'error'; text: string }
 export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
@@ -31,6 +32,9 @@ export function useBoardState(data: BoardData) {
   const dirty = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const toastId = useRef(0)
+  const versionRef = useRef(data.version)
+  const staleRef = useRef(false)
+  const [stale, setStale] = useState(false)
 
   const toast = useCallback((kind: Toast['kind'], text: string) => {
     const id = ++toastId.current
@@ -42,7 +46,10 @@ export function useBoardState(data: BoardData) {
   const makeQueue = useCallback(() =>
     createSaveQueue<MenuTree>({
       getCurrent: () => treeRef.current,
-      put: (t) => putTree(t),
+      put: async (t) => {
+        const r = await putTree(t, versionRef.current)
+        versionRef.current = r.version
+      },
       onSaved: (t) => {
         savedRef.current = t
         if (treeRef.current === t) {
@@ -57,7 +64,13 @@ export function useBoardState(data: BoardData) {
         history.current = []
         setUndoCount(0)
         setStatus('error')
-        toast('error', `Couldn’t save the menu: ${err instanceof Error ? err.message : 'unknown error'}`)
+        if (err instanceof ApiError && err.status === 409) {
+          staleRef.current = true
+          setStale(true)
+          toast('error', STALE_MESSAGE)
+        } else {
+          toast('error', `Couldn’t save the menu: ${err instanceof Error ? err.message : 'unknown error'}`)
+        }
       },
     }), [toast])
   const flush = useCallback(() => {
@@ -74,6 +87,7 @@ export function useBoardState(data: BoardData) {
 
   /** A structural change: optimistic update, undo entry, debounced save. */
   const commit = useCallback((next: MenuTree) => {
+    if (staleRef.current) return
     if (JSON.stringify(next) === JSON.stringify(treeRef.current)) return
     history.current = [...history.current.slice(-(MAX_HISTORY - 1)), treeRef.current]
     setUndoCount(history.current.length)
@@ -83,6 +97,7 @@ export function useBoardState(data: BoardData) {
   }, [schedule])
 
   const undo = useCallback(() => {
+    if (staleRef.current) return
     const prev = history.current[history.current.length - 1]
     if (!prev) return
     history.current = history.current.slice(0, -1)
@@ -97,7 +112,7 @@ export function useBoardState(data: BoardData) {
     const onHide = () => {
       if (dirty.current) {
         clearTimeout(timer.current)
-        void putTree(treeRef.current, true).catch(() => {})
+        void putTree(treeRef.current, versionRef.current, true).catch(() => {})
       }
     }
     window.addEventListener('pagehide', onHide)
@@ -107,5 +122,5 @@ export function useBoardState(data: BoardData) {
   const putItem = useCallback((item: BoardItem) => setItems((m) => ({ ...m, [item.key]: item })), [])
   const dropItem = useCallback((key: string) => setItems((m) => Object.fromEntries(Object.entries(m).filter(([k]) => k !== key))), [])
 
-  return { tree, treeRef, items, undoCount, status, toasts, toast, commit, undo, putItem, dropItem }
+  return { tree, treeRef, items, undoCount, status, toasts, toast, stale, commit, undo, putItem, dropItem }
 }

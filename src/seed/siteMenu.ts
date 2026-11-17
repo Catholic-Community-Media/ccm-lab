@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { E2E_FIXTURE_PLAYLIST } from '@/lib/blocks/youtubeFeed'
 import { emptyTree, validateMenuTree, type CardRef, type Column } from '@/lib/site/menuTree'
 
 // SEED_E2E=1 builds the fixed test board the e2e suite relies on (dev/test DB only; it overwrites the tree).
@@ -23,9 +24,22 @@ async function seedE2E() {
   }
   const story = await upsertPage({
     menuLabel: 'Our Story', name: 'Our Story', url: 'our-story', state: 'inMenu',
-    content: lexical('We began in 1999.'), aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
+    content: lexical('We began in 1999.'),
+    layout: {
+      root: { props: {} }, zones: {},
+      content: [
+        { type: 'Text', props: { id: 't1', text: '<p>We began in 1999.</p>', width: 'normal' } },
+        { type: 'Buttons', props: { id: 'b1', items: [{ label: 'Listen live', href: '/listen', style: 'primary' }], width: 'normal' } },
+        { type: 'People', props: { id: 'p1', section: null, title: '', showHeadings: true, width: 'normal' } },
+        { type: 'LatestVideos', props: { id: 'lv1', url: `https://www.youtube.com/playlist?list=${E2E_FIXTURE_PLAYLIST}`, title: 'Latest videos', count: 3, width: 'wide' } },
+        { type: 'Donate', props: { id: 'd1', formUrl: 'https://www.zeffy.com/en-US/donation-form/test-form', mode: 'button', label: 'Give now', height: 900, width: 'normal' } },
+      ],
+    },
+    aliases: [{ path: 'story' }, { path: 'pages/123/our-story' }], headCode: '<meta name="ccm-test" content="yes">',
   })
-  const thanks = await upsertPage({ menuLabel: 'Thank You', name: 'Thank You', url: 'thank-you', state: 'hidden', content: lexical('Thank you for your gift.') })
+  const thanks = await upsertPage({ menuLabel: 'Thank You', name: 'Thank You', url: 'thank-you', state: 'hidden', content: lexical('Thank you for your gift.'),
+    layout: { root: { props: {} }, zones: {}, content: [{ type: 'SideNav', props: { id: 's1', width: 'normal' } }] },
+  })
   await upsertPage({
     menuLabel: 'Volunteer Info', name: 'Volunteer Info', url: 'volunteer-info', kind: 'secure', state: 'hidden',
     content: lexical('Volunteer schedule and contacts.'), secure: { mode: 'password', password: 'test-pass-volunteer' },

@@ -4,10 +4,11 @@ import { addLabCookie, signIn } from './helpers'
 
 // Needs the e2e users (scripts/ensure-e2e-users.ts) and the test board (SEED_E2E=1 npx payload run src/seed/siteMenu.ts).
 // Run with --workers=1: the tests share one board and each leaves it as it found it.
+const menuVersion = async (page: Page) => (await (await page.request.get('/api/globals/siteMenu?depth=0')).json()).updatedAt as string
 const saved = (page: Page) => expect(page.locator('.sb__status')).toHaveText('All changes saved')
 
-async function openBoard(page: Page) {
-  await signIn(page, 'editor')
+async function openBoard(page: Page, alreadySignedIn = false) {
+  if (!alreadySignedIn) await signIn(page, 'editor')
   await page.goto('/admin/site')
   await expect(page.getByRole('heading', { level: 1, name: 'Site' })).toBeVisible()
 }
@@ -71,7 +72,7 @@ test.describe('site board (signed in)', () => {
         quickLinks: [{ kind: 'link', id: links.find((l) => l.href === 'https://bible.usccb.org/')!.id }],
         footer: [{ id: 'f-policies', heading: 'Policies', cards: [pageRef('footer-contact'), pageRef('privacy-notice'), pageRef('footer-draft')] }],
       }
-      const r = await page.request.put(`${baseURL}/api/site-menu/tree`, { data: { tree } })
+      const r = await page.request.put(`${baseURL}/api/site-menu/tree`, { data: { tree, base: await menuVersion(page) } })
       expect(r.ok()).toBe(true)
     } finally {
       await context.close()
@@ -229,7 +230,7 @@ test.describe('site board (signed in)', () => {
       await page.request.patch(`/api/systemPages/${schedule.id}`, { data: { state: 'hidden' } })
       const tree = (await (await page.request.get('/api/globals/siteMenu?depth=0')).json()).tree
       for (const c of tree.columns) for (const g of c.groups) g.cards = g.cards.filter((r: { kind: string; id: number }) => !(r.kind === 'system' && r.id === schedule.id))
-      await page.request.put('/api/site-menu/tree', { data: { tree } })
+      await page.request.put('/api/site-menu/tree', { data: { tree, base: await menuVersion(page) } })
     }
   })
 
@@ -266,6 +267,23 @@ test.describe('site board (signed in)', () => {
     await expect(watchCol.getByRole('button', { name: /^Watch/ })).toBeVisible()
     await saved(page)
     await expect(async () => expect((await footerLinks()).getByRole('link', { name: 'Watch' })).toHaveCount(0)).toPass({ timeout: 15_000 })
+  })
+
+  test('a stale board tab cannot overwrite a newer save: it shows Reload instead', async ({ page, context }) => {
+    await openBoard(page)                       // tab A
+    const b = await context.newPage()           // tab B, same session
+    await openBoard(b, true)
+    await page.getByRole('button', { name: '+ Add footer column' }).click()   // A saves first
+    const heading = page.getByRole('textbox', { name: 'Footer column heading' })
+    await heading.fill('Tab A column')
+    await heading.press('Enter')
+    await saved(page)
+    await b.getByRole('button', { name: '+ Add footer column' }).click()      // B is now stale
+    await expect(b.locator('.sb__stale').filter({ hasText: /newer version/ })).toBeVisible()
+    await b.getByRole('button', { name: 'Reload' }).click()
+    await expect(b.getByRole('region', { name: 'Footer' }).locator('.fcol__title')).toContainText(['Tab A column'])
+    await page.getByRole('button', { name: 'Remove footer column Tab A column' }).click()   // tidy (tab A is current)
+    await saved(page)
   })
 
   test('footer columns: add, rename, move left and remove', async ({ page }) => {

@@ -5,10 +5,20 @@ import { addLabCookie } from './helpers'
 test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 
 test('a page renders with heading, content and head tags', async ({ page }) => {
+  const me = page.waitForResponse((r) => r.url().includes('/api/users/me'))
   await page.goto('/our-story')
   await expect(page.getByRole('heading', { level: 1, name: 'Our Story' })).toBeVisible()
   await expect(page.getByText('We began in 1999.')).toBeVisible()
   await expect(page.locator('meta[name="ccm-test"]')).toHaveAttribute('content', 'yes')
+  // Signed out: the browser-side staff check has answered, and the link is still absent.
+  await me
+  await expect(page.getByRole('link', { name: 'Edit this page' })).toHaveCount(0)
+})
+
+test('a page built from modules renders its Text and Buttons', async ({ page }) => {
+  await page.goto('/our-story')
+  await expect(page.getByText('We began in 1999.')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Listen live' })).toHaveAttribute('href', '/listen')
 })
 
 test('aliases redirect permanently; old eCatholic style paths too', async ({ context }) => {
@@ -49,4 +59,42 @@ test('a malformed percent-escape is a client error, not a crash', async ({ conte
   // Next.js itself answers 400 before our route runs; the routes also guard decodeURIComponent and answer 404.
   expect([400, 404]).toContain((await context.request.get('/%E0%A4%A')).status())
   expect([400, 404]).toContain((await context.request.get('/secure/%E0%A4%A')).status())
+})
+
+test('People shows the staff directory; Side navigation lists the parent and its In menu children', async ({ page }) => {
+  await page.goto('/our-story')
+  await expect(page.getByText('David Dawson')).toBeVisible()
+  await page.goto('/thank-you')
+  const nav = page.getByRole('navigation', { name: 'In this section' })
+  await expect(nav.getByRole('link', { name: 'Our Story' })).toBeVisible()
+})
+
+test('a Latest videos module shows the newest playlist videos as click-to-play cards', async ({ page }) => {
+  await page.goto('/our-story')
+  const grid = page.locator('.blk-videos__grid')
+  await expect(grid.locator('li')).toHaveCount(3)
+  await expect(grid.locator('.blk-videos__title').first()).toContainText('Wake Up!')
+  await expect(page.getByRole('link', { name: /More on YouTube/ })).toHaveAttribute('href', /youtube\.com\/playlist\?list=PLccmE2Efixture0000/)
+  await grid.locator('.embed__facade').first().click()
+  await expect(grid.locator('iframe').first()).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/[\w-]{11}\?autoplay=1/)
+})
+
+test('a Donate module opens the Zeffy form in a dialog; Esc closes it', async ({ page }) => {
+  await page.route('**/zeffy.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/html', body: '<html></html>' }))
+  await page.goto('/our-story')
+  await page.getByRole('button', { name: 'Give now' }).click()
+  const dialog = page.locator('dialog.blk-donate__dialog')
+  await expect(dialog).toBeVisible()
+  await expect(dialog.locator('iframe')).toHaveAttribute('src', 'https://www.zeffy.com/embed/donation-form/test-form')
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+})
+
+test('staff lists fit a phone: no sideways scroll on /staff or a page with a People module', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  for (const url of ['/staff', '/our-story']) {
+    await page.goto(url)
+    await expect(page.locator('.staff__person').first()).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(390)
+  }
 })

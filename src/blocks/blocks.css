@@ -1,0 +1,107 @@
+/* Modules (Plan 7b). Widths: reading column, wide, full bleed. Styling is minimal on purpose; the design phase restyles. */
+.blocks { display: flex; flex-direction: column; gap: var(--space-5); }
+.blk { width: 100%; margin-inline: auto; }
+.blk--normal { max-width: 46rem; }
+.blk--wide { max-width: 72rem; }
+.blk--full { max-width: none; }
+.blk-text :where(h2, h3, h4) { font-family: var(--font-heading); }
+.blk-text :where(ul, ol) { padding-left: 1.5em; }
+.blk-text :where(blockquote) { margin: var(--space-4) 0; padding: var(--space-1) var(--space-4); border-left: 4px solid var(--color-brand); color: var(--color-text-muted); font-style: italic; }
+.blk-text :where(blockquote) > :where(:first-child) { margin-top: 0; }
+.blk-text :where(blockquote) > :where(:last-child) { margin-bottom: 0; }
+.blk-text :where(hr) { border: 0; border-top: 2px solid var(--color-border); margin: var(--space-5) 0; }
+.blk-text :where(u) { text-decoration: underline; text-underline-offset: .15em; }
+.blk-text :where(s) { text-decoration: line-through; }
+.blk-image figure { margin: 0; }
+.blk-image img { width: 100%; height: auto; border-radius: var(--radius-md); }
+.blk-image figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
+/* Text + image: phones stack the image above the text at full width; from 640px it floats to its side and the text wraps. flow-root clears the float. */
+.blk-textimage { display: flow-root; }
+.blk-textimage__figure { margin: 0 0 var(--space-4); }
+.blk-textimage__figure img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.blk-textimage__figure figcaption { color: var(--color-text-muted); font-size: var(--step--1); margin-top: var(--space-2); }
+@media (min-width: 640px) {
+  .blk-textimage--small .blk-textimage__figure { width: calc(100% / 3); }
+  .blk-textimage--medium .blk-textimage__figure { width: 50%; }
+  .blk-textimage--right .blk-textimage__figure { float: right; margin: 0 0 var(--space-3) var(--space-5); }
+  .blk-textimage--left .blk-textimage__figure { float: left; margin: 0 var(--space-5) var(--space-3) 0; }
+}
+/* Columns: phones stack the columns in order; from 640px two columns sit side by side (three from 800px). Modules inside a
+   column always fill it, whatever Size they hold. min-width: 0 keeps wide content (videos, long words) from forcing a horizontal scroll. */
+.blk-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.blk-columns__col { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.blk-columns__col .blk { max-width: none; margin-inline: 0; }
+.blk-columns > .blk-warning { grid-column: 1 / -1; } /* editor notes span the columns */
+@media (min-width: 640px) {
+  .blk-columns--equal { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blk-columns--wide-left { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+  .blk-columns--wide-right { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+}
+@media (min-width: 800px) {
+  .blk-columns--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+/* Headline: a full-width banner. The picture covers it; a deep-navy veil (78%, so even a pure-white picture leaves white text at 5.7:1) sits between picture
+   and text. The tests check that ratio. Phones: the text wraps (long words break) and the banner has a minimum height, never a sideways scroll. */
+.blk-headline { position: relative; display: flex; align-items: center; overflow: hidden; min-height: 14rem; background: #1f2f66; color: #fff; }
+.blk-headline--tall { min-height: 26rem; }
+.blk-headline__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
+.blk-headline::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(31 47 102 / .78); }
+.blk-headline__inner { position: relative; z-index: 2; width: 100%; max-width: 72rem; margin-inline: auto; padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.blk-headline--center .blk-headline__inner { align-items: center; text-align: center; }
+.blk-headline h2 { margin: 0; max-width: 100%; color: #fff; font-family: var(--font-heading); font-size: var(--step-3); line-height: 1.1; overflow-wrap: anywhere; }
+.blk-headline p { margin: 0; max-width: 40rem; color: #fff; font-size: var(--step-1); overflow-wrap: anywhere; }
+.blk-headline .btn--give { margin-top: var(--space-2); }
+.blk-headline .blk-warning { align-self: stretch; }
+
+/* Cards: two to four equal cards. Phones stack them; from 640px two per row; from 1024px one row (2, 3 or 4 by how many there are). */
+.blk-cards__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+.blk-cards__list > li { display: flex; min-width: 0; }
+.blk-card { display: flex; flex-direction: column; width: 100%; min-width: 0; overflow: hidden; background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-1); text-decoration: none; }
+.blk-card--link:hover { border-color: var(--color-brand); }
+.blk-card--link:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.blk-card__img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.blk-card__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4); flex: 1; }
+.blk-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); line-height: 1.2; overflow-wrap: anywhere; }
+.blk-card__text { margin: 0; color: var(--color-text-muted); overflow-wrap: anywhere; }
+.blk-card__more { margin: auto 0 0; padding-top: var(--space-2); font-weight: 700; color: var(--color-brand); }
+.blk-card--link .blk-card__more::after { content: ' \2192'; }
+@media (min-width: 640px) {
+  .blk-cards__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .blk-cards--3 .blk-cards__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .blk-cards--4 .blk-cards__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
+.blk-buttons .btn--secondary { background: #fff; color: var(--color-brand); border-color: var(--color-brand); }
+.blk-links ul, .blk-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
+.blk-links a, .blk-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+.blk-links p { margin: 0; color: var(--color-text-muted); }
+
+.blk-map iframe, .blk-embed iframe { width: 100%; border: 0; border-radius: var(--radius-md); background: var(--color-surface-2); }
+
+.blk-placeholder { padding: var(--space-4); border: 1px dashed var(--color-border); border-radius: var(--radius-md); color: var(--color-text-muted); }
+.blk-sidenav ul { list-style: none; margin: 0; padding: 0; border-left: 3px solid var(--color-border); }
+.blk-sidenav a { display: flex; align-items: center; min-height: 44px; padding-left: var(--space-3); color: var(--color-text); }
+.blk-sidenav a[aria-current='page'] { font-weight: 700; color: var(--color-brand); }
+.blk-sidenav__parent a { font-weight: 700; }
+
+.blk-videos h2 { font-family: var(--font-heading); }
+.blk-videos__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.blk-videos__title { font-family: var(--font-heading); font-weight: 700; margin: var(--space-2) 0 0; }
+.blk-videos__date { color: var(--color-text-muted); font-size: var(--step--1); margin: 0; }
+.blk-videos__more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+.blk-donate iframe { width: 100%; border: 0; }
+.blk-donate__dialog { width: min(40rem, 100% - 2rem); height: min(90vh, 60rem); padding: 0; border: 0; border-radius: var(--radius-lg); }
+.blk-donate__dialog iframe { width: 100%; height: 100%; }
+.blk-donate__dialog::backdrop { background: rgb(11 18 32 / .6); }
+.blk-donate__close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: #fff; color: var(--color-text); }
+
+/* Editor-only note while a module is unusable (amber outline, dark ink on a light tint in both themes). */
+.blk-warning { margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); border: 2px solid #b7791f; border-radius: var(--radius-md, 8px); background: #fffbeb; color: #0b1220; font-weight: 600; }
+
+/* Inside a left-aligned column (show page extras, the footer strip) normal and wide modules start at the column's left edge instead of centring. */
+.show__extras .blk, .footer-top .blk { margin-inline: 0; }
+.show__extras .blk:not(.blk--full) { margin-bottom: 0; } /* .show section adds its own bottom margin; the flex gap spaces modules */

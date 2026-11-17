@@ -11,6 +11,7 @@ import { resendAdapter } from '@payloadcms/email-resend'
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { Shows } from './collections/Shows'
+import { ShowExtras } from './collections/ShowExtras'
 import { Networks } from './collections/Networks'
 import { Pages } from './collections/Pages'
 import { MenuLinks } from './collections/MenuLinks'
@@ -27,6 +28,7 @@ import { Navigation } from './globals/Navigation'
 import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { StaffPage } from './globals/StaffPage'
+import { FooterTop } from './globals/FooterTop'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { importEwtnTask } from './jobs/importEwtn'
@@ -35,6 +37,7 @@ import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
 import { securePageUnlockEndpoint } from './endpoints/securePage'
+import { pageEditorSaveEndpoint } from './endpoints/pageEditor'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 
 const filename = fileURLToPath(import.meta.url)
@@ -51,14 +54,15 @@ export default buildConfig({
       views: {
         schedule: { Component: '/components/admin/ScheduleView#ScheduleView', path: '/schedule' },
         site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
+        pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
       },
       afterNavLinks: ['/components/admin/ScheduleNavLink#ScheduleNavLink', '/components/admin/SiteNavLink#SiteNavLink'],
     },
   },
-  collections: [Users, Media, Shows, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],
   email: process.env.RESEND_API_KEY
     ? resendAdapter({
         apiKey: process.env.RESEND_API_KEY,

@@ -1,0 +1,162 @@
+'use client'
+import { Puck, type useGetPuck } from '@puckeditor/core'
+import '@puckeditor/core/puck.css'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { fontVariables } from '@/styles/fonts'
+import { TrayItem } from '@/blocks/trayIcons'
+import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
+import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
+import type { PageLayout } from '@/lib/blocks/layout'
+import { STALE_MESSAGE } from '@/lib/site/staleSave'
+import { EditorActions, type SaveMessage } from './EditorActions'
+import { HistoryPanel } from './HistoryPanel'
+import { saveLayout, SaveError, type EditorTarget } from './editorApi'
+import { useAutosave } from './useAutosave'
+import { useInitialUi, VIEWPORTS } from './previewLayout'
+import './pageEditor.css'
+
+type Props = {
+  target: EditorTarget; title: string; viewHref: string | null; status: 'draft' | 'published'
+  state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
+}
+
+// Puck's `overrides` must keep the SAME component identity across renders: a fresh function component each render makes React
+// remount everything beneath it (the whole preview and any inline editor, dropping focus after the first keystroke).
+// So the override components are stable and the changing header comes in through context.
+const HeaderContext = createContext<ReactNode>(null)
+const HeaderSlot = () => <>{useContext(HeaderContext)}</>
+const PreviewCssContext = createContext('')
+/** Puts the public site's next/font on the preview document: the variable classes, plus the matching @font-face and class rules copied from this (admin) document. */
+function useSiteFonts(doc: Document | undefined) {
+  useLayoutEffect(() => {
+    if (!doc) return
+    const classes = fontVariables.split(' ')
+    doc.documentElement.classList.add(...classes)
+    const copied: string[] = []
+    for (const sheet of Array.from(document.styleSheets)) {
+      let rules: CSSRuleList
+      try { rules = sheet.cssRules } catch { continue }
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSFontFaceRule || (r instanceof CSSStyleRule && classes.some((c) => r.selectorText.includes(`.${c}`)))) copied.push(r.cssText)
+      }
+    }
+    const el = doc.createElement('style')
+    el.dataset.siteFonts = ''
+    el.textContent = copied.join('\n')
+    doc.head.appendChild(el)
+    return () => { el.remove(); doc.documentElement.classList.remove(...classes) }
+  }, [doc])
+}
+function PreviewFrame({ children, document: doc }: { children: ReactNode; document?: Document }) {
+  useSiteFonts(doc)
+  return <><style>{useContext(PreviewCssContext)}</style>{children}</>
+}
+const OVERRIDES = { iframe: PreviewFrame, headerActions: HeaderSlot, drawerItem: TrayItem }
+
+type Saved = { kind: 'Draft saved' | 'Published'; at: number }
+
+export function PageEditor(p: Props) {
+  const config = useMemo(() => buildBlocksConfig({ role: p.role, zone: p.target.kind === 'footerTop' ? 'footer-top' : p.target.kind === 'show' ? 'show' : 'page' }), [p.role, p.target.kind])
+  const [dirty, setDirtyState] = useState(false)
+  const dirtyRef = useRef(false)
+  const lastChange = useRef(0)
+  const hold = useRef<string | null>(null) // JSON of a just-restored layout: no autosave until staff edit further or save
+  const latest = useRef<PageLayout>(p.initial) // newest layout Puck reported
+  const savedJson = useRef(layoutJson(p.initial)) // what the server has; onChange on mount/no-op re-renders must not read as an edit
+  const puck = useRef<(() => ReturnType<ReturnType<typeof useGetPuck>>) | null>(null)
+  const base = useRef(p.version) // the updatedAt this tab last saw; every save is checked against it
+  const [busy, setBusy] = useState(false)
+  const [stale, setStale] = useState(false)
+  const [published, setPublished] = useState(p.status === 'published')
+  const [message, setMessage] = useState<SaveMessage | null>(null)
+  const [saved, setSaved] = useState<Saved | null>(null)
+  const [restored, setRestored] = useState<string | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
+  const isPage = p.target.kind === 'page'
+  // Puck reads `ui` once, at start-up, and it needs the screen size: Puck mounts once the browser has measured (null on the server).
+  const ui = useInitialUi()
+
+  const setDirty = (d: boolean) => { dirtyRef.current = d; setDirtyState(d) }
+
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (dirtyRef.current) e.preventDefault() }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [])
+
+  function onChange(data: PageLayout) {
+    latest.current = data
+    const json = layoutJson(data)
+    if (hold.current !== null && json !== hold.current) hold.current = null // a further edit lifts the hold
+    if (json === savedJson.current) return
+    if (hold.current !== null) return // the restore's own change event
+    lastChange.current = Date.now()
+    if (!dirtyRef.current) setDirty(true)
+  }
+
+  async function save(layout: PageLayout, publish: boolean, autosave = false) {
+    setBusy(true)
+    setMessage(null)
+    const json = layoutJson(layout)
+    try {
+      base.current = await saveLayout(p.target, layout, base.current, publish, autosave)
+      savedJson.current = json
+      hold.current = null
+      if (publish) setPublished(true)
+      // Edits made while the save was in flight keep the editor dirty.
+      setDirty(layoutJson(latest.current) !== json)
+      setRestored(null)
+      setSaved({ kind: publish ? 'Published' : 'Draft saved', at: Date.now() })
+    } catch (e) {
+      const isStale = e instanceof SaveError && e.stale
+      if (isStale) setStale(true)
+      lastChange.current = Date.now() // back off: wait a full quiet period before autosave tries again
+      setMessage({ kind: 'error', text: isStale ? STALE_MESSAGE : e instanceof Error ? e.message : 'Couldn’t save' })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const now = useAutosave({ enabled: isPage, dirty, busy, stale, lastChange, run: () => { if (hold.current === null) void save(latest.current, false, true) } })
+
+  let status: string | null = null
+  if (busy) status = 'Saving…'
+  else if (restored && dirty) status = `Restored the version from ${restored} — Save draft or Publish to keep it`
+  else if (dirty) status = 'Unsaved changes'
+  else if (saved) status = `${saved.kind} ${savedAgo(now - saved.at)}`
+
+  return (
+    <div className="pe">
+      <PreviewCssContext.Provider value={p.previewCss}>
+        <HeaderContext.Provider value={(
+          <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
+            busy={busy} stale={stale} message={message} status={status} puckRef={puck}
+            onHistory={() => setHistoryOpen(true)} onSave={save} />
+        )}>
+          {ui ? <Puck
+            config={config}
+            data={p.initial}
+            headerTitle={p.title}
+            viewports={VIEWPORTS}
+            ui={ui}
+            onChange={(d) => onChange(d as PageLayout)}
+            overrides={OVERRIDES}
+          /> : null}
+        </HeaderContext.Provider>
+      </PreviewCssContext.Provider>
+      {historyOpen && p.target.kind === 'page' ? (
+        <HistoryPanel pageId={p.target.id} onClose={() => setHistoryOpen(false)} onRestore={(layout, when) => {
+          const getPuck = puck.current
+          if (!getPuck) { setMessage({ kind: 'error', text: 'Couldn’t restore that version' }); setHistoryOpen(false); return }
+          getPuck().dispatch({ type: 'setData', data: layout })
+          hold.current = layoutJson(getPuck().appState.data)
+          lastChange.current = Date.now()
+          setRestored(when)
+          setMessage(null)
+          setDirty(true)
+          setHistoryOpen(false)
+        }} />
+      ) : null}
+    </div>
+  )
+}

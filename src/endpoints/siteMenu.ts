@@ -1,6 +1,7 @@
 import type { Endpoint, PayloadRequest } from 'payload'
 import { hasRole } from '@/access/roles'
 import { validateMenuTree } from '@/lib/site/menuTree'
+import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
 import { slugifyUrl } from '@/lib/site/paths'
 import { linkInfo, pageInfo } from '@/lib/site/refInfo'
 
@@ -36,8 +37,12 @@ export const siteMenuTreeEndpoint: Endpoint = {
     const b = await body(req)
     const r = validateMenuTree(b?.tree)
     if (!r.ok) return Response.json({ error: r.error }, { status: 400 })
-    await req.payload.updateGlobal({ slug: 'siteMenu', data: { tree: r.tree }, overrideAccess: true })
-    return Response.json({ ok: true })
+    const current = await req.payload.findGlobal({ slug: 'siteMenu', overrideAccess: true, depth: 0 })
+    if (isStale(b?.base, current?.updatedAt)) {
+      return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
+    }
+    const saved = await req.payload.updateGlobal({ slug: 'siteMenu', data: { tree: r.tree }, overrideAccess: true })
+    return Response.json({ ok: true, version: saved.updatedAt })
   },
 }
 

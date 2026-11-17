@@ -1,0 +1,61 @@
+.pe { position: fixed; inset: 0; z-index: 100; background: #fff; color: #0b1220; }
+.pe, .pe-actions { --pe-ink: #0b1220; --pe-line: #c3d4ea; --pe-navy: #1f2f66; --pe-warn: #b42318; }
+.pe-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pe-btn { min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--pe-line); background: #fff; color: var(--pe-ink); font: inherit; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; cursor: pointer; }
+.pe-btn--primary { background: var(--pe-navy); border-color: var(--pe-navy); color: #fff; }
+.pe-btn:disabled { opacity: .6; cursor: default; }
+.pe-note { font-size: 13px; color: var(--pe-warn); max-width: 22rem; }
+.pe-msg { font-size: 14px; font-weight: 600; }
+.pe-msg--error { color: var(--pe-warn); }
+.pe-status { font-size: 14px; font-weight: 600; color: var(--pe-ink); }
+.pe-dialog { --pe-ink: #0b1220; --pe-line: #c3d4ea; --pe-navy: #1f2f66; --pe-warn: #b42318; background: #fff; color: var(--pe-ink); border: 1px solid var(--pe-line); border-radius: 12px; padding: 20px 24px; width: min(32rem, calc(100vw - 32px)); max-height: 80vh; overflow: auto; }
+.pe-dialog::backdrop { background: rgba(11, 18, 32, .6); }
+.pe-dialog h2 { margin: 0 0 12px; font-size: 20px; }
+.pe-history { list-style: none; margin: 0 0 16px; padding: 0; }
+.pe-history li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--pe-line); }
+.pe-history em { font-size: 13px; color: #4a5568; }
+
+/* Custom fields in Puck's sidebar and the media dialog (portaled to <body>, so they carry their own tokens). */
+.pe-field, .pe-mediafield, .pe-media { --pe-ink: #0b1220; --pe-line: #c3d4ea; --pe-navy: #1f2f66; --pe-warn: #b42318; --pe-muted: #4a5568; color-scheme: light; accent-color: #1f2f66; }
+.pe-field { margin-bottom: 4px; color: var(--pe-ink); }
+.pe-field__label { font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+.pe-field__help { margin: 6px 0 0; font-size: 13px; color: var(--pe-muted); }
+.pe-field__input, .pe-media__input { display: block; width: 100%; box-sizing: border-box; min-height: 40px; padding: 6px 10px; border: 1px solid var(--pe-line); border-radius: 8px; background: #fff; color: var(--pe-ink); font: inherit; }
+.pe-field__radios { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.pe-field__radio { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 14px; cursor: pointer; }
+.pe-mediafield__current { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+.pe-mediafield__current img { width: 56px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--pe-line); }
+.pe-mediafield__name { font-size: 13px; word-break: break-all; flex: 1 1 8rem; }
+.pe-mediafield__empty { margin: 0 0 8px; font-size: 14px; color: var(--pe-muted); }
+.pe-mediafield__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pe-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pe-media { width: min(40rem, calc(100vw - 32px)); }
+.pe-media__label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 4px; }
+.pe-media__hint { margin: 4px 0 12px; font-size: 13px; color: var(--pe-muted); }
+.pe-media__list { list-style: none; margin: 12px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 10px; }
+.pe-media__item { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--pe-line); border-radius: 8px; background: #fff; color: var(--pe-ink); font: inherit; font-size: 12px; cursor: pointer; word-break: break-all; }
+.pe-media__item:hover, .pe-media__item:focus-visible { border-color: var(--pe-navy); outline: 2px solid var(--pe-navy); }
+.pe-media__item img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 4px; }
+.pe-media__pdf { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border-radius: 4px; background: var(--pe-navy); color: #fff; font-weight: 700; }
+.pe-media__foot { margin-top: 16px; }
+
+/* Puck's dropdowns (rich-text heading/list menus, selects) are Radix popovers portaled to <body> with an inline z-index:auto.
+   .pe is a fixed layer at z-index 100, so without this they open underneath the editor and swallow nothing but clicks. */
+body:has(.pe) [data-radix-popper-content-wrapper] { z-index: 300 !important; }
+
+/* The rich-text toolbar has more controls than the side panel is wide: wrap onto a second row instead of scrolling out of sight. */
+.pe [class*="RichTextMenu--form"] { flex-wrap: wrap; row-gap: 4px; overflow-x: visible; }
+.pe [class*="RichTextMenu--form"] [class*="RichTextMenu-group"] { flex-wrap: wrap; }
+
+/* Puck's "hide left/right panel" toggles are bare icons: give them words so staff can find them (a bigger preview is one click away). */
+.pe [class*="PuckHeader-leftSideBarToggle"] button, .pe [class*="PuckHeader-rightSideBarToggle"] button { width: auto; height: 36px; padding: 0 10px; gap: 6px; border: 1px solid var(--pe-line); border-radius: 8px; color: var(--pe-ink); font: inherit; font-size: 13px; font-weight: 600; }
+.pe [class*="PuckHeader-leftSideBarToggle"] button::after { content: 'Modules'; }
+.pe [class*="PuckHeader-rightSideBarToggle"] button::after { content: 'Settings'; }
+
+/* Picture tray: modules are tiles in two columns, a sketch above each name. Puck's own item (name + drag handle) stays inside the tile. */
+.pe [class*="_Drawer_"] { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.pe-tile { border: 1px solid var(--pe-line); border-radius: 8px; background: #fff; padding: 6px 6px 2px; cursor: grab; }
+.pe-tile__art { display: block; width: 100%; height: auto; }
+.pe-tile [class*="DrawerItem-draggable"] { border: 0; background: transparent; padding: 6px 2px 4px; min-height: 0; align-items: flex-start; gap: 4px; }
+.pe-tile [class*="DrawerItem-name"] { white-space: normal; overflow: visible; font-size: 12px; font-weight: 600; line-height: 1.25; color: var(--pe-ink); }
+.pe-tile:hover, .pe-tile:focus-within { border-color: var(--pe-navy); }

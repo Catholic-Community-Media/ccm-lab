@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import type { RefKind } from '@/lib/site/menuTree'
 import type { BoardItem } from '@/lib/site/queries'
-import { COLLECTION, deleteDoc, loadDoc, patchDoc, type Doc } from './boardApi'
+import { COLLECTION, deleteDoc, loadDoc, pageIsPublished, patchDoc, type Doc } from './boardApi'
 import { docToForm, formToPatch, type Form } from './drawerForm'
 import { DrawerFields } from './DrawerFields'
 import { Modal } from './Modal'
@@ -29,6 +29,8 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
   const [status, setStatus] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
   const [saving, setSaving] = useState(false)
   const [confirming, setConfirming] = useState(false)
+  // A published page whose latest version is a draft (e.g. an editor autosave): settings saves land in that draft.
+  const [draftOverPublished, setDraftOverPublished] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -37,6 +39,9 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
         if (!alive) return
         setDoc(d)
         setForm(docToForm(d))
+        if (item.kind === 'page' && d._status === 'draft') {
+          pageIsPublished(item.id).then((p) => alive && setDraftOverPublished(p)).catch(() => {})
+        }
       })
       .catch((e: Error) => alive && setStatus({ kind: 'error', text: `Couldn’t load the settings: ${e.message}` }))
     return () => {
@@ -83,13 +88,18 @@ export function CardDrawer({ item, placed, onClose, onSaved, onRemove, onDeleted
           <button type="button" className="icon-btn" aria-label="Close settings" onClick={onClose}>✕</button>
         </div>
         {item.kind === 'page' && doc?._status === 'draft' ? (
-          <p className="hint" role="note">This page has unpublished changes — publish them in <a href={editHref}>Edit full settings</a> to make them live.</p>
+          draftOverPublished ? (
+            <p className="hint" role="note">This page has unpublished content changes. Menu and settings changes go live when you publish it in the page editor.</p>
+          ) : (
+            <p className="hint" role="note">This page has unpublished changes — publish them in <a href={editHref}>Edit full settings</a> to make them live.</p>
+          )
         ) : null}
         {form ? <DrawerFields kind={item.kind} secure={secure} form={form} set={(p) => setForm({ ...form, ...p })} editHref={editHref} /> : status ? null : <p className="hint">Loading…</p>}
         {status ? <p role={status.kind === 'error' ? 'alert' : 'status'} className={status.kind === 'error' ? 'form__error' : 'form__ok'}>{status.text}</p> : null}
         <div className="form__actions">
           <button type="submit" className="btn btn--primary" disabled={!form || saving}>{saving ? 'Saving…' : 'Save'}</button>
           <a className="btn btn--ghost" href={item.href} target="_blank" rel="noreferrer">Open page</a>
+          {item.kind === 'page' ? <a className="btn btn--ghost" href={`/admin/page-editor?page=${item.id}`}>Edit content</a> : null}
           <a className="btn btn--ghost" href={editHref}>Edit full settings</a>
           {item.kind !== 'link' ? <QrDownload path={item.kind === 'page' && doc?.url ? `/${doc.url}` : item.href} /> : null}
           {placed ? <button type="button" className="btn btn--ghost" onClick={onRemove}>Remove from menu</button> : null}

@@ -70,6 +70,7 @@ export interface Config {
     users: User;
     media: Media;
     shows: Show;
+    showExtras: ShowExtra;
     networks: Network;
     episodes: Episode;
     scheduleSlots: ScheduleSlot;
@@ -90,6 +91,7 @@ export interface Config {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     shows: ShowsSelect<false> | ShowsSelect<true>;
+    showExtras: ShowExtrasSelect<false> | ShowExtrasSelect<true>;
     networks: NetworksSelect<false> | NetworksSelect<true>;
     episodes: EpisodesSelect<false> | EpisodesSelect<true>;
     scheduleSlots: ScheduleSlotsSelect<false> | ScheduleSlotsSelect<true>;
@@ -117,6 +119,7 @@ export interface Config {
     siteMenu: SiteMenu;
     ewtnSchedule: EwtnSchedule;
     staffPage: StaffPage;
+    footerTop: FooterTop;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -126,6 +129,7 @@ export interface Config {
     siteMenu: SiteMenuSelect<false> | SiteMenuSelect<true>;
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
     staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
+    footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
   };
   locale: null;
   widgets: {
@@ -348,6 +352,25 @@ export interface Network {
    * Fallback “More from …” link for shows without their own link
    */
   website?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showExtras".
+ */
+export interface ShowExtra {
+  id: number;
+  show: number | Show;
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -898,6 +921,19 @@ export interface Page {
     password?: string | null;
     passwordHash?: string | null;
   };
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  editorAutosave?: boolean | null;
+  /**
+   * Legacy rich text, converted into the layout (Plan 7b).
+   */
   content?: {
     root: {
       type: string;
@@ -1136,6 +1172,10 @@ export interface PayloadLockedDocument {
         value: number | Show;
       } | null)
     | ({
+        relationTo: 'showExtras';
+        value: number | ShowExtra;
+      } | null)
+    | ({
         relationTo: 'networks';
         value: number | Network;
       } | null)
@@ -1335,6 +1375,16 @@ export interface ShowsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "showExtras_select".
+ */
+export interface ShowExtrasSelect<T extends boolean = true> {
+  show?: T;
+  layout?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "networks_select".
  */
 export interface NetworksSelect<T extends boolean = true> {
@@ -1434,6 +1484,8 @@ export interface PagesSelect<T extends boolean = true> {
         password?: T;
         passwordHash?: T;
       };
+  layout?: T;
+  editorAutosave?: T;
   content?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1757,6 +1809,24 @@ export interface StaffPage {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footerTop".
+ */
+export interface FooterTop {
+  id: number;
+  layout?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -1898,6 +1968,16 @@ export interface EwtnScheduleSelect<T extends boolean = true> {
  */
 export interface StaffPageSelect<T extends boolean = true> {
   heading?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "footerTop_select".
+ */
+export interface FooterTopSelect<T extends boolean = true> {
+  layout?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -5,6 +5,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { aliasesField } from '@/lib/site/pathFields'
 import { findPathOwner } from '@/lib/site/pathTaken'
 import { isReserved, isValidUrlSegment, slugifyUrl } from '@/lib/site/paths'
+import { pageLayoutBeforeChange } from '@/lib/blocks/pageLayoutHook'
 import { hashPassword } from '@/lib/site/secure'
 import { parseHeadCode } from '@/lib/site/headCode'
 import { PAGE_STATES } from '@/lib/site/states'
@@ -29,6 +30,7 @@ export const Pages: CollectionConfig = {
     delete: isEditorOrAdmin,
   },
   fields: [
+    { name: 'editContent', type: 'ui', admin: { components: { Field: '/components/admin/EditContentField#EditContentField' } } },
     {
       name: 'kind', type: 'select', required: true, defaultValue: 'page',
       options: [{ label: 'Page', value: 'page' }, { label: 'Secure page', value: 'secure' }],
@@ -79,7 +81,10 @@ export const Pages: CollectionConfig = {
         { name: 'passwordHash', type: 'text', access: { read: () => false }, admin: { hidden: true } },
       ],
     },
-    { name: 'content', type: 'richText' },
+    { name: 'layout', type: 'json', admin: { hidden: true } },
+    // Set by pageLayoutBeforeChange: true only on a version written by the page editor's autosave (the next autosave replaces it).
+    { name: 'editorAutosave', type: 'checkbox', defaultValue: false, admin: { hidden: true } },
+    { name: 'content', type: 'richText', admin: { hidden: true, description: 'Legacy rich text, converted into the layout (Plan 7b).' } },
   ],
   hooks: {
     beforeValidate: [
@@ -90,6 +95,7 @@ export const Pages: CollectionConfig = {
       },
     ],
     beforeChange: [
+      pageLayoutBeforeChange,
       async ({ data, originalDoc }) => {
         const secure = data?.secure
         if (secure?.password) {

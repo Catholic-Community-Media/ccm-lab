@@ -20,6 +20,7 @@ import { loadDoc, patchDoc } from './boardApi'
 import { BoardContext, type BoardCtx, type DragKind } from './boardContext'
 import { BoardKeyboardSensor, collisionDetection, KEYBOARD_CODES, makeAnnouncements, SafePointerSensor, SCREEN_READER_INSTRUCTIONS } from './boardDnd'
 import { accepts, Slot, type SlotData } from './Slot'
+import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { useBoardState } from './useBoardState'
 import './board.css'
 
@@ -27,7 +28,7 @@ type Drag = { kind: DragKind; key: string | null; columnId: string | null; label
 const STATUS_TEXT = { idle: '', saving: 'Saving…', saved: 'All changes saved', error: 'Not saved' } as const
 
 export function Board({ data }: { data: BoardData }) {
-  const { tree, treeRef, items, undoCount, status, toasts, toast, commit, undo, putItem, dropItem } = useBoardState(data)
+  const { tree, treeRef, items, undoCount, status, toasts, toast, stale, commit, undo, putItem, dropItem } = useBoardState(data)
   const [drag, setDrag] = useState<Drag | null>(null)
   const [overId, setOverId] = useState<string | null>(null)
   const [openKey, setOpenKey] = useState<string | null>(null)
@@ -184,6 +185,7 @@ export function Board({ data }: { data: BoardData }) {
 
   return (
     <BoardContext.Provider value={ctx}>
+      <div className="sbx">
       <DndContext
         sensors={sensors}
         collisionDetection={collisionDetection}
@@ -203,6 +205,12 @@ export function Board({ data }: { data: BoardData }) {
             <button type="button" className="btn btn--ghost" onClick={undo} disabled={undoCount === 0}>Undo</button>
             <span role="status" className="sb__status" data-status={status}>{STATUS_TEXT[status]}</span>
           </div>
+          {stale ? (
+            <div role="alert" className="sb__stale">
+              <span>{STALE_MESSAGE}</span>
+              <button type="button" className="btn btn--primary" onClick={() => window.location.reload()}>Reload</button>
+            </div>
+          ) : null}
           <BoardQuickLinks quickLinks={tree.quickLinks} />
           <div className="sb__cols">
             {tree.columns.map((c, i) => (
@@ -244,6 +252,7 @@ export function Board({ data }: { data: BoardData }) {
         {toasts.map((t) => (
           <p key={t.id} role={t.kind === 'error' ? 'alert' : 'status'} className={`toast toast--${t.kind}`}>{t.text}</p>
         ))}
+      </div>
       </div>
     </BoardContext.Provider>
   )
