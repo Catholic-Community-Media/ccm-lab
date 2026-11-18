@@ -26,6 +26,7 @@ import * as migration_20261117_230802_form_response_retention from './20261117_2
 import * as migration_20261118_013029_produced_by from './20261118_013029_produced_by';
 import * as migration_20261118_013217_show_airtimes from './20261118_013217_show_airtimes';
 import * as migration_20261118_015357_drop_slots_and_kind from './20261118_015357_drop_slots_and_kind';
+import * as migration_20261118_030937_prayer_intentions from './20261118_030937_prayer_intentions';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261118_015357_drop_slots_and_kind.up,
     down: migration_20261118_015357_drop_slots_and_kind.down,
-    name: '20261118_015357_drop_slots_and_kind'
+    name: '20261118_015357_drop_slots_and_kind',
+  },
+  {
+    up: migration_20261118_030937_prayer_intentions.up,
+    down: migration_20261118_030937_prayer_intentions.down,
+    name: '20261118_030937_prayer_intentions'
   },
 ];

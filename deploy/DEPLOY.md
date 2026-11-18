@@ -104,3 +104,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - The deploy runs the `prayer_intentions` migration.
 - After deploying, run `npx payload run src/seed/prayer.ts` on the host (same env line as the forms seed). It creates the Hidden page `/prayer` (intro text plus the Prayer intentions module) and adds the `/ask-for-prayer` alias; re-running keeps what exists. If another page already owns `ask-for-prayer`, the seed prints the error and exits 1.
 - Then place `/prayer` on Menu & pages, and fill **Prayer settings → Recipients**. Until recipients are added, no emails go out.
+- `deploy/cron.sh` now also runs the `prayer` task (each-new emails and the daily digest). No manual copy is needed: `deploy.sh` rsyncs the whole repo, and the cron launch agent runs `deploy/cron.sh` straight from `~/apps/ccm-lab/deploy/`, so the next 30-minute tick uses it. The migration adds `prayer` to the jobs task-slug enums; without that the cron would fail every run.
+- Email needs the same SMTP setup as Forms (`scripts/set-smtp-env.sh`). With **Pause all** on, or SMTP unset, nothing is sent.
+- **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=prayer` (it must run at least every 30 minutes); until then no prayer emails go out there.
