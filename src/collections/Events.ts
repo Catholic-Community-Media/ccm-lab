@@ -4,7 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { EMAIL_STATUSES } from '@/lib/forms/types'
 import { US_STATES } from '@/lib/forms/limits'
 import { uniqueSlug } from '@/lib/events/slug'
-import { locationError, timingError } from '@/lib/events/validate'
+import { endError, locationError, repeatError } from '@/lib/events/validate'
 import { EVENT_STAFF, EVENTS_TAG, KINDS, LIMITS, REGISTER_MODES, REPEATS, SPONSORS, STATUSES } from '@/lib/events/types'
 
 type U = { role?: string | null } | null | undefined
@@ -69,12 +69,13 @@ export const Events: CollectionConfig = {
     { type: 'row', fields: [
       { name: 'start', type: 'date', required: true, index: true, admin: { width: '50%', date: { pickerAppearance: 'dayAndTime', timeIntervals: 15 } } },
       { name: 'end', type: 'date', required: true, admin: { width: '50%', date: { pickerAppearance: 'dayAndTime', timeIntervals: 15 } },
-        validate: (_v: unknown, { siblingData }: { siblingData: Data }) => timingError(siblingData as never) ?? true },
+        validate: (_v: unknown, { siblingData }: { siblingData: Data }) => endError(siblingData as never) ?? true },
     ] },
     { name: 'allDay', type: 'checkbox', label: 'All day', defaultValue: false, admin: { description: 'For all-day events, End is the last day.' } },
     { type: 'row', fields: [
       { name: 'repeat', type: 'select', defaultValue: 'none', options: REPEATS.map((r) => ({ ...r })), admin: { width: '50%' } },
-      { name: 'repeatUntil', type: 'date', label: 'Repeat until', admin: { width: '50%', date: { pickerAppearance: 'dayOnly' }, condition: (d) => (d.repeat ?? 'none') !== 'none' } },
+      { name: 'repeatUntil', type: 'date', label: 'Repeat until', admin: { width: '50%', date: { pickerAppearance: 'dayOnly' }, condition: (d) => (d.repeat ?? 'none') !== 'none' },
+        validate: (_v: unknown, { siblingData }: { siblingData: Data }) => repeatError(siblingData as never) ?? true },
     ] },
     { name: 'skipDates', type: 'array', label: 'Skip these dates', admin: { condition: (d) => (d.repeat ?? 'none') !== 'none', initCollapsed: true }, fields: [{ name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } }] },
     { name: 'annual', type: 'checkbox', label: 'Annual — date set each year', defaultValue: false, admin: { condition: (d) => (d.repeat ?? 'none') === 'none', description: 'After it ends it goes back to Draft (same page and link) and Home asks for next year’s date.' } },

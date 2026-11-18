@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { eventHref, toPublicEvent } from '@/lib/events/publicEvent'
 import { pickUpcoming } from '@/lib/events/upcoming'
 import { registerAction, zeffyTicketingEmbed } from '@/lib/events/register'
-import { locationError, timingError } from '@/lib/events/validate'
+import { endError, locationError, repeatError, timingError } from '@/lib/events/validate'
 import { dayValue } from '@/lib/events/recur'
 
 const doc = {
@@ -65,6 +65,12 @@ describe('field validators', () => {
     expect(timingError({ ...t, end: t.start, repeat: 'weekly', repeatUntil: dayValue('2026-12-01') })).toBe('The repeating has to stop after the first date.')
     expect(timingError({ ...t, end: t.start, repeat: 'weekly', annual: true, repeatUntil: dayValue('2027-01-01') })).toBe('An annual event can’t also repeat.')
     expect(timingError({ ...t, end: t.start })).toBeNull()
+  })
+  it('repeat problems belong to Repeat until, not End', () => {
+    const t = { start: '2026-12-05T00:00:00Z', end: '2026-12-05T01:00:00Z', repeat: 'weekly' as const }
+    expect(endError(t)).toBeNull()
+    expect(repeatError(t)).toBe('Choose when the repeating stops.')
+    expect(repeatError({ ...t, end: '2026-12-04T00:00:00Z', repeatUntil: '2027-01-01T12:00:00.000Z' })).toBeNull()
   })
   it('location is required to publish', () => {
     expect(locationError({ status: 'published', location: ' ' })).toBe('Add a location before publishing.')
