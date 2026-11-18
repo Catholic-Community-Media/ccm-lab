@@ -109,3 +109,15 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - `SITE_URL` must be set in the host `.env.production` (the site argument of `scripts/set-smtp-env.sh`); without it the emails have no Approve button and nobody can approve intentions from them.
 - The daily list goes out at the first 30-minute cron run after the set time, so a "5:00 AM" list arrives between 5:00 and 5:30.
 - **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=prayer` (it must run at least every 30 minutes); until then no prayer emails go out there.
+
+## Plan 11 — events calendar
+
+- The deploy runs the `events_calendar` migration (tables `events`, `event_files`, `event_settings`; adds `events` to the jobs task-slug enums — without that the cron would fail every run).
+- After deploying, run `npx payload run src/seed/systemPages.ts` on the host (same env line as the other seeds). It adds `/events` (list), `/calendar` (month) and `/events/submit` as **Hidden** system pages; place them on Menu & pages. `/events` is the on-air promo address — keep it.
+- Fill **Events → Event submissions settings → Who gets submissions**. Until then submissions are saved as drafts but nobody is emailed (Home's Needs attention still counts them).
+- `deploy/cron.sh` now also runs the `events` task: retries a failed submission email once, turns ended **Annual** events back into drafts that ask for next year's date, and deletes submitted files 90 days after their event ends.
+- `/events.ics` (the subscribe feed) is **not** behind the lab passcode, so calendar apps can fetch it. It only carries published events. Everything else under `/events` and `/calendar` is gated as usual.
+- Submitted images/flyers are stored in R2 under `event-files/` and are staff-only (served through Payload's access-checked file route). **Use this image** copies one into Photos & files.
+- FullCalendar 6.1.22 standard (MIT) packages only. Premium isn't used; if it's ever wanted, the non-profit licence key `CC-Attribution-NonCommercial-NoDerivatives` needs no application (spec §2).
+- Email uses the same SMTP setup and `SITE_URL` as Forms; without `SITE_URL` the email has no **Review the draft** button.
+- **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=events` (every 30 minutes); until then annual events don't revert and failed submission emails aren't retried there.
