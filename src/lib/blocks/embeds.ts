@@ -50,3 +50,20 @@ export function zeffyEmbed(input: string): string | null {
   const slug = u.pathname.match(/\/(?:embed\/)?donation-form\/([^/?#]+)/)?.[1]
   return slug ? `https://www.zeffy.com/embed/donation-form/${slug}` : null
 }
+
+const ZEFFY_FORM = String.raw`(\/[a-z]{2}(?:-[A-Z]{2})?)?\/(?:embed\/)?(donation-form|ticketing|newsletter-form)\/([A-Za-z0-9-]+)`
+
+/**
+ * The Zeffy form path (e.g. `/embed/donation-form/slug`) for Zeffy's own embed script, from either Zeffy's pasted embed
+ * code (`data-zeffy-embed data-form-url="…"`) or a zeffy.com form link. Only the path is kept, never the pasted code.
+ */
+export function zeffyFormPath(input: string): string | null {
+  const s = input.trim()
+  const attr = s.match(new RegExp(String.raw`data-form-url=(["'])${ZEFFY_FORM}\1`))
+  if (attr) return `${attr[2] ?? ''}/embed/${attr[3]}/${attr[4]}`
+  let u: URL
+  try { u = new URL(s) } catch { return null }
+  if (u.protocol !== 'https:' || u.hostname !== 'www.zeffy.com') return null
+  const m = u.pathname.match(new RegExp(String.raw`^${ZEFFY_FORM}\/?$`))
+  return m ? `${m[1] ?? ''}/embed/${m[2]}/${m[3]}` : null
+}

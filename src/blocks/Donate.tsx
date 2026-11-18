@@ -1,6 +1,7 @@
 'use client'
 import { useRef } from 'react'
-import { zeffyEmbed } from '@/lib/blocks/embeds'
+import { zeffyEmbed, zeffyFormPath } from '@/lib/blocks/embeds'
+import { ZeffyEmbed } from '@/components/ZeffyEmbed'
 import type { Width } from '@/lib/blocks/schema'
 import { blockWarning } from '@/lib/blocks/warnings'
 import { Block } from './Block'
@@ -12,7 +13,9 @@ export function DonateBlock({ formUrl = '', mode = 'button', label = 'Give now',
   const src = zeffyEmbed(formUrl)
   if (!src) return editing ? <Block width={width}><Warning text={blockWarning('Donate', { formUrl })!} /></Block> : null
   if (mode === 'embed') {
-    return <Block width={width} className="blk-donate"><iframe src={src} title="Donation form" height={height} allow="payment" loading="lazy" /></Block>
+    // Zeffy's script sizes the form itself; `height` only matters for the button's dialog now.
+    const path = zeffyFormPath(formUrl)
+    return <Block width={width} className="blk-donate">{path ? <ZeffyEmbed path={path} /> : <iframe src={src} title="Donation form" height={height} allow="payment" loading="lazy" />}</Block>
   }
   return (
     <Block width={width} className="blk-donate">
