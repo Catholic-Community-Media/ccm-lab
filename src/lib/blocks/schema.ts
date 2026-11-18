@@ -1,5 +1,5 @@
 // Block names shared by the editor config, the public renderer and server hooks (no React here).
-export const BLOCK_TYPES = ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'YouTube', 'Vimeo', 'LatestVideos', 'GoogleMap', 'Embed', 'People', 'SideNav', 'Donate', 'Headline', 'Cards', 'Form', 'PrayerIntentions'] as const
+export const BLOCK_TYPES = ['Text', 'TextImage', 'Columns', 'Image', 'Buttons', 'Links', 'Documents', 'YouTube', 'Vimeo', 'LatestVideos', 'GoogleMap', 'Embed', 'People', 'SideNav', 'Donate', 'Headline', 'Cards', 'Form', 'PrayerIntentions', 'UpcomingEvents'] as const
 export type BlockType = (typeof BLOCK_TYPES)[number]
 export const ADMIN_ONLY_BLOCKS: readonly string[] = ['Embed']
 /** Props holding Puck rich text (HTML), sanitized on every save. */
@@ -22,17 +22,18 @@ export const ENUM_PROPS: Record<string, Record<string, readonly unknown[]>> = {
   Headline: { height: ['short', 'tall'], align: ['left', 'center'] },
   Cards: { style: ['images', 'text'] },
   LatestVideos: { count: [3, 4, 6] },
+  UpcomingEvents: { kind: ['all', 'ccm', 'community'] },
 }
 /** Plain-text props rendered as React children (or attributes): anything but a string (or absent) would crash the page. Rich text and Embed html are checked separately. */
 export const STRING_PROPS: Record<string, string[]> = {
   Image: ['caption'], TextImage: ['caption'],
   Links: ['title'], Documents: ['title'], People: ['title'], LatestVideos: ['title', 'url'],
   Donate: ['label', 'formUrl'], YouTube: ['url', 'title'], Vimeo: ['url', 'title'], GoogleMap: ['place', 'title'], Embed: ['url', 'title'],
-  Headline: ['title', 'subtitle', 'buttonLabel', 'buttonHref'], Form: ['heading'], PrayerIntentions: ['heading'],
+  Headline: ['title', 'subtitle', 'buttonLabel', 'buttonHref'], Form: ['heading'], PrayerIntentions: ['heading'], UpcomingEvents: ['title'],
 }
 /** Number props with the min/max of their editor field (Puck's number input never stores a value outside them). */
 export const NUMBER_PROPS: Record<string, Record<string, readonly [number, number]>> = {
-  Donate: { height: [500, 1600] }, GoogleMap: { height: [200, 800] }, Embed: { height: [100, 2000] },
+  Donate: { height: [500, 1600] }, GoogleMap: { height: [200, 800] }, Embed: { height: [100, 2000] }, UpcomingEvents: { count: [1, 12] },
 }
 /** Props holding a picked media item (or null): its url / alt / filename must be strings, width / height numbers. */
 export const MEDIA_PROPS: Record<string, string[]> = { Image: ['image'], TextImage: ['image'], Headline: ['image'] }

@@ -2,7 +2,8 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Media, Page } from '@/payload-types'
 import { parseHeadCode } from '@/lib/site/headCode'
 import { allBlocks, validateLayout } from '@/lib/blocks/layout'
-import { formIds, hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
+import { formIds, hydrateLayout, playlistIds, upcomingSpecs } from '@/lib/blocks/hydrate'
+import { getUpcoming } from '@/lib/events/queries'
 import { getSideNavFor } from '@/lib/site/queries'
 import { getPublicForms } from '@/lib/forms/queries'
 import { getStaffDirectory } from '@/lib/staff/queries'
@@ -26,8 +27,10 @@ export async function PageView({ page }: { page: Page }) {
   const videos: Record<string, FeedVideo[]> = Object.fromEntries(await Promise.all(lists.map(async (id) => [id, await getPlaylistVideos(id)] as const)))
   const fids = layoutResult ? formIds(layoutResult.layout) : []
   const forms = fids.length ? await getPublicForms(fids) : {}
-  const hydrate = needsData || lists.length > 0 || fids.length > 0
-  const layout = layoutResult ? (hydrate ? hydrateLayout(layoutResult.layout, { pageKey: `page:${page.id}`, staff: directory?.sections ?? [], sideNav, videos, forms }) : layoutResult.layout) : null
+  const specs = layoutResult ? upcomingSpecs(layoutResult.layout) : []
+  const upcoming = Object.fromEntries(await Promise.all(specs.map(async (s) => [`${s.count}:${s.kind ?? 'all'}`, await getUpcoming(s.count, s.kind)] as const)))
+  const hydrate = needsData || lists.length > 0 || fids.length > 0 || specs.length > 0
+  const layout = layoutResult ? (hydrate ? hydrateLayout(layoutResult.layout, { pageKey: `page:${page.id}`, staff: directory?.sections ?? [], sideNav, videos, forms, upcoming }) : layoutResult.layout) : null
   return (
     <main className="page cms-page">
       {tags.length > 0 && <HeadTags tags={tags} pageId={page.id} />}

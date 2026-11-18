@@ -5,6 +5,23 @@ import { mapBlocks, type PageLayout } from './layout'
 import type { FeedVideo } from './youtubeFeed'
 import type { PublicForm } from '@/lib/forms/types'
 
+type UpcomingKind = 'ccm' | 'community' | null
+const upcomingSpec = (props: Record<string, unknown>): { count: number; kind: UpcomingKind; key: string } => {
+  const count = Math.min(Math.max(Math.round(Number(props.count)) || 3, 1), 12)
+  const kind: UpcomingKind = props.kind === 'ccm' || props.kind === 'community' ? props.kind : null
+  return { count, kind, key: `${count}:${kind ?? 'all'}` }
+}
+
+/** Distinct count/kind pairs used by the UpcomingEvents modules of a layout (for the caller to fetch). */
+export function upcomingSpecs(layout: PageLayout): { count: number; kind: UpcomingKind }[] {
+  const seen = new Map<string, { count: number; kind: UpcomingKind }>()
+  mapBlocks(layout, (b) => {
+    if (b.type === 'UpcomingEvents') { const s = upcomingSpec(b.props); seen.set(s.key, { count: s.count, kind: s.kind }) }
+    return b
+  })
+  return [...seen.values()]
+}
+
 /** Playlist ids used by the LatestVideos modules of a layout (for the caller to fetch). */
 export function playlistIds(layout: PageLayout): string[] {
   const ids = new Set<string>()
@@ -30,7 +47,7 @@ export function formIds(layout: PageLayout): number[] {
 }
 
 /** Fills server-side data into modules that need it before rendering (pure: callers fetch the data). */
-export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; forms?: Record<number, PublicForm> }): PageLayout {
+export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; forms?: Record<number, PublicForm>; upcoming?: Record<string, unknown[]> }): PageLayout {
   return mapBlocks(layout, (b) => {
     if (b.type === 'People') {
       const pick = b.props.section as { id?: number | string } | null | undefined
@@ -46,6 +63,7 @@ export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff
       const id = (b.props.form as { id?: number } | null | undefined)?.id
       return { ...b, props: { ...b.props, def: (id != null && ctx.forms?.[id]) || null } }
     }
+    if (b.type === 'UpcomingEvents') return { ...b, props: { ...b.props, items: ctx.upcoming?.[upcomingSpec(b.props).key] ?? [] } }
     return b
   })
 }
