@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { Icon } from '@/components/icons'
 import { useSheetDialog } from '@/lib/useSheetDialog'
 import { useOnNow } from '@/lib/schedule/useOnNow'
@@ -83,9 +84,14 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
           Pop out
         </button>
       ) : null}
-      <a className="player__donate" href={DONATE_URL} target="_blank" rel="noopener">
-        Donate
-      </a>
+      {variant === 'bar' ? (
+        <Link className="player__donate" href={DONATE_URL}>Donate</Link>
+      ) : (
+        // The pop-out player is its own small window; donating opens the site in a new tab.
+        <a className="player__donate" href={DONATE_URL} target="_blank" rel="noopener">
+          Donate
+        </a>
+      )}
       {variant === 'bar' ? (
         <PlayerSheet open={sheetOpen} onClose={closeSheet} sheetRef={sheetEl} closeRef={initialFocus} />
       ) : null}

@@ -1,4 +1,4 @@
-import { collectRefs, refKey, type CardRef, type Column, type FooterColumn, type Group, type MenuTree } from './menuTree'
+import { collectRefs, emptyTree, refKey, type CardRef, type Column, type FooterColumn, type Group, type MenuTree } from './menuTree'
 
 /** Where a card can be dropped. `index` means "insert before the item currently at this index" (end of the list if past it). */
 export type Place =
@@ -6,6 +6,8 @@ export type Place =
   | { area: 'child'; parentKey: string; index: number }
   | { area: 'quick'; index: number }
   | { area: 'footer'; columnId: string; index: number }
+  | { area: 'giveMain' }
+  | { area: 'give'; index: number }
   | { area: 'tray' }
 
 const clone = (t: MenuTree): MenuTree => structuredClone(t)
@@ -62,6 +64,7 @@ function stripFromColumns(t: MenuTree, key: string): void {
 
 function listFor(t: MenuTree, to: Place): CardRef[] | null {
   if (to.area === 'quick') return t.quickLinks
+  if (to.area === 'give') return t.give.cards
   if (to.area === 'footer') return t.footer.find((f) => f.id === to.columnId)?.cards ?? null
   if (to.area === 'child') {
     const parent = findTopLevelPage(t, to.parentKey)
@@ -94,6 +97,12 @@ export function moveRef(tree: MenuTree, ref: CardRef, to: Place): MenuTree {
     const parent = findTopLevelPage(t, to.parentKey)
     if (ref.kind !== 'page' || !parent || to.parentKey === key) return tree
   }
+  // The Give button holds copies (the menu keeps the card), each once: Give's target or one of the other ways.
+  if (to.area === 'giveMain') {
+    t.give.cards = t.give.cards.filter((r) => refKey(r) !== key)
+    t.give.main = { kind: ref.kind, id: ref.id }
+    return t
+  }
   if (to.area === 'column' && to.zone === 'page') {
     const col = t.columns.find((c) => c.id === to.columnId)
     if (!col) return tree
@@ -109,6 +118,10 @@ export function moveRef(tree: MenuTree, ref: CardRef, to: Place): MenuTree {
 
   if (to.area === 'quick') {
     t.quickLinks = t.quickLinks.filter((r) => refKey(r) !== key)
+    delete mover.children
+  } else if (to.area === 'give') {
+    t.give.cards = t.give.cards.filter((r) => refKey(r) !== key)
+    if (t.give.main && refKey(t.give.main) === key) t.give.main = null
     delete mover.children
   } else if (to.area === 'footer') {
     // A copy, like Quick Links: the menu keeps the card; the footer holds it once.
@@ -133,6 +146,13 @@ export function removeQuick(tree: MenuTree, key: string): MenuTree {
 export function removeFooterCard(tree: MenuTree, key: string): MenuTree {
   const t = clone(tree)
   for (const f of t.footer) f.cards = f.cards.filter((r) => refKey(r) !== key)
+  return t
+}
+
+export function removeGiveCard(tree: MenuTree, key: string): MenuTree {
+  const t = clone(tree)
+  if (t.give.main && refKey(t.give.main) === key) t.give.main = null
+  t.give.cards = t.give.cards.filter((r) => refKey(r) !== key)
   return t
 }
 
@@ -256,7 +276,7 @@ export function moveGroup(tree: MenuTree, columnId: string, groupId: string, ind
 
 /** Keys not placed in a column (items only in Quick Links or the footer count as "not on the menu"). */
 export function trayRefs(allKeys: string[], tree: MenuTree): string[] {
-  const placed = new Set(collectRefs({ columns: tree.columns, quickLinks: [], footer: [] }).map(refKey))
+  const placed = new Set(collectRefs({ ...emptyTree, columns: tree.columns }).map(refKey))
   return allKeys.filter((k) => !placed.has(k))
 }
 
@@ -267,7 +287,7 @@ export function trayRefs(allKeys: string[], tree: MenuTree): string[] {
  */
 export function revealsCard(before: MenuTree, key: string, to: Place): boolean {
   if (to.area === 'quick') return true
-  if (to.area !== 'column') return false
+  if (to.area !== 'column') return false // footer and Give button show Hidden cards as they are
   // Cards only in Quick Links or the footer still show in the tray, so they count as coming from it.
-  return !collectRefs({ columns: before.columns, quickLinks: [], footer: [] }).some((r) => refKey(r) === key)
+  return !collectRefs({ ...emptyTree, columns: before.columns }).some((r) => refKey(r) === key)
 }

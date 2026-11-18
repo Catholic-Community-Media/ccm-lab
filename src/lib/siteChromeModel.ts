@@ -1,3 +1,4 @@
+import type { MenuItem } from '@/lib/site/publicMenu'
 export type NavLink = { label: string; href: string; external: boolean }
 export type SiteChrome = {
   orgName: string
@@ -49,7 +50,8 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
     quick: {
       listen: quick('Listen', s.quickListenHref, '/listen'),
       watch: quick('Watch', s.quickWatchHref, 'https://catholiccommunity-media.lightcast.com/'),
-      give: quick('Give', s.quickGiveHref, 'https://catholiccommunityradio.org/donate'),
+      // Give's target is set in Menu & pages (see withGiveButton); quickGiveHref is no longer read.
+      give: { label: 'Give', href: '/donate', external: false },
     },
     footerNote: s.footerNote || '',
     socials: (s.socials ?? [])
@@ -61,4 +63,10 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
     legalLinks: links(s.legalLinks),
     affiliate: toAffiliate(s.affiliateBadge, s.affiliateHref),
   }
+}
+
+/** Points Give (header, phone menu, footer) at the Give button's target from Menu & pages; /donate when none is set. */
+export function withGiveButton(chrome: SiteChrome, main: MenuItem | null): SiteChrome {
+  const give: NavLink = { label: 'Give', href: main?.href ?? '/donate', external: main?.external ?? false }
+  return { ...chrome, quick: { ...chrome.quick, give } }
 }

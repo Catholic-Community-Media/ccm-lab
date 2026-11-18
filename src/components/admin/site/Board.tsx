@@ -5,7 +5,7 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import {
-  addColumn, addFooterColumn, addGroup, moveColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
+  addColumn, addFooterColumn, addGroup, moveColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, moveGroup, moveRef, removeColumn, removeGroup, removeGiveCard, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
 } from '@/lib/site/boardOps'
 import { collectRefs, refKey, removeRef, type CardRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData } from '@/lib/site/queries'
@@ -13,6 +13,7 @@ import { AddBar, type AddKind } from './AddBar'
 import { AddDialog, type AddRequest, type AddResult } from './AddDialog'
 import { BoardColumn } from './BoardColumn'
 import { BoardFooter } from './BoardFooter'
+import { BoardGive } from './BoardGive'
 import { BoardQuickLinks } from './BoardQuickLinks'
 import { BoardTray } from './BoardTray'
 import { CardDrawer } from './CardDrawer'
@@ -110,8 +111,9 @@ export function Board({ data }: { data: BoardData }) {
     if (a.type === 'card') {
       const ref = a.ref as CardRef
       if (o.type === 'tray') {
-        // Quick Links and footer cards are copies: dropping one on the tray removes just that copy.
-        commit(a.scope === 'quick' ? removeQuick(t, a.key as string) : a.scope === 'footer' ? removeFooterCard(t, a.key as string) : moveRef(t, ref, { area: 'tray' }))
+        // Quick Links, footer and Give button cards are copies: dropping one on the tray removes just that copy.
+        const key = a.key as string
+        commit(a.scope === 'quick' ? removeQuick(t, key) : a.scope === 'footer' ? removeFooterCard(t, key) : a.scope === 'give' || a.scope === 'giveMain' ? removeGiveCard(t, key) : moveRef(t, ref, { area: 'tray' }))
       }
       else if (o.type === 'card') place(ref, o.place)
       if (wasKeyboard) setTimeout(() => document.querySelector<HTMLElement>(`[data-card-key="${a.key}"]:not([data-scope="tray"])`)?.focus(), 80)
@@ -213,6 +215,7 @@ export function Board({ data }: { data: BoardData }) {
             </div>
           ) : null}
           <BoardQuickLinks quickLinks={tree.quickLinks} />
+          <BoardGive give={tree.give} />
           <div className="sb__cols">
             {tree.columns.map((c, i) => (
               <Fragment key={c.id}>

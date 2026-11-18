@@ -7,7 +7,8 @@ export type MenuColumn = {
   overview?: MenuItem; loose: MenuItem[]; groups: { title: string; items: MenuItem[] }[]
 }
 export type FooterLinks = { heading: string; items: MenuItem[] }
-export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[]; footer: FooterLinks[] }
+/** `give`: where the header's Give button goes (`main`) and the other ways to give in its ▾ list. */
+export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[]; footer: FooterLinks[]; give: { main: MenuItem | null; items: MenuItem[] } }
 export type RefInfo = { label: string; href: string; state: 'inMenu' | 'hidden' | 'off'; external: boolean; newTab: boolean }
 
 export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo | undefined): PublicMenu {
@@ -40,5 +41,7 @@ export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo
     }
     columns.push(col)
   }
-  return { columns, quickLinks: items(tree.quickLinks), footer }
+    // Like the footer, the Give button shows Hidden pages too (a donate page needn't be in the menu).
+  const give = { main: tree.give.main ? footerItem(tree.give.main) : null, items: tree.give.cards.map(footerItem).filter((x): x is MenuItem => !!x) }
+  return { columns, quickLinks: items(tree.quickLinks), footer, give }
 }

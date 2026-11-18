@@ -20,6 +20,7 @@ const tree: MenuTree = {
   ],
   quickLinks: [{ kind: 'link', id: 9 }, { kind: 'page', id: 2 }],
   footer: [],
+  give: { main: null, cards: [] },
 }
 
 describe('buildPublicMenu', () => {
@@ -58,3 +59,14 @@ describe('public footer', () => {
   })
 })
 
+
+describe('buildPublicMenu Give button', () => {
+  it('Give target and other ways show In menu and Hidden cards, not Off ones', () => {
+    const m = buildPublicMenu({ ...tree, give: { main: { kind: 'page', id: 2 }, cards: [{ kind: 'page', id: 1 }, { kind: 'page', id: 3 }, { kind: 'link', id: 9 }] } }, (k) => info[k])
+    expect(m.give.main).toMatchObject({ label: 'Thank You', href: '/thank-you' })
+    expect(m.give.items.map((i) => i.label)).toEqual(['Our Story', 'Mass Readings'])
+  })
+  it('is empty without one', () => {
+    expect(buildPublicMenu(tree, (k) => info[k]).give).toEqual({ main: null, items: [] })
+  })
+})

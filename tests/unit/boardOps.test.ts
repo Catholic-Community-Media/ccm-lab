@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, addFooterColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, setColumnOverview, trayRefs,
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, addFooterColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, removeGiveCard, setColumnOverview, trayRefs,
 } from '@/lib/site/boardOps'
 import { validateMenuTree, type MenuTree } from '@/lib/site/menuTree'
 
@@ -10,7 +10,7 @@ const base = (): MenuTree => ({
     { id: 'b', label: 'Shows', page: null, loose: [], groups: [] },
   ],
   quickLinks: [{ kind: 'page', id: 1 }],
-  footer: [],
+  footer: [], give: { main: null, cards: [] },
 })
 const valid = (t: MenuTree) => {
   const r = validateMenuTree(t)
@@ -41,7 +41,7 @@ describe('board ops', () => {
     expect(addGroup(base(), 'b', 'Local').columns[1].groups[0]).toMatchObject({ title: 'Local', cards: [] })
   })
   it('inserts before the slot index even when reordering inside one list', () => {
-    const t: MenuTree = { columns: [{ id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }], groups: [] }], quickLinks: [], footer: [] }
+    const t: MenuTree = { columns: [{ id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }, { kind: 'page', id: 3 }], groups: [] }], quickLinks: [], footer: [], give: { main: null, cards: [] } }
     const at = (id: number, index: number) => moveRef(t, { kind: 'page', id }, { area: 'column', columnId: 'a', zone: 'loose', index }).columns[0].loose.map((c) => c.id)
     expect(at(1, 3)).toEqual([2, 3, 1])
     expect(at(3, 0)).toEqual([3, 1, 2])
@@ -51,7 +51,7 @@ describe('board ops', () => {
     const t: MenuTree = { columns: [
       { id: 'a', label: 'A', page: null, loose: [{ kind: 'page', id: 1, children: [{ kind: 'page', id: 5 }] }, { kind: 'page', id: 2 }], groups: [] },
       { id: 'b', label: 'B', page: null, loose: [], groups: [] },
-    ], quickLinks: [], footer: [] }
+    ], quickLinks: [], footer: [], give: { main: null, cards: [] } }
     const moved = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'column', columnId: 'b', zone: 'loose', index: 0 }))
     expect(moved.columns[1].loose[0].children).toEqual([{ kind: 'page', id: 5 }])
     const nested = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'child', parentKey: 'page:2', index: 0 }))
@@ -161,3 +161,22 @@ describe('footer ops', () => {
   })
 })
 
+
+describe('Give button area', () => {
+  it('Give target and other ways are copies: the menu keeps the card, and it sits once in the Give button', () => {
+    let t = valid(moveRef(base(), { kind: 'page', id: 1 }, { area: 'giveMain' }))
+    expect(t.give.main).toEqual({ kind: 'page', id: 1 })
+    expect(t.columns[0].loose).toEqual([{ kind: 'page', id: 1 }])
+    t = valid(moveRef(t, { kind: 'page', id: 2 }, { area: 'give', index: 0 }))
+    t = valid(moveRef(t, { kind: 'page', id: 1 }, { area: 'give', index: 0 }))
+    expect(t.give).toEqual({ main: null, cards: [{ kind: 'page', id: 1 }, { kind: 'page', id: 2 }] })
+    t = valid(moveRef(t, { kind: 'page', id: 2 }, { area: 'giveMain' }))
+    expect(t.give).toEqual({ main: { kind: 'page', id: 2 }, cards: [{ kind: 'page', id: 1 }] })
+    t = valid(removeGiveCard(t, 'page:2'))
+    expect(t.give).toEqual({ main: null, cards: [{ kind: 'page', id: 1 }] })
+  })
+  it('placing into the Give button never changes a card’s state', () => {
+    expect(revealsCard(base(), 'page:9', { area: 'giveMain' })).toBe(false)
+    expect(revealsCard(base(), 'page:9', { area: 'give', index: 0 })).toBe(false)
+  })
+})

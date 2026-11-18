@@ -1,6 +1,6 @@
 /* Mega menu (desktop), Quick Links strip and the phone menu rows. Signal tokens only. */
 
-[hidden].megamenu, [hidden].sheet__panel { display: none; }
+[hidden].megamenu, [hidden].sheet__panel, [hidden].give__panel { display: none; }
 
 /* Quick Links strip (desktop) */
 .quicklinks { display: none; border-bottom: 1px solid var(--color-border); background: var(--color-surface-2); }
@@ -58,8 +58,24 @@
 .megamenu__link[aria-current='page'] { color: var(--color-brand); }
 .megamenu__more { color: var(--color-brand); }
 
+/* Give split button (desktop): Give donates, the ▾ lists the other ways to give. Phones get Give alone. */
+.give { position: relative; display: flex; align-items: center; }
+.give__chev { display: none; }
+.give__panel {
+  position: absolute; right: 0; top: calc(100% + var(--space-2)); z-index: 45; min-width: 16rem;
+  padding: var(--space-2); background: var(--color-surface); color: var(--color-text);
+  border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1);
+}
+.give__list { margin: 0; padding: 0; list-style: none; }
+.give__chev[aria-expanded='true'] .mm-chevron { transform: rotate(180deg); }
+
 @media (min-width: 900px) {
   .quicklinks { display: block; }
+  .give__main { border-radius: 999px 0 0 999px; padding-right: var(--space-3); }
+  .give__chev {
+    display: inline-flex; padding: 0 var(--space-2); border-radius: 0 999px 999px 0;
+    border-left-color: color-mix(in srgb, var(--color-give-contrast) 30%, transparent);
+  }
 }
 @media (min-width: 1200px) {
   .megamenu__grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }

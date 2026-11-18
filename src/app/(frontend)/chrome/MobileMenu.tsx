@@ -61,7 +61,7 @@ export function MobileMenu({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
                   </ul>
                 </nav>
               ) : null}
-              <SheetNav columns={menu.columns} onNavigate={close} />
+              <SheetNav columns={menu.columns} give={sheetGive(menu, give)} onNavigate={close} />
               <div className="sheet__quick">
                 <ChromeLink link={listen} className="sheet__q sheet__q--listen" onClick={close}>
                   <Icon name="play" />
@@ -84,12 +84,20 @@ export function MobileMenu({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
   )
 }
 
+/** The Give button's other ways to give (Give itself is the big button below), as one more accordion row. */
+function sheetGive(menu: PublicMenu, give: SiteChrome['quick']['give']): MenuColumn | null {
+  const items = menu.give.items.filter((i) => i.href !== give.href)
+  if (!items.length) return null
+  return { id: 'give', label: 'Ways to Give', kind: 'menu', loose: items, groups: [] }
+}
+
 const columnHasPath = (c: MenuColumn, path: string) =>
   (c.href ? isCurrentPath(c.href, !!c.external, path) : false) ||
   [...c.loose, ...c.groups.flatMap((g) => g.items)].some((i) => isCurrentPath(i.href, i.external, path))
 
 /** Accordion rows; only one column is expanded at a time and the current page's column starts expanded. */
-function SheetNav({ columns, onNavigate }: { columns: MenuColumn[]; onNavigate: () => void }) {
+function SheetNav({ columns: barColumns, give, onNavigate }: { columns: MenuColumn[]; give: MenuColumn | null; onNavigate: () => void }) {
+  const columns = give ? [...barColumns, give] : barColumns
   const path = usePathname()
   const uid = useId()
   const [expanded, setExpanded] = useState<string | null>(() => columns.find((c) => c.kind !== 'page' && columnHasPath(c, path))?.id ?? null)

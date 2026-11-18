@@ -12,7 +12,7 @@ const info: Record<string, RefInfo> = {
 }
 const tree: MenuTree = {
   columns: [{ id: 'a', label: 'About', page: null, loose: [{ kind: 'page', id: 1, children: [{ kind: 'page', id: 2 }, { kind: 'page', id: 3 }, { kind: 'page', id: 4 }] }, { kind: 'page', id: 9 }], groups: [] }],
-  quickLinks: [], footer: [],
+  quickLinks: [], footer: [], give: { main: null, cards: [] },
 }
 const nav = (key: string) => buildSideNav(tree, (k) => info[k], key)
 

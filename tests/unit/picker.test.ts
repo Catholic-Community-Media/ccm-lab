@@ -12,6 +12,7 @@ const tree: MenuTree = {
   ],
   quickLinks: [{ kind: 'page', id: 7 }],
   footer: [{ id: 'f1', heading: 'Legal', cards: [{ kind: 'page', id: 5 }, { kind: 'page', id: 1 }] }],
+  give: { main: null, cards: [] },
 }
 const pages = [p(1, 'About Us'), p(2, 'Our Story', { draftChanges: true }), p(3, 'History'), p(4, 'Board'), p(5, 'Terms', { state: 'hidden' }), p(6, 'Draft idea', { state: 'off' }), p(7, 'Give')]
 
