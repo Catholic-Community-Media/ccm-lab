@@ -22,6 +22,7 @@ import { Staff } from './collections/Staff'
 import { Episodes } from './collections/Episodes'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
 import { EditLog } from './collections/EditLog'
+import { Intentions } from './collections/Intentions'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -30,6 +31,7 @@ import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { StaffPage } from './globals/StaffPage'
 import { FooterTop } from './globals/FooterTop'
+import { PrayerSettings } from './globals/PrayerSettings'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { importEwtnTask } from './jobs/importEwtn'
@@ -71,8 +73,8 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/nav/StaffNavLinks#StaffNavLinks'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint],
   email: emailAdapterFromEnv(process.env),
