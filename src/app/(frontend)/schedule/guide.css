@@ -24,6 +24,7 @@
 .guide__wrap:focus-visible { outline: 3px solid #1f2f66; outline-offset: 2px; }
 .guide__table { width: 100%; min-width: 46rem; border-collapse: collapse; table-layout: fixed; background: #ffffff; color: #0b1220; font-size: 0.8125rem; line-height: 1.25; }
 .guide__table th, .guide__table td { border: 1px solid #c9d3e3; padding: 2px 4px; vertical-align: top; text-align: left; overflow-wrap: anywhere; }
+.guide__table td { vertical-align: middle; text-align: center; }
 .guide__table thead th { background: #1f2f66; color: #ffffff; font-family: var(--font-heading); font-weight: 800; text-align: center; }
 .guide__corner, .guide__table tbody th { width: 4.75rem; }
 .guide__table tbody th { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; color: #4a5a73; }
@@ -39,3 +40,7 @@
 .guide__specials ul { margin: 0; padding-left: 1.1rem; }
 .guide__specials li { overflow-wrap: anywhere; }
 .guide__more { display: none; list-style: none; margin-left: -1.1rem; font-style: italic; }
+/* Live airings: a red LIVE tag before the title (and in the key). White on brand red ≈ 5:1. */
+.guide__live { display: inline-block; margin-right: 0.3em; padding: 0 0.3em; border-radius: 3px; background: #d13239; color: #ffffff; font-family: var(--font-heading); font-size: 0.78em; font-weight: 800; letter-spacing: 0.04em; line-height: 1.35; vertical-align: 0.08em; }
+.guide__key li.guide__key-live::before { content: none; }
+

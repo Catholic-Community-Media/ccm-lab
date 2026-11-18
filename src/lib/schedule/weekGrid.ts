@@ -5,13 +5,13 @@ import type { ProgramType, TypedSegment } from './programType'
 export const GRID_ROWS = 48
 export const GRID_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
 
-/** `day` 0 = Sunday, `row` 0 = 12:00 am. Empty cells have `title: ''` and `type: null`. */
-export type GridCell = { day: number; row: number; rowSpan: number; colSpan: number; title: string; type: ProgramType | null }
+/** `day` 0 = Sunday, `row` 0 = 12:00 am. Empty cells have `title: ''` and `type: null`. `live` = a live airing (LIVE tag). */
+export type GridCell = { day: number; row: number; rowSpan: number; colSpan: number; title: string; type: ProgramType | null; live: boolean }
 /** 48 rows; each lists only the cells that start in it (positions covered by a span are omitted), by day. */
 export type GridModel = { rows: { label: string; cells: GridCell[] }[] }
 
 /** Part of a segment inside one Chicago day, in wall-clock minutes (e ≤ 1440). */
-type Piece = { day: number; s: number; e: number; title: string; type: ProgramType }
+type Piece = { day: number; s: number; e: number; title: string; type: ProgramType; live: boolean }
 
 /**
  * DST. Wall-clock minutes are what the grid shows, so the two odd days need care:
@@ -24,7 +24,7 @@ type Piece = { day: number; s: number; e: number; title: string; type: ProgramTy
 function piecesOf(seg: TypedSegment): Piece[] {
   const out: Piece[] = []
   const add = (day: number, s: number, e: number) => {
-    if (e > s) out.push({ day, s, e, title: seg.title, type: seg.type })
+    if (e > s) out.push({ day, s, e, title: seg.title, type: seg.type, live: seg.airing === 'live' })
   }
   let t = seg.start
   while (t < seg.end) {
@@ -66,17 +66,17 @@ function cellsOf(p: Piece): number[] {
   return out
 }
 
-type Run = { day: number; colSpan: number; key: string; title: string; type: ProgramType | null }
+type Run = { day: number; colSpan: number; key: string; title: string; type: ProgramType | null; live: boolean }
 
 export function buildWeekGrid(segments: TypedSegment[]): GridModel {
   const sorted = segments.flatMap(piecesOf).sort((a, b) => a.day - b.day || a.s - b.s)
   // EWTN often lists a two-hour show as two one-hour entries: join back-to-back airings of one program (same day, same
-  // type, same normalised title) so they read as one block and can merge across days. DST fold pieces overlap rather
+  // type, same live-ness, same normalised title) so they read as one block and can merge across days. DST fold pieces overlap rather
   // than touch (prev.e !== next.s), so they are left alone. The first title is kept.
   const pieces: Piece[] = []
   for (const p of sorted) {
     const prev = pieces[pieces.length - 1]
-    if (prev && prev.day === p.day && prev.e === p.s && prev.type === p.type && normalizeTitle(prev.title) === normalizeTitle(p.title)) {
+    if (prev && prev.day === p.day && prev.e === p.s && prev.type === p.type && prev.live === p.live && normalizeTitle(prev.title) === normalizeTitle(p.title)) {
       pieces[pieces.length - 1] = { ...prev, e: p.e }
     } else pieces.push(p)
   }
@@ -100,7 +100,7 @@ export function buildWeekGrid(segments: TypedSegment[]): GridModel {
 
   // Titles compare normalised ("The Son Rise Morning Show" = "Son Rise Morning Show", "w/" = "with", "&" = "and"), so EWTN's
   // spelling variants of one program share a block; the cell shows the first variant met.
-  const keyOf = (ps: Piece[]) => ps.map((p) => `${normalizeTitle(p.title)}\u0001${p.type}\u0001${p.s}\u0001${p.e}`).join('\u0002')
+  const keyOf = (ps: Piece[]) => ps.map((p) => `${normalizeTitle(p.title)}\u0001${p.type}\u0001${p.live}\u0001${p.s}\u0001${p.e}`).join('\u0002')
   // Merge across: consecutive days in a row with the same content.
   const runs: Run[][] = Array.from({ length: GRID_ROWS }, (_, c) => {
     const out: Run[] = []
@@ -109,7 +109,7 @@ export function buildWeekGrid(segments: TypedSegment[]): GridModel {
       const key = keyOf(ps)
       const prev = out[out.length - 1]
       if (prev && prev.key === key) prev.colSpan++
-      else out.push({ day: d, colSpan: 1, key, title: ps.map((p) => p.title).join(' / '), type: ps[0]?.type ?? null })
+      else out.push({ day: d, colSpan: 1, key, title: ps.map((p) => p.title).join(' / '), type: ps[0]?.type ?? null, live: ps.some((p) => p.live) })
     }
     return out
   })
@@ -125,7 +125,7 @@ export function buildWeekGrid(segments: TypedSegment[]): GridModel {
         used.add(next)
         rowSpan++
       }
-      return { day: run.day, row: r, rowSpan, colSpan: run.colSpan, title: run.title, type: run.type }
+      return { day: run.day, row: r, rowSpan, colSpan: run.colSpan, title: run.title, type: run.type, live: run.live }
     }),
   }))
   return { rows }
