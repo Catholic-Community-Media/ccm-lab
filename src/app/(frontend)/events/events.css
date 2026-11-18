@@ -1,0 +1,76 @@
+/* Events: /events (list), /calendar (month), event pages. CCM = navy/white, Community = sky/ink. */
+.events h1, .evpage h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
+.evhead { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
+.evhead__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.evhead__controls, .evhead__tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.evhead__controls { justify-content: space-between; }
+.evhead__link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+
+.evchips, .evswitch { display: inline-flex; flex-wrap: wrap; gap: var(--space-2); }
+.evchip, .evswitch a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px;
+  border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text);
+  font-family: var(--font-heading); font-weight: 800; text-decoration: none;
+}
+.evchip[aria-current='page'], .evswitch a[aria-current='page'] { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-contrast); }
+.evchip--community[aria-current='page'] { background: #6cc7fe; border-color: #6cc7fe; color: #121c34; }
+
+.evsync { position: relative; }
+.evsync__menu {
+  position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; display: grid; min-width: 16rem; padding: var(--space-2);
+  background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border); border-radius: var(--radius-md); box-shadow: var(--shadow-1);
+}
+.evsync__menu a, .evsync__menu button {
+  display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-3); border: 0; border-radius: var(--radius-sm);
+  background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: none; cursor: pointer;
+}
+.evsync__menu a:hover, .evsync__menu button:hover { background: var(--color-surface-2); }
+.evsync__note { margin: var(--space-2) var(--space-3) 0; font-size: var(--step--1); color: var(--color-text-muted); }
+
+.evmonthnav { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
+.evmonthnav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 1.5rem; text-decoration: none; color: var(--color-text); }
+.evmonthnav__label { margin: 0; font-size: var(--step-2); }
+
+.evlist__day { margin-bottom: var(--space-5); }
+.evlist__date { margin: 0 0 var(--space-2); padding-bottom: var(--space-1); border-bottom: 2px solid var(--color-text); font-size: var(--step-1); }
+.evlist ul { list-style: none; margin: 0; padding: 0; }
+.evrow { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+.evrow__time { font-weight: 700; color: var(--color-text-muted); }
+.evrow__main { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; }
+.evrow__title { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
+.evrow__title:hover { text-decoration: underline; }
+.evrow__where { color: var(--color-text-muted); font-size: var(--step--1); }
+.evrow--ccm { border-left: 4px solid #3954a5; padding-left: var(--space-3); }
+.evrow--community { border-left: 4px solid #6cc7fe; padding-left: var(--space-3); }
+@media (max-width: 30rem) { .evrow { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #3954a5; color: #ffffff; font-size: var(--step--1); font-weight: 700; }
+
+/* Month grid (FullCalendar v6 injects its own base styles). */
+.evmonth { --fc-border-color: var(--color-border); --fc-today-bg-color: #e6f4ff; --fc-button-bg-color: #3954a5; --fc-button-border-color: #3954a5; --fc-button-active-bg-color: #2b3f7d; --fc-button-active-border-color: #2b3f7d; --fc-button-hover-bg-color: #2b3f7d; --fc-button-hover-border-color: #2b3f7d; --fc-button-text-color: #ffffff; }
+.evmonth .fc-button { min-height: 44px; min-width: 44px; }
+.evmonth .fc-toolbar-title { font-size: var(--step-1); }
+.evmonth .fc-event.ev--ccm, .evmonth .fc-daygrid-dot-event.ev--ccm { background: #3954a5; border-color: #3954a5; color: #ffffff; }
+.evmonth .fc-event.ev--community, .evmonth .fc-daygrid-dot-event.ev--community { background: #6cc7fe; border-color: #6cc7fe; color: #121c34; }
+.evmonth .fc-event.ev--ccm .fc-event-time, .evmonth .fc-event.ev--ccm .fc-event-title { color: #ffffff; }
+.evmonth .fc-event.ev--community .fc-event-time, .evmonth .fc-event.ev--community .fc-event-title { color: #121c34; }
+.evmonth .fc-daygrid-event-dot { display: none; }
+.evmonth .fc-daygrid-more-link { font-weight: 700; }
+@media (max-width: 40rem) {
+  .evmonth .fc-toolbar { flex-wrap: wrap; gap: var(--space-2); }
+  .evmonth .fc-event-time { display: none; }
+  .evmonth .fc-daygrid-event { font-size: 0.7rem; }
+}
+
+/* Event page */
+.evpage { max-width: 56rem; }
+.evpage__img { width: 100%; height: auto; margin-bottom: var(--space-4); border-radius: var(--radius-md); }
+.evpage__when { margin: var(--space-3) 0; font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); }
+.evpage__more h2 { font-size: var(--step-1); margin: var(--space-4) 0 var(--space-2); }
+.evpage__more ul { margin: 0; padding-left: 1.25rem; }
+.evpage__where { line-height: 1.5; }
+.evpage__where a, .evpage__links a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+.evpage__lead { font-size: var(--step-1); }
+.evpage__links { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
+.evreg { margin: var(--space-5) 0; }
+.evreg__note { margin: var(--space-2) 0 0; max-width: 34rem; font-size: var(--step--1); color: var(--color-text-muted); }
