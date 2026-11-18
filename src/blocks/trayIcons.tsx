@@ -48,6 +48,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
   GoogleMap: <Frame><path d="M1 46 L40 30 L78 44 L119 24 V64 a5 5 0 0 1 -5 5 H6 a5 5 0 0 1 -5 -5 Z" fill="#e6effb" /><path d="M1 46 L40 30 L78 44 L119 24" fill="none" stroke={GREY} strokeWidth="3" /><path d="M60 9 a11 11 0 0 1 11 11 c0 8 -11 22 -11 22 S49 28 49 20 A11 11 0 0 1 60 9 Z" fill={MID} /><circle cx="60" cy="20" r="4" fill={BG} /></Frame>,
   Donate: <Frame><path d="M60 38 c-14 -9 -17 -15 -17 -20 a8.5 8.5 0 0 1 17 -3 a8.5 8.5 0 0 1 17 3 c0 5 -3 11 -17 20 Z" fill={BLUE} /><Pill x={38} y={46} w={44} fill={MID} /></Frame>,
   PrayerIntentions: <Frame><path d="M60 10 a10 10 0 0 1 10 10 c0 8 -10 14 -10 14 s-10 -6 -10 -14 a10 10 0 0 1 10 -10 Z" fill={BLUE} /><Pill x={34} y={42} w={52} fill={MID} /><Pill x={44} y={54} w={32} fill={GREY} /></Frame>,
+  UpcomingEvents: <Frame><rect x="22" y="10" width="76" height="52" rx="4" fill="#fff" stroke={BLUE} strokeWidth="1.5" /><rect x="22" y="10" width="76" height="11" rx="4" fill={BLUE} />{[0, 1, 2, 3].map((c) => [0, 1].map((r) => <rect key={`${c}${r}`} x={28 + c * 17} y={27 + r * 16} width="13" height="11" rx="2" fill={c === 1 && r === 0 ? MID : GREY} />))}</Frame>,
   Form: <Frame><rect x="30" y="10" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="22" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="34" width="60" height="8" rx="3" fill={MID} /><Pill x={30} y={48} w={26} fill={BLUE} /></Frame>,
   Embed: <Frame><path d="M45 22 l-14 13 l14 13 M75 22 l14 13 l-14 13" fill="none" stroke={MID} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d="M65 18 l-10 34" stroke={BLUE} strokeWidth="4" strokeLinecap="round" /></Frame>,
   Headline: <Frame><Picture x={6} y={6} w={108} h={58} /><rect x="6" y="6" width="108" height="58" rx="3" fill="#1f2f66" opacity=".55" /><rect x="20" y="20" width="62" height="8" rx="4" fill="#fff" /><rect x="20" y="33" width="46" height="4" rx="2" fill="#fff" opacity=".7" /><Pill x={20} y={44} w={26} fill="#f5b700" /></Frame>,
@@ -58,7 +59,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
 export const TRAY_LABELS: Record<string, string> = {
   Text: 'Text', TextImage: 'Text + image', Columns: 'Columns', Image: 'Image', Buttons: 'Buttons', Links: 'Links', Documents: 'Documents (PDFs)',
   People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos',
-  GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions',
+  GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions', UpcomingEvents: 'Upcoming events',
 }
 
 /**

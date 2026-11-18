@@ -27,6 +27,7 @@ describe('URL rules', () => {
   })
   it('reserves system first segments', () => {
     expect(isReserved('listen')).toBe(true)
+    expect(isReserved('/calendar')).toBe(true)
     expect(isReserved('shows/wake-up')).toBe(true)
     expect(isReserved('admin')).toBe(true)
     expect(isReserved('player')).toBe(true)

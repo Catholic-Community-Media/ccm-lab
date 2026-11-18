@@ -27,6 +27,9 @@ import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997e
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { RawListGate as RawListGate_42abbc7320be58680f6ffb0ba5bcea89 } from '../../../components/admin/nav/RawListGate'
+import { SubmitterBox as SubmitterBox_122086f6dcd6de69c48df781dfd0584a } from '../../../components/admin/events/SubmitterBox'
+import { UseImageButton as UseImageButton_4aa0f50a6697d74ca651865d7c7fcf2c } from '../../../components/admin/events/UseImageButton'
+import { PublicLinks as PublicLinks_8b0df952ee324efb35ec99d1ca6c453d } from '../../../components/admin/events/PublicLinks'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
 import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
 import { Icon as Icon_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
@@ -39,6 +42,7 @@ import { PageEditorView as PageEditorView_fee71ea28914b85c0cc19d90b7b7332f } fro
 import { ShowPagesView as ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead } from '../../../components/admin/showPages/ShowPagesView'
 import { ResponsesView as ResponsesView_461a2fc2b1091060727038e35b143020 } from '../../../components/admin/forms/ResponsesView'
 import { PrayerView as PrayerView_0cde0ba1889d385372c51abcd80f4fd5 } from '../../../components/admin/prayer/PrayerView'
+import { EventsView as EventsView_ac0e36c92ce6943a8bfdc174678ac662 } from '../../../components/admin/events/EventsView'
 import { PrayerPrintView as PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190 } from '../../../components/admin/prayer/PrayerPrintView'
 import { PickerView as PickerView_df3d8b67f6b0dd6ba9199224111685bc } from '../../../components/admin/picker/PickerView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -75,6 +79,9 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/nav/RawListGate#RawListGate": RawListGate_42abbc7320be58680f6ffb0ba5bcea89,
+  "/components/admin/events/SubmitterBox#SubmitterBox": SubmitterBox_122086f6dcd6de69c48df781dfd0584a,
+  "/components/admin/events/UseImageButton#UseImageButton": UseImageButton_4aa0f50a6697d74ca651865d7c7fcf2c,
+  "/components/admin/events/PublicLinks#PublicLinks": PublicLinks_8b0df952ee324efb35ec99d1ca6c453d,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
   "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,
   "/components/admin/brand/Logo#Icon": Icon_7437ce0231b5e4cebe7d43c1ff8171d3,
@@ -87,6 +94,7 @@ export const importMap = {
   "/components/admin/showPages/ShowPagesView#ShowPagesView": ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead,
   "/components/admin/forms/ResponsesView#ResponsesView": ResponsesView_461a2fc2b1091060727038e35b143020,
   "/components/admin/prayer/PrayerView#PrayerView": PrayerView_0cde0ba1889d385372c51abcd80f4fd5,
+  "/components/admin/events/EventsView#EventsView": EventsView_ac0e36c92ce6943a8bfdc174678ac662,
   "/components/admin/prayer/PrayerPrintView#PrayerPrintView": PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190,
   "/components/admin/picker/PickerView#PickerView": PickerView_df3d8b67f6b0dd6ba9199224111685bc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

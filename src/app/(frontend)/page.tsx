@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { LiveButton } from './LiveButton'
+import { UpcomingEvents } from '@/components/events/UpcomingEvents'
 
 export const revalidate = 3600
 
@@ -20,6 +21,7 @@ export default async function HomePage() {
             : 'never'}
         </time>
       </p>
+      <UpcomingEvents count={3} kind={null} title="Upcoming events" />
     </main>
   )
 }

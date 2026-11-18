@@ -1,0 +1,31 @@
+/* Print calendar (Letter landscape) / Print event list (Letter portrait). Black ink on white. */
+.evprint { max-width: 72rem; margin: 0 auto; padding: var(--space-4); background: #ffffff; color: #000000; }
+.evprint__head { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+.evprint__head h1 { margin: 0; font-size: 1.5rem; }
+.evprint__head p { margin: 0; font-size: 0.9rem; }
+.evprint__logo { width: 16rem; height: auto; }
+.evprint__btn { margin-left: auto; }
+.evprint__month { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.evprint__month th { padding: 4px; border-bottom: 2px solid #000000; text-align: left; }
+.evprint__month td { height: 7.5rem; padding: 3px 4px; border: 1px solid #777777; vertical-align: top; overflow: hidden; }
+.evprint__out { background: #f2f2f2; }
+.evprint__day { display: block; font-weight: 800; }
+.evprint__item { display: block; font-size: 0.75rem; line-height: 1.15; margin-top: 2px; }
+.evprint__item--ccm { font-weight: 700; }
+.evprint__more { display: block; font-size: 0.75rem; font-style: italic; }
+
+@page list { size: letter portrait; margin: 0.5in; }
+@media print {
+  @page { size: letter landscape; margin: 0.4in; }
+  .evprint--list { page: list; }
+  html, body { background: #ffffff !important; }
+  body { padding-bottom: 0 !important; }
+  body:has(.evprint) > *:not(main) { display: none !important; }
+  .evprint { max-width: none; padding: 0; }
+  .evprint__btn { display: none; }
+  .evprint__logo { width: 2.4in; }
+  .evprint--month .evprint__month td { height: 1.15in; font-size: 8pt; }
+  .evprint--month .evprint__item, .evprint--month .evprint__more { font-size: 7.5pt; }
+  .evprint--list .evrow { break-inside: avoid; }
+  .evprint--list .evlist__date { break-after: avoid; }
+}

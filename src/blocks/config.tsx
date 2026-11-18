@@ -26,6 +26,7 @@ import { RICH_EXTENSIONS, richSelector } from './richExtensions'
 import { textFieldWithHelp } from './FieldShell'
 import { FormBlock } from './Form'
 import { PrayerBlock } from './Prayer'
+import { UpcomingEventsBlock } from './UpcomingEvents'
 import { formPickField, mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
@@ -202,6 +203,16 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       defaultProps: { heading: '', width: 'normal' },
       render: ({ heading, width, puck }) => <PrayerBlock heading={heading} width={width} editing={puck?.isEditing} />,
     },
+    UpcomingEvents: {
+      label: 'Upcoming events',
+      fields: {
+        title: { type: 'text', label: 'Heading' },
+        count: { type: 'number', label: 'How many', min: 1, max: 12 },
+        kind: { type: 'radio', label: 'Which events', options: [{ label: 'All', value: 'all' }, { label: 'CCM events', value: 'ccm' }, { label: 'Community', value: 'community' }] },
+      },
+      defaultProps: { title: 'Upcoming events', count: 3, kind: 'all' },
+      render: ({ title, items, puck }) => <UpcomingEventsBlock title={title} items={items} editing={puck?.isEditing} />,
+    },
     SideNav: {
       label: 'Side menu',
       fields: { width: widthField },
@@ -280,8 +291,8 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav', 'Form'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
-    catholic: { title: 'Catholic', components: noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions'] },
+    catholic: { title: 'Catholic', components: noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions', 'UpcomingEvents'] },
   }
-  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions }
+  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions; delete components.UpcomingEvents }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

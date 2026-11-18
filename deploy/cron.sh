@@ -9,7 +9,7 @@ if [[ -z "$SECRET" ]]; then
   exit 1
 fi
 FAIL=0
-for TASK in heartbeat fetchEpisodes importEwtn formEmailRetry purgeFormResponses prayer; do
+for TASK in heartbeat fetchEpisodes importEwtn formEmailRetry purgeFormResponses prayer events; do
   CODE=$(curl -sS -m 120 -o /tmp/ccm-lab-cron.out -w '%{http_code}' -X POST \
     -H "authorization: Bearer $SECRET" "http://127.0.0.1:4177/api/lab/cron?task=$TASK")
   echo "$(date '+%F %T') cron $TASK: $CODE $(head -c 200 /tmp/ccm-lab-cron.out)"
