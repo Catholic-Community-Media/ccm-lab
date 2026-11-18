@@ -4,7 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { EMAIL_STATUSES } from '@/lib/forms/types'
 import { US_STATES } from '@/lib/forms/limits'
 import { uniqueSlug } from '@/lib/events/slug'
-import { endError, locationError, repeatError } from '@/lib/events/validate'
+import { endError, repeatError } from '@/lib/events/validate'
 import { EVENT_STAFF, EVENTS_TAG, KINDS, LIMITS, REGISTER_MODES, REPEATS, SPONSORS, STATUSES } from '@/lib/events/types'
 
 type U = { role?: string | null } | null | undefined
@@ -79,7 +79,8 @@ export const Events: CollectionConfig = {
     ] },
     { name: 'skipDates', type: 'array', label: 'Skip these dates', admin: { condition: (d) => (d.repeat ?? 'none') !== 'none', initCollapsed: true }, fields: [{ name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } }] },
     { name: 'annual', type: 'checkbox', label: 'Annual — date set each year', defaultValue: false, admin: { condition: (d) => (d.repeat ?? 'none') === 'none', description: 'After it ends it goes back to Draft (same page and link) and Home asks for next year’s date.' } },
-    { name: 'location', type: 'text', maxLength: LIMITS.text, validate: (_v: unknown, { siblingData }: { siblingData: Data }) => locationError(siblingData as never) ?? true },
+    { name: 'location', label: 'Place', type: 'text', maxLength: LIMITS.text, admin: { description: 'e.g. St. Benilde Catholic Church. Optional: leave the location empty when there isn’t one.' } },
+    { name: 'address', label: 'Street address', type: 'text', maxLength: LIMITS.text, admin: { description: 'e.g. 1901 Division Street' } },
     { type: 'row', fields: [
       { name: 'city', type: 'text', maxLength: LIMITS.text, admin: { width: '40%' } },
       { name: 'state', type: 'select', defaultValue: 'LA', options: US_STATES.map(([value, label]) => ({ value, label })), admin: { width: '35%' } },

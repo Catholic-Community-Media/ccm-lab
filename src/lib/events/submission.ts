@@ -28,10 +28,10 @@ export function textToLexical(text: string) {
 export function validateSubmission(raw: unknown, today: string) {
   if (!raw || typeof raw !== 'object') return { ok: false as const, errors: { _form: MSG.form } }
   const r = raw as Record<string, unknown>
-  const v = Object.fromEntries(['firstName', 'lastName', 'email', 'title', 'location', 'city', 'state', 'zip', 'phone', 'startDate', 'endDate', 'startTime', 'endTime', 'summary', 'description', 'website'].map((k) => [k, s(r[k])]))
+  const v = Object.fromEntries(['firstName', 'lastName', 'email', 'title', 'location', 'address', 'city', 'state', 'zip', 'phone', 'startDate', 'endDate', 'startTime', 'endTime', 'summary', 'description', 'website'].map((k) => [k, s(r[k])]))
   const errors: Record<string, string> = {}
   const max: Record<string, number> = { title: LIMITS.title, summary: LIMITS.summary, description: LIMITS.description, phone: LIMITS.phone }
-  for (const k of ['email', 'title', 'location', 'city', 'phone', 'startDate', 'endDate', 'description']) if (!v[k]) errors[k] = MSG.required
+  for (const k of ['email', 'title', 'phone', 'startDate', 'endDate', 'description']) if (!v[k]) errors[k] = MSG.required
   for (const [k, val] of Object.entries(v)) if (!errors[k] && val.length > (max[k] ?? LIMITS.text)) errors[k] = MSG.tooLong(max[k] ?? LIMITS.text)
   if (!errors.email && !EMAIL_RE.test(v.email)) errors.email = MSG.email
   if (v.zip && !ZIP.test(v.zip)) errors.zip = MSG.zip
@@ -56,7 +56,7 @@ export function validateSubmission(raw: unknown, today: string) {
   const sponsor = Array.isArray(r.sponsor) ? [...new Set(r.sponsor.filter((x): x is string => typeof x === 'string' && sponsorValues.has(x)))] : []
   return { ok: true as const, data: {
     title: v.title, kind: 'community', status: 'draft', source: 'submission', repeat: 'none', allDay, start, end,
-    location: v.location, city: v.city, state: STATES.has(v.state.toUpperCase()) ? v.state.toUpperCase() : 'LA', zip: v.zip,
+    location: v.location, address: v.address, city: v.city, state: STATES.has(v.state.toUpperCase()) ? v.state.toUpperCase() : 'LA', zip: v.zip,
     summary: v.summary, description: textToLexical(v.description), registrationUrl: v.website ? httpUrl(v.website) : null,
     emailStatus: 'pending', emailAttempts: 0,
     submitter: { firstName: v.firstName, lastName: v.lastName, email: v.email, phone: v.phone, sponsor, submittedAt: new Date().toISOString() },

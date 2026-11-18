@@ -1,3 +1,4 @@
+import { whereFull } from './where'
 import { addDays, chicagoWallToUtc, weekdayOf } from '@/lib/schedule/chicago'
 import { dateOf, localShape } from './recur'
 import type { PublicEvent } from './publicEvent'
@@ -41,7 +42,7 @@ function vevent(e: PublicEvent, o: { siteUrl: string; now: number }): string[] {
   }
   const url = `${o.siteUrl.replace(/\/$/, '')}${e.href}`
   lines.push(`SUMMARY:${text(e.title)}`)
-  const where = [e.location, e.city, e.state].filter(Boolean).join(', ')
+  const where = whereFull(e)
   if (where) lines.push(`LOCATION:${text(where)}`)
   lines.push(`DESCRIPTION:${text([e.summary, url].filter(Boolean).join('\n\n'))}`, `URL:${url}`, 'END:VEVENT')
   return lines

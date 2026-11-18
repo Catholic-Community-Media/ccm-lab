@@ -1119,7 +1119,14 @@ export interface Event {
    * After it ends it goes back to Draft (same page and link) and Home asks for next year’s date.
    */
   annual?: boolean | null;
+  /**
+   * e.g. St. Benilde Catholic Church. Optional: leave the location empty when there isn’t one.
+   */
   location?: string | null;
+  /**
+   * e.g. 1901 Division Street
+   */
+  address?: string | null;
   city?: string | null;
   state?:
     | (
@@ -2022,6 +2029,7 @@ export interface EventsSelect<T extends boolean = true> {
       };
   annual?: T;
   location?: T;
+  address?: T;
   city?: T;
   state?: T;
   zip?: T;

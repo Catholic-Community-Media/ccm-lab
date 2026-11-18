@@ -40,7 +40,7 @@ export function SubmitEventForm({ today }: { today: string }) {
     const file = fd.get('file')
     if (file instanceof File && file.size > MAX_UPLOAD_BYTES) { setErrors({ file: SIZE_MSG }); document.getElementById(id('file'))?.focus(); return }
     const data: Record<string, unknown> = {}
-    for (const n of ['firstName', 'lastName', 'email', 'title', 'location', 'city', 'state', 'zip', 'phone', 'startDate', 'endDate', 'startTime', 'endTime', 'summary', 'description', 'website']) data[n] = String(fd.get(n) ?? '')
+    for (const n of ['firstName', 'lastName', 'email', 'title', 'location', 'address', 'city', 'state', 'zip', 'phone', 'startDate', 'endDate', 'startTime', 'endTime', 'summary', 'description', 'website']) data[n] = String(fd.get(n) ?? '')
     data.sponsor = fd.getAll('sponsor').map(String)
     const body = new FormData()
     body.set('_payload', JSON.stringify({ data, hp: String(fd.get('company_website') ?? ''), t: mounted.current }))
@@ -70,8 +70,9 @@ export function SubmitEventForm({ today }: { today: string }) {
       {text('lastName', 'Last name', { style: half, extra: { autoComplete: 'family-name' } })}
       {text('email', 'Email', { required: true, type: 'email', extra: { autoComplete: 'email' } })}
       {text('title', 'Event title', { required: true, max: LIMITS.title })}
-      {text('location', 'Location', { required: true })}
-      {text('city', 'City', { required: true, style: third })}
+      {text('location', 'Place (church, hall…)')}
+      {text('address', 'Street address', { extra: { autoComplete: 'street-address' } })}
+      {text('city', 'City', { style: third })}
       <div className="blk-form__field" style={third}>
         {label('state', 'State')}
         <select {...common('state')} defaultValue={DEFAULT_STATE}>{US_STATES.map(([c, n]) => <option key={c} value={c}>{n}</option>)}</select>{err('state')}

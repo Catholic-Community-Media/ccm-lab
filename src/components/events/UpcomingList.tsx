@@ -1,3 +1,4 @@
+import { whereShort } from '@/lib/events/where'
 import Link from 'next/link'
 import { formatWhen } from '@/app/(frontend)/events/format'
 import type { PublicEvent } from '@/lib/events/publicEvent'
@@ -26,7 +27,7 @@ export function UpcomingList({ items, title }: { items: UpcomingItem[]; title?: 
                 {e.kind === 'ccm' ? <span className="evbadge">{COPY.badge}</span> : null}
                 <h3 className="upev__name"><Link href={e.href}>{e.title}</Link></h3>
                 <p className="upev__when">{formatWhen(occ)}</p>
-                {e.location || e.city ? <p className="upev__where">{[e.location, e.city].filter(Boolean).join(', ')}</p> : null}
+                {e.location || e.city ? <p className="upev__where">{whereShort(e)}</p> : null}
                 {e.summary ? <p className="upev__summary">{e.summary}</p> : null}
               </div>
             </li>
@@ -39,7 +40,7 @@ export function UpcomingList({ items, title }: { items: UpcomingItem[]; title?: 
             <li key={e.id} className={`upev__row upev__row--${e.kind}`}>
               <Link className="upev__rowtitle" href={e.href}>{e.title}</Link>
               <span className="upev__when">{formatWhen(occ)}</span>
-              {e.location || e.city ? <span className="upev__where">{[e.location, e.city].filter(Boolean).join(', ')}</span> : null}
+              {e.location || e.city ? <span className="upev__where">{whereShort(e)}</span> : null}
             </li>
           ))}
         </ul>

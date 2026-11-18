@@ -28,6 +28,7 @@ import * as migration_20261118_013217_show_airtimes from './20261118_013217_show
 import * as migration_20261118_015357_drop_slots_and_kind from './20261118_015357_drop_slots_and_kind';
 import * as migration_20261118_030937_prayer_intentions from './20261118_030937_prayer_intentions';
 import * as migration_20261118_191530_events_calendar from './20261118_191530_events_calendar';
+import * as migration_20261118_235011_event_address from './20261118_235011_event_address';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261118_191530_events_calendar.up,
     down: migration_20261118_191530_events_calendar.down,
-    name: '20261118_191530_events_calendar'
+    name: '20261118_191530_events_calendar',
+  },
+  {
+    up: migration_20261118_235011_event_address.up,
+    down: migration_20261118_235011_event_address.down,
+    name: '20261118_235011_event_address'
   },
 ];
