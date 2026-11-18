@@ -58,3 +58,29 @@ describe('public footer', () => {
   })
 })
 
+
+describe('buildPublicMenu Give column', () => {
+  const giveInfo: Record<string, RefInfo> = {
+    ...info,
+    'page:20': { label: 'Donate', href: '/donate', state: 'inMenu', external: false, newTab: false },
+    'page:21': { label: 'Coffee Club', href: '/coffee-club', state: 'inMenu', external: false, newTab: false },
+    'page:22': { label: 'Sheen Circle', href: '/sheen-circle', state: 'inMenu', external: false, newTab: false },
+  }
+  const withGive: MenuTree = {
+    ...tree,
+    columns: [
+      ...tree.columns,
+      { id: 'g', label: 'Ways to Give', give: true, page: null, loose: [{ kind: 'page', id: 20 }, { kind: 'page', id: 21 }], groups: [{ id: 'gg', title: 'Circles', cards: [{ kind: 'page', id: 22 }] }] },
+    ],
+  }
+  const m = buildPublicMenu(withGive, (k) => giveInfo[k])
+  it('takes the Give column out of the menu bar', () => {
+    expect(m.columns.map((c) => c.label)).toEqual(['About', 'Shows', 'Watch'])
+  })
+  it('lists its In-menu items, loose then grouped, flat', () => {
+    expect(m.give?.map((i) => i.label)).toEqual(['Donate', 'Coffee Club', 'Sheen Circle'])
+  })
+  it('is null without a Give column', () => {
+    expect(buildPublicMenu(tree, (k) => info[k]).give).toBeNull()
+  })
+})

@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { SiteChrome } from '@/lib/siteChromeModel'
 import type { PublicMenu } from '@/lib/site/publicMenu'
-import { ChromeLink } from './ChromeLink'
+import { GiveMenu } from './GiveMenu'
 import { HeaderShell } from './HeaderShell'
 import { MobileMenu } from './MobileMenu'
 import { MegaMenu } from './MegaMenu'
@@ -25,7 +25,7 @@ export function SiteHeader({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
           </span>
         </Link>
         <MegaMenu menu={menu} />
-        <ChromeLink link={chrome.quick.give} className="btn btn--give site-header__give" />
+        <GiveMenu give={chrome.quick.give} items={menu.give} />
         <MobileMenu chrome={chrome} menu={menu} />
       </div>
     </HeaderShell>

@@ -16,6 +16,7 @@ export type BoardCtx = {
   openCard: (key: string) => void
   renameColumn: (id: string, label: string) => void
   setOverview: (id: string, text: string) => void
+  setGive: (id: string, on: boolean) => void
   removeColumn: (id: string) => void
   renameGroup: (columnId: string, groupId: string, title: string) => void
   removeGroup: (columnId: string, groupId: string) => void

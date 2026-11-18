@@ -5,7 +5,7 @@ import {
   type DragEndEvent, type DragStartEvent,
 } from '@dnd-kit/core'
 import {
-  addColumn, addFooterColumn, addGroup, moveColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnOverview, type Place,
+  addColumn, addFooterColumn, addGroup, moveColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, setColumnGive, setColumnOverview, type Place,
 } from '@/lib/site/boardOps'
 import { collectRefs, refKey, removeRef, type CardRef, type MenuTree } from '@/lib/site/menuTree'
 import type { BoardData } from '@/lib/site/queries'
@@ -161,6 +161,7 @@ export function Board({ data }: { data: BoardData }) {
     openCard: setOpenKey,
     renameColumn: (id, label) => commit(renameColumn(treeRef.current, id, label)),
     setOverview: (id, text) => commit(setColumnOverview(treeRef.current, id, text)),
+    setGive: (id, on) => commit(setColumnGive(treeRef.current, id, on)),
     removeColumn: (id) => commit(removeColumn(treeRef.current, id)),
     renameGroup: (c, g, title) => commit(renameGroup(treeRef.current, c, g, title)),
     removeGroup: (c, g) => commit(removeGroup(treeRef.current, c, g)),

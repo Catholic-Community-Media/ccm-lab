@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, addFooterColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, setColumnOverview, trayRefs,
+  addColumn, addGroup, moveColumn, moveGroup, moveRef, removeColumn, removeGroup, removeQuick, renameColumn, renameGroup, revealsCard, addFooterColumn, moveFooterColumn, removeFooterCard, removeFooterColumn, renameFooterColumn, setColumnGive, setColumnOverview, trayRefs,
 } from '@/lib/site/boardOps'
 import { validateMenuTree, type MenuTree } from '@/lib/site/menuTree'
 
@@ -161,3 +161,14 @@ describe('footer ops', () => {
   })
 })
 
+
+describe('Give column', () => {
+  it('turning Give on for one column turns it off for the others; off clears it', () => {
+    let t = valid(setColumnGive(base(), 'a', true))
+    expect(t.columns.map((c) => c.give)).toEqual([true, undefined])
+    t = valid(setColumnGive(t, 'b', true))
+    expect(t.columns.map((c) => c.give)).toEqual([undefined, true])
+    t = valid(setColumnGive(t, 'b', false))
+    expect(t.columns.every((c) => !('give' in c))).toBe(true)
+  })
+})

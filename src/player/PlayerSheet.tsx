@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 
 import type { RefObject } from 'react'
 import { createPortal } from 'react-dom'
@@ -62,10 +63,10 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
           <Icon name={active ? 'pause' : 'play'} />
         </button>
         <MarketToggle />
-        <a className="btn btn--give player-sheet__give" href={DONATE_URL} target="_blank" rel="noopener">
+        <Link className="btn btn--give player-sheet__give" href={DONATE_URL} onClick={onClose}>
           <Icon name="heart" />
           Give
-        </a>
+        </Link>
       </div>
     </div>,
     document.body,

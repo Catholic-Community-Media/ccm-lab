@@ -49,7 +49,7 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
     quick: {
       listen: quick('Listen', s.quickListenHref, '/listen'),
       watch: quick('Watch', s.quickWatchHref, 'https://catholiccommunity-media.lightcast.com/'),
-      give: quick('Give', s.quickGiveHref, 'https://catholiccommunityradio.org/donate'),
+      give: quick('Give', s.quickGiveHref, '/donate'),
     },
     footerNote: s.footerNote || '',
     socials: (s.socials ?? [])

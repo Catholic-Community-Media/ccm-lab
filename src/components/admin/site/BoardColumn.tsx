@@ -80,6 +80,10 @@ export function BoardColumn({ column }: { column: Column }) {
         <Slot id={`gs:${id}:${column.groups.length}`} data={{ type: 'group', columnId: id, index: column.groups.length }} label="Drop a group here" />
       </div>
       <button type="button" className="btn btn--ghost col__addgroup" onClick={() => ctx.addGroupTo(id)}>+ Group</button>
+      <label className="field-check" data-no-drag>
+        <input type="checkbox" checked={!!column.give} onChange={(e) => ctx.setGive(id, e.currentTarget.checked)} />
+        <span>Show under the Give button<small>Takes this column off the menu bar; its pages open from Give instead.</small></span>
+      </label>
     </section>
   )
 }

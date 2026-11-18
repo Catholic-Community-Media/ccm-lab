@@ -195,6 +195,16 @@ export function setColumnOverview(tree: MenuTree, id: string, overviewLabel: str
   return t
 }
 
+/** Only one column opens from the Give button, so turning it on moves it off any other column. */
+export function setColumnGive(tree: MenuTree, id: string, on: boolean): MenuTree {
+  const t = clone(tree)
+  for (const c of t.columns) {
+    if (on && c.id === id) c.give = true
+    else if (c.give || c.id === id) delete c.give
+  }
+  return t
+}
+
 /** Its refs simply stop being placed, so they return to the tray. */
 export function removeColumn(tree: MenuTree, id: string): MenuTree {
   const t = clone(tree)

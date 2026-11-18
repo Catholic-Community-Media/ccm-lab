@@ -1,7 +1,8 @@
 export type RefKind = 'page' | 'link' | 'system'
 export type CardRef = { kind: RefKind; id: number | string; children?: CardRef[] } // children only for kind 'page'
 export type Group = { id: string; title: string; cards: CardRef[] }
-export type Column = { id: string; label: string; page: CardRef | null; overviewLabel?: string; loose: CardRef[]; groups: Group[] }
+/** `give`: this column's pages drop out of the menu bar and open from the header's Give button instead (one column at most). */
+export type Column = { id: string; label: string; page: CardRef | null; overviewLabel?: string; give?: true; loose: CardRef[]; groups: Group[] }
 /** A footer link column: a heading over cards. Cards here are copies; they may also sit in the menu. */
 export type FooterColumn = { id: string; heading: string; cards: CardRef[] }
 export type MenuTree = { columns: Column[]; quickLinks: CardRef[]; footer: FooterColumn[] }
@@ -87,6 +88,7 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
     if (cardCount > MAX.cardsPerColumn) return fail(`A column can have at most ${MAX.cardsPerColumn} cards`)
     const col: Column = { id: c.id, label: c.label, page, loose: loose.value, groups }
     if (typeof c.overviewLabel === 'string') col.overviewLabel = c.overviewLabel
+    if (c.give === true) col.give = true
     columns.push(col)
   }
   const quick = parseRefs(input.quickLinks, 'Quick Links', 'none')
@@ -105,6 +107,7 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
     if (!cards.ok) return fail(cards.error)
     footer.push({ id: f.id, heading: f.heading, cards: cards.value })
   }
+  if (columns.filter((c) => c.give).length > 1) return fail('Only one column can open from the Give button')
   const tree: MenuTree = { columns, quickLinks: quick.value, footer }
 
   const seen = new Set<string>()

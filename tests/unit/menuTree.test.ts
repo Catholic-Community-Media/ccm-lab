@@ -87,3 +87,15 @@ describe('menu tree footer', () => {
     expect(removeRef(tree, 'link:9').footer[0].cards).toEqual([{ kind: 'page', id: 1 }])
   })
 })
+
+describe('menu tree Give column', () => {
+  const col = (n: number, extra: Record<string, unknown> = {}) => ({ id: `c${n}`, label: `C${n}`, page: null, loose: [], groups: [], ...extra })
+  it('keeps the give flag on one column and drops anything but true', () => {
+    const r = validateMenuTree({ columns: [col(1, { give: true }), col(2, { give: 'yes' })], quickLinks: [] })
+    expect(r.ok && r.tree.columns.map((c) => c.give)).toEqual([true, undefined])
+  })
+  it('refuses two Give columns', () => {
+    expect(validateMenuTree({ columns: [col(1, { give: true }), col(2, { give: true })], quickLinks: [] }))
+      .toMatchObject({ ok: false, error: expect.stringMatching(/Give button/) })
+  })
+})

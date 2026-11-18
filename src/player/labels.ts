@@ -1,6 +1,7 @@
 import type { PlayerState } from './state'
 
-export const DONATE_URL = 'https://catholiccommunityradio.org/donate'
+/** Our own donate page; in the main window it opens in place so the stream keeps playing. */
+export const DONATE_URL = '/donate'
 
 export const isActive = (state: PlayerState) =>
   state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting'
