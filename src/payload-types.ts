@@ -151,6 +151,7 @@ export interface Config {
       importEwtn: TaskImportEwtn;
       formEmailRetry: TaskFormEmailRetry;
       purgeFormResponses: TaskPurgeFormResponses;
+      prayer: TaskPrayer;
       inline: {
         input: unknown;
         output: unknown;
@@ -1315,7 +1316,8 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses';
+        taskSlug:
+          'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer';
         taskID: string;
         input?:
           | {
@@ -1348,7 +1350,9 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses') | null;
+  taskSlug?:
+    | ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer')
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -2511,6 +2515,18 @@ export interface TaskFormEmailRetry {
 export interface TaskPurgeFormResponses {
   input?: unknown;
   output: {
+    deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPrayer".
+ */
+export interface TaskPrayer {
+  input?: unknown;
+  output: {
+    retried?: number | null;
+    dailySent?: number | null;
     deleted?: number | null;
   };
 }

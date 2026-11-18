@@ -5,7 +5,7 @@ const PARTS = [['street', 'Street'], ['line2', 'Line 2'], ['city', 'City'], ['st
 const WALL = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' })
 
 /** Excel has no time zones: store Chicago wall time as if it were UTC so the cell reads the local time. */
-function chicagoWall(iso: string): Date {
+export function chicagoWall(iso: string): Date {
   const p = Object.fromEntries(WALL.formatToParts(new Date(iso)).map((x) => [x.type, x.value]))
   return new Date(Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute, +p.second))
 }
