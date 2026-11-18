@@ -49,7 +49,7 @@ export function blockWarning(type: string, props: Props): string | null {
     case 'GoogleMap':
       return mapsEmbed(str(props.place)) ? null : 'Type an address, e.g. 11924 Sunray Ave, Baton Rouge, LA.'
     case 'Donate':
-      return zeffyEmbed(str(props.formUrl)) ? null : 'Paste the link to a Zeffy donation form (it contains “donation-form”).'
+      return zeffyEmbed(str(props.formUrl)) ? null : 'Paste a Zeffy donation form’s link or its embed code (it contains “donation-form”).'
     case 'Columns':
       return visibleSlots('Columns', props).some((k) => Array.isArray(props[k]) && (props[k] as unknown[]).length > MAX_PER_COLUMN) ? COLUMN_FULL : null
     case 'Headline':

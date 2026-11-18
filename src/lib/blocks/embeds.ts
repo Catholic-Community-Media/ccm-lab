@@ -43,11 +43,9 @@ export function mapsEmbed(input: string): string | null {
   return `https://www.google.com/maps?q=${encodeURIComponent(s)}&output=embed`
 }
 
+/** The embed link of a Zeffy donation form, from its link or from Zeffy's pasted embed code. */
 export function zeffyEmbed(input: string): string | null {
-  let u: URL
-  try { u = new URL(input.trim()) } catch { return null }
-  if (u.protocol !== 'https:' || u.hostname !== 'www.zeffy.com') return null
-  const slug = u.pathname.match(/\/(?:embed\/)?donation-form\/([^/?#]+)/)?.[1]
+  const slug = zeffyFormPath(input)?.match(/\/embed\/donation-form\/([A-Za-z0-9-]+)$/)?.[1]
   return slug ? `https://www.zeffy.com/embed/donation-form/${slug}` : null
 }
 

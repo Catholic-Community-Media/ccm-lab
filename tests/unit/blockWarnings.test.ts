@@ -10,6 +10,8 @@ describe('blockWarning', () => {
     expect(blockWarning('LatestVideos', { url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ' })).toMatch(/list=/)
     expect(blockWarning('GoogleMap', { place: '  ' })).toMatch(/^Type an address/)
     expect(blockWarning('Donate', { formUrl: 'https://www.zeffy.com/en-US/ticketing/x' })).toMatch(/donation form/)
+    expect(blockWarning('Donate', { formUrl: '<div><div data-zeffy-embed data-form-url="/embed/donation-form/coffee-club"></div><script src="https://www.zeffy.com/embed/v2/zeffy-embed.js"></script></div>' })).toBeNull()
+    expect(blockWarning('Donate', { formUrl: '<div data-zeffy-embed data-form-url="/embed/ticketing/gala"></div>' })).toMatch(/donation form/)
     expect(blockWarning('Buttons', { items: [{ label: 'Give', href: 'give' }] })).toBe('“Give” needs a link: a page like /about, or a full https:// address.')
     expect(blockWarning('Links', { items: [{ label: 'A', href: '/a' }, { label: 'B', href: '' }] })).toMatch(/^“B” needs a link/)
     expect(blockWarning('Documents', { items: [] })).toBe('Choose or upload a PDF.')
