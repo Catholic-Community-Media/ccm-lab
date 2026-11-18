@@ -8,10 +8,12 @@ import { dayLabel, relativeTime } from './time'
 export const ATTENTION_MAX = 6
 const OFF_RECENT_MS = 14 * 86_400_000
 const ONE_OFF_WINDOW_DAYS = 7
+const NEW_SHOW_MS = 30 * 86_400_000
 
 export type OneOff = { id: number | string; title: string; date: string; endDate?: string | null }
 export type EwtnStatus = { importedAt?: string | null; lastAttemptAt?: string | null; lastError?: string | null }
 export type FormAttention = { failed: { id: number; formId: number; formTitle: string; createdAt: string }[]; noRecipients: { id: number; title: string }[] }
+export type NewShow = { id: number; name: string; producedBy?: string | null; createdAt: string }
 export type AttentionRow = { key: string; title: string; detail: string; href: string }
 
 /** The last import attempt failed (an attempt after the last success, with an error). */
@@ -22,12 +24,17 @@ const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.upd
 /**
  * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
  */
-export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; today: string; now: number }): AttentionRow[] {
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
   const rows: AttentionRow[] = []
   // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
   if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
   for (const f of i.forms?.failed ?? []) rows.push({ key: `formfail:${f.id}`, title: `Form email failed: ${f.formTitle} #${f.id}`, detail: 'Nobody was emailed about this one — open it to follow up.', href: responsesHref(f.formId, f.id) })
   for (const f of i.forms?.noRecipients ?? []) rows.push({ key: `formnorecip:${f.id}`, title: `${f.title} has no recipients`, detail: 'Submissions are saved but nobody is emailed. Add recipients to the form.', href: `/admin/collections/forms/${f.id}` })
+  for (const s of (i.newShows ?? []).filter((s) => i.now - Date.parse(s.createdAt) <= NEW_SHOW_MS).sort((a, b) => b.createdAt.localeCompare(a.createdAt))) {
+    rows.push(s.producedBy === 'ewtn'
+      ? { key: `newshow:${s.id}`, title: `New EWTN program: ${s.name}`, detail: "Found in EWTN's schedule. Fill from EWTN and show its page if you want one.", href: `/admin/collections/shows/${s.id}` }
+      : { key: `newshow:${s.id}`, title: `Show page not filled in yet: ${s.name}`, detail: "It's on the schedule. Add artwork and a description, then make its page visible.", href: `/admin/collections/shows/${s.id}` })
+  }
   for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
     rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })
   }

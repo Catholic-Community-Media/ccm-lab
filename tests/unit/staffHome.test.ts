@@ -93,6 +93,18 @@ describe('Needs attention', () => {
   it('counts special programming this week (any overlap with today … today+6)', () => {
     expect(changesThisWeek([oneOff(1, '2026-11-16'), oneOff(2, '2026-11-22'), oneOff(3, '2026-11-23'), oneOff(4, '2026-11-01', '2026-11-16'), oneOff(5, '2026-11-01', '2026-11-15')], TODAY)).toBe(3)
   })
+  it('lists hidden shows created in the last 30 days: EWTN stubs as "New EWTN program", others as "Show page not filled in yet"', () => {
+    const now = Date.parse('2026-11-17T18:00:00Z')
+    const rows = buildNeedsAttention({ pages: [], oneOffs: [], ewtn: null, today: '2026-11-17', now, newShows: [
+      { id: 1, name: 'Christ is the Answer', producedBy: 'other', createdAt: '2026-11-17T15:00:00Z' },
+      { id: 2, name: 'Women of Grace', producedBy: 'ewtn', createdAt: '2026-11-10T08:00:00Z' },
+      { id: 3, name: 'Old stub', producedBy: 'ewtn', createdAt: '2026-09-01T08:00:00Z' },
+    ] })
+    expect(rows.map((r) => [r.title, r.href])).toEqual([
+      ['Show page not filled in yet: Christ is the Answer', '/admin/collections/shows/1'],
+      ['New EWTN program: Women of Grace', '/admin/collections/shows/2'],
+    ])
+  })
 })
 
 describe('Recently edited', () => {
