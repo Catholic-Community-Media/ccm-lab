@@ -244,15 +244,16 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       render: ({ url, title, count, videos, width, puck }) =>
         puck?.isEditing ? <LatestVideosPreview url={url} count={count} title={title} width={width} /> : <LatestVideosBlock url={url} count={count} title={title} videos={videos} width={width} />,
     },
+    // Key stays "Donate" (saved pages refer to it); staff see "Zeffy form".
     Donate: {
-      label: 'Donate button',
+      label: 'Zeffy form',
       fields: {
         formUrl: { type: 'textarea', label: 'Zeffy form (link or embed code)' },
-        mode: { type: 'radio', label: 'Show as', options: [{ label: 'Button (opens the form)', value: 'button' }, { label: 'Form in the page', value: 'embed' }] },
-        label: { type: 'text', label: 'Button text' },
+        mode: { type: 'radio', label: 'Show as', options: [{ label: 'On the page', value: 'embed' }, { label: 'A button (opens the form)', value: 'button' }] },
+        label: { type: 'text', label: 'Button text (for a button)' },
         width: widthField,
       },
-      defaultProps: { formUrl: '', mode: 'button', label: 'Give now', width: 'normal' },
+      defaultProps: { formUrl: '', mode: 'embed', label: 'Give now', width: 'normal' },
       render: ({ formUrl, mode, label, width, puck }) => <DonateBlock formUrl={formUrl} mode={mode} label={label} width={width} editing={puck?.isEditing} />,
     },
     GoogleMap: {

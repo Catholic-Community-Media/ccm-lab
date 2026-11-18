@@ -59,7 +59,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
 export const TRAY_LABELS: Record<string, string> = {
   Text: 'Text', TextImage: 'Text + image', Columns: 'Columns', Image: 'Image', Buttons: 'Buttons', Links: 'Links', Documents: 'Documents (PDFs)',
   People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos',
-  GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions', UpcomingEvents: 'Upcoming events',
+  GoogleMap: 'Map', Donate: 'Zeffy form', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions', UpcomingEvents: 'Upcoming events',
 }
 
 /**

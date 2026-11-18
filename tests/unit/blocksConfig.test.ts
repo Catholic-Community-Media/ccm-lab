@@ -24,7 +24,7 @@ describe('buildBlocksConfig', () => {
   it('uses plain module names and a custom media field that stores the same pick', () => {
     const c = buildBlocksConfig({ role: 'admin' })
     const names = Object.fromEntries(Object.entries(c.components).map(([k, v]) => [k, v.label]))
-    expect(names).toMatchObject({ Documents: 'Documents (PDFs)', People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos', GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)' })
+    expect(names).toMatchObject({ Documents: 'Documents (PDFs)', People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos', GoogleMap: 'Map', Donate: 'Zeffy form', Embed: 'Embed (admins)' })
     expect(c.components.Image.fields?.image).toMatchObject({ type: 'custom', label: 'Image' })
   })
   it('the Text toolbar offers only what the sanitizer keeps: headings 2–4, left/center/right alignment, no code', () => {
