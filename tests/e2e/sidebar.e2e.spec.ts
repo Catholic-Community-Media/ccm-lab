@@ -10,7 +10,7 @@ test.describe('sidebar (signed in)', () => {
 
   test('editor: plain-named tools by group; no raw lists, no Admin group', async ({ page }) => {
     await signIn(page, 'editor')
-    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Weekly programs', 'Special programming', 'EWTN import', 'Shows', 'People', 'Sections', 'Staff page']) {
+    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Weekly programs', 'Special programming', 'EWTN import', 'Shows', 'People', 'Sections', 'Staff page', 'Forms', 'Responses']) {
       await expect(nav(page).getByRole('link', { name, exact: true }), name).toBeVisible()
     }
     for (const name of ['Users', 'Pages', 'Menu links', 'System pages', 'Site settings', 'Navigation', 'Site menu', 'Media']) await expect(page.locator('.nav__wrap').getByRole('link', { name, exact: true }), name).toHaveCount(0)
@@ -20,7 +20,10 @@ test.describe('sidebar (signed in)', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.locator('.nav-toggler').first().click()
-    await expect(nav(page).getByRole('link', { name: 'Shows', exact: true })).toBeInViewport({ ratio: 1 })
+    // The nav scrolls (Plan 3 added a Forms section); what matters is that dark-mode links are visible once in view.
+    const shows = nav(page).getByRole('link', { name: 'Shows', exact: true })
+    await shows.scrollIntoViewIfNeeded()
+    await expect(shows).toBeInViewport({ ratio: 1 })
     await page.screenshot({ path: `${SHOTS}/sidebar-dark.png` })
   })
 
@@ -49,5 +52,6 @@ test.describe('sidebar (signed in)', () => {
   test('events: Home and Photos & files only', async ({ page }) => {
     await signIn(page, 'events')
     await expect(nav(page).getByRole('link')).toHaveText(['Home', 'Photos & files'])
+    for (const name of ['Forms', 'Responses']) await expect(nav(page).getByRole('link', { name, exact: true }), name).toHaveCount(0)
   })
 })

@@ -24,7 +24,8 @@ import { widthField } from './Block'
 import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
 import { RICH_EXTENSIONS, richSelector } from './richExtensions'
 import { textFieldWithHelp } from './FieldShell'
-import { mediaField, staffSectionField } from './fields'
+import { FormBlock } from './Form'
+import { formPickField, mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
 
@@ -187,6 +188,13 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       render: ({ sections, section, title, showHeadings, width, puck }) =>
         puck?.isEditing ? <PeoplePreview section={section} title={title} showHeadings={showHeadings} width={width} /> : <PeopleBlock sections={sections} title={title} showHeadings={showHeadings} width={width} />,
     },
+    Form: {
+      label: 'Form',
+      fields: { form: formPickField, heading: { type: 'text', label: 'Heading (optional)' }, width: widthField },
+      defaultProps: { form: null, heading: '', width: 'normal' },
+      // The editor shows a placeholder naming the form; the public page gets the form through hydrateLayout.
+      render: ({ form, def, heading, width, puck }) => <FormBlock pick={form} def={def} heading={heading} width={width} editing={puck?.isEditing} />,
+    },
     SideNav: {
       label: 'Side menu',
       fields: { width: widthField },
@@ -262,11 +270,11 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
   const noPageContext = zone !== 'page'
   const categories = {
     sections: { title: 'Sections', components: ['Headline', 'Cards', 'TextImage', 'Columns'] },
-    core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav'] },
+    core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav', 'Form'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: ['Donate'] },
   }
-  if (noPageContext) { delete components.People; delete components.SideNav }
+  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

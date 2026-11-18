@@ -47,6 +47,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
   LatestVideos: <Frame>{[8, 43, 78].map((x) => <g key={x}><rect x={x} y="14" width="34" height="26" rx="3" fill={BLUE} /><Play cx={x + 17} cy={27} r={7} /><rect x={x} y="45" width="30" height="4" rx="2" fill={MID} /><rect x={x} y="53" width="20" height="3" rx="1.5" fill={GREY} /></g>)}</Frame>,
   GoogleMap: <Frame><path d="M1 46 L40 30 L78 44 L119 24 V64 a5 5 0 0 1 -5 5 H6 a5 5 0 0 1 -5 -5 Z" fill="#e6effb" /><path d="M1 46 L40 30 L78 44 L119 24" fill="none" stroke={GREY} strokeWidth="3" /><path d="M60 9 a11 11 0 0 1 11 11 c0 8 -11 22 -11 22 S49 28 49 20 A11 11 0 0 1 60 9 Z" fill={MID} /><circle cx="60" cy="20" r="4" fill={BG} /></Frame>,
   Donate: <Frame><path d="M60 38 c-14 -9 -17 -15 -17 -20 a8.5 8.5 0 0 1 17 -3 a8.5 8.5 0 0 1 17 3 c0 5 -3 11 -17 20 Z" fill={BLUE} /><Pill x={38} y={46} w={44} fill={MID} /></Frame>,
+  Form: <Frame><rect x="30" y="10" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="22" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="34" width="60" height="8" rx="3" fill={MID} /><Pill x={30} y={48} w={26} fill={BLUE} /></Frame>,
   Embed: <Frame><path d="M45 22 l-14 13 l14 13 M75 22 l14 13 l-14 13" fill="none" stroke={MID} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d="M65 18 l-10 34" stroke={BLUE} strokeWidth="4" strokeLinecap="round" /></Frame>,
   Headline: <Frame><Picture x={6} y={6} w={108} h={58} /><rect x="6" y="6" width="108" height="58" rx="3" fill="#1f2f66" opacity=".55" /><rect x="20" y="20" width="62" height="8" rx="4" fill="#fff" /><rect x="20" y="33" width="46" height="4" rx="2" fill="#fff" opacity=".7" /><Pill x={20} y={44} w={26} fill="#f5b700" /></Frame>,
   Cards: <Frame>{[7, 43, 79].map((x) => <g key={x}><rect x={x} y="10" width="34" height="50" rx="3" fill="#fff" stroke={BLUE} strokeWidth="1.2" /><Picture x={x + 3} y={13} w={28} h={18} /><rect x={x + 4} y="36" width="24" height="4" rx="2" fill={MID} /><rect x={x + 4} y="44" width="26" height="3" rx="1.5" fill={GREY} /><rect x={x + 4} y="51" width="14" height="3" rx="1.5" fill={BLUE} /></g>)}</Frame>,
@@ -56,7 +57,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
 export const TRAY_LABELS: Record<string, string> = {
   Text: 'Text', TextImage: 'Text + image', Columns: 'Columns', Image: 'Image', Buttons: 'Buttons', Links: 'Links', Documents: 'Documents (PDFs)',
   People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos',
-  GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards',
+  GoogleMap: 'Map', Donate: 'Donate button', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form',
 }
 
 /**

@@ -40,6 +40,8 @@ html[data-theme='dark'] .cs { --cs-ink: #e8eef8; --cs-muted: #b4c0d4; --cs-line:
 .cs .cs__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 16px 24px; background: var(--cs-surface); border-bottom: 1px solid var(--cs-line); }
 .cs .cs__back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--cs-line); border-radius: 8px; color: var(--cs-ink); font-weight: 700; text-decoration: none; }
 .cs .cs__main { max-width: 60rem; padding: 16px 24px 48px; }
+/* Wide screens (Responses): the spreadsheet gets the whole width. */
+.cs.cs--wide .cs__main { max-width: none; }
 @media (max-width: 40rem) { .cs .cs__bar, .cs .cs__main { padding-inline: 16px; } }
 
 /* Lists of things to edit (Show pages, picker). */

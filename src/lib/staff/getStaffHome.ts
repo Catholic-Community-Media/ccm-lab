@@ -3,11 +3,11 @@ import type { Payload } from 'payload'
 import { hasRole } from '@/access/roles'
 import type { EditLogRow } from '@/lib/editLog/record'
 import { chicagoParts } from '@/lib/schedule/chicago'
-import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type OneOff } from './attention'
+import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type OneOff } from './attention'
 import { pageStatuses, type PageStatus } from './pageStatus'
 import { buildRecentlyEdited, type RecentRow } from './recent'
 import { firstNameOf } from './time'
-import { homeTiles, type HomeTiles } from './tools'
+import { canUse, homeTiles, type HomeTiles } from './tools'
 
 const all = { overrideAccess: true, depth: 0, limit: 0, pagination: false as const }
 
@@ -44,18 +44,30 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   if (!hasRole(user, 'admin', 'editor')) return { firstName, tiles: homeTiles(user.role, { announcementOn: false, changesThisWeek: 0 }), attention: null, recent: null }
   const today = chicagoParts(now).ymd
   const since = `${today}T00:00:00.000Z`
-  const [pages, overrides, ewtn, announcementOn, log] = await Promise.all([
+  const withForms = canUse(user.role, 'responses')
+  const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs] = await Promise.all([
     loadPageStatuses(payload),
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
     loadAnnouncementOn(payload),
     loadEditLog(payload, 200),
+    withForms
+      ? payload.find({ collection: 'form-submissions', depth: 1, limit: 6, sort: '-createdAt', overrideAccess: true,
+          where: { and: [{ emailStatus: { equals: 'failed' } }, { createdAt: { greater_than: new Date(now - 14 * 86_400_000).toISOString() } }] } })
+      : null,
+    withForms ? payload.find({ collection: 'forms', depth: 0, limit: 100, overrideAccess: true, select: { title: true, recipients: true } }) : null,
   ])
+  const forms: FormAttention | undefined = failedSubs && formDocs
+    ? {
+        failed: (failedSubs.docs as unknown as { id: number; form: { id: number; title: string }; createdAt: string }[]).map((d) => ({ id: d.id, formId: d.form.id, formTitle: d.form.title, createdAt: d.createdAt })),
+        noRecipients: (formDocs.docs as unknown as { id: number; title: string; recipients?: unknown[] | null }[]).filter((f) => !f.recipients?.length).map((f) => ({ id: f.id, title: f.title })),
+      }
+    : undefined
   const oneOffs = overrides.docs as unknown as OneOff[]
   return {
     firstName,
     tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }),
-    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, today, now }),
+    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, today, now }),
     recent: buildRecentlyEdited(log, user.id, now),
   }
 }

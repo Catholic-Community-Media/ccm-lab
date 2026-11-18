@@ -149,3 +149,14 @@ describe('tiles and tools', () => {
     expect(canUse(null, 'home')).toBe(false)
   })
 })
+
+describe('form rows', () => {
+  const base = { pages: [], oneOffs: [], ewtn: null, today: '2026-11-17', now: Date.parse('2026-11-17T18:00:00Z') }
+  it('failed emails come right after a failed EWTN import, then forms without recipients', () => {
+    const rows = buildNeedsAttention({ ...base, ewtn: { lastError: 'x', lastAttemptAt: '2026-11-17T08:00:00Z', importedAt: '2026-11-16T08:00:00Z' },
+      forms: { failed: [{ id: 123, formId: 7, formTitle: 'Underwriting inquiry', createdAt: '2026-11-17T15:00:00Z' }], noRecipients: [{ id: 8, title: 'General inquiry' }] } })
+    expect(rows.map((r) => r.key)).toEqual(['ewtn', 'formfail:123', 'formnorecip:8'])
+    expect(rows[1]).toEqual({ key: 'formfail:123', title: 'Form email failed: Underwriting inquiry #123', detail: 'Nobody was emailed about this one — open it to follow up.', href: '/admin/forms/responses?form=7&open=123' })
+    expect(rows[2]).toEqual({ key: 'formnorecip:8', title: 'General inquiry has no recipients', detail: 'Submissions are saved but nobody is emailed. Add recipients to the form.', href: '/admin/collections/forms/8' })
+  })
+})

@@ -6,7 +6,7 @@ import type { NavLink } from '@/lib/staff/nav'
 export function StaffNavLink({ link }: { link: NavLink }) {
   const pathname = usePathname()
   const path = link.href.split('?')[0]
-  const active = path === '/admin' ? pathname === '/admin' : pathname === path || pathname.startsWith(`${path}/`)
+  const active = path === '/admin' ? pathname === '/admin' : pathname === path || pathname.startsWith(`${path}/`) || (link.id === 'responses' && pathname.startsWith('/admin/collections/form-submissions'))
   const cls = `nav__link ccm-nav__link${link.sub ? ' ccm-nav__link--sub' : ''}`
   const inner = (
     <>

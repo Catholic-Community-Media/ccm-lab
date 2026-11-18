@@ -6,7 +6,8 @@ import { fileURLToPath } from 'url'
 import { migrations } from './migrations'
 import sharp from 'sharp'
 import { s3Storage } from '@payloadcms/storage-s3'
-import { resendAdapter } from '@payloadcms/email-resend'
+import { formBuilderPlugin } from '@payloadcms/plugin-form-builder'
+import { emailAdapterFromEnv, formBuilderOptions } from './lib/forms/plugin'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
@@ -33,12 +34,16 @@ import { FooterTop } from './globals/FooterTop'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { importEwtnTask } from './jobs/importEwtn'
+import { formEmailRetryTask } from './jobs/formEmailRetry'
+import { purgeFormResponsesTask } from './jobs/purgeFormResponses'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
 import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
 import { securePageUnlockEndpoint } from './endpoints/securePage'
 import { pageEditorSaveEndpoint } from './endpoints/pageEditor'
+import { formSubmitEndpoint } from './endpoints/formSubmit'
+import { formResponsesXlsxEndpoint } from './endpoints/formResponsesXlsx'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 
 const filename = fileURLToPath(import.meta.url)
@@ -59,6 +64,7 @@ export default buildConfig({
         site: { Component: '/components/admin/site/SiteBoard#SiteBoard', path: '/site' },
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
         showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
+        formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
         pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
       Nav: '/components/admin/nav/StaffNav#StaffNav',
@@ -67,15 +73,9 @@ export default buildConfig({
   },
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleSlots, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
-  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint],
-  email: process.env.RESEND_API_KEY
-    ? resendAdapter({
-        apiKey: process.env.RESEND_API_KEY,
-        defaultFromAddress: (process.env.EMAIL_FROM || '').replace(/^.*<|>$/g, ''),
-        defaultFromName: 'CCM Lab',
-      })
-    : undefined,
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint],
+  email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -102,5 +102,6 @@ export default buildConfig({
         },
       },
     }),
+    formBuilderPlugin(formBuilderOptions),
   ],
 })

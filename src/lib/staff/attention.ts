@@ -1,5 +1,6 @@
 import { SPECIAL } from '@/lib/schedule/labels'
 import { addDays, ymdOf } from '@/lib/schedule/chicago'
+import { responsesHref } from '@/lib/forms/email'
 import { editorHref } from './editorNav'
 import type { PageStatus } from './pageStatus'
 import { dayLabel, relativeTime } from './time'
@@ -10,6 +11,7 @@ const ONE_OFF_WINDOW_DAYS = 7
 
 export type OneOff = { id: number | string; title: string; date: string; endDate?: string | null }
 export type EwtnStatus = { importedAt?: string | null; lastAttemptAt?: string | null; lastError?: string | null }
+export type FormAttention = { failed: { id: number; formId: number; formTitle: string; createdAt: string }[]; noRecipients: { id: number; title: string }[] }
 export type AttentionRow = { key: string; title: string; detail: string; href: string }
 
 /** The last import attempt failed (an attempt after the last success, with an error). */
@@ -20,10 +22,12 @@ const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.upd
 /**
  * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
  */
-export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; today: string; now: number }): AttentionRow[] {
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; today: string; now: number }): AttentionRow[] {
   const rows: AttentionRow[] = []
   // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
   if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
+  for (const f of i.forms?.failed ?? []) rows.push({ key: `formfail:${f.id}`, title: `Form email failed: ${f.formTitle} #${f.id}`, detail: 'Nobody was emailed about this one — open it to follow up.', href: responsesHref(f.formId, f.id) })
+  for (const f of i.forms?.noRecipients ?? []) rows.push({ key: `formnorecip:${f.id}`, title: `${f.title} has no recipients`, detail: 'Submissions are saved but nobody is emailed. Add recipients to the form.', href: `/admin/collections/forms/${f.id}` })
   for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
     rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })
   }

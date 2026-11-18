@@ -39,3 +39,14 @@ describe('mapBlocks', () => {
     expect(out.zones!['a:col'][0].props.seen).toBe(true)
   })
 })
+
+describe('Form pick', () => {
+  const mk = (form: unknown) => ({ root: {}, content: [{ type: 'Form', props: { id: 'f', form, heading: '' } }] })
+  it('accepts null or { id, title }', () => {
+    expect(validateLayout(mk(null))).toMatchObject({ ok: true })
+    expect(validateLayout(mk({ id: 3, title: 'Contact' }))).toMatchObject({ ok: true })
+  })
+  it('rejects a malformed pick', () => {
+    expect(validateLayout(mk({ id: '3', title: 'Contact' }))).toMatchObject({ ok: false, error: expect.stringMatching(/Form/) })
+  })
+})
