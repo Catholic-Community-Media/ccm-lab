@@ -98,3 +98,9 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - `deploy/cron.sh` now also runs `formEmailRetry`.
 - **December carry-forward:** production on Netlify has no retry until a Netlify scheduled function (`cron-formEmailRetry`, calling `retryFormEmails`) is added; without it a failed form email is never re-sent.
 - Before launch: send one real submission and check in Gmail that Reply all goes only to the recipients and **Reply to <name>** addresses the submitter.
+
+## Plan 10 — prayer intentions
+
+- The deploy runs the `prayer_intentions` migration.
+- After deploying, run `npx payload run src/seed/prayer.ts` on the host (same env line as the forms seed). It creates the Hidden page `/prayer` (intro text plus the Prayer intentions module) and adds the `/ask-for-prayer` alias; re-running keeps what exists. If another page already owns `ask-for-prayer`, the seed prints the error and exits 1.
+- Then place `/prayer` on Menu & pages, and fill **Prayer settings → Recipients**. Until recipients are added, no emails go out.

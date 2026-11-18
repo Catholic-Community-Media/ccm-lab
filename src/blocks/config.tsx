@@ -25,6 +25,7 @@ import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
 import { RICH_EXTENSIONS, richSelector } from './richExtensions'
 import { textFieldWithHelp } from './FieldShell'
 import { FormBlock } from './Form'
+import { PrayerBlock } from './Prayer'
 import { formPickField, mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
@@ -195,6 +196,12 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       // The editor shows a placeholder naming the form; the public page gets the form through hydrateLayout.
       render: ({ form, def, heading, width, puck }) => <FormBlock pick={form} def={def} heading={heading} width={width} editing={puck?.isEditing} />,
     },
+    PrayerIntentions: {
+      label: 'Prayer intentions',
+      fields: { heading: { type: 'text', label: 'Heading (optional)' }, width: widthField },
+      defaultProps: { heading: '', width: 'normal' },
+      render: ({ heading, width, puck }) => <PrayerBlock heading={heading} width={width} editing={puck?.isEditing} />,
+    },
     SideNav: {
       label: 'Side menu',
       fields: { width: widthField },
@@ -273,8 +280,8 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav', 'Form'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
-    catholic: { title: 'Catholic', components: ['Donate'] },
+    catholic: { title: 'Catholic', components: noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions'] },
   }
-  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form }
+  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

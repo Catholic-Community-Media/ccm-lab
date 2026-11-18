@@ -43,7 +43,7 @@ describe('buildBlocksConfig', () => {
     }
   })
   it('Catholic tab holds the Donate module', () => {
-    expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate'])
+    expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate', 'PrayerIntentions'])
   })
   it('Embed is insertable for admins only; editors keep a read-only Embed so existing ones still show', () => {
     const editor = buildBlocksConfig({ role: 'editor' })
