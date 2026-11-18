@@ -10,7 +10,7 @@ const hourly = (fromIso: string, hours: number): EwtnEntry[] =>
     end: new Date(Date.parse(fromIso) + (i + 1) * 3600_000).toISOString(),
     title: `EWTN ${i}`,
   }))
-const wakeUp: LocalSlot = { id: 's1', title: 'Wake Up!', showSlug: 'wake-up', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: true, video: true, pledgeSegment: false }
+const wakeUp: LocalSlot = { id: 's1', title: 'Wake Up!', showSlug: 'wake-up', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: true, video: true, pledgeSegment: false, encore: false }
 const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', airs: 'program', date: '2026-11-19', start: '10:00', end: '11:00', market: 'both', title: 'Special', live: false, video: false, pledgeSegment: false, ...p })
 const inputs = (p: Partial<ScheduleInputs>): ScheduleInputs => ({
   ewtn: [], slots: [wakeUp], overrides: [], shows: [{ slug: 'wake-up', name: 'Wake Up!', aliases: [], visible: true, producedBy: 'ccm' }], ...p,

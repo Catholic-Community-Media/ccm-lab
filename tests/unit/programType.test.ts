@@ -8,7 +8,7 @@ const shows: ShowRef[] = [
   { slug: 'called', name: 'Called to Communion', aliases: [], visible: true, producedBy: 'ewtn' },
   { slug: 'hidden-ewtn', name: 'Hidden EWTN show', aliases: [], visible: false, producedBy: 'ewtn' },
 ]
-const slot = (id: string, showSlug?: string): LocalSlot => ({ id, title: 'T', showSlug, days: [1], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false })
+const slot = (id: string, showSlug?: string): LocalSlot => ({ id, title: 'T', showSlug, days: [1], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false, encore: false })
 const slots = [slot('1', 'wake-up'), slot('2', 'kresta'), slot('3', 'called'), slot('4'), slot('5', 'hidden-ewtn')]
 const seg = (p: Partial<Segment>): Segment => ({ start: 0, end: 1, title: 'T', source: 'local', video: false, pledgeSegment: false, ...p })
 

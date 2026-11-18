@@ -6,6 +6,8 @@ import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
 import { syncShowPage, syncSystemPages } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
+import { airtimeFields } from './scheduleFields'
+import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
 import { PRODUCED_BY_OPTIONS } from '@/lib/shows/producedBy'
 
 const isEwtn = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'ewtn'
@@ -37,6 +39,10 @@ export const Shows: CollectionConfig = {
       name: 'network', type: 'relationship', relationTo: 'networks', hasMany: false, label: 'Network',
       validate: (v: unknown, { siblingData }: { siblingData?: { producedBy?: string } }) => (siblingData?.producedBy === 'other' && !v ? 'Pick the provider' : true),
       admin: { condition: isOther, description: 'Which provider. Pick one or add a new one.' },
+    },
+    {
+      name: 'airtimes', type: 'array', label: 'Airtimes', labels: { singular: 'Airtime', plural: 'Airtimes' }, fields: airtimeFields,
+      admin: { description: 'When this show airs. The schedule uses the show’s name and hosts. EWTN shows: their times come from EWTN’s schedule — add a row only if CCM airs it at its own time.' },
     },
     { name: 'onDemandSource', type: 'select', required: true, defaultValue: 'none', options: ['podbean', 'lightcast', 'youtube', 'none'] },
     {
@@ -70,6 +76,7 @@ export const Shows: CollectionConfig = {
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },
   ],
   hooks: {
+    beforeChange: [airtimeOverlapHook],
     afterChange: [async ({ doc, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
       try { await syncShowPage(req.payload, doc.id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${doc.id}: ${e instanceof Error ? e.message : e}`) }

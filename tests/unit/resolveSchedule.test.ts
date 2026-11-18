@@ -9,7 +9,7 @@ const hourly = (fromIso: string, hours: number, title = 'EWTN'): EwtnEntry[] =>
     end: new Date(at(fromIso) + (i + 1) * 3600_000).toISOString(),
     title: `${title} ${i}`,
   }))
-const slot = (p: Partial<LocalSlot>): LocalSlot => ({ id: 's', title: 'Wake Up!', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false, ...p })
+const slot = (p: Partial<LocalSlot>): LocalSlot => ({ id: 's', title: 'Wake Up!', days: [1, 2, 3, 4, 5], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false, encore: false, ...p })
 const oneOff = (p: Partial<OneOff>): OneOff => ({ id: 'o', airs: 'program', date: '2026-11-09', start: '07:30', end: '09:00', market: 'both', title: 'Special', live: false, video: false, pledgeSegment: false, ...p })
 const inputs = (p: Partial<ScheduleInputs>): ScheduleInputs => ({ ewtn: [], slots: [], overrides: [], shows: [], ...p })
 

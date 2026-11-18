@@ -15,7 +15,7 @@ export type LocalSlot = {
   days: number[] // 0 = Sunday
   start: string; end: string; market: MarketScope
   effectiveFrom?: string; effectiveTo?: string // YYYY-MM-DD, inclusive
-  live: boolean; video: boolean; pledgeSegment: boolean
+  live: boolean; video: boolean; pledgeSegment: boolean; encore: boolean
 }
 
 /**

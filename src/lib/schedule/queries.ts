@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@payload-config'
 import { SHOWS_TAG } from '@/lib/episodes/types'
 import { addDays, chicagoParts, ymdOf } from './chicago'
+import { slotsFromShows } from './airtimes'
 import { resolveSchedule } from './resolve'
 import { SCHEDULE_TAG, type EwtnEntry, type LocalSlot, type OneOff, type ScheduleInputs, type ScheduleMarket, type Segment, type ShowRef } from './types'
 
@@ -21,12 +22,15 @@ export const getScheduleInputs = unstable_cache(
     ])
     return {
       ewtn: (Array.isArray(g.entries) ? g.entries : []) as EwtnEntry[],
-      slots: slots.docs.map((d: any): LocalSlot => ({
+      slots: [
+        ...slotsFromShows(shows.docs as never),
+        ...slots.docs.map((d: any): LocalSlot => ({
         id: String(d.id), title: d.title, host: d.host || undefined, showSlug: slugOf(d.show),
         days: (d.days ?? []).map(Number), start: d.start, end: d.end, market: d.market,
         effectiveFrom: d.effectiveFrom ? ymdOf(d.effectiveFrom) : undefined, effectiveTo: d.effectiveTo ? ymdOf(d.effectiveTo) : undefined,
-        live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
-      })),
+        live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment, encore: false,
+        })),
+      ],
       overrides: overrides.docs.map((d: any): OneOff => ({
         id: String(d.id), airs: d.airs === 'ewtn' ? 'ewtn' : 'program', date: ymdOf(d.date), endDate: d.endDate ? ymdOf(d.endDate) : undefined, start: d.start, end: d.end, market: d.market,
         title: d.title, host: d.host || undefined, showSlug: slugOf(d.show), live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment,
@@ -37,7 +41,7 @@ export const getScheduleInputs = unstable_cache(
       })),
     }
   },
-  ['schedule-inputs-v3'],
+  ['schedule-inputs-v4'],
   { tags: [SCHEDULE_TAG, SHOWS_TAG], revalidate: 3600 },
 )
 
