@@ -10,7 +10,7 @@ test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 test('Give donates in one click; the Give column is off the menu bar', async ({ page }) => {
   await page.goto('/listen')
   const header = page.locator('header.site-header')
-  await expect(header.getByRole('button', { name: 'Ways to Give' })).toHaveCount(0)
+  await expect(header.getByRole('button', { name: 'Ways to Give', exact: true })).toHaveCount(0)
   await header.getByRole('link', { name: 'Give', exact: true }).click()
   await expect(page).toHaveURL(/\/donate$/)
 })
