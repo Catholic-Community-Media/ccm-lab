@@ -20,3 +20,6 @@ export function displayName(i: { firstName?: string | null; lastName?: string | 
   if (choice === 'initials') return li ? `${lastInitial(first)}. ${li}.` : `${lastInitial(first)}.`
   return li ? `${first} ${li}.` : first
 }
+
+/** The name in every email and emailed .xlsx, whatever the website choice: "Sarah R.", or Anonymous with no first name. */
+export const emailName = (i: { firstName?: string | null; lastName?: string | null }): string => displayName({ ...i, display: 'firstLast' })

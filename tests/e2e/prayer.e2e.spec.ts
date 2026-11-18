@@ -13,6 +13,7 @@ const first = `E2E${stamp}`
 const listed = `${first} R.`
 const THANKS = 'Thank you — we’ll pray for your intention.'
 const LINK_MESSAGE = 'Please remove web addresses from your request.'
+const PRIVATE_TEXT = `e2e-private-${stamp}`
 let originalPause = false
 
 /** A signed-in admin page in its own context (for beforeAll/afterAll, which get no `page`). */
@@ -57,6 +58,8 @@ test.afterAll(async ({ browser, baseURL }) => {
       const docs = ((await found.json()).docs ?? []) as { id: number; firstName?: string }[]
       for (const d of docs.filter((x) => x.firstName?.startsWith('E2E'))) await page.request.delete(`/api/intentions/${d.id}`)
     }
+    const priv = await page.request.get(`/api/intentions?where%5Bintention%5D%5Blike%5D=${PRIVATE_TEXT}&limit=10&depth=0`)
+    if (priv.ok()) for (const d of ((await priv.json()).docs ?? []) as { id: number }[]) await page.request.delete(`/api/intentions/${d.id}`)
     await setPause(page, originalPause)
   })
 })
@@ -82,6 +85,29 @@ test('a web address in the request is refused and the form stays', async ({ page
   await expect(page.getByText(LINK_MESSAGE)).toBeVisible()
   await expect(page.locator('main').getByLabel('Prayer request')).toBeVisible()
   await expect(page.getByRole('button', { name: 'Send' })).toBeEnabled()
+})
+
+test('Anonymous + "don\u2019t share my name" saves no name at all', async ({ page }) => {
+  await page.goto('/prayer')
+  const main = page.locator('main')
+  const box = main.getByLabel('Don’t share my name with anyone — not even our prayer team.')
+  await expect(box).toHaveCount(0)
+  await fillForm(page, `For a private intention, ${PRIVATE_TEXT}.`)
+  await main.getByLabel('Anonymous').check()
+  await expect(main.getByText('Our prayer team will still see your first name and last initial.')).toBeVisible()
+  await box.check()
+  const r = await new AxeBuilder({ page }).include('main').analyze()
+  expect(r.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
+  await page.getByRole('button', { name: 'Send' }).click()
+  await expect(page.getByRole('status').filter({ hasText: THANKS })).toBeVisible()
+  await signIn(page, 'admin')
+  const found = await page.request.get(`/api/intentions?where%5Bintention%5D%5Blike%5D=${PRIVATE_TEXT}&limit=10&depth=0`)
+  expect(found.ok()).toBeTruthy()
+  const docs = (await found.json()).docs as { firstName?: string | null; lastName?: string | null; display: string }[]
+  expect(docs).toHaveLength(1)
+  expect(docs[0]).toMatchObject({ display: 'anonymous' })
+  expect(docs[0].firstName ?? '').toBe('')
+  expect(docs[0].lastName ?? '').toBe('')
 })
 
 test('admin sees the row with the full name and approves it', async ({ page }) => {

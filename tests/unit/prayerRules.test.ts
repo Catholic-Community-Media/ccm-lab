@@ -61,6 +61,12 @@ describe('validateIntention', () => {
     expect(validateIntention({ ...ok, display: 'zzz' })).toMatchObject({ ok: true, data: { display: 'firstLast' } })
     expect(validateIntention({ ...ok, firstName: '' })).toMatchObject({ ok: true, data: { display: 'anonymous' } })
   })
+  it('keepPrivate with Anonymous drops both names before saving; ignored otherwise', () => {
+    expect(validateIntention({ ...ok, display: 'anonymous', keepPrivate: true })).toEqual({ ok: true, data: { firstName: '', lastName: '', display: 'anonymous', intention: 'For my mother' } })
+    expect(validateIntention({ ...ok, display: 'anonymous', keepPrivate: false })).toMatchObject({ ok: true, data: { firstName: 'Sarah', lastName: 'Robichaux' } })
+    expect(validateIntention({ ...ok, display: 'anonymous', keepPrivate: 'true' })).toMatchObject({ ok: true, data: { firstName: 'Sarah' } })
+    expect(validateIntention({ ...ok, display: 'firstLast', keepPrivate: true })).toMatchObject({ ok: true, data: { firstName: 'Sarah', lastName: 'Robichaux', display: 'firstLast' } })
+  })
   it('rejects non-objects', () => {
     expect(validateIntention(null)).toEqual({ ok: false, errors: { _form: 'Something went wrong. Please try again.' } })
   })

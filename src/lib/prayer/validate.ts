@@ -19,5 +19,7 @@ export function validateIntention(raw: unknown): { ok: true; data: CleanIntentio
   if (Object.keys(errors).length) return { ok: false, errors }
   const picked = DISPLAY_CHOICES.find((c) => c.value === r.display)?.value ?? DEFAULT_DISPLAY
   const display: DisplayChoice = firstName ? picked : 'anonymous'
+  // "Don't share my name with anyone" only counts with Anonymous; the name is dropped before saving.
+  if (display === 'anonymous' && r.keepPrivate === true) return { ok: true, data: { firstName: '', lastName: '', display, intention } }
   return { ok: true, data: { firstName, lastName, display, intention } }
 }

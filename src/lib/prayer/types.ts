@@ -16,6 +16,8 @@ export const RECENT_DAYS = 7
 export const RECENT_MAX = 8
 export const KEEP_DAYS = 90
 export const LINK_MESSAGE = 'Please remove web addresses from your request.'
+export const ANON_HINT = 'Your name won’t appear on the website. Our prayer team will still see your first name and last initial.'
+export const KEEP_PRIVATE_LABEL = 'Don’t share my name with anyone — not even our prayer team.'
 export const THANK_YOU = 'Thank you — we’ll pray for your intention.'
 
 export type CleanIntention = { firstName: string; lastName: string; display: DisplayChoice; intention: string }

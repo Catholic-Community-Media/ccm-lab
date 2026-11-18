@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Width } from '@/lib/blocks/schema'
-import { DEFAULT_DISPLAY, DISPLAY_CHOICES, LIMITS, THANK_YOU } from '@/lib/prayer/types'
+import { ANON_HINT, DEFAULT_DISPLAY, DISPLAY_CHOICES, KEEP_PRIVATE_LABEL, LIMITS, THANK_YOU } from '@/lib/prayer/types'
 import { relativeTime } from '@/lib/staff/time'
 import { Block } from './Block'
 import './form.css'
@@ -39,6 +39,7 @@ function PrayerForm() {
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
   const [len, setLen] = useState(0)
+  const [display, setDisplay] = useState<string>(DEFAULT_DISPLAY)
   const mounted = useRef(0)
   const thanks = useRef<HTMLParagraphElement>(null)
   useEffect(() => { mounted.current = Date.now() }, [])
@@ -47,7 +48,7 @@ function PrayerForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
     const fd = new FormData(e.currentTarget)
-    const data = { firstName: String(fd.get('firstName') ?? ''), lastName: String(fd.get('lastName') ?? ''), display: String(fd.get('display') ?? DEFAULT_DISPLAY), intention: String(fd.get('intention') ?? '') }
+    const data = { firstName: String(fd.get('firstName') ?? ''), lastName: String(fd.get('lastName') ?? ''), display: String(fd.get('display') ?? DEFAULT_DISPLAY), intention: String(fd.get('intention') ?? ''), keepPrivate: fd.get('display') === 'anonymous' && fd.get('keepPrivate') === 'on' }
     setState('sending')
     setErrors({})
     try {
@@ -78,7 +79,13 @@ function PrayerForm() {
         {len > LIMITS.intention * 0.8 ? <p className="blk-form__count" aria-live="polite">{len.toLocaleString()} / {LIMITS.intention.toLocaleString()}</p> : null}
         {err('intention')}</div>
       <fieldset className="blk-form__field blk-prayer__display"><legend>How should we show your name in the list?</legend>
-        {DISPLAY_CHOICES.map((c) => <label key={c.value}><input type="radio" name="display" value={c.value} defaultChecked={c.value === DEFAULT_DISPLAY} /> {c.label}</label>)}
+        {DISPLAY_CHOICES.map((c) => <label key={c.value}><input type="radio" name="display" value={c.value} defaultChecked={c.value === DEFAULT_DISPLAY} onChange={() => setDisplay(c.value)} /> {c.label}</label>)}
+        {display === 'anonymous' ? (
+          <div className="blk-prayer__private">
+            <p className="blk-prayer__note" id={fid('anon-hint')}>{ANON_HINT}</p>
+            <label><input type="checkbox" name="keepPrivate" aria-describedby={fid('anon-hint')} /> {KEEP_PRIVATE_LABEL}</label>
+          </div>
+        ) : null}
         <p className="blk-prayer__note">Your request itself is never shown on the website. Names appear after our staff review them.</p>
       </fieldset>
       <button type="submit" className="blk-form__send" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send'}</button>

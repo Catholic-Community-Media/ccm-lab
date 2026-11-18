@@ -60,7 +60,7 @@ export async function sendDigest(payload: Payload, i: { rows: Intention[]; title
   if ((await settingsOf(payload)).pauseAll) return 'paused'
   if (!smtpConfigured(env)) { payload.logger.info({ to: i.to, count: i.rows.length }, 'prayer list (SMTP not set up)'); return 'notConfigured' }
   const mail = composeDigest({ rows: i.rows, title: i.title })
-  const content = await intentionsToXlsx(i.rows)
+  const content = await intentionsToXlsx(i.rows, { forEmail: true })
   const filename = `prayer-intentions-${i.title.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.xlsx`
   let sent = 0
   const failed: string[] = []
