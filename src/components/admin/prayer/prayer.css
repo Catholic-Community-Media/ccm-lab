@@ -3,7 +3,7 @@
    White text only on navy/red; dark ink on gold and grey. Buttons are at least 44px tall. */
 .prayer-admin { --pa-ink: var(--cs-ink, #0b1220); --pa-muted: var(--cs-muted, #4a5a73); --pa-line: var(--cs-line, #c3d4ea); --pa-surface: var(--cs-surface, #ffffff); --pa-wash: var(--cs-wash, #eef5ff); --pa-navy: var(--cs-navy, #1f2f66); --pa-on-navy: var(--cs-on-navy, #ffffff); --pa-head: #e3edf9; --pa-danger: #b42318; --pa-on-danger: #ffffff; --pa-gold: #ffbd00; --pa-on-gold: #0b1220; --pa-grey: #d5dbe5; --pa-on-grey: #0b1220; --pa-mark: #fff4cc;
   color: var(--pa-ink); }
-html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; --pa-line: #34405a; --pa-surface: #161c2a; --pa-wash: #0e1420; --pa-navy: #a9b8ec; --pa-on-navy: #0b1220; --pa-head: #1f2840; --pa-danger: #ff9a9e; --pa-on-danger: #0b1220; --pa-gold: #ffbd00; --pa-on-gold: #0b1220; --pa-grey: #4a566e; --pa-on-grey: #ffffff; --pa-mark: #3a3216; }
+html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; --pa-line: #34405a; --pa-surface: #161c2a; --pa-wash: #0e1420; --pa-navy: #a9b8ec; --pa-on-navy: #0b1220; --pa-head: #1f2840; --pa-danger: #ff9a9e; --pa-on-danger: #0b1220; --pa-gold: #ffbd00; --pa-on-gold: #0b1220; --pa-grey: #aab4c6; --pa-on-grey: #0b1220; --pa-mark: #3a3216; }
 .prayer-admin .prayer-admin__warn { margin: 0 0 12px; padding: 10px 14px; border: 2px solid var(--pa-gold); border-radius: 8px; background: var(--pa-surface); }
 .prayer-admin .prayer-admin__warn a { color: var(--pa-navy); font-weight: 700; }
 .prayer-admin .prayer-admin__empty { margin: 8px 0; color: var(--pa-muted); }
@@ -29,6 +29,7 @@ html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; 
 .prayer-admin .prayer-admin__row--focus td { background: var(--pa-mark); }
 .prayer-admin .prayer-admin__actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .prayer-admin .prayer-admin__chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--pa-grey); color: var(--pa-on-grey); }
+.prayer-admin .prayer-admin__chip--fail { margin-left: 6px; background: var(--pa-danger); color: var(--pa-on-danger); }
 .prayer-admin .prayer-admin__chip[data-status='new'] { background: var(--pa-gold); color: var(--pa-on-gold); }
 .prayer-admin .prayer-admin__chip[data-status='approved'] { background: var(--pa-navy); color: var(--pa-on-navy); }
 

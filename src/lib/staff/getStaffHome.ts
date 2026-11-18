@@ -60,10 +60,10 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
     withForms ? payload.find({ collection: 'forms', depth: 0, limit: 100, overrideAccess: true, select: { title: true, recipients: true } }) : null,
     payload.find({ collection: 'shows', depth: 0, limit: 50, sort: '-createdAt', overrideAccess: true, select: { name: true, producedBy: true, createdAt: true } as never,
       where: { and: [{ visible: { equals: false } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] } }),
-    withPrayer ? payload.count({ collection: 'intentions', where: { status: { equals: 'new' } }, overrideAccess: true }) : null,
+    withPrayer ? payload.count({ collection: 'intentions', where: { and: [{ status: { equals: 'new' } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] }, overrideAccess: true }) : null,
     withPrayer
       ? payload.count({ collection: 'intentions', overrideAccess: true,
-          where: { and: [{ emailStatus: { equals: 'failed' } }, { createdAt: { greater_than: new Date(now - 14 * 86_400_000).toISOString() } }] } })
+          where: { and: [{ emailStatus: { equals: 'failed' } }, { createdAt: { greater_than: new Date(now - 7 * 86_400_000).toISOString() } }] } })
       : null,
     withPrayer ? payload.findGlobal({ slug: 'prayerSettings', depth: 0, overrideAccess: true }) : null,
   ])

@@ -50,8 +50,9 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
   // Full reload on purpose: the server view refetches the range.
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   const go = (next: Query) => window.location.assign(`/admin/prayer?${rangeParams(next).toString()}`)
-  const params = rangeParams(q).toString()
   const customReady = q.range !== 'custom' || !!q.from
+  // Download, Print and Email use the range the list is showing, not dates still being edited.
+  const params = rangeParams(range).toString()
 
   const patch = async (url: string, status: IntentionStatus) => {
     const r = await fetch(url, { method: 'PATCH', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ status }) })
@@ -106,8 +107,8 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
     setSending(true)
     setMailMsg(null)
     try {
-      const body: Record<string, string> = { range: q.range }
-      if (q.range === 'custom') { body.from = q.from; body.to = q.to }
+      const body: Record<string, string> = { range: range.range }
+      if (range.range === 'custom') { body.from = range.from; body.to = range.to }
       if (mailTo === 'address') body.address = address.trim()
       const r = await fetch('/api/prayer/email-list', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const j = (await r.json().catch(() => ({}))) as { ok?: boolean; sent?: number; failed?: number; error?: string }
@@ -168,7 +169,7 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
                 <td data-label="Display name"><strong>{displayName(i)}</strong></td>
                 <td data-label="Full name">{[i.firstName, i.lastName].filter(Boolean).join(' ') || '—'}</td>
                 <td data-label="Intention" className="prayer-admin__text">{i.intention}</td>
-                <td data-label="Status"><span className="prayer-admin__chip" data-status={i.status}>{STATUS_LABEL[i.status]}</span></td>
+                <td data-label="Status"><span className="prayer-admin__chip" data-status={i.status}>{STATUS_LABEL[i.status]}</span>{i.emailStatus === 'failed' ? <span className="prayer-admin__chip prayer-admin__chip--fail" title={i.emailError ?? undefined}>Email failed</span> : null}</td>
                 <td className="prayer-admin__actions">
                   {i.status !== 'approved' ? <button type="button" data-act="approve" className="prayer-admin__btn" disabled={busy !== null} onClick={() => setStatus(i, 'approved')}>Approve</button> : null}
                   {i.status !== 'hidden' ? <button type="button" data-act="hide" className="prayer-admin__btn prayer-admin__btn--ghost" disabled={busy !== null} onClick={() => setStatus(i, 'hidden')}>Hide</button> : null}
@@ -195,7 +196,7 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
       <dialog ref={mailDlg} className="prayer-dialog" aria-labelledby="prayer-mail-title">
         <div className="prayer-dialog__body">
           <h2 id="prayer-mail-title">Email this list</h2>
-          <p className="prayer-dialog__meta">{rows.length} {rows.length === 1 ? 'intention' : 'intentions'} · {RANGES.find((r) => r.value === q.range)?.label}</p>
+          <p className="prayer-dialog__meta">{rows.length} {rows.length === 1 ? 'intention' : 'intentions'} · {RANGES.find((r) => r.value === range.range)?.label}</p>
           <label className="prayer-dialog__radio"><input type="radio" name="prayer-mail-to" checked={mailTo === 'list'} onChange={() => setMailTo('list')} /> Send to the daily-list recipients</label>
           <label className="prayer-dialog__radio"><input type="radio" name="prayer-mail-to" checked={mailTo === 'address'} onChange={() => setMailTo('address')} /> Send to this address</label>
           {mailTo === 'address' ? (
@@ -204,7 +205,7 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
           {mailMsg ? <p className={mailMsg.ok ? 'prayer-dialog__ok' : 'prayer-dialog__error'} role={mailMsg.ok ? 'status' : 'alert'}>{mailMsg.text}</p> : null}
           <div className="prayer-dialog__actions">
             <button type="button" className="prayer-admin__btn prayer-admin__btn--ghost" onClick={() => mailDlg.current?.close()}>Close</button>
-            <button type="button" className="prayer-admin__btn" onClick={send} disabled={sending || (mailTo === 'address' && !address.trim()) || !customReady}>{sending ? 'Sending…' : 'Send'}</button>
+            <button type="button" className="prayer-admin__btn" onClick={send} disabled={sending || (mailTo === 'address' && !address.trim()) }>{sending ? 'Sending…' : 'Send'}</button>
           </div>
         </div>
       </dialog>

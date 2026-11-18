@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }))
-import { createPrayerSubmitHandler } from '@/endpoints/prayer'
+import { createPrayerSubmitHandler, prayerEmailListEndpoint, prayerXlsxEndpoint } from '@/endpoints/prayer'
 import { recentNames } from '@/lib/prayer/queries'
 
 const NOW = 1_800_000_000_000
@@ -57,4 +57,14 @@ describe('recentNames', () => {
     expect(out[0]).toEqual({ name: 'P0 R.', at: new Date(NOW).toISOString() })
     expect(JSON.stringify(out)).not.toMatch(/secret|Robichaux/)
   })
+})
+
+describe('staff-only prayer endpoints', () => {
+  const call = (e: { handler: unknown }, user: unknown) => (e.handler as (r: never) => Promise<Response>)({ user, url: 'http://x/api/prayer/xlsx?range=today', payload: {}, json: async () => ({ range: 'today' }) } as never)
+  for (const [name, e] of [['xlsx', prayerXlsxEndpoint], ['email-list', prayerEmailListEndpoint]] as const) {
+    it(`${name}: 401 with no user, 403 for a volunteer`, async () => {
+      expect((await call(e, null)).status).toBe(401)
+      expect((await call(e, { role: 'volunteer' })).status).toBe(403)
+    })
+  }
 })

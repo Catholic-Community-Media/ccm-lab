@@ -46,6 +46,7 @@ function PrayerForm() {
     const fd = new FormData(e.currentTarget)
     const data = { firstName: String(fd.get('firstName') ?? ''), lastName: String(fd.get('lastName') ?? ''), display: String(fd.get('display') ?? DEFAULT_DISPLAY), intention: String(fd.get('intention') ?? '') }
     setState('sending')
+    setErrors({})
     try {
       const res = await fetch('/api/prayer/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ data, hp: String(fd.get('company_website') ?? ''), t: mounted.current }) })
       if (res.ok) { setState('done'); return }
