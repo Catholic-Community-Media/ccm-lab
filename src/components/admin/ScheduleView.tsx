@@ -8,6 +8,8 @@ import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { SPECIAL } from '@/lib/schedule/labels'
 import { buildWeek } from '@/lib/schedule/week'
 import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
+import { ScheduleEditor, type EditableRow } from '@/components/admin/schedule/ScheduleEditor'
+import type { Airtime } from '@/lib/schedule/airtimes'
 import { getScheduleInputs } from '@/lib/schedule/queries'
 import { resolveSchedule, toJSON } from '@/lib/schedule/resolve'
 
@@ -21,6 +23,13 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
   const start = addDays(today, offset * 7)
   const inputs = await getScheduleInputs()
   const segs = resolveSchedule(inputs, market, chicagoWallToUtc(start, 0), chicagoWallToUtc(addDays(start, 7), 0)).map(toJSON)
+  const [showRes, netRes] = await Promise.all([
+    req.payload.find({ collection: 'shows', depth: 0, pagination: false, overrideAccess: true, select: { name: true, producedBy: true, updatedAt: true, airtimes: true } as never }),
+    req.payload.find({ collection: 'networks', depth: 0, pagination: false, overrideAccess: true, select: { name: true } as never }),
+  ])
+  type ShowDoc = { id: number; name: string; producedBy: string; updatedAt: string; airtimes?: Airtime[] | null }
+  const showDocs = showRes.docs as unknown as ShowDoc[]
+  const rows: Record<string, EditableRow> = Object.fromEntries(showDocs.flatMap((s) => (s.airtimes ?? []).map((a) => [String(a.id), { showId: s.id, showName: s.name, producedBy: s.producedBy, base: s.updatedAt, airtime: a }])))
   const q = (p: Record<string, string | number>) => `/admin/schedule?${new URLSearchParams({ market, week: String(offset), ...Object.fromEntries(Object.entries(p).map(([k, v]) => [k, String(v)])) })}`
   return (
     <DefaultTemplate i18n={req.i18n} locale={locale} params={params} payload={req.payload} permissions={permissions} searchParams={searchParams} user={req.user} visibleEntities={visibleEntities}>
@@ -33,11 +42,12 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
         </p>
         <p><small>Past weeks show only the last 8 days of EWTN and special programming history.</small></p>
         <p>
-          <Link className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly program</Link>{' '}
           <Link className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">{SPECIAL.add}</Link>
         </p>
         <Legend />
-        <WeekGrid days={buildWeek(segs, start, today)} editLinks market={market} />
+        <ScheduleEditor rows={rows} shows={showDocs.map((s) => ({ id: s.id, name: s.name })).sort((a, b) => a.name.localeCompare(b.name))} networks={(netRes.docs as unknown as { id: number; name: string }[]).map((n) => ({ id: n.id, name: n.name }))}>
+          <WeekGrid days={buildWeek(segs, start, today)} editLinks market={market} editableIds={Object.keys(rows)} />
+        </ScheduleEditor>
       </Gutter>
     </DefaultTemplate>
   )

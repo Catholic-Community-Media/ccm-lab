@@ -1,4 +1,5 @@
 import type { LocalSlot, Segment, ShowRef } from './types'
+import { programTypeOf } from '@/lib/shows/producedBy'
 
 export type ProgramType = 'local' | 'partner' | 'ewtn'
 export const PROGRAM_TYPES: readonly ProgramType[] = ['local', 'partner', 'ewtn']
@@ -6,14 +7,13 @@ export const PROGRAM_TYPES: readonly ProgramType[] = ['local', 'partner', 'ewtn'
 export const PROGRAM_TYPE_KEY: Record<ProgramType, string> = { local: 'Local programs', partner: 'From our partner networks', ewtn: 'EWTN' }
 /** Visually hidden label in each grid cell, so the type is never colour alone (spec §5). */
 export const PROGRAM_TYPE_CELL: Record<ProgramType, string> = { local: 'Local program', partner: 'Partner network program', ewtn: 'EWTN program' }
-export const EWTN_NETWORK_SLUG = 'ewtn'
+export { EWTN_NETWORK_SLUG } from '@/lib/shows/producedBy'
 
 export type TypedSegment = Segment & { type: ProgramType }
 
-/** Local unless national; national is a partner when its network is set and is not EWTN (an empty network means EWTN). */
+/** A show's type is its Produced by; no show = local. */
 export function showType(show: ShowRef | undefined): ProgramType {
-  if (!show || show.kind !== 'national') return 'local'
-  return show.networkSlug && show.networkSlug !== EWTN_NETWORK_SLUG ? 'partner' : 'ewtn'
+  return programTypeOf(show?.producedBy)
 }
 
 /**

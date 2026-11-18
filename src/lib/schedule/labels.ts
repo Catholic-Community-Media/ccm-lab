@@ -7,6 +7,6 @@ export const SPECIAL = {
   plural: 'Special programming',
   thisWeek: 'Special programming this week',
   add: 'Add special program',
-  scheduleHint: 'Weekly programs and special programming',
+  scheduleHint: 'Airtimes and special programming',
   attentionDetail: 'Special programming',
 } as const

@@ -4,7 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { SPECIAL } from '@/lib/schedule/labels'
 import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { validateEndDate } from '@/lib/schedule/validators'
-import { timeAndFlagFields } from './ScheduleSlots'
+import { timeAndFlagFields } from './scheduleFields'
 
 const expire = () => safeRevalidateTag(SCHEDULE_TAG)
 

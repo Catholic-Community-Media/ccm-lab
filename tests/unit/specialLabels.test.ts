@@ -13,7 +13,7 @@ describe('"one-off" is now "Special programming" (spec §7)', () => {
     expect(ScheduleOverrides.labels).toEqual({ singular: SPECIAL.singular, plural: SPECIAL.plural })
     expect(SPECIAL.plural).toBe('Special programming')
     expect(TOOLS.oneOffChanges.label).toBe('Special programming')
-    expect(TOOLS.schedule.hint).toBe('Weekly programs and special programming')
+    expect(TOOLS.schedule.hint).toBe('Airtimes and special programming')
   })
   it('Needs attention calls it special programming', () => {
     const [row] = buildNeedsAttention({ pages: [], oneOffs: [{ id: 1, title: 'Thanksgiving Mass', date: '2026-11-26T00:00:00.000Z' }], ewtn: null, today: '2026-11-20', now: Date.parse('2026-11-20T18:00:00Z') })

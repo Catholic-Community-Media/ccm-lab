@@ -17,7 +17,6 @@ export const TOOLS = {
   forms: { label: 'Forms', hint: 'Build forms and choose who gets them', href: '/admin/collections/forms', roles: EDITORS },
   responses: { label: 'Responses', hint: 'Everything people have sent through the forms', href: '/admin/forms/responses', roles: EDITORS },
   schedule: { label: 'Schedule', hint: SPECIAL.scheduleHint, href: '/admin/schedule', roles: EDITORS },
-  weeklyPrograms: { label: 'Weekly programs', hint: 'Local programs that repeat every week', href: '/admin/collections/scheduleSlots', roles: EDITORS, sub: true },
   oneOffChanges: { label: SPECIAL.plural, hint: 'Specials, games, Best ofs', href: '/admin/collections/scheduleOverrides', roles: EDITORS, sub: true },
   ewtnImport: { label: 'EWTN import', hint: 'The nightly EWTN schedule import', href: '/admin/globals/ewtnSchedule', roles: EDITORS, sub: true },
   shows: { label: 'Shows', hint: 'Show records: feed, artwork, aliases', href: '/admin/collections/shows', roles: EDITORS },

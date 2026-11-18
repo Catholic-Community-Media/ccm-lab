@@ -6,7 +6,7 @@ const SHOWS = [
     name: 'Wake Up!',
     slug: 'wake-up',
     visible: true,
-    kind: 'local',
+    producedBy: 'ccm',
     onDemandSource: 'podbean',
     description: 'Catholic Community Media’s live weekday morning show. Recent episodes play right here; the full archive is on Podbean.',
     podcastRssUrl: 'https://feed.podbean.com/catholiccommunityradio/feed.xml',
@@ -16,7 +16,7 @@ const SHOWS = [
     name: 'Rosary with the Men of Hunt Correctional Center',
     slug: 'rosary-hunt',
     visible: true,
-    kind: 'local',
+    producedBy: 'ccm',
     onDemandSource: 'lightcast',
     description: 'The men of Elaine Hunt Correctional Center in St. Gabriel pray the Holy Rosary, with Kolbe Prison Ministries.',
     lightcastVodId: '53412',
@@ -27,12 +27,12 @@ const SHOWS = [
       { set: 'glorious', lightcastItemId: '843239' },
     ],
   },
-  { name: 'Fr. Mark Beard Homilies', slug: 'homilies', visible: false, kind: 'local', onDemandSource: 'lightcast' },
+  { name: 'Fr. Mark Beard Homilies', slug: 'homilies', visible: false, producedBy: 'ccm', onDemandSource: 'lightcast' },
   {
     name: 'Catholic Community Media on YouTube',
     slug: 'ccm-youtube',
     visible: false, // feeds the Watch page's recent videos; not a show page
-    kind: 'local',
+    producedBy: 'ccm',
     onDemandSource: 'youtube',
     youtubePlaylistId: 'UUEVPi5wlU0mjK7GyXcrUs9A',
     externalUrl: 'https://www.youtube.com/channel/UCEVPi5wlU0mjK7GyXcrUs9A',
@@ -48,7 +48,7 @@ const E2E_SHOWS = [
   {
     name: 'Called to Communion',
     slug: 'called-to-communion',
-    kind: 'national',
+    producedBy: 'ewtn',
     visible: true,
     onDemandSource: 'none',
     ewtnSlug: 'called-to-communion',
@@ -58,7 +58,7 @@ const E2E_SHOWS = [
   {
     name: 'Kresta in the Afternoon',
     slug: 'kresta-in-the-afternoon',
-    kind: 'national',
+    producedBy: 'other',
     networkSlug: 'ave-maria-radio', // resolved to the `networks` doc below (run src/seed/networks.ts first)
     visible: true,
     onDemandSource: 'none',

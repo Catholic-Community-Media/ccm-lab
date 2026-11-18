@@ -85,7 +85,8 @@ export function resolveSchedule(inputs: ScheduleInputs, market: ScheduleMarket, 
           .filter((d) => s.days.includes(weekdayOf(d)) && (!s.effectiveFrom || d >= s.effectiveFrom) && (!s.effectiveTo || d <= s.effectiveTo))
           .map((d): Segment => {
             const [start, end] = span(d, s.start, s.end)
-            return { start, end, ...display(s.title, s.showSlug, shows), host: s.host, airing: s.live ? 'live' : undefined, source: 'local', video: s.video, pledgeSegment: s.pledgeSegment, refId: s.id }
+            const shown = display(s.title, s.showSlug, shows)
+            return { start, end, ...shown, title: s.encore ? `${shown.title} (Encore)` : shown.title, host: s.host, airing: s.live ? 'live' : s.encore ? 'encore' : undefined, source: 'local', video: s.video, pledgeSegment: s.pledgeSegment, refId: s.id }
           }),
       )
   // Each layer item is a window plus what fills it: one program, or EWTN's own pieces (none if EWTN has no data).

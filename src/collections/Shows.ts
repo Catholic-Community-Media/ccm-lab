@@ -6,30 +6,43 @@ import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
 import { syncShowPage, syncSystemPages } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
+import { airtimeFields } from './scheduleFields'
+import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
+import { PRODUCED_BY_OPTIONS, networkFor } from '@/lib/shows/producedBy'
 
-const isNational = (_: unknown, s: { kind?: string }) => s?.kind === 'national'
+const isEwtn = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'ewtn'
+const isOther = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'other'
 
 const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDemandSource === 'lightcast'
 
 export const Shows: CollectionConfig = {
   slug: 'shows',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'visible', 'onDemandSource', 'lastFetchedAt'] },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'producedBy', 'visible', 'onDemandSource', 'lastFetchedAt'] },
   access: { read: ({ req }) => (req.user ? true : { visible: { equals: true } }), create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   endpoints: [ewtnFillEndpoint],
   fields: [
     { name: 'editExtras', type: 'ui', admin: { components: { Field: '/components/admin/EditShowExtrasField#EditShowExtrasField' } } },
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'URL: /shows/<slug>' } },
+    {
+      name: 'producedBy', type: 'select', label: 'Produced by', required: true, options: PRODUCED_BY_OPTIONS.map((o) => ({ ...o })),
+      admin: { description: 'CCM, EWTN, or another provider (pick the network below).' },
+    },
     { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet' } },
     { name: 'hosts', type: 'text' },
     { name: 'description', type: 'textarea' },
     { name: 'callIn', type: 'text', label: 'Call-in number', admin: { description: 'Live call-in shows only, e.g. 833-288-EWTN (3986)' } },
     { name: 'artwork', type: 'upload', relationTo: 'media', admin: { description: 'Square. Overrides the feed artwork.' } },
     { name: 'artworkUrl', type: 'text', admin: { readOnly: true, description: 'From the feed (set by the episodes job)' } },
-    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'] },
     {
       name: 'network', type: 'relationship', relationTo: 'networks', hasMany: false, label: 'Network',
-      admin: { condition: isNational, description: 'Who produces this program. Leave empty for EWTN. Pick another or add a new one.' },
+      validate: (v: unknown, { siblingData }: { siblingData?: { producedBy?: string } }) => (siblingData?.producedBy === 'other' && !v ? 'Pick the provider' : true),
+      hooks: { beforeChange: [({ siblingData, value }) => networkFor(siblingData?.producedBy, value)] },
+      admin: { condition: isOther, description: 'Which provider. Pick one or add a new one.' },
+    },
+    {
+      name: 'airtimes', type: 'array', label: 'Airtimes', labels: { singular: 'Airtime', plural: 'Airtimes' }, fields: airtimeFields,
+      admin: { description: 'When this show airs. The schedule uses the show’s name and hosts. EWTN shows: their times come from EWTN’s schedule — add a row only if CCM airs it at its own time.' },
     },
     { name: 'onDemandSource', type: 'select', required: true, defaultValue: 'none', options: ['podbean', 'lightcast', 'youtube', 'none'] },
     {
@@ -40,9 +53,9 @@ export const Shows: CollectionConfig = {
     },
     {
       name: 'ewtnSlug', type: 'text', label: 'EWTN show slug', validate: validateEwtnSlug,
-      admin: { condition: isNational, description: 'From ewtn.com/radio/shows/<slug>. Enables “Fill from EWTN” and the latest EWTN episodes.' },
+      admin: { condition: isEwtn, description: 'From ewtn.com/radio/shows/<slug>. Enables “Fill from EWTN” and the latest EWTN episodes.' },
     },
-    { name: 'ewtnFill', type: 'ui', admin: { condition: isNational, components: { Field: '/components/admin/EwtnFillButton#EwtnFillButton' } } },
+    { name: 'ewtnFill', type: 'ui', admin: { condition: isEwtn, components: { Field: '/components/admin/EwtnFillButton#EwtnFillButton' } } },
     { name: 'ewtnRecent', type: 'json', admin: { readOnly: true, condition: (_, s) => !!s?.ewtnSlug, description: 'Latest EWTN episodes (titles and dates), refreshed nightly' } },
     { name: 'ewtnFetchedAt', type: 'date', admin: { readOnly: true, condition: (_, s) => !!s?.ewtnSlug, date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'podcastRssUrl', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { condition: (_, s) => s?.onDemandSource === 'podbean' } },
@@ -63,6 +76,7 @@ export const Shows: CollectionConfig = {
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },
   ],
   hooks: {
+    beforeChange: [airtimeOverlapHook],
     afterChange: [async ({ doc, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
       try { await syncShowPage(req.payload, doc.id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${doc.id}: ${e instanceof Error ? e.message : e}`) }

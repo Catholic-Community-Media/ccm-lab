@@ -19,7 +19,7 @@ export default async function ShowsPage() {
               <span className="show-card__text">
                 <span className="show-card__name">{s.name}</span>
                 {s.hosts ? <span className="show-card__hosts">{s.hosts}</span> : null}
-                {s.kind === 'national' ? <span className="chip">National</span> : null}
+                {s.producedBy !== 'ccm' ? <span className="chip">National</span> : null}
               </span>
             </>
           )

@@ -2,11 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { archiveLink } from '@/lib/shows/archiveLink'
 import type { ShowSummary } from '@/lib/episodes/types'
 
-const base: ShowSummary = { id: 1, name: 'X', slug: 'x', kind: 'local', onDemandSource: 'none', mysteries: [], ewtnRecent: [] }
+const base: ShowSummary = { id: 1, name: 'X', slug: 'x', producedBy: 'ccm', onDemandSource: 'none', mysteries: [], ewtnRecent: [] }
 
 describe('archiveLink', () => {
   it('prefers the EWTN show page', () => {
-    expect(archiveLink({ ...base, kind: 'national', ewtnSlug: 'called-to-communion', externalUrl: 'https://e.com' })).toEqual({
+    expect(archiveLink({ ...base, producedBy: 'ewtn', ewtnSlug: 'called-to-communion', externalUrl: 'https://e.com' })).toEqual({
       href: 'https://www.ewtn.com/radio/shows/called-to-communion', label: 'Episodes & more from EWTN →',
     })
   })
@@ -19,19 +19,22 @@ describe('archiveLink', () => {
     expect(archiveLink({ ...base, onDemandSource: 'youtube' })).toBeUndefined()
   })
   it('national with an external URL', () => {
-    expect(archiveLink({ ...base, kind: 'national', externalUrl: 'https://n.com' })).toEqual({ href: 'https://n.com', label: 'More from EWTN →' })
+    expect(archiveLink({ ...base, producedBy: 'ewtn', externalUrl: 'https://n.com' })).toEqual({ href: 'https://n.com', label: 'More from EWTN →' })
   })
   it('names the actual network on the national fallback link', () => {
-    const nat = { ...base, kind: 'national' as const, externalUrl: 'https://n.com' }
+    const nat = { ...base, producedBy: 'ewtn' as const, externalUrl: 'https://n.com' }
     expect(archiveLink({ ...nat, network: { name: 'EWTN', slug: 'ewtn' } })?.label).toBe('More from EWTN →')
     expect(archiveLink({ ...nat, network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' } })?.label).toBe('More from Ave Maria Radio →')
   })
   it('falls back to the network website when the show has no link', () => {
-    expect(archiveLink({ ...base, kind: 'national', network: { name: 'Relevant Radio', slug: 'relevant', website: 'https://relevantradio.com' } })).toEqual({ href: 'https://relevantradio.com', label: 'More from Relevant Radio →' })
-    expect(archiveLink({ ...base, kind: 'national', network: { name: 'Relevant Radio', slug: 'relevant' } })).toBeUndefined()
+    expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Relevant Radio', slug: 'relevant', website: 'https://relevantradio.com' } })).toEqual({ href: 'https://relevantradio.com', label: 'More from Relevant Radio →' })
+    expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Relevant Radio', slug: 'relevant' } })).toBeUndefined()
+  })
+  it("gives an 'other' show with no network no link", () => {
+    expect(archiveLink({ ...base, producedBy: 'other', externalUrl: 'https://x.com' })).toBeUndefined()
   })
   it('ignores a stray ewtnSlug on a non-EWTN show', () => {
-    expect(archiveLink({ ...base, kind: 'national', network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' }, ewtnSlug: 'x', externalUrl: 'https://a.com' })).toEqual({ href: 'https://a.com', label: 'More from Ave Maria Radio →' })
+    expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' }, ewtnSlug: 'x', externalUrl: 'https://a.com' })).toEqual({ href: 'https://a.com', label: 'More from Ave Maria Radio →' })
   })
   it('otherwise undefined', () => {
     expect(archiveLink(base)).toBeUndefined()

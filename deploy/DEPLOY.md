@@ -49,7 +49,7 @@ ssh moonunitalpha 'cd ~/apps/ccm-lab && export PATH=$HOME/apps/node22/bin:/usr/b
 deploy/deploy.sh
 ```
 
-`src/seed/networks.ts` seeds the EWTN and Ave Maria Radio networks (safe for production, upserts by slug); run it before `src/seed/shows.ts` (the e2e fixture show looks its network up by slug). `src/seed/shows.ts` seeds only real shows. The e2e suite also needs a fixture show (Called to Communion with a fake recent episode); on the dev/test DB only, run it with `SEED_E2E=1 npx payload run src/seed/shows.ts`. Never set `SEED_E2E` in production.
+`src/seed/networks.ts` seeds the EWTN and Ave Maria Radio networks (safe for production, upserts by slug); run it before `src/seed/shows.ts` (the e2e fixture show looks its network up by slug). `src/seed/shows.ts` seeds only real shows. The e2e suite also needs a fixture show (Called to Communion with a fake recent episode); on the dev/test DB only, run it with `SEED_E2E=1 npx payload run src/seed/shows.ts`. Never set `SEED_E2E` in production. Remote lab runs use `--workers=1` (chromium and webkit share one DB, and fixtures are time-windowed per project but still safest serialized).
 
 The e2e suite also needs the test menu board (pages Our Story / Thank You / Draft Page, the Mass Readings link, columns About / Shows / Watch, one Quick Link). Run `npx payload run src/seed/systemPages.ts` and the shows seed above first, then on the dev/test DB only: `SEED_E2E=1 npx payload run src/seed/siteMenu.ts`. It overwrites the site menu tree and is safe to re-run. Never set `SEED_E2E` in production.
 

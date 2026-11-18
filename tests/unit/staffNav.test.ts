@@ -9,7 +9,7 @@ describe('buildStaffNav', () => {
       [null, ['Home']],
       ['Website', ['Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files']],
       ['Forms', ['Forms', 'Responses']],
-      ['Radio', ['Schedule', 'Weekly programs', 'Special programming', 'EWTN import', 'Shows']],
+      ['Radio', ['Schedule', 'Special programming', 'EWTN import', 'Shows']],
       ['Staff list', ['People', 'Sections', 'Staff page']],
     ])
   })
@@ -26,6 +26,6 @@ describe('buildStaffNav', () => {
   })
   it('schedule parts are indented under Schedule', () => {
     const radio = buildStaffNav('editor')[3].links
-    expect(radio.filter((l) => l.sub).map((l) => l.label)).toEqual(['Weekly programs', 'Special programming', 'EWTN import'])
+    expect(radio.filter((l) => l.sub).map((l) => l.label)).toEqual(['Special programming', 'EWTN import'])
   })
 })
