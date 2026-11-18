@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { mapsEmbed, vimeoEmbed, youtubeEmbed, youtubePlaylistId, zeffyEmbed } from '@/lib/blocks/embeds'
+import { mapsEmbed, vimeoEmbed, youtubeEmbed, youtubePlaylistId, zeffyEmbed, zeffyFormPath } from '@/lib/blocks/embeds'
 
 describe('embed URL parsers', () => {
   it('YouTube: watch, short, embed links and bare ids', () => {
@@ -30,5 +30,33 @@ describe('embed URL parsers', () => {
     expect(zeffyEmbed('https://www.zeffy.com/en-US/donation-form/give-to-ccm')).toBe('https://www.zeffy.com/embed/donation-form/give-to-ccm')
     expect(zeffyEmbed('https://www.zeffy.com/embed/donation-form/give-to-ccm')).toBe('https://www.zeffy.com/embed/donation-form/give-to-ccm')
     expect(zeffyEmbed('https://evil.example/donation-form/x')).toBeNull()
+    expect(zeffyEmbed('https://www.zeffy.com/en-US/ticketing/coffee-club')).toBe('https://www.zeffy.com/embed/ticketing/coffee-club')
+    expect(zeffyEmbed('<div data-zeffy-embed data-form-url="/embed/ticketing/coffee-club"></div>')).toBe('https://www.zeffy.com/embed/ticketing/coffee-club')
+  })
+})
+
+describe('zeffyFormPath', () => {
+  const snippet = `<div>
+  <div data-zeffy-embed data-form-url="/embed/donation-form/become-a-mission-partner-today"></div>
+  <div data-zeffy-embed-fallback style="display:none;"><iframe data-zeffy-embed-src='https://www.zeffy.com/embed/donation-form/become-a-mission-partner-today'></iframe></div>
+  <script src="https://www.zeffy.com/embed/v2/zeffy-embed.js"></script>
+</div>`
+  it('reads the form from Zeffy’s pasted embed code', () => {
+    expect(zeffyFormPath(snippet)).toBe('/embed/donation-form/become-a-mission-partner-today')
+    expect(zeffyFormPath('<div data-zeffy-embed data-form-url="/fr-CA/embed/ticketing/gala"></div>')).toBe('/fr-CA/embed/ticketing/gala')
+    expect(zeffyFormPath("<div data-zeffy-embed data-form-url='/embed/newsletter-form/news'></div>")).toBe('/embed/newsletter-form/news')
+  })
+  it('reads Zeffy form links too', () => {
+    expect(zeffyFormPath('https://www.zeffy.com/en-US/donation-form/coffee-club')).toBe('/en-US/embed/donation-form/coffee-club')
+    expect(zeffyFormPath(' https://www.zeffy.com/embed/donation-form/coffee-club ')).toBe('/embed/donation-form/coffee-club')
+  })
+  it('refuses anything else', () => {
+    expect(zeffyFormPath('<iframe src="https://example.com"></iframe>')).toBeNull()
+    expect(zeffyFormPath('<div data-zeffy-embed data-form-url="https://evil.example/embed/donation-form/x"></div>')).toBeNull()
+    expect(zeffyFormPath('<div data-zeffy-embed data-form-url="/embed/peer-to-peer/x"></div>')).toBeNull()
+    expect(zeffyFormPath('<div data-zeffy-embed data-form-url="/embed/donation-form/x onload=alert(1)"></div>')).toBeNull()
+    expect(zeffyFormPath('<div data-zeffy-embed data-form-url="/embed/donation-form/../../x"></div>')).toBeNull()
+    expect(zeffyFormPath('https://evil.example/en-US/donation-form/x')).toBeNull()
+    expect(zeffyFormPath('')).toBeNull()
   })
 })
