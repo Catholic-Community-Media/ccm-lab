@@ -38,6 +38,8 @@ import { SiteBoard as SiteBoard_f0f054885e27995b0426806471743116 } from '../../.
 import { PageEditorView as PageEditorView_fee71ea28914b85c0cc19d90b7b7332f } from '../../../components/admin/pageEditor/PageEditorView'
 import { ShowPagesView as ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead } from '../../../components/admin/showPages/ShowPagesView'
 import { ResponsesView as ResponsesView_461a2fc2b1091060727038e35b143020 } from '../../../components/admin/forms/ResponsesView'
+import { PrayerView as PrayerView_0cde0ba1889d385372c51abcd80f4fd5 } from '../../../components/admin/prayer/PrayerView'
+import { PrayerPrintView as PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190 } from '../../../components/admin/prayer/PrayerPrintView'
 import { PickerView as PickerView_df3d8b67f6b0dd6ba9199224111685bc } from '../../../components/admin/picker/PickerView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
@@ -84,6 +86,8 @@ export const importMap = {
   "/components/admin/pageEditor/PageEditorView#PageEditorView": PageEditorView_fee71ea28914b85c0cc19d90b7b7332f,
   "/components/admin/showPages/ShowPagesView#ShowPagesView": ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead,
   "/components/admin/forms/ResponsesView#ResponsesView": ResponsesView_461a2fc2b1091060727038e35b143020,
+  "/components/admin/prayer/PrayerView#PrayerView": PrayerView_0cde0ba1889d385372c51abcd80f4fd5,
+  "/components/admin/prayer/PrayerPrintView#PrayerPrintView": PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190,
   "/components/admin/picker/PickerView#PickerView": PickerView_df3d8b67f6b0dd6ba9199224111685bc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24

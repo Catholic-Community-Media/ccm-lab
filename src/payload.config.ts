@@ -69,6 +69,8 @@ export default buildConfig({
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
         showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
         formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
+        prayer: { Component: '/components/admin/prayer/PrayerView#PrayerView', path: '/prayer', exact: true },
+        prayerPrint: { Component: '/components/admin/prayer/PrayerPrintView#PrayerPrintView', path: '/prayer/print', exact: true },
         pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
       Nav: '/components/admin/nav/StaffNav#StaffNav',
