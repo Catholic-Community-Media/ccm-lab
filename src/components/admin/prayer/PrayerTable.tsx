@@ -27,7 +27,8 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
   const [q, setQ] = useState<Query>(range)
   const [busy, setBusy] = useState<number | 'all' | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [doomed, setDoomed] = useState<Intention | null>(null)
+  const [doomed, setDoomed] = useState<Intention[]>([])
+  const [picked, setPicked] = useState<Set<number>>(new Set())
   const [delError, setDelError] = useState<string | null>(null)
   const [mailTo, setMailTo] = useState<'list' | 'address'>('list')
   const [address, setAddress] = useState('')
@@ -36,6 +37,12 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
   const delDlg = useRef<HTMLDialogElement>(null)
   const mailDlg = useRef<HTMLDialogElement>(null)
   const focused = useRef(false)
+  const allBox = useRef<HTMLInputElement>(null)
+  const pickedRows = rows.filter((r) => picked.has(r.id))
+  const allPicked = rows.length > 0 && pickedRows.length === rows.length
+  useEffect(() => { if (allBox.current) allBox.current.indeterminate = pickedRows.length > 0 && !allPicked }, [pickedRows.length, allPicked])
+  const toggle = (id: number) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  const toggleAll = () => setPicked(allPicked ? new Set() : new Set(rows.map((r) => r.id)))
 
   useEffect(() => {
     if (focusId == null || focused.current) return
@@ -85,18 +92,24 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
     }
   }
 
-  const askDelete = (i: Intention) => { setDelError(null); setDoomed(i); delDlg.current?.showModal() }
+  const askDelete = (list: Intention[]) => { setDelError(null); setDoomed(list); delDlg.current?.showModal() }
   const doDelete = async () => {
-    if (!doomed) return
-    setBusy(doomed.id)
+    if (!doomed.length) return
+    const ids = doomed.map((d) => d.id)
+    setBusy(ids.length === 1 ? ids[0] : 'all')
     setDelError(null)
     try {
-      const r = await fetch(`/api/intentions/${doomed.id}`, { method: 'DELETE', credentials: 'include' })
-      if (!r.ok) throw new Error(String(r.status))
-      setRows((rs) => rs.filter((x) => x.id !== doomed.id))
+      const url = ids.length === 1 ? `/api/intentions/${ids[0]}` : `/api/intentions?where${encodeURIComponent('[id][in]')}=${ids.join(',')}`
+      const r = await fetch(url, { method: 'DELETE', credentials: 'include' })
+      // Bulk deletes answer with the docs actually removed; keep any that weren't on screen.
+      const j = (await r.json().catch(() => ({}))) as { docs?: { id: number }[] }
+      const gone = new Set(ids.length === 1 ? (r.ok ? ids : []) : (j.docs ?? []).map((d) => d.id))
+      setRows((rs) => rs.filter((x) => !gone.has(x.id)))
+      setPicked((p) => new Set([...p].filter((id) => !gone.has(id))))
+      if (gone.size < ids.length) throw new Error(String(r.status))
       delDlg.current?.close()
     } catch {
-      setDelError('Couldn’t delete. Check your connection and try again.')
+      setDelError(ids.length === 1 ? 'Couldn’t delete. Check your connection and try again.' : 'Couldn’t delete them all. Check your connection and try again.')
     } finally {
       setBusy(null)
     }
@@ -154,9 +167,20 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
       {rows.length === 0 ? (
         <p className="prayer-admin__empty">No intentions in this range.</p>
       ) : (
+        <>
+        <div className="prayer-admin__select">
+          <label className="prayer-admin__check"><input ref={allBox} type="checkbox" checked={allPicked} onChange={toggleAll} disabled={busy !== null} /> Select all</label>
+          {pickedRows.length > 0 ? (
+            <>
+              <span>{pickedRows.length} selected</span>
+              <button type="button" className="prayer-admin__btn prayer-admin__btn--danger" disabled={busy !== null} onClick={() => askDelete(pickedRows)}>Delete selected ({pickedRows.length})</button>
+            </>
+          ) : null}
+        </div>
         <table className="prayer-admin__table">
           <thead>
             <tr>
+              <th scope="col" className="prayer-admin__pick"><span className="prayer-admin__sr">Select</span></th>
               <th scope="col">Received</th>
               <th scope="col">Display name</th>
               <th scope="col">Full name</th>
@@ -168,6 +192,7 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
           <tbody>
             {rows.map((i) => (
               <tr key={i.id} data-intention={i.id} className={i.id === focusId ? 'prayer-admin__row prayer-admin__row--focus' : 'prayer-admin__row'}>
+                <td className="prayer-admin__pick"><input type="checkbox" checked={picked.has(i.id)} onChange={() => toggle(i.id)} disabled={busy !== null} aria-label={`Select ${displayName(i)}, ${received(i.createdAt)}`} /></td>
                 <td data-label="Received" className="prayer-admin__when">{received(i.createdAt)}</td>
                 <td data-label="Display name"><strong>{displayName(i)}</strong></td>
                 <td data-label="Full name">{[i.firstName, i.lastName].filter(Boolean).join(' ') || '—'}</td>
@@ -176,22 +201,23 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
                 <td className="prayer-admin__actions">
                   {i.status !== 'approved' ? <button type="button" data-act="approve" className="prayer-admin__btn" disabled={busy !== null} onClick={() => setStatus(i, 'approved')}>Approve</button> : null}
                   {i.status !== 'hidden' ? <button type="button" data-act="hide" className="prayer-admin__btn prayer-admin__btn--ghost" disabled={busy !== null} onClick={() => setStatus(i, 'hidden')}>Hide</button> : null}
-                  <button type="button" data-act="delete" className="prayer-admin__btn prayer-admin__btn--danger" disabled={busy !== null} onClick={() => askDelete(i)}>Delete</button>
+                  <button type="button" data-act="delete" className="prayer-admin__btn prayer-admin__btn--danger" disabled={busy !== null} onClick={() => askDelete([i])}>Delete</button>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+        </>
       )}
 
-      <dialog ref={delDlg} className="prayer-dialog" aria-labelledby="prayer-del-title" onClose={() => { setDoomed(null); setDelError(null) }}>
+      <dialog ref={delDlg} className="prayer-dialog" aria-labelledby="prayer-del-title" onClose={() => { setDoomed([]); setDelError(null) }}>
         <div className="prayer-dialog__body">
-          <h2 id="prayer-del-title">Delete this intention?</h2>
-          <p className="prayer-dialog__meta">{doomed ? `${displayName(doomed)} · ${received(doomed.createdAt)}. ` : ''}This can’t be undone.</p>
+          <h2 id="prayer-del-title">{doomed.length > 1 ? `Delete ${doomed.length} intentions?` : 'Delete this intention?'}</h2>
+          <p className="prayer-dialog__meta">{doomed.length === 1 ? `${displayName(doomed[0])} · ${received(doomed[0].createdAt)}. ` : ''}This can’t be undone.</p>
           {delError ? <p className="prayer-dialog__error" role="alert">{delError}</p> : null}
           <div className="prayer-dialog__actions">
             <button type="button" className="prayer-admin__btn prayer-admin__btn--ghost" onClick={() => delDlg.current?.close()} disabled={busy !== null}>Cancel</button>
-            <button type="button" className="prayer-admin__btn prayer-admin__btn--danger" onClick={doDelete} disabled={busy !== null}>{busy !== null ? 'Deleting…' : 'Delete'}</button>
+            <button type="button" className="prayer-admin__btn prayer-admin__btn--danger" onClick={doDelete} disabled={busy !== null}>{busy !== null ? 'Deleting…' : doomed.length > 1 ? `Delete ${doomed.length}` : 'Delete'}</button>
           </div>
         </div>
       </dialog>

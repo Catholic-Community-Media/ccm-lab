@@ -28,6 +28,10 @@ html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; 
 .prayer-admin .prayer-admin__text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 18rem; }
 .prayer-admin .prayer-admin__row--focus td { background: var(--pa-mark); }
 .prayer-admin .prayer-admin__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prayer-admin .prayer-admin__select { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 8px; }
+.prayer-admin .prayer-admin__check { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.prayer-admin .prayer-admin__pick { width: 1%; }
+.prayer-admin .prayer-admin__select input[type='checkbox'], .prayer-admin .prayer-admin__pick input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var(--pa-navy); cursor: pointer; }
 .prayer-admin .prayer-admin__chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--pa-grey); color: var(--pa-on-grey); }
 .prayer-admin .prayer-admin__chip--fail { margin-left: 6px; background: var(--pa-danger); color: var(--pa-on-danger); }
 .prayer-admin .prayer-admin__chip[data-status='new'] { background: var(--pa-gold); color: var(--pa-on-gold); }
@@ -42,6 +46,7 @@ html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; 
   .prayer-admin .prayer-admin__table td[data-label]::before { content: attr(data-label); display: block; color: var(--pa-muted); font-size: 13px; font-weight: 700; }
   .prayer-admin .prayer-admin__text { min-width: 0; }
   .prayer-admin .prayer-admin__actions { padding-bottom: 12px; }
+  .prayer-admin .prayer-admin__table td.prayer-admin__pick { width: auto; padding-top: 12px; }
 }
 
 /* Dialogs: top layer, so their own tokens in both themes. */
