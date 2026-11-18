@@ -18,3 +18,8 @@ export function producedByFrom(kind?: string | null, networkSlug?: string | null
 export function programTypeOf(p?: ProducedBy | null): ProgramType {
   return p === 'other' ? 'partner' : p === 'ewtn' ? 'ewtn' : 'local'
 }
+
+/** Derived `kind`: follows producedBy; a partial save without producedBy keeps the stored value. */
+export const kindFor = (producedBy: string | undefined, existing?: string | null) => (producedBy ? (producedBy === 'ccm' ? 'local' : 'national') : existing ?? 'local')
+/** Only "Another provider" has a network; clear it when producedBy is in the save and says otherwise. */
+export const networkFor = <T>(producedBy: string | undefined, existing: T) => (producedBy && producedBy !== 'other' ? null : existing)

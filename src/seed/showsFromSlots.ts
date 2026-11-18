@@ -2,7 +2,7 @@
 // Run on the lab host: APPLY=1 npx payload run src/seed/showsFromSlots.ts
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
+import { addDays, chicagoToday, chicagoWallToUtc, ymdOf } from '@/lib/schedule/chicago'
 import { findOverlaps, slotsFromShows, type ShowWithAirtimes } from '@/lib/schedule/airtimes'
 import { planSlotMoves, type LegacySlot } from '@/lib/schedule/slotMoves'
 import { resolveSchedule } from '@/lib/schedule/resolve'
@@ -20,7 +20,7 @@ const moves = planSlotMoves(slotDocs, before.map((s) => ({ ...s, aliases: (s.ali
 const g = await payload.findGlobal({ slug: 'ewtnSchedule' })
 const overrides: ScheduleInputs['overrides'] = []
 const refs = (docs: typeof before) => docs.map((s) => ({ slug: s.slug, name: s.name, visible: !!s.visible, aliases: (s.aliases ?? []).map((a) => a.alias), producedBy: s.producedBy as never }))
-const legacy = slotDocs.map((d) => ({ id: String(d.id), title: d.title, host: d.host || undefined, showSlug: before.find((s) => s.id === d.show)?.slug, days: d.days.map(Number), start: d.start, end: d.end, market: d.market, live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment, encore: false }))
+const legacy = slotDocs.map((d) => ({ id: String(d.id), title: d.title, host: d.host || undefined, showSlug: before.find((s) => s.id === d.show)?.slug, days: d.days.map(Number), start: d.start, end: d.end, market: d.market, live: !!d.live, video: !!d.video, pledgeSegment: !!d.pledgeSegment, encore: false, effectiveFrom: d.effectiveFrom ? ymdOf(d.effectiveFrom) : undefined, effectiveTo: d.effectiveTo ? ymdOf(d.effectiveTo) : undefined }))
 const from = chicagoWallToUtc(chicagoToday(), 0), to = chicagoWallToUtc(addDays(chicagoToday(), 14), 0)
 const snap = (inputs: ScheduleInputs) => (['br', 'nola'] as const).map((m) => resolveSchedule(inputs, m, from, to).map((s) => `${m} ${new Date(s.start).toISOString()} ${s.title}`)).flat()
 const beforeSnap = snap({ ewtn: (g.entries ?? []) as never, slots: [...slotsFromShows(before), ...legacy], overrides, shows: refs(before) })

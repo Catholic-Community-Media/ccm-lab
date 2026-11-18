@@ -8,7 +8,7 @@ import { syncShowPage, syncSystemPages } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
 import { airtimeFields } from './scheduleFields'
 import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
-import { PRODUCED_BY_OPTIONS } from '@/lib/shows/producedBy'
+import { PRODUCED_BY_OPTIONS, kindFor, networkFor } from '@/lib/shows/producedBy'
 
 const isEwtn = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'ewtn'
 const isOther = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'other'
@@ -17,7 +17,7 @@ const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDeman
 
 export const Shows: CollectionConfig = {
   slug: 'shows',
-  admin: { useAsTitle: 'name', defaultColumns: ['name', 'kind', 'visible', 'onDemandSource', 'lastFetchedAt'] },
+  admin: { useAsTitle: 'name', defaultColumns: ['name', 'producedBy', 'visible', 'onDemandSource', 'lastFetchedAt'] },
   access: { read: ({ req }) => (req.user ? true : { visible: { equals: true } }), create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   endpoints: [ewtnFillEndpoint],
   fields: [
@@ -34,10 +34,11 @@ export const Shows: CollectionConfig = {
     { name: 'callIn', type: 'text', label: 'Call-in number', admin: { description: 'Live call-in shows only, e.g. 833-288-EWTN (3986)' } },
     { name: 'artwork', type: 'upload', relationTo: 'media', admin: { description: 'Square. Overrides the feed artwork.' } },
     { name: 'artworkUrl', type: 'text', admin: { readOnly: true, description: 'From the feed (set by the episodes job)' } },
-    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'], admin: { hidden: true }, hooks: { beforeChange: [({ siblingData }) => (siblingData?.producedBy && siblingData.producedBy !== 'ccm' ? 'national' : 'local')] } },
+    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'], admin: { hidden: true }, hooks: { beforeChange: [({ siblingData, value }) => kindFor(siblingData?.producedBy, value)] } },
     {
       name: 'network', type: 'relationship', relationTo: 'networks', hasMany: false, label: 'Network',
       validate: (v: unknown, { siblingData }: { siblingData?: { producedBy?: string } }) => (siblingData?.producedBy === 'other' && !v ? 'Pick the provider' : true),
+      hooks: { beforeChange: [({ siblingData, value }) => networkFor(siblingData?.producedBy, value)] },
       admin: { condition: isOther, description: 'Which provider. Pick one or add a new one.' },
     },
     {
