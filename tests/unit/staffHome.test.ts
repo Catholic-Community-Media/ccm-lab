@@ -105,6 +105,18 @@ describe('Needs attention', () => {
       ['New EWTN program: Women of Grace', '/admin/collections/shows/2'],
     ])
   })
+  it('puts drafts and one-offs before new-show rows, shows at most 2, and adds a "more" row for the rest', () => {
+    const now = Date.parse('2026-11-17T18:00:00Z')
+    const mk = (id: number, d: string) => ({ id, name: `Stub ${id}`, producedBy: 'ewtn', createdAt: `2026-11-${d}T08:00:00Z` })
+    const rows = buildNeedsAttention({
+      pages: [page({ id: 3, draftChanges: true, updatedAt: '2026-11-17T10:00:00Z' })],
+      oneOffs: [{ id: 9, title: 'Rosary Special', date: '2026-11-18T12:00:00.000Z' }],
+      ewtn: null, today: '2026-11-17', now,
+      newShows: [mk(1, '12'), mk(2, '15'), mk(3, '14'), mk(4, '13')],
+    })
+    expect(rows.map((r) => r.key)).toEqual(['draft:3', 'oneoff:9', 'newshow:2', 'newshow:3', 'newshow:more'])
+    expect(rows[4]).toEqual({ key: 'newshow:more', title: '2 more new shows to look at', detail: 'Hidden shows added in the last 30 days.', href: '/admin/collections/shows?where[visible][equals]=false' })
+  })
 })
 
 describe('Recently edited', () => {

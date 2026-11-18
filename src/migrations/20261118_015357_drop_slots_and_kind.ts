@@ -4,13 +4,12 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   await db.execute(sql`
    ALTER TABLE "schedule_slots_days" DISABLE ROW LEVEL SECURITY;
   ALTER TABLE "schedule_slots" DISABLE ROW LEVEL SECURITY;
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_schedule_slots_fk";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_schedule_slots_id_idx";
+  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "schedule_slots_id";
   DROP TABLE "schedule_slots_days" CASCADE;
   DROP TABLE "schedule_slots" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_schedule_slots_fk";
-  
-  DROP INDEX "payload_locked_documents_rels_schedule_slots_id_idx";
   ALTER TABLE "shows" DROP COLUMN "kind";
-  ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "schedule_slots_id";
   DROP TYPE "public"."enum_shows_kind";
   DROP TYPE "public"."enum_schedule_slots_days";
   DROP TYPE "public"."enum_schedule_slots_start";

@@ -30,6 +30,9 @@ describe('archiveLink', () => {
     expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Relevant Radio', slug: 'relevant', website: 'https://relevantradio.com' } })).toEqual({ href: 'https://relevantradio.com', label: 'More from Relevant Radio →' })
     expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Relevant Radio', slug: 'relevant' } })).toBeUndefined()
   })
+  it("gives an 'other' show with no network no link", () => {
+    expect(archiveLink({ ...base, producedBy: 'other', externalUrl: 'https://x.com' })).toBeUndefined()
+  })
   it('ignores a stray ewtnSlug on a non-EWTN show', () => {
     expect(archiveLink({ ...base, producedBy: 'other', network: { name: 'Ave Maria Radio', slug: 'ave-maria-radio' }, ewtnSlug: 'x', externalUrl: 'https://a.com' })).toEqual({ href: 'https://a.com', label: 'More from Ave Maria Radio →' })
   })

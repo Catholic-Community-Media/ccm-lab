@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
 import { networkFor } from '@/lib/shows/producedBy'
 
-const at = (start: string, end: string) => ({ days: ['1'], start, end, market: 'all', live: false, video: false, pledgeSegment: false, encore: false })
+const at = (start: string, end: string) => ({ days: ['1'], start, end, market: 'both', live: false, video: false, pledgeSegment: false, encore: false })
 const other = { id: 2, name: 'Other Show', slug: 'other', airtimes: [at('09:00', '10:00')] }
 const run = (args: Record<string, unknown>) => {
   const find = vi.fn(async () => ({ docs: [other] }))

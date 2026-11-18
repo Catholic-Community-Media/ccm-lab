@@ -9,7 +9,7 @@ export const Networks: CollectionConfig = {
   admin: {
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'attributionName'],
-    description: 'Who produces a national program (EWTN, Ave Maria Radio, …). Pick one on the show; deleting a network clears it from its shows, which then fall back to EWTN.',
+    description: 'Who produces a national program (EWTN, Ave Maria Radio, …). Pick one on the show; Deleting a network leaves its shows on Another provider with no provider; pick a new one on each show.',
   },
   access: { read: () => true, create: isEditorOrAdmin, update: isEditorOrAdmin, delete: isEditorOrAdmin },
   fields: [

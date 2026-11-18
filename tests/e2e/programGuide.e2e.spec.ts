@@ -70,11 +70,13 @@ test('phones: no view switch, and ?view=grid still shows By day', async ({ page 
 test.describe('program guide fixtures (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
 
-  test('a partner-network weekly program is sky, a special this week is in the box and not in the grid', async ({ page }) => {
+  test('a partner-network weekly program is sky, a special this week is in the box and not in the grid', async ({ page }, testInfo) => {
+    // Per-project window (04:00–05:00 chromium, 05:00–06:00 webkit) so parallel projects never overlap each other or the scheduleEditor fixtures.
+    const [kStart, kEnd] = testInfo.project.name === 'webkit' ? ['05:00', '06:00'] : ['04:00', '05:00']
     await signIn(page, 'admin')
     const kresta = (await (await page.request.get('/api/shows?where[slug][equals]=kresta-in-the-afternoon&depth=0')).json()).docs[0] as { id: number; updatedAt: string } | undefined
     expect(kresta, 'run: npx payload run src/seed/networks.ts && SEED_E2E=1 npx payload run src/seed/shows.ts').toBeTruthy()
-    const addRes = await page.request.post('/api/schedule/airtime', { data: { op: 'add', showId: kresta!.id, base: kresta!.updatedAt, airtime: { days: ['0', '1', '2', '3', '4', '5', '6'], start: '03:00', end: '04:00', market: 'br', live: false, video: false, pledgeSegment: false, encore: false } } })
+    const addRes = await page.request.post('/api/schedule/airtime', { data: { op: 'add', showId: kresta!.id, base: kresta!.updatedAt, airtime: { days: ['0', '1', '2', '3', '4', '5', '6'], start: kStart, end: kEnd, market: 'br', live: false, video: false, pledgeSegment: false, encore: false } } })
     expect(addRes.ok()).toBe(true)
     const specialRes = await page.request.post('/api/scheduleOverrides', { data: { airs: 'program', date: `${chicagoToday()}T12:00:00.000Z`, start: '04:00', end: '05:00', market: 'br', title: 'E2E special (plan 8)', live: false, video: false, pledgeSegment: false } })
     expect(specialRes.ok()).toBe(true)
@@ -99,7 +101,7 @@ test.describe('program guide fixtures (signed in)', () => {
     } finally {
       // Remove the airtime added above: a fresh read gives the row id and the current updatedAt.
       const fresh = (await (await page.request.get(`/api/shows/${kresta!.id}?depth=0`)).json()) as { updatedAt: string; airtimes?: { id: string; start: string; end: string; market: string }[] }
-      const row = (fresh.airtimes ?? []).find((a) => a.start === '03:00' && a.end === '04:00' && a.market === 'br')
+      const row = (fresh.airtimes ?? []).find((a) => a.start === kStart && a.end === kEnd && a.market === 'br')
       if (row) await page.request.post('/api/schedule/airtime', { data: { op: 'delete', showId: kresta!.id, base: fresh.updatedAt, rowId: row.id } })
       await page.request.delete(`/api/scheduleOverrides/${special.id}`)
     }

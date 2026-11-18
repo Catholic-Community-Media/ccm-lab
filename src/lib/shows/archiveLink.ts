@@ -8,7 +8,10 @@ export function archiveLink(show: ShowSummary): { href: string; label: string } 
   if (show.onDemandSource === 'youtube' && show.youtubePlaylistId) return { href: `https://www.youtube.com/playlist?list=${encodeURIComponent(show.youtubePlaylistId)}`, label: 'More on YouTube →' }
   if (show.producedBy !== 'ccm') {
     const href = show.externalUrl || show.network?.website
-    if (href) return { href, label: `More from ${show.network?.name ?? 'EWTN'} →` }
+    if (href) {
+      if (show.network?.name) return { href, label: `More from ${show.network.name} →` }
+      if (isEwtnShow(show)) return { href, label: 'More from EWTN →' }
+    }
   }
   return undefined
 }

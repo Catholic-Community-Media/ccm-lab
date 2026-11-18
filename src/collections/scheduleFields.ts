@@ -10,7 +10,7 @@ export const MARKET_OPTIONS = [
   { label: 'New Orleans only', value: 'nola' },
 ]
 
-/** Shared by slots and one-offs. */
+/** Shared by Special programming and show airtimes. */
 export const timeAndFlagFields: Field[] = [
   {
     type: 'row',
