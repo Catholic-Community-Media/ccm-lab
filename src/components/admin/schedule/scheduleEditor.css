@@ -1,6 +1,6 @@
 .sched-edit { --se-ink: #0b1220; --se-muted: #4a5a73; --se-line: #c3d4ea; --se-surface: #ffffff; --se-danger: #b42318; --se-on-danger: #ffffff; }
 html[data-theme='dark'] .sched-edit { --se-ink: #e8eef8; --se-muted: #b4c0d4; --se-line: #34405a; --se-surface: #161c2a; --se-danger: #ff9a9e; --se-on-danger: #0b1220; }
-.sched-edit .sched__edit { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; min-height: 24px; }
+.sched-edit .sched__edit { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; display: inline-flex; align-items: center; min-height: 44px; }
 .sched-edit dialog.sched-edit__panel { --se-ink: #0b1220; --se-muted: #4a5a73; --se-line: #c3d4ea; --se-surface: #ffffff; --se-danger: #b42318; --se-on-danger: #ffffff;
   width: min(34rem, calc(100vw - 32px)); padding: 0; border: 1px solid var(--se-line); border-radius: 12px; background: var(--se-surface); color: var(--se-ink); font-family: inherit; }
 html[data-theme='dark'] .sched-edit dialog.sched-edit__panel { --se-ink: #e8eef8; --se-muted: #b4c0d4; --se-line: #34405a; --se-surface: #161c2a; --se-danger: #ff9a9e; --se-on-danger: #0b1220; }

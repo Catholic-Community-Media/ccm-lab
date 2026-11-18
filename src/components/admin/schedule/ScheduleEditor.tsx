@@ -24,6 +24,10 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
   const [newShow, setNewShow] = useState({ name: '', producedBy: '', network: '' })
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  // Fresh `updatedAt` of the show picked in Add airtime; never kept across picks or saves.
+  const [pickedBase, setPickedBase] = useState<{ id: number; status: 'loading' | 'ready' | 'error'; value?: string } | null>(null)
+  const pickToken = useRef(0)
   const row = mode && mode.kind !== 'add' ? rows[mode.rowId] : undefined
 
   const open = (m: Mode) => { setError(null); setMode(m); if (!dlg.current?.open) dlg.current?.showModal() }
@@ -32,33 +36,41 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
     const id = (e.target as HTMLElement).closest<HTMLElement>('[data-airtime]')?.dataset.airtime
     if (id && rows[id]) open({ kind: 'view', rowId: id })
   }
-  const startAdd = () => { setForm(BLANK); setShowPick(''); setNewShow({ name: '', producedBy: '', network: '' }); open({ kind: 'add' }) }
+  const startAdd = () => { pickToken.current++; setPickedBase(null); setForm(BLANK); setShowPick(''); setNewShow({ name: '', producedBy: '', network: '' }); open({ kind: 'add' }) }
   const startEdit = () => { if (row && mode && mode.kind !== 'add') { setForm(row.airtime); open({ kind: 'edit', rowId: mode.rowId }) } }
 
-  const send = async (body: Record<string, unknown>) => {
-    setBusy(true); setError(null)
+  const send = async (body: Record<string, unknown>, report: (m: string | null) => void = setError) => {
+    setBusy(true); report(null)
     try {
       const r = await fetch('/api/schedule/airtime', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
       const j = (await r.json().catch(() => ({}))) as { error?: string }
-      if (!r.ok) { setError(j.error ?? 'Couldn’t save. Try again.'); return false }
+      if (!r.ok) { report(j.error ?? 'Couldn’t save. Try again.'); return false }
+      pickToken.current++; setPickedBase(null)
       confirmDlg.current?.close(); close(); router.refresh(); return true
-    } catch { setError('Couldn’t save. Check your connection and try again.'); return false } finally { setBusy(false) }
+    } catch { report('Couldn’t save. Check your connection and try again.'); return false } finally { setBusy(false) }
   }
-  // Shows with no airtimes yet still need a base: fetch it on pick.
-  const [showBases, setShowBases] = useState<Record<number, string>>({})
+  const baseLoading = mode?.kind === 'add' && showPick !== '' && showPick !== NEW && pickedBase?.status !== 'ready'
   const save = () => {
     if (mode?.kind === 'edit' && row) return send({ op: 'update', showId: row.showId, base: row.base, rowId: mode.rowId, airtime: form })
     if (showPick === NEW) return send({ op: 'add', newShow: { name: newShow.name, producedBy: newShow.producedBy, network: newShow.network ? Number(newShow.network) : null }, airtime: form })
-    const id = Number(showPick)
-    const base = Object.values(rows).find((x) => x.showId === id)?.base
-    return send({ op: 'add', showId: id, base: base ?? showBases[id], airtime: form })
+    if (pickedBase?.status !== 'ready' || pickedBase.id !== Number(showPick)) return
+    return send({ op: 'add', showId: pickedBase.id, base: pickedBase.value, airtime: form })
   }
+  // Every pick re-fetches the show's current updatedAt (the concurrency base); nothing is reused.
   const pickShow = async (v: string) => {
-    setShowPick(v)
+    setShowPick(v); setError(null)
+    const token = ++pickToken.current
+    if (!v || v === NEW) { setPickedBase(null); return }
     const id = Number(v)
-    if (v && v !== NEW && !Object.values(rows).some((x) => x.showId === id) && !showBases[id]) {
-      const r = await fetch(`/api/shows/${id}?depth=0&select[updatedAt]=true`, { credentials: 'include' })
-      if (r.ok) { const d = (await r.json()) as { updatedAt: string }; setShowBases((b) => ({ ...b, [id]: d.updatedAt })) }
+    setPickedBase({ id, status: 'loading' })
+    try {
+      const r = await fetch(`/api/shows/${id}?depth=0&select[updatedAt]=true`, { credentials: 'include', cache: 'no-store' })
+      if (!r.ok) throw new Error('load')
+      const d = (await r.json()) as { updatedAt?: string }
+      if (!d.updatedAt) throw new Error('load')
+      if (token === pickToken.current) setPickedBase({ id, status: 'ready', value: d.updatedAt })
+    } catch {
+      if (token === pickToken.current) { setPickedBase({ id, status: 'error' }); setError('Couldn’t load that show. Try again.') }
     }
   }
   const set = <K extends keyof Airtime>(k: K, v: Airtime[K]) => setForm((f) => ({ ...f, [k]: v }))
@@ -71,22 +83,28 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
       <div onClick={onCalendarClick}>{children}</div>
       <dialog ref={dlg} className="sched-edit__panel" aria-labelledby="sched-edit-title" onClose={() => setMode(null)}>
         <div className="sched-edit__body">
+          {(mode?.kind === 'view' || mode?.kind === 'edit') && !row ? (
+            <>
+              <h2 id="sched-edit-title">Airtime unavailable</h2>
+              <p>This airtime was changed or removed. Close and look again.</p>
+              <div className="sched-edit__actions"><button type="button" className="btn btn--style-secondary" onClick={close}>Close</button></div>
+            </>
+          ) : null}
           {mode?.kind === 'view' && row ? (
             <>
               <h2 id="sched-edit-title">{row.showName}{row.airtime.encore ? ' (Encore)' : ''}</h2>
               <p className="sched-edit__meta">{PRODUCED_BY_OPTIONS.find((o) => o.value === row.producedBy)?.label ?? ''}</p>
               <p>{DAYS.filter(([v]) => row.airtime.days.includes(v)).map(([, l]) => l).join(', ')} · {TIME_OPTIONS.find((t) => t.value === row.airtime.start)?.label}–{TIME_OPTIONS.find((t) => t.value === row.airtime.end)?.label} · {row.airtime.market === 'both' ? 'Both markets' : row.airtime.market === 'br' ? 'Baton Rouge' : 'New Orleans'}</p>
               <p className="sched-edit__meta">{[row.airtime.live && 'Live', row.airtime.video && 'Video', row.airtime.pledgeSegment && 'Pledge', row.airtime.encore && 'Encore'].filter(Boolean).join(' · ') || '—'}</p>
-              {error ? <p className="sched-edit__error" role="alert">{error}</p> : null}
               <div className="sched-edit__actions">
                 <button type="button" className="btn btn--style-primary" onClick={startEdit}>Edit</button>
-                <button type="button" className="btn sched-edit__danger" onClick={() => confirmDlg.current?.showModal()}>Delete this airtime</button>
+                <button type="button" className="btn sched-edit__danger" onClick={() => { setDeleteError(null); confirmDlg.current?.showModal() }}>Delete this airtime</button>
                 <a className="btn btn--style-secondary" href={`/admin/collections/shows/${row.showId}`}>Open show</a>
                 <button type="button" className="btn btn--style-secondary" onClick={close}>Close</button>
               </div>
             </>
           ) : null}
-          {editing ? (
+          {editing && (mode?.kind === 'add' || row) ? (
             <form onSubmit={(e) => { e.preventDefault(); void save() }}>
               <h2 id="sched-edit-title">{mode?.kind === 'add' ? 'Add airtime' : `Edit airtime · ${row?.showName ?? ''}`}</h2>
               {mode?.kind === 'add' ? (
@@ -135,21 +153,21 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
               </div>
               {error ? <p className="sched-edit__error" role="alert">{error}</p> : null}
               <div className="sched-edit__actions">
-                <button type="submit" className="btn btn--style-primary" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button>
+                <button type="submit" className="btn btn--style-primary" disabled={busy || baseLoading}>{busy ? 'Saving…' : baseLoading && pickedBase?.status === 'loading' ? 'Loading…' : 'Save'}</button>
                 <button type="button" className="btn btn--style-secondary" onClick={close} disabled={busy}>Cancel</button>
               </div>
             </form>
           ) : null}
         </div>
       </dialog>
-      <dialog ref={confirmDlg} className="sched-edit__panel sched-edit__confirm" aria-labelledby="sched-edit-confirm">
+      <dialog ref={confirmDlg} className="sched-edit__panel sched-edit__confirm" aria-labelledby="sched-edit-confirm" onClose={() => setDeleteError(null)}>
         <div className="sched-edit__body">
           <h2 id="sched-edit-confirm">Delete this airtime?</h2>
           <p>{row?.showName} stays; only this time is removed from the schedule.</p>
-          {error ? <p className="sched-edit__error" role="alert">{error}</p> : null}
+          {deleteError ? <p className="sched-edit__error" role="alert">{deleteError}</p> : null}
           <div className="sched-edit__actions">
             <button type="button" className="btn btn--style-secondary" onClick={() => confirmDlg.current?.close()} disabled={busy}>Cancel</button>
-            <button type="button" className="btn sched-edit__danger" disabled={busy} onClick={() => row && mode && mode.kind !== 'add' && void send({ op: 'delete', showId: row.showId, base: row.base, rowId: mode.rowId })}>{busy ? 'Deleting…' : 'Delete'}</button>
+            <button type="button" className="btn sched-edit__danger" disabled={busy} onClick={() => row && mode && mode.kind !== 'add' && void send({ op: 'delete', showId: row.showId, base: row.base, rowId: mode.rowId }, setDeleteError)}>{busy ? 'Deleting…' : 'Delete'}</button>
           </div>
         </div>
       </dialog>

@@ -19,6 +19,7 @@ test('Add airtime → + New show…: the show exists, hidden, with that airtime 
   await d.getByLabel('End').selectOption('03:30')
   await d.getByRole('button', { name: 'Save' }).click()
   await expect(d).toBeHidden()
+  await expect(page.getByRole('button', { name }).first()).toBeVisible()
   const shows = await (await page.request.get(`/api/shows?where[name][equals]=${encodeURIComponent(name)}&depth=0`)).json()
   expect(shows.docs[0]).toMatchObject({ visible: false, producedBy: 'ccm' })
   expect(shows.docs[0].airtimes).toHaveLength(1)
