@@ -2528,6 +2528,7 @@ export interface TaskPrayer {
     retried?: number | null;
     dailySent?: number | null;
     deleted?: number | null;
+    errors?: number | null;
   };
 }
 /**

@@ -126,5 +126,7 @@ describe('resolveRange', () => {
   })
   it('bad custom dates fall back to since', () => {
     expect(resolveRange({ range: 'custom', from: 'x' }, s, now).range).toBe('since')
+    expect(resolveRange({ range: 'custom', from: '2026-13-45' }, s, now).range).toBe('since')
+    expect(resolveRange({ range: 'custom', from: '2026-02-30' }, s, now).range).toBe('since')
   })
 })

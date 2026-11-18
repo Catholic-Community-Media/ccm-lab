@@ -20,7 +20,7 @@ export async function staffEmails(payload: Payload, emails: string[]): Promise<S
   return new Set((docs as { email: string }[]).map((u) => u.email.toLowerCase()))
 }
 
-/** Sends (or finishes sending) one intention to each eachNew recipient, individually, no Reply-To. Never throws. */
+/** Sends (or finishes sending) one intention to each eachNew recipient, individually, no Reply-To. Per-recipient send errors are recorded, but lookups and saves can throw; callers must catch. */
 export async function sendIntentionEmail(payload: Payload, id: number, env: Env = process.env): Promise<EmailStatus> {
   const i = (await payload.findByID({ collection: 'intentions', id, ...base })) as unknown as Intention
   if (i.emailStatus && i.emailStatus !== 'pending') return i.emailStatus
@@ -71,26 +71,48 @@ export async function sendDigest(payload: Payload, i: { rows: Intention[]; title
   return { sent, failed }
 }
 
-const fmtResult = (r: Awaited<ReturnType<typeof sendDigest>>, count: number, now: number) =>
-  `${new Date(now).toISOString()} · ${count} intention(s) · ${typeof r === 'string' ? r : r.failed.length ? `sent ${r.sent}, FAILED ${r.failed.join(', ')}` : `sent to ${r.sent}`}`
+const chicagoStamp = (now: number) =>
+  new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).format(new Date(now)).replace(/[\u202f\u00a0]/g, ' ')
 
-/** Cron: the daily list. Claims the window (writes dailyLastSentAt) before sending so overlapping runs can't double-send. */
+/**
+ * Cron: the daily list. Claims the window (writes dailyLastSentAt) before sending so overlapping runs can't double-send.
+ * The claim is NOT atomic (read-then-write); it relies on the lab cron running serially (launchd, one process, every 30 min).
+ * If nothing actually goes out (not configured, paused, every send failed, or an error after the claim) the claim is rolled back
+ * so the next run retries the same window. Never throws after the claim.
+ */
 export async function runDailyList(payload: Payload, now = Date.now(), env: Env = process.env): Promise<{ sent: number; count: number } | null> {
   const s = await settingsOf(payload)
   const w = dailyWindow(s, now)
   if (!w) return null
-  await payload.updateGlobal({ slug: 'prayerSettings', ...base, data: { dailyLastSentAt: new Date(w.to).toISOString() } })
-  const { docs } = await payload.find({ collection: 'intentions', ...base, limit: 1000, sort: 'createdAt',
-    where: { and: [{ createdAt: { greater_than_equal: new Date(w.from).toISOString() } }, { createdAt: { less_than: new Date(w.to).toISOString() } }] } })
-  const rows = docs as unknown as Intention[]
-  const to = recipientsFor(s, 'daily').map((r) => r.email)
-  if (!rows.length || !to.length) {
-    await payload.updateGlobal({ slug: 'prayerSettings', ...base, data: { dailyLastResult: `${new Date(now).toISOString()} · ${rows.length} intention(s) · nothing sent` } })
-    return { sent: 0, count: rows.length }
+  const previous = s.dailyLastSentAt ?? null
+  const stamp = chicagoStamp(now)
+  const setResult = (data: Record<string, unknown>) => payload.updateGlobal({ slug: 'prayerSettings', ...base, data })
+  await setResult({ dailyLastSentAt: new Date(w.to).toISOString() })
+  let count = 0
+  try {
+    const { docs } = await payload.find({ collection: 'intentions', ...base, limit: 1000, sort: 'createdAt',
+      where: { and: [{ createdAt: { greater_than_equal: new Date(w.from).toISOString() } }, { createdAt: { less_than: new Date(w.to).toISOString() } }] } })
+    const rows = docs as unknown as Intention[]
+    count = rows.length
+    const to = recipientsFor(s, 'daily').map((r) => r.email)
+    if (!rows.length || !to.length) {
+      await setResult({ dailyLastResult: `${stamp} · ${count} intention(s) · nothing sent` })
+      return { sent: 0, count }
+    }
+    const r = await sendDigest(payload, { rows, title: digestTitle(w.to), to }, env)
+    if (typeof r === 'string' || r.sent === 0) {
+      const why = typeof r === 'string' ? r : `all sends failed (${r.failed.join(', ')})`
+      await setResult({ dailyLastSentAt: previous, dailyLastResult: `${stamp} · ${count} intention(s) · NOT sent, will retry: ${why}` })
+      return { sent: 0, count }
+    }
+    await setResult({ dailyLastResult: `${stamp} · ${count} intention(s) · ${r.failed.length ? `sent ${r.sent}, FAILED ${r.failed.join(', ')}` : `sent to ${r.sent}`}` })
+    return { sent: r.sent, count }
+  } catch (e) {
+    payload.logger.error({ err: errText(e) }, 'prayer daily list failed')
+    try { await setResult({ dailyLastSentAt: previous, dailyLastResult: `${stamp} · NOT sent, will retry: error: ${errText(e)}` }) }
+    catch (e2) { payload.logger.error({ err: errText(e2) }, 'prayer daily list rollback failed') }
+    return { sent: 0, count }
   }
-  const r = await sendDigest(payload, { rows, title: digestTitle(w.to), to }, env)
-  await payload.updateGlobal({ slug: 'prayerSettings', ...base, data: { dailyLastResult: fmtResult(r, rows.length, now) } })
-  return { sent: typeof r === 'string' ? 0 : r.sent, count: rows.length }
 }
 
 export async function purgeIntentions(payload: Payload, now = Date.now()): Promise<{ deleted: number }> {

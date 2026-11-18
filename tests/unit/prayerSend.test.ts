@@ -85,6 +85,32 @@ describe('runDailyList', () => {
     expect(t.raw.sendEmail).not.toHaveBeenCalled()
     expect(t.updates.some((u) => u.data.dailyLastSentAt)).toBe(true)
   })
+  const lastSent = (t: ReturnType<typeof fake>) => t.updates.filter((u) => 'dailyLastSentAt' in u.data).at(-1)!.data.dailyLastSentAt
+  const lastResult = (t: ReturnType<typeof fake>) => t.updates.filter((u) => 'dailyLastResult' in u.data).at(-1)!.data.dailyLastResult as string
+  it('notConfigured → claim rolled back', async () => {
+    const t = fake({ settings: { dailyLastSentAt: '2026-11-17T11:00:00.000Z' } })
+    expect(await runDailyList(t.payload, at(5) + 60_000, {})).toEqual({ sent: 0, count: 1 })
+    expect(lastSent(t)).toBe('2026-11-17T11:00:00.000Z')
+    expect(lastResult(t)).toContain('NOT sent')
+  })
+  it('all recipients fail → claim rolled back to null', async () => {
+    const t = fake({ failFor: ['staff@x.org', 'vol@gmail.com'] })
+    expect(await runDailyList(t.payload, at(5) + 60_000, SMTP)).toEqual({ sent: 0, count: 1 })
+    expect(lastSent(t)).toBeNull()
+  })
+  it('partial success keeps the claim and records failures', async () => {
+    const t = fake({ failFor: ['vol@gmail.com'] })
+    expect(await runDailyList(t.payload, at(5) + 60_000, SMTP)).toEqual({ sent: 1, count: 1 })
+    expect(lastSent(t)).toBe(new Date(at(5)).toISOString())
+    expect(lastResult(t)).toContain('FAILED vol@gmail.com')
+  })
+  it('throw after the claim → rolled back and error recorded', async () => {
+    const t = fake()
+    t.raw.find.mockRejectedValueOnce(new Error('db down'))
+    expect(await runDailyList(t.payload, at(5) + 60_000, SMTP)).toEqual({ sent: 0, count: 0 })
+    expect(lastSent(t)).toBeNull()
+    expect(lastResult(t)).toContain('db down')
+  })
   it('not due → null', async () => {
     expect(await runDailyList(fake().payload, at(4), SMTP)).toBeNull()
   })
