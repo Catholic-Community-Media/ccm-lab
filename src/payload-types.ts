@@ -158,6 +158,7 @@ export interface Config {
       formEmailRetry: TaskFormEmailRetry;
       purgeFormResponses: TaskPurgeFormResponses;
       prayer: TaskPrayer;
+      events: TaskEvents;
       inline: {
         input: unknown;
         output: unknown;
@@ -1497,7 +1498,14 @@ export interface PayloadJob {
         executedAt: string;
         completedAt: string;
         taskSlug:
-          'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer';
+          | 'inline'
+          | 'heartbeat'
+          | 'fetchEpisodes'
+          | 'importEwtn'
+          | 'formEmailRetry'
+          | 'purgeFormResponses'
+          | 'prayer'
+          | 'events';
         taskID: string;
         input?:
           | {
@@ -1531,7 +1539,16 @@ export interface PayloadJob {
       }[]
     | null;
   taskSlug?:
-    | ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer')
+    | (
+        | 'inline'
+        | 'heartbeat'
+        | 'fetchEpisodes'
+        | 'importEwtn'
+        | 'formEmailRetry'
+        | 'purgeFormResponses'
+        | 'prayer'
+        | 'events'
+      )
     | null;
   queue?: string | null;
   waitUntil?: string | null;
@@ -2828,6 +2845,19 @@ export interface TaskPrayer {
   output: {
     retried?: number | null;
     dailySent?: number | null;
+    deleted?: number | null;
+    errors?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskEvents".
+ */
+export interface TaskEvents {
+  input?: unknown;
+  output: {
+    retried?: number | null;
+    reverted?: number | null;
     deleted?: number | null;
     errors?: number | null;
   };

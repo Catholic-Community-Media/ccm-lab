@@ -41,6 +41,7 @@ import { importEwtnTask } from './jobs/importEwtn'
 import { formEmailRetryTask } from './jobs/formEmailRetry'
 import { purgeFormResponsesTask } from './jobs/purgeFormResponses'
 import { prayerTask } from './jobs/prayer'
+import { eventsTask } from './jobs/events'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
@@ -52,7 +53,7 @@ import { prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerE
 import { formSubmitEndpoint } from './endpoints/formSubmit'
 import { formResponsesXlsxEndpoint } from './endpoints/formResponsesXlsx'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
-import { eventSubmitEndpoint } from './endpoints/eventCalendar'
+import { eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint } from './endpoints/eventCalendar'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -83,8 +84,8 @@ export default buildConfig({
   },
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
-  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint],
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

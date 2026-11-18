@@ -37,3 +37,28 @@ export const eventSubmitEndpoint: Endpoint = {
   handler: createEventSubmitHandler({ now: Date.now, today: chicagoToday, rateLimit: defaultRateLimit, parse: addDataAndFileToRequest as never,
     send: async (payload, id) => (await import('@/lib/events/send')).sendEventEmail(payload, id) }),
 }
+
+export const eventRangeEndpoint: Endpoint = {
+  path: '/event-calendar/range', method: 'get',
+  handler: async (req) => {
+    const u = new URL(req.url ?? '', 'http://localhost')
+    const { parseRange, getRange } = await import('@/lib/events/queries')
+    const r = parseRange({ from: u.searchParams.get('from'), to: u.searchParams.get('to'), kind: u.searchParams.get('kind') })
+    if ('error' in r) return json({ error: r.error }, 400)
+    const events = (await getRange(r.from, r.to, r.kind)).map(({ status: _s, source: _src, updatedAt: _u, ...pub }) => pub)
+    return json({ events }, 200, { 'Cache-Control': 'public, max-age=60, s-maxage=300' })
+  },
+}
+
+export const eventIcsEndpoint: Endpoint = {
+  path: '/event-calendar/ics/:slug', method: 'get',
+  handler: async (req) => {
+    const slug = String(req.routeParams?.slug ?? '')
+    const { getEventBySlug } = await import('@/lib/events/queries')
+    const { eventsToIcs } = await import('@/lib/events/ics')
+    const found = await getEventBySlug(slug)
+    if (!found || found.event.status !== 'published') return json({ error: 'Not found' }, 404)
+    const body = eventsToIcs([found.event], { name: found.event.title, siteUrl: process.env.SITE_URL || 'https://catholiccommunityradio.org', now: Date.now() })
+    return new Response(body, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', 'Content-Disposition': `attachment; filename="${slug}.ics"`, 'Cache-Control': 'public, max-age=300' } })
+  },
+}

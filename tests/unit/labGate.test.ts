@@ -25,11 +25,11 @@ describe('isLabAuthorized', () => {
 })
 
 describe('isExemptPath', () => {
-  it.each(['/admin', '/admin/collections/users', '/api/users/me', '/_next/static/x.js', '/lab-access', '/lab-access/submit', '/robots.txt', '/favicon.ico', '/test-fixtures/tone.mp3', '/brand/ccm-logo-horizontal-black.svg'])(
+  it.each(['/admin', '/admin/collections/users', '/api/users/me', '/_next/static/x.js', '/lab-access', '/lab-access/submit', '/robots.txt', '/favicon.ico', '/test-fixtures/tone.mp3', '/brand/ccm-logo-horizontal-black.svg', '/events.ics'])(
     'exempts %s',
     (p) => expect(isExemptPath(p)).toBe(true),
   )
-  it.each(['/', '/listen', '/player', '/administrator', '/branding'])('gates %s', (p) => expect(isExemptPath(p)).toBe(false))
+  it.each(['/', '/listen', '/player', '/administrator', '/branding', '/events', '/events/submit', '/events.ics/x'])('gates %s', (p) => expect(isExemptPath(p)).toBe(false))
   it('exempts /favicon.ico only, not other /favicon paths', () => {
     expect(isExemptPath('/favicon.ico')).toBe(true)
     expect(isExemptPath('/favicon-anything')).toBe(false)
