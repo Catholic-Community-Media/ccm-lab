@@ -10,6 +10,7 @@ import { FormBlock } from '@/blocks/Form'
 import '@/blocks/blocks.css'
 import { formatWhen } from '../format'
 import { RegisterBox } from './RegisterBox'
+import { EventEditLink } from '@/components/events/EventEditLink'
 import '../events.css'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -40,6 +41,7 @@ export default async function EventPage({ params }: Props) {
         <p className="evpage__when">{COPY.nextYear}</p>
         {e.summary ? <p className="evpage__lead">{e.summary}</p> : null}
         <p><Link href="/events">← All events</Link></p>
+        <EventEditLink id={e.id} variant="float" />
       </main>
     )
   }
@@ -77,6 +79,7 @@ export default async function EventPage({ params }: Props) {
         <a href={`/api/event-calendar/ics/${e.slug}`}>Add to calendar (.ics)</a>
         <Link href="/events">← All events</Link>
       </p>
+      <EventEditLink id={e.id} variant="float" />
     </main>
   )
 }

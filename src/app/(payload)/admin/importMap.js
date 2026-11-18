@@ -29,6 +29,7 @@ import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { RawListGate as RawListGate_42abbc7320be58680f6ffb0ba5bcea89 } from '../../../components/admin/nav/RawListGate'
 import { SubmitterBox as SubmitterBox_122086f6dcd6de69c48df781dfd0584a } from '../../../components/admin/events/SubmitterBox'
 import { UseImageButton as UseImageButton_4aa0f50a6697d74ca651865d7c7fcf2c } from '../../../components/admin/events/UseImageButton'
+import { PublicLinks as PublicLinks_8b0df952ee324efb35ec99d1ca6c453d } from '../../../components/admin/events/PublicLinks'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
 import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
 import { Icon as Icon_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
@@ -80,6 +81,7 @@ export const importMap = {
   "/components/admin/nav/RawListGate#RawListGate": RawListGate_42abbc7320be58680f6ffb0ba5bcea89,
   "/components/admin/events/SubmitterBox#SubmitterBox": SubmitterBox_122086f6dcd6de69c48df781dfd0584a,
   "/components/admin/events/UseImageButton#UseImageButton": UseImageButton_4aa0f50a6697d74ca651865d7c7fcf2c,
+  "/components/admin/events/PublicLinks#PublicLinks": PublicLinks_8b0df952ee324efb35ec99d1ca6c453d,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
   "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,
   "/components/admin/brand/Logo#Icon": Icon_7437ce0231b5e4cebe7d43c1ff8171d3,

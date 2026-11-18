@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { CalendarItem } from '@/lib/events/queries'
 import { chicagoParts, formatChicagoTime } from '@/lib/schedule/chicago'
 import { COPY } from '@/lib/events/types'
+import { EventEditLink } from '@/components/events/EventEditLink'
 
 const dayHeading = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'long', month: 'long', day: 'numeric' })
 
@@ -26,6 +27,7 @@ export function EventsList({ items, empty = 'No events this month.' }: { items: 
                   <Link className="evrow__title" href={r.href}>{r.title}</Link>
                   {r.kind === 'ccm' ? <span className="evbadge">{COPY.badge}</span> : null}
                   {r.location || r.city ? <span className="evrow__where">{[r.location, r.city].filter(Boolean).join(', ')}</span> : null}
+                  <EventEditLink id={r.id} />
                 </span>
               </li>
             ))}

@@ -99,6 +99,7 @@ export const Events: CollectionConfig = {
       { name: 'featured', type: 'checkbox', label: 'Feature on Home', defaultValue: false, admin: { width: '50%' } },
       { name: 'featureUntil', type: 'date', label: 'Feature until', admin: { width: '50%', condition: (d) => !!d.featured, date: { pickerAppearance: 'dayAndTime' }, description: 'Defaults to the end of the event.' } },
     ] },
+    { name: 'publicLinks', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/events/PublicLinks#PublicLinks' } } },
     { name: 'slug', type: 'text', unique: true, index: true, admin: { position: 'sidebar', description: 'The web address: /events/<this>. Made from the title; stays the same if you rename.' } },
     { name: 'needsDate', type: 'checkbox', defaultValue: false, access: priv, admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d.needsDate, description: 'Set next year’s dates, then publish.' } },
     { name: 'source', type: 'select', defaultValue: 'staff', options: [{ label: 'Staff', value: 'staff' }, { label: 'Submission', value: 'submission' }], access: priv, admin: { position: 'sidebar', readOnly: true } },
