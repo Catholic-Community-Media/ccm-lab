@@ -12,11 +12,14 @@ export const SiteSettings: GlobalConfig = {
     { name: 'legalName', type: 'text', defaultValue: 'Catholic Community Radio' },
     {
       type: 'collapsible',
-      label: 'Quick actions (mobile menu + header)',
+      label: 'Listen, Watch and Give buttons (header + phone menu)',
       fields: [
-        { name: 'quickListenHref', type: 'text', defaultValue: '/listen' },
-        { name: 'quickWatchHref', type: 'text', defaultValue: 'https://catholiccommunity-media.lightcast.com/' },
-        { name: 'quickGiveHref', type: 'text', defaultValue: 'https://catholiccommunityradio.org/donate' },
+        { name: 'quickListenHref', label: 'Listen button link', type: 'text', defaultValue: '/listen' },
+        { name: 'quickWatchHref', label: 'Watch button link', type: 'text', defaultValue: 'https://catholiccommunity-media.lightcast.com/' },
+        {
+          name: 'quickGiveHref', label: 'Give button link', type: 'text', defaultValue: 'https://catholiccommunityradio.org/donate',
+          admin: { description: 'Where Give goes in one click, e.g. /donate. Other ways to give: tick "Show under the Give button" on a Menu & pages column.' },
+        },
       ],
     },
     {
