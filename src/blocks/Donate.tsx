@@ -7,7 +7,7 @@ import { blockWarning } from '@/lib/blocks/warnings'
 import { Block } from './Block'
 import { Warning } from './Warning'
 
-/** Zeffy donation form (its link or pasted embed code): a gold button opening the form in a dialog, or the form on the page. */
+/** A Zeffy form — donation, or ticketing for the clubs' memberships (its link or pasted embed code): a gold button opening the form in a dialog, or the form on the page. */
 export function DonateBlock({ formUrl = '', mode = 'button', label = 'Give now', width, editing }: { formUrl?: string; mode?: 'button' | 'embed'; label?: string; width?: Width; editing?: boolean }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const src = zeffyEmbed(formUrl)

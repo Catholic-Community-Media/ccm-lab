@@ -30,6 +30,8 @@ describe('embed URL parsers', () => {
     expect(zeffyEmbed('https://www.zeffy.com/en-US/donation-form/give-to-ccm')).toBe('https://www.zeffy.com/embed/donation-form/give-to-ccm')
     expect(zeffyEmbed('https://www.zeffy.com/embed/donation-form/give-to-ccm')).toBe('https://www.zeffy.com/embed/donation-form/give-to-ccm')
     expect(zeffyEmbed('https://evil.example/donation-form/x')).toBeNull()
+    expect(zeffyEmbed('https://www.zeffy.com/en-US/ticketing/coffee-club')).toBe('https://www.zeffy.com/embed/ticketing/coffee-club')
+    expect(zeffyEmbed('<div data-zeffy-embed data-form-url="/embed/ticketing/coffee-club"></div>')).toBe('https://www.zeffy.com/embed/ticketing/coffee-club')
   })
 })
 

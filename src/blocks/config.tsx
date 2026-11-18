@@ -247,7 +247,7 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     Donate: {
       label: 'Donate button',
       fields: {
-        formUrl: { type: 'textarea', label: 'Zeffy donation form (link or embed code)' },
+        formUrl: { type: 'textarea', label: 'Zeffy form (link or embed code)' },
         mode: { type: 'radio', label: 'Show as', options: [{ label: 'Button (opens the form)', value: 'button' }, { label: 'Form in the page', value: 'embed' }] },
         label: { type: 'text', label: 'Button text' },
         width: widthField,

@@ -43,10 +43,10 @@ export function mapsEmbed(input: string): string | null {
   return `https://www.google.com/maps?q=${encodeURIComponent(s)}&output=embed`
 }
 
-/** The embed link of a Zeffy donation form, from its link or from Zeffy's pasted embed code. */
+/** The embed link of a Zeffy form (donation, ticketing or newsletter), from its link or from Zeffy's pasted embed code. */
 export function zeffyEmbed(input: string): string | null {
-  const slug = zeffyFormPath(input)?.match(/\/embed\/donation-form\/([A-Za-z0-9-]+)$/)?.[1]
-  return slug ? `https://www.zeffy.com/embed/donation-form/${slug}` : null
+  const m = zeffyFormPath(input)?.match(/\/embed\/([a-z-]+)\/([A-Za-z0-9-]+)$/)
+  return m ? `https://www.zeffy.com/embed/${m[1]}/${m[2]}` : null
 }
 
 const ZEFFY_FORM = String.raw`(\/[a-z]{2}(?:-[A-Z]{2})?)?\/(?:embed\/)?(donation-form|ticketing|newsletter-form)\/([A-Za-z0-9-]+)`
