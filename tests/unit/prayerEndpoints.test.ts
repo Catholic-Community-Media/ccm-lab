@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
+const sendDigest = vi.fn()
+vi.mock('@/lib/prayer/send', () => ({ sendDigest: (...a: unknown[]) => sendDigest(...a) }))
+vi.mock('@/lib/prayer/queries', async (orig) => ({ ...(await orig<typeof import('@/lib/prayer/queries')>()), listIntentions: vi.fn(async () => [{ id: 1 }]) }))
 vi.mock('next/cache', () => ({ unstable_cache: (fn: unknown) => fn, revalidateTag: vi.fn() }))
 import { createPrayerSubmitHandler, prayerEmailListEndpoint, prayerXlsxEndpoint } from '@/endpoints/prayer'
 import { recentNames } from '@/lib/prayer/queries'
@@ -67,4 +70,22 @@ describe('staff-only prayer endpoints', () => {
       expect((await call(e, { role: 'volunteer' })).status).toBe(403)
     })
   }
+})
+
+describe('POST /api/prayer/email-list result', () => {
+  const run = () => (prayerEmailListEndpoint.handler as (r: never) => Promise<Response>)({
+    user: { role: 'admin' }, payload: { findGlobal: async () => ({ pauseAll: false }) }, json: async () => ({ range: 'today', address: 'a@x.org' }),
+  } as never)
+  it('success reports sent and failed list', async () => {
+    sendDigest.mockResolvedValueOnce({ sent: 2, failed: ['b@x.org'] })
+    const r = await run()
+    expect(r.status).toBe(200)
+    expect(await r.json()).toEqual({ ok: true, sent: 2, failed: ['b@x.org'] })
+  })
+  it('all failed -> 502 with error and failed list', async () => {
+    sendDigest.mockResolvedValueOnce({ sent: 0, failed: ['a@x.org'] })
+    const r = await run()
+    expect(r.status).toBe(502)
+    expect(await r.json()).toEqual({ error: 'The list couldn’t be sent. Check the email settings and try again.', failed: ['a@x.org'] })
+  })
 })

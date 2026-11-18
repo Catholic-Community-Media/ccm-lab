@@ -87,6 +87,7 @@ export const prayerEmailListEndpoint: Endpoint = {
     const res = await sendDigest(req.payload, { rows, title: r.range === 'since' ? digestTitle(r.to) : r.label, to })
     if (res === 'paused') return json({ error: 'Prayer emails are paused (Prayer settings).' }, 409)
     if (res === 'notConfigured') return json({ error: 'Email isn’t set up on this server.' }, 503)
-    return json({ ok: true, ...res })
+    if (res.sent === 0) return json({ error: 'The list couldn’t be sent. Check the email settings and try again.', failed: res.failed }, 502)
+    return json({ ok: true, sent: res.sent, failed: res.failed })
   },
 }

@@ -40,7 +40,7 @@ describe('displayName', () => {
 
 describe('hasLink', () => {
   it.each(['see http://x.co', 'https://spam.ru/a', 'www.example.com', 'visit example.com', 'go to cheap-pills.xyz now', 'site.io', 'foo.ab/path'])('flags %s', (s) => expect(hasLink(s)).toBe(true))
-  it.each(['Please pray for St. Mary parish', 'Fr. John and Sr. Ann', 'e.g. my family', 'at 10.30 a.m.', 'Mt. Carmel', 'thank you.Amen', 'Jn 3.16'])('allows %s', (s) => expect(hasLink(s)).toBe(false))
+  it.each(['Please pray for St. Mary parish', 'Fr. John and Sr. Ann', 'e.g. my family', 'at 10.30 a.m.', 'Mt. Carmel', 'thank you.Amen', 'Jn 3.16', 'my family.Us too', 'pray for me.Co-workers too'])('allows %s', (s) => expect(hasLink(s)).toBe(false))
 })
 
 describe('validateIntention', () => {

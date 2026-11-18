@@ -106,4 +106,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - Then place `/prayer` on Menu & pages, and fill **Prayer settings → Recipients**. Until recipients are added, no emails go out.
 - `deploy/cron.sh` now also runs the `prayer` task (each-new emails and the daily digest). No manual copy is needed: `deploy.sh` rsyncs the whole repo, and the cron launch agent runs `deploy/cron.sh` straight from `~/apps/ccm-lab/deploy/`, so the next 30-minute tick uses it. The migration adds `prayer` to the jobs task-slug enums; without that the cron would fail every run.
 - Email needs the same SMTP setup as Forms (`scripts/set-smtp-env.sh`). With **Pause all** on, or SMTP unset, nothing is sent.
+- `SITE_URL` must be set in the host `.env.production` (the site argument of `scripts/set-smtp-env.sh`); without it the emails have no Approve button and nobody can approve intentions from them.
+- The daily list goes out at the first 30-minute cron run after the set time, so a "5:00 AM" list arrives between 5:00 and 5:30.
 - **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=prayer` (it must run at least every 30 minutes); until then no prayer emails go out there.

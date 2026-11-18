@@ -111,9 +111,12 @@ export function PrayerTable({ rows: initial, range, focusId }: { rows: Intention
       if (range.range === 'custom') { body.from = range.from; body.to = range.to }
       if (mailTo === 'address') body.address = address.trim()
       const r = await fetch('/api/prayer/email-list', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; sent?: number; failed?: number; error?: string }
+      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; sent?: number; failed?: string[]; error?: string }
       if (!r.ok || j.error) setMailMsg({ ok: false, text: j.error ?? 'Couldn’t send. Try again.' })
-      else setMailMsg({ ok: true, text: `Sent to ${j.sent ?? 0}${j.failed ? `, ${j.failed} failed` : ''}` })
+      else {
+        const failed = Array.isArray(j.failed) ? j.failed : []
+        setMailMsg({ ok: failed.length === 0, text: `Sent to ${j.sent ?? 0}${failed.length ? ` — couldn’t send to ${failed.join(', ')}` : ''}` })
+      }
     } catch {
       setMailMsg({ ok: false, text: 'Couldn’t send. Check your connection and try again.' })
     } finally {

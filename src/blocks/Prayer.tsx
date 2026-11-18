@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { Width } from '@/lib/blocks/schema'
 import { DEFAULT_DISPLAY, DISPLAY_CHOICES, LIMITS, THANK_YOU } from '@/lib/prayer/types'
 import { relativeTime } from '@/lib/staff/time'
@@ -15,6 +15,7 @@ export function PrayerBlock({ heading, width, editing }: { heading?: string; wid
 }
 
 function RecentList() {
+  const headId = `${useId()}-recent-h`
   const [items, setItems] = useState<Recent[] | null>(null)
   const [now, setNow] = useState(0)
   useEffect(() => {
@@ -23,8 +24,8 @@ function RecentList() {
     return () => { live = false }
   }, [])
   return (
-    <section className="blk-prayer__recent" aria-labelledby="prayer-recent-h">
-      <h3 id="prayer-recent-h">Recent intentions</h3>
+    <section className="blk-prayer__recent" aria-labelledby={headId}>
+      <h3 id={headId}>Recent intentions</h3>
       {items === null ? null : items.length === 0 ? <p className="blk-prayer__empty">Be the first to ask for prayer this week.</p> : (
         <ul>{items.map((i, k) => <li key={k}><span>{i.name}</span> · <time dateTime={i.at}>{relativeTime(i.at, now)}</time></li>)}</ul>
       )}
@@ -33,6 +34,8 @@ function RecentList() {
 }
 
 function PrayerForm() {
+  const uid = useId()
+  const fid = (k: string) => `${uid}-${k}`
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
   const [len, setLen] = useState(0)
@@ -53,7 +56,7 @@ function PrayerForm() {
       const body = (await res.json().catch(() => ({}))) as { errors?: Record<string, string>; error?: string }
       if (res.status === 400 && body.errors) {
         setErrors(body.errors); setState('idle')
-        document.getElementById(`prayer-${Object.keys(body.errors)[0]}`)?.focus()
+        document.getElementById(fid(Object.keys(body.errors)[0]))?.focus()
         return
       }
       setErrors({ _form: body.error ?? 'Something went wrong. Please try again.' }); setState('idle')
@@ -61,16 +64,16 @@ function PrayerForm() {
   }
 
   if (state === 'done') return <p ref={thanks} tabIndex={-1} role="status" className="blk-form__thanks">{THANK_YOU}</p>
-  const err = (k: string) => (errors[k] ? <p className="blk-form__error" id={`prayer-${k}-err`}>{errors[k]}</p> : null)
-  const aria = (k: string) => ({ id: `prayer-${k}`, 'aria-invalid': !!errors[k] || undefined, 'aria-describedby': errors[k] ? `prayer-${k}-err` : undefined })
+  const err = (k: string) => (errors[k] ? <p className="blk-form__error" id={`${fid(k)}-err`}>{errors[k]}</p> : null)
+  const aria = (k: string) => ({ id: fid(k), 'aria-invalid': !!errors[k] || undefined, 'aria-describedby': errors[k] ? `${fid(k)}-err` : undefined })
   return (
     <form className="blk-form__form blk-prayer__form" onSubmit={onSubmit}>
       {errors._form ? <p className="blk-form__error" role="alert">{errors._form}</p> : null}
       {state === 'failed' ? <p className="blk-form__error" role="alert">We couldn’t send that. Please check your connection and try again.</p> : null}
       <div className="blk-form__hp" aria-hidden="true"><label>Company website<input name="company_website" tabIndex={-1} autoComplete="off" /></label></div>
-      <div className="blk-form__field" style={{ '--w': '50%' } as React.CSSProperties}><label htmlFor="prayer-firstName">First name</label><input name="firstName" maxLength={LIMITS.name} autoComplete="given-name" {...aria('firstName')} />{err('firstName')}</div>
-      <div className="blk-form__field" style={{ '--w': '50%' } as React.CSSProperties}><label htmlFor="prayer-lastName">Last name</label><input name="lastName" maxLength={LIMITS.name} autoComplete="family-name" {...aria('lastName')} />{err('lastName')}</div>
-      <div className="blk-form__field"><label htmlFor="prayer-intention">Prayer request<span className="blk-form__req" aria-hidden="true"> *</span></label>
+      <div className="blk-form__field" style={{ '--w': '50%' } as React.CSSProperties}><label htmlFor={fid('firstName')}>First name</label><input name="firstName" maxLength={LIMITS.name} autoComplete="given-name" {...aria('firstName')} />{err('firstName')}</div>
+      <div className="blk-form__field" style={{ '--w': '50%' } as React.CSSProperties}><label htmlFor={fid('lastName')}>Last name</label><input name="lastName" maxLength={LIMITS.name} autoComplete="family-name" {...aria('lastName')} />{err('lastName')}</div>
+      <div className="blk-form__field"><label htmlFor={fid('intention')}>Prayer request<span className="blk-form__req" aria-hidden="true"> *</span></label>
         <textarea name="intention" required rows={6} maxLength={LIMITS.intention} onInput={(e) => setLen(e.currentTarget.value.length)} {...aria('intention')} />
         {len > LIMITS.intention * 0.8 ? <p className="blk-form__count" aria-live="polite">{len.toLocaleString()} / {LIMITS.intention.toLocaleString()}</p> : null}
         {err('intention')}</div>
