@@ -53,7 +53,7 @@ import { prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerE
 import { formSubmitEndpoint } from './endpoints/formSubmit'
 import { formResponsesXlsxEndpoint } from './endpoints/formResponsesXlsx'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
-import { eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint } from './endpoints/eventCalendar'
+import { eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint } from './endpoints/eventCalendar'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -75,6 +75,7 @@ export default buildConfig({
         showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
         formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
         prayer: { Component: '/components/admin/prayer/PrayerView#PrayerView', path: '/prayer', exact: true },
+        events: { Component: '/components/admin/events/EventsView#EventsView', path: '/events', exact: true },
         prayerPrint: { Component: '/components/admin/prayer/PrayerPrintView#PrayerPrintView', path: '/prayer/print', exact: true },
         pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
@@ -85,7 +86,7 @@ export default buildConfig({
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

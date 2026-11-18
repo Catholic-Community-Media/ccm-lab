@@ -15,6 +15,7 @@ export type OneOff = { id: number | string; title: string; date: string; endDate
 export type EwtnStatus = { importedAt?: string | null; lastAttemptAt?: string | null; lastError?: string | null }
 export type FormAttention = { failed: { id: number; formId: number; formTitle: string; createdAt: string }[]; noRecipients: { id: number; title: string }[] }
 export type PrayerAttention = { toApprove: number; failed: number; noRecipients: boolean }
+export type EventAttention = { submitted: number; needsDate: { id: number; title: string }[] }
 export type NewShow = { id: number; name: string; producedBy?: string | null; createdAt: string }
 export type AttentionRow = { key: string; title: string; detail: string; href: string }
 
@@ -26,7 +27,7 @@ const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.upd
 /**
  * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
  */
-export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; events?: EventAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
   const rows: AttentionRow[] = []
   // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
   if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
@@ -36,6 +37,9 @@ export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[];
   if (pr?.failed) rows.push({ key: 'prayerfail', title: `Prayer email failed for ${pr.failed} intention${pr.failed === 1 ? '' : 's'}`, detail: 'Some of the prayer team didn’t get it. Open the list to read it.', href: '/admin/prayer?range=7d' })
   if (pr?.noRecipients) rows.push({ key: 'prayernorecip', title: 'Prayer intentions have no recipients', detail: 'Intentions are saved but nobody is emailed. Add people in Prayer settings.', href: '/admin/globals/prayerSettings' })
   if (pr?.toApprove) rows.push({ key: 'prayerapprove', title: `${pr.toApprove} prayer intention${pr.toApprove === 1 ? '' : 's'} to approve`, detail: 'Names show on the website after you approve them.', href: '/admin/prayer?range=30d' })
+  const ev = i.events
+  if (ev?.submitted) rows.push({ key: 'eventsubmitted', title: `${ev.submitted} event${ev.submitted === 1 ? '' : 's'} submitted`, detail: 'Review the drafts, then publish the ones you want on the calendar.', href: '/admin/collections/events?where[status][equals]=draft&where[source][equals]=submission' })
+  for (const e of ev?.needsDate ?? []) rows.push({ key: `eventdate:${e.id}`, title: `Set next year’s date: ${e.title}`, detail: 'It went back to Draft after it ended. Add the new dates, then publish.', href: `/admin/collections/events/${e.id}` })
   for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
     rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })
   }

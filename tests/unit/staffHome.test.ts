@@ -155,16 +155,16 @@ describe('Recently edited', () => {
 })
 
 describe('tiles and tools', () => {
-  it('editors get the main tiles with live hints; admins also get the Admin group; events only Photos & files', () => {
+  it('editors get the main tiles with live hints; admins also get the Admin group; events get the Events calendar and Photos & files', () => {
     const ed = homeTiles('editor', { announcementOn: true, changesThisWeek: 2 })
     expect(ed.primary?.label).toBe('Change a page →')
-    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 special programs this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On']])
+    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 special programs this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On'], ['Events calendar', undefined]])
     expect(ed.small.map((t) => t.label)).toEqual(['Staff list', 'Photos & files'])
     expect(ed.admin).toEqual([])
-    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 special program this week', undefined, undefined, 'Off'])
+    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 special program this week', undefined, undefined, 'Off', undefined])
     expect(homeTiles('admin', { announcementOn: false, changesThisWeek: 0 }).admin.map((t) => t.label)).toEqual(['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages'])
     const ev = homeTiles('events', { announcementOn: true, changesThisWeek: 3 })
-    expect([ev.primary, ev.main, ev.small.map((t) => t.label), ev.admin]).toEqual([null, [], ['Photos & files'], []])
+    expect([ev.primary, ev.main.map((t) => t.label), ev.small.map((t) => t.label), ev.admin]).toEqual([null, ['Events calendar'], ['Photos & files'], []])
   })
   it('roles', () => {
     expect(canUse('editor', 'menuPages')).toBe(true)
