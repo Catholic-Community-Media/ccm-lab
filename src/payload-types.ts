@@ -81,6 +81,8 @@ export interface Config {
     staffSections: StaffSection;
     editLog: EditLog;
     intentions: Intention;
+    events: Event;
+    eventFiles: EventFile;
     forms: Form;
     'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
@@ -105,6 +107,8 @@ export interface Config {
     staffSections: StaffSectionsSelect<false> | StaffSectionsSelect<true>;
     editLog: EditLogSelect<false> | EditLogSelect<true>;
     intentions: IntentionsSelect<false> | IntentionsSelect<true>;
+    events: EventsSelect<false> | EventsSelect<true>;
+    eventFiles: EventFilesSelect<false> | EventFilesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -127,6 +131,7 @@ export interface Config {
     staffPage: StaffPage;
     footerTop: FooterTop;
     prayerSettings: PrayerSetting;
+    eventSettings: EventSetting;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -138,6 +143,7 @@ export interface Config {
     staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
     footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
     prayerSettings: PrayerSettingsSelect<false> | PrayerSettingsSelect<true>;
+    eventSettings: EventSettingsSelect<false> | EventSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1083,6 +1089,180 @@ export interface Intention {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  title: string;
+  kind: 'community' | 'ccm';
+  /**
+   * Only published events are on the website.
+   */
+  status: 'draft' | 'published';
+  start: string;
+  end: string;
+  /**
+   * For all-day events, End is the last day.
+   */
+  allDay?: boolean | null;
+  repeat?: ('none' | 'weekly' | 'monthlyWeekday' | 'monthlyDate') | null;
+  repeatUntil?: string | null;
+  skipDates?:
+    | {
+        date: string;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * After it ends it goes back to Draft (same page and link) and Home asks for next year’s date.
+   */
+  annual?: boolean | null;
+  location?: string | null;
+  city?: string | null;
+  state?:
+    | (
+        | 'AL'
+        | 'AK'
+        | 'AZ'
+        | 'AR'
+        | 'CA'
+        | 'CO'
+        | 'CT'
+        | 'DE'
+        | 'DC'
+        | 'FL'
+        | 'GA'
+        | 'HI'
+        | 'ID'
+        | 'IL'
+        | 'IN'
+        | 'IA'
+        | 'KS'
+        | 'KY'
+        | 'LA'
+        | 'ME'
+        | 'MD'
+        | 'MA'
+        | 'MI'
+        | 'MN'
+        | 'MS'
+        | 'MO'
+        | 'MT'
+        | 'NE'
+        | 'NV'
+        | 'NH'
+        | 'NJ'
+        | 'NM'
+        | 'NY'
+        | 'NC'
+        | 'ND'
+        | 'OH'
+        | 'OK'
+        | 'OR'
+        | 'PA'
+        | 'RI'
+        | 'SC'
+        | 'SD'
+        | 'TN'
+        | 'TX'
+        | 'UT'
+        | 'VT'
+        | 'VA'
+        | 'WA'
+        | 'WV'
+        | 'WI'
+        | 'WY'
+      )
+    | null;
+  zip?: string | null;
+  /**
+   * One or two sentences for the calendar list and Home.
+   */
+  summary?: string | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  image?: (number | null) | Media;
+  submittedFile?: (number | null) | EventFile;
+  register?: ('link' | 'zeffy' | 'form') | null;
+  /**
+   * Must start with https:// or http://. Visitors see a note that it opens another site.
+   */
+  registrationUrl?: string | null;
+  zeffyUrl?: string | null;
+  rsvpForm?: (number | null) | Form;
+  /**
+   * Optional. The calendar and Home link to this page instead of the event page.
+   */
+  moreInfoPage?: (number | null) | Page;
+  featured?: boolean | null;
+  /**
+   * Defaults to the end of the event.
+   */
+  featureUntil?: string | null;
+  /**
+   * The web address: /events/<this>. Made from the title; stays the same if you rename.
+   */
+  slug?: string | null;
+  /**
+   * Set next year’s dates, then publish.
+   */
+  needsDate?: boolean | null;
+  source?: ('staff' | 'submission') | null;
+  /**
+   * Split off a repeating event.
+   */
+  detachedFrom?: (number | null) | Event;
+  submitter?: {
+    firstName?: string | null;
+    lastName?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    sponsor?: ('diocese' | 'parish' | 'apostolate' | 'private' | 'other')[] | null;
+    submittedAt?: string | null;
+  };
+  emailStatus?: ('pending' | 'sent' | 'failed' | 'skipped' | 'notConfigured') | null;
+  emailError?: string | null;
+  emailAttempts?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventFiles".
+ */
+export interface EventFile {
+  id: number;
+  event?: (number | null) | Event;
+  prefix?: string | null;
+  _objectKey?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+  focalX?: number | null;
+  focalY?: number | null;
+  sizes?: {};
+}
+/**
  * Forms for any page (add one with the Form module in the Page editor).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1421,6 +1601,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'intentions';
         value: number | Intention;
+      } | null)
+    | ({
+        relationTo: 'events';
+        value: number | Event;
+      } | null)
+    | ({
+        relationTo: 'eventFiles';
+        value: number | EventFile;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1795,6 +1983,82 @@ export interface IntentionsSelect<T extends boolean = true> {
   emailAttempts?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events_select".
+ */
+export interface EventsSelect<T extends boolean = true> {
+  title?: T;
+  kind?: T;
+  status?: T;
+  start?: T;
+  end?: T;
+  allDay?: T;
+  repeat?: T;
+  repeatUntil?: T;
+  skipDates?:
+    | T
+    | {
+        date?: T;
+        id?: T;
+      };
+  annual?: T;
+  location?: T;
+  city?: T;
+  state?: T;
+  zip?: T;
+  summary?: T;
+  description?: T;
+  image?: T;
+  submittedFile?: T;
+  register?: T;
+  registrationUrl?: T;
+  zeffyUrl?: T;
+  rsvpForm?: T;
+  moreInfoPage?: T;
+  featured?: T;
+  featureUntil?: T;
+  slug?: T;
+  needsDate?: T;
+  source?: T;
+  detachedFrom?: T;
+  submitter?:
+    | T
+    | {
+        firstName?: T;
+        lastName?: T;
+        email?: T;
+        phone?: T;
+        sponsor?: T;
+        submittedAt?: T;
+      };
+  emailStatus?: T;
+  emailError?: T;
+  emailAttempts?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventFiles_select".
+ */
+export interface EventFilesSelect<T extends boolean = true> {
+  event?: T;
+  prefix?: T;
+  _objectKey?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
+  focalX?: T;
+  focalY?: T;
+  sizes?: T | {};
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2285,6 +2549,26 @@ export interface PrayerSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventSettings".
+ */
+export interface EventSetting {
+  id: number;
+  intro?: string | null;
+  /**
+   * Everyone here gets each submission (all in To). Replies go to this list, never to the person who sent the event.
+   */
+  recipients?:
+    | {
+        name?: string | null;
+        email: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -2458,6 +2742,23 @@ export interface PrayerSettingsSelect<T extends boolean = true> {
         eachNew?: T;
         daily?: T;
         paused?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "eventSettings_select".
+ */
+export interface EventSettingsSelect<T extends boolean = true> {
+  intro?: T;
+  recipients?:
+    | T
+    | {
+        name?: T;
+        email?: T;
         id?: T;
       };
   updatedAt?: T;
