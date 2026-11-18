@@ -6,8 +6,10 @@ import { SCHEDULE_TAG } from '@/lib/schedule/types'
 import { ewtnFillEndpoint } from '@/endpoints/ewtnFill'
 import { syncShowPage, syncSystemPages } from '@/lib/site/systemPages'
 import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
+import { PRODUCED_BY_OPTIONS } from '@/lib/shows/producedBy'
 
-const isNational = (_: unknown, s: { kind?: string }) => s?.kind === 'national'
+const isEwtn = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'ewtn'
+const isOther = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'other'
 
 const lightcastOnly = (_: unknown, s: { onDemandSource?: string }) => s?.onDemandSource === 'lightcast'
 
@@ -20,16 +22,21 @@ export const Shows: CollectionConfig = {
     { name: 'editExtras', type: 'ui', admin: { components: { Field: '/components/admin/EditShowExtrasField#EditShowExtrasField' } } },
     { name: 'name', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true, index: true, admin: { description: 'URL: /shows/<slug>' } },
+    {
+      name: 'producedBy', type: 'select', label: 'Produced by', required: true, options: PRODUCED_BY_OPTIONS.map((o) => ({ ...o })),
+      admin: { description: 'CCM, EWTN, or another provider (pick the network below).' },
+    },
     { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet' } },
     { name: 'hosts', type: 'text' },
     { name: 'description', type: 'textarea' },
     { name: 'callIn', type: 'text', label: 'Call-in number', admin: { description: 'Live call-in shows only, e.g. 833-288-EWTN (3986)' } },
     { name: 'artwork', type: 'upload', relationTo: 'media', admin: { description: 'Square. Overrides the feed artwork.' } },
     { name: 'artworkUrl', type: 'text', admin: { readOnly: true, description: 'From the feed (set by the episodes job)' } },
-    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'] },
+    { name: 'kind', type: 'select', required: true, defaultValue: 'local', options: ['local', 'national'], admin: { hidden: true }, hooks: { beforeChange: [({ siblingData }) => (siblingData?.producedBy && siblingData.producedBy !== 'ccm' ? 'national' : 'local')] } },
     {
       name: 'network', type: 'relationship', relationTo: 'networks', hasMany: false, label: 'Network',
-      admin: { condition: isNational, description: 'Who produces this program. Leave empty for EWTN. Pick another or add a new one.' },
+      validate: (v: unknown, { siblingData }: { siblingData?: { producedBy?: string } }) => (siblingData?.producedBy === 'other' && !v ? 'Pick the provider' : true),
+      admin: { condition: isOther, description: 'Which provider. Pick one or add a new one.' },
     },
     { name: 'onDemandSource', type: 'select', required: true, defaultValue: 'none', options: ['podbean', 'lightcast', 'youtube', 'none'] },
     {
@@ -40,9 +47,9 @@ export const Shows: CollectionConfig = {
     },
     {
       name: 'ewtnSlug', type: 'text', label: 'EWTN show slug', validate: validateEwtnSlug,
-      admin: { condition: isNational, description: 'From ewtn.com/radio/shows/<slug>. Enables “Fill from EWTN” and the latest EWTN episodes.' },
+      admin: { condition: isEwtn, description: 'From ewtn.com/radio/shows/<slug>. Enables “Fill from EWTN” and the latest EWTN episodes.' },
     },
-    { name: 'ewtnFill', type: 'ui', admin: { condition: isNational, components: { Field: '/components/admin/EwtnFillButton#EwtnFillButton' } } },
+    { name: 'ewtnFill', type: 'ui', admin: { condition: isEwtn, components: { Field: '/components/admin/EwtnFillButton#EwtnFillButton' } } },
     { name: 'ewtnRecent', type: 'json', admin: { readOnly: true, condition: (_, s) => !!s?.ewtnSlug, description: 'Latest EWTN episodes (titles and dates), refreshed nightly' } },
     { name: 'ewtnFetchedAt', type: 'date', admin: { readOnly: true, condition: (_, s) => !!s?.ewtnSlug, date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'podcastRssUrl', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { condition: (_, s) => s?.onDemandSource === 'podbean' } },

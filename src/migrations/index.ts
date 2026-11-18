@@ -23,6 +23,7 @@ import * as migration_20261116_180135_edit_log from './20261116_180135_edit_log'
 import * as migration_20261117_170817_forms from './20261117_170817_forms';
 import * as migration_20261117_205332_form_email_retry_task from './20261117_205332_form_email_retry_task';
 import * as migration_20261117_230802_form_response_retention from './20261117_230802_form_response_retention';
+import * as migration_20261118_013029_produced_by from './20261118_013029_produced_by';
 
 export const migrations = [
   {
@@ -148,6 +149,11 @@ export const migrations = [
   {
     up: migration_20261117_230802_form_response_retention.up,
     down: migration_20261117_230802_form_response_retention.down,
-    name: '20261117_230802_form_response_retention'
+    name: '20261117_230802_form_response_retention',
+  },
+  {
+    up: migration_20261118_013029_produced_by.up,
+    down: migration_20261118_013029_produced_by.down,
+    name: '20261118_013029_produced_by'
   },
 ];

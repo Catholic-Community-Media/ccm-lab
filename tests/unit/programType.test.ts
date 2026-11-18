@@ -3,10 +3,10 @@ import { classifySegment, PROGRAM_TYPE_KEY, PROGRAM_TYPES, showType } from '@/li
 import type { LocalSlot, Segment, ShowRef } from '@/lib/schedule/types'
 
 const shows: ShowRef[] = [
-  { slug: 'wake-up', name: 'Wake Up!', aliases: [], visible: true, kind: 'local' },
-  { slug: 'kresta', name: 'Kresta in the Afternoon', aliases: [], visible: true, kind: 'national', networkSlug: 'ave-maria-radio' },
-  { slug: 'called', name: 'Called to Communion', aliases: [], visible: true, kind: 'national', networkSlug: 'ewtn' },
-  { slug: 'hidden-ewtn', name: 'Hidden EWTN show', aliases: [], visible: false, kind: 'national' },
+  { slug: 'wake-up', name: 'Wake Up!', aliases: [], visible: true, producedBy: 'ccm' },
+  { slug: 'kresta', name: 'Kresta in the Afternoon', aliases: [], visible: true, producedBy: 'other' },
+  { slug: 'called', name: 'Called to Communion', aliases: [], visible: true, producedBy: 'ewtn' },
+  { slug: 'hidden-ewtn', name: 'Hidden EWTN show', aliases: [], visible: false, producedBy: 'ewtn' },
 ]
 const slot = (id: string, showSlug?: string): LocalSlot => ({ id, title: 'T', showSlug, days: [1], start: '07:00', end: '08:00', market: 'both', live: false, video: false, pledgeSegment: false })
 const slots = [slot('1', 'wake-up'), slot('2', 'kresta'), slot('3', 'called'), slot('4'), slot('5', 'hidden-ewtn')]
@@ -32,7 +32,7 @@ describe('program types (spec §2)', () => {
     expect(classifySegment(seg({ refId: 'gone', showSlug: 'kresta' }), slots, shows)).toBe('partner')
     expect(classifySegment(seg({ refId: 'gone' }), slots, shows)).toBe('local')
   })
-  it('showType: no show or a show without kind is local', () => {
+  it('showType: no show or a show without producedBy is local', () => {
     expect(showType(undefined)).toBe('local')
     expect(showType({ slug: 'x', name: 'X', aliases: [], visible: true })).toBe('local')
   })

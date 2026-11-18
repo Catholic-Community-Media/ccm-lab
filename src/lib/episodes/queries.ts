@@ -12,7 +12,7 @@ function toNetwork(n: any): NetworkSummary | undefined {
 
 function toShow(d: any): ShowSummary {
   return {
-    id: d.id, name: d.name, slug: d.slug, kind: d.kind, network: toNetwork(d.network), onDemandSource: d.onDemandSource,
+    id: d.id, name: d.name, slug: d.slug, producedBy: d.producedBy ?? 'ccm', network: toNetwork(d.network), onDemandSource: d.onDemandSource,
     description: d.description || undefined, hosts: d.hosts || undefined,
     artworkUrl: (typeof d.artwork === 'object' && d.artwork?.url) || d.artworkUrl || undefined,
     externalUrl: d.externalUrl || undefined, lightcastVodId: d.lightcastVodId || undefined,

@@ -261,6 +261,10 @@ export interface Show {
    */
   slug: string;
   /**
+   * CCM, EWTN, or another provider (pick the network below).
+   */
+  producedBy: 'ccm' | 'ewtn' | 'other';
+  /**
    * Untick to hide a show that isn’t live yet
    */
   visible?: boolean | null;
@@ -280,7 +284,7 @@ export interface Show {
   artworkUrl?: string | null;
   kind: 'local' | 'national';
   /**
-   * Who produces this program. Leave empty for EWTN. Pick another or add a new one.
+   * Which provider. Pick one or add a new one.
    */
   network?: (number | null) | Network;
   onDemandSource: 'podbean' | 'lightcast' | 'youtube' | 'none';
@@ -1537,6 +1541,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface ShowsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
+  producedBy?: T;
   visible?: T;
   hosts?: T;
   description?: T;

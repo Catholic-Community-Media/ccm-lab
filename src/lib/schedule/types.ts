@@ -1,3 +1,4 @@
+import type { ProducedBy } from '@/lib/shows/producedBy'
 export const SCHEDULE_TAG = 'schedule'
 
 export type Airing = 'live' | 'encore'
@@ -27,8 +28,8 @@ export type OneOff = {
   live: boolean; video: boolean; pledgeSegment: boolean
 }
 
-/** `kind` and `networkSlug` give the program guide its types (Plan 8). A national show with no network is EWTN. */
-export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean; kind?: 'local' | 'national'; networkSlug?: string }
+/** `producedBy` gives the program guide its types (CCM = local, EWTN, Another provider = partner). */
+export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean; producedBy?: ProducedBy }
 
 export type ScheduleInputs = { ewtn: EwtnEntry[]; slots: LocalSlot[]; overrides: OneOff[]; shows: ShowRef[] }
 
