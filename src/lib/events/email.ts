@@ -1,3 +1,4 @@
+import { whereFull } from './where'
 import { oneLine } from '@/lib/forms/email'
 import { EMAIL_RE } from '@/lib/forms/validate'
 import { formatChicagoTime, chicagoParts } from '@/lib/schedule/chicago'
@@ -29,7 +30,7 @@ export function composeEventEmail(i: { event: EventDoc; recipients: string[]; si
   const review = i.siteUrl ? `${i.siteUrl.replace(/\/$/, '')}/admin/collections/events/${e.id}` : null
   const sponsor = (who.sponsor ?? []).map((v) => SPONSORS.find((x) => x.value === v)?.label ?? v).join(', ')
   const rows: [string, string][] = [
-    ['Event', e.title], ['When', when(e)], ['Where', [e.location, e.city, e.state, e.zip].filter(Boolean).join(', ')], ['Summary', e.summary ?? ''],
+    ['Event', e.title], ['When', when(e)], ['Where', whereFull(e)], ['Summary', e.summary ?? ''],
     ['Description', plain(e.description)], ['Link', e.registrationUrl ?? ''], ['Submitted by', name], ['Email', who.email ?? ''], ['Phone', who.phone ?? ''], ['Sponsor', sponsor],
   ].filter(([, v]) => v) as [string, string][]
   const btn = 'display:inline-block;padding:12px 20px;background:#3954a5;color:#ffffff;border-radius:6px;font-weight:700;text-decoration:none;margin-right:8px'

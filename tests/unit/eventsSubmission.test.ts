@@ -36,6 +36,10 @@ describe('validateSubmission', () => {
       description: 'Please keep this under 10,000 characters.', website: 'Please enter a web address starting with https://', zip: 'Please enter a 5-digit ZIP code.',
     } })
   })
+  it('place and city are optional; a street address is kept', () => {
+    const r = validateSubmission({ ...ok, location: '', city: '', address: '1901 Division Street' }, today)
+    expect(r.ok && r.data).toMatchObject({ location: '', city: '', address: '1901 Division Street' })
+  })
   it('dates: not past, not >2 years, end not before start', () => {
     expect(validateSubmission({ ...ok, startDate: '2026-11-17' }, today)).toMatchObject({ ok: false, errors: { startDate: 'Please choose a date that hasn’t passed.' } })
     expect(validateSubmission({ ...ok, startDate: '2029-01-01', endDate: '2029-01-01' }, today)).toMatchObject({ ok: false, errors: { startDate: 'Please choose a date within the next two years.' } })

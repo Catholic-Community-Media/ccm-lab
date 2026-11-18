@@ -1,3 +1,4 @@
+import { whereShort } from '@/lib/events/where'
 import Link from 'next/link'
 import type { CalendarItem } from '@/lib/events/queries'
 import { chicagoParts, formatChicagoTime } from '@/lib/schedule/chicago'
@@ -26,7 +27,7 @@ export function EventsList({ items, empty = 'No events this month.' }: { items: 
                 <span className="evrow__main">
                   <Link className="evrow__title" href={r.href}>{r.title}</Link>
                   {r.kind === 'ccm' ? <span className="evbadge">{COPY.badge}</span> : null}
-                  {r.location || r.city ? <span className="evrow__where">{[r.location, r.city].filter(Boolean).join(', ')}</span> : null}
+                  {r.location || r.city ? <span className="evrow__where">{whereShort(r)}</span> : null}
                   <EventEditLink id={r.id} />
                 </span>
               </li>

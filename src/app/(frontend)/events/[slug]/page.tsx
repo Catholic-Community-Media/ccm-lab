@@ -1,3 +1,4 @@
+import { mapQuery, whereLines } from '@/lib/events/where'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -50,8 +51,8 @@ export default async function EventPage({ params }: Props) {
   const next = upcoming[0] ?? first
   const forms = e.register?.kind === 'form' ? await getPublicForms([e.register.formId]) : {}
   const rsvp = e.register?.kind === 'form' ? forms[e.register.formId] : null
-  const where = [e.location, [e.city, [e.state, e.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')].filter(Boolean)
-  const mapQuery = encodeURIComponent([e.location, e.city, `${e.state} ${e.zip}`.trim()].filter(Boolean).join(', '))
+  const where = whereLines(e)
+  const map = mapQuery(e)
   return (
     <main className="page evpage">
       {img}
@@ -66,8 +67,8 @@ export default async function EventPage({ params }: Props) {
       ) : null}
       {where.length ? (
         <p className="evpage__where">
-          {where.map((l, i) => <span key={i}>{l}<br /></span>)}
-          <a href={`https://www.google.com/maps/search/?api=1&query=${mapQuery}`} target="_blank" rel="noopener noreferrer">Map</a>
+          {where.map((l, i) => <span key={i}>{i === 0 && e.location ? <strong>{l}</strong> : l}<br /></span>)}
+          {map ? <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(map)}`} target="_blank" rel="noopener noreferrer">Map</a> : null}
         </p>
       ) : null}
       {e.summary ? <p className="evpage__lead">{e.summary}</p> : null}

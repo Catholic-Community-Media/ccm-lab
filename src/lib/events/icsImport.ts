@@ -179,7 +179,7 @@ export function planImport(events: IcsEvent[], today: string): { rows: ImportRow
         data.repeatUntil = dayValue(until!)
         if (g.skip.length) data.skipDates = g.skip.map((d) => ({ date: dayValue(d) }))
       }
-      if (!data.location) notes.push('Add a location before publishing')
+      if (!data.location) notes.push('No location in the file')
       rows.push({ data, notes })
     }
   }

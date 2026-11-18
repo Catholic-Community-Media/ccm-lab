@@ -42,7 +42,7 @@ describe('planImport', () => {
       start: '2026-11-21T01:00:00.000Z', end: '2026-11-21T03:00:00.000Z', registrationUrl: 'https://example.org/movie', location: '',
       summary: 'Join us for the movie night. Free admission.',
     })
-    expect(rows[0].notes).toContain('Add a location before publishing')
+    expect(rows[0].notes).toContain('No location in the file')
   })
 
   it('drops exact duplicates', () => {

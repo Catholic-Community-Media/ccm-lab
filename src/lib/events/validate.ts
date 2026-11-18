@@ -25,5 +25,3 @@ export function repeatError(d: Partial<EventDoc>): string | null {
 /** Every timing rule, first problem first (used by tests and any caller that wants one message). */
 export const timingError = (d: Partial<EventDoc>): string | null => endError(d) ?? repeatError(d)
 
-export const locationError = (d: Partial<EventDoc>): string | null =>
-  d.status === 'published' && !(d.location ?? '').trim() ? 'Add a location before publishing.' : null

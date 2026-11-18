@@ -2,7 +2,7 @@ import { addDays, chicagoParts, chicagoWallToUtc } from '@/lib/schedule/chicago'
 import { dateOf, dayValue, daysBetween, localShape, rowDate, toStored } from './recur'
 import type { EventDoc, EventOps, MoveMode } from './types'
 
-const COPY_KEYS = ['title', 'kind', 'status', 'allDay', 'location', 'city', 'state', 'zip', 'summary', 'description', 'image', 'registrationUrl', 'register', 'zeffyUrl', 'rsvpForm', 'moreInfoPage', 'featured', 'featureUntil', 'source'] as const
+const COPY_KEYS = ['title', 'kind', 'status', 'allDay', 'location', 'address', 'city', 'state', 'zip', 'summary', 'description', 'image', 'registrationUrl', 'register', 'zeffyUrl', 'rsvpForm', 'moreInfoPage', 'featured', 'featureUntil', 'source'] as const
 const idOf = (v: unknown) => (v && typeof v === 'object' && 'id' in v ? (v as { id: number }).id : v)
 
 /** Content a split-off event keeps. Never the slug (a new one is made), the submitter, the submitted file or annual flags. */

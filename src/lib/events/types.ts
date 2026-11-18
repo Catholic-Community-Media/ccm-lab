@@ -32,7 +32,7 @@ export type DateRow = { date: string } | string
 export type EventTiming = { start: string; end: string; allDay?: boolean | null; repeat?: Repeat | null; repeatUntil?: string | null; skipDates?: DateRow[] | null }
 export type EventDoc = EventTiming & {
   id: number; title: string; slug?: string | null; kind: Kind; status: 'draft' | 'published'
-  location?: string | null; city?: string | null; state?: string | null; zip?: string | null
+  location?: string | null; address?: string | null; city?: string | null; state?: string | null; zip?: string | null
   summary?: string | null; description?: unknown; image?: number | { id: number; url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | null
   registrationUrl?: string | null; register?: 'link' | 'zeffy' | 'form' | null; zeffyUrl?: string | null; rsvpForm?: number | { id: number } | null
   moreInfoPage?: number | { id: number; url?: string | null } | null
