@@ -122,6 +122,19 @@ describe('buildWeekGrid', () => {
     expect(pick(at(g, 1, '06:00'))).toEqual({ day: 1, row: 12, rowSpan: 4, colSpan: 5, title: 'The Son Rise Morning Show', type: 'ewtn' })
   })
 
+  it('marks live airings; a live and a non-live airing of the same show are not merged or joined', () => {
+    const live = (d: number, start: string, end: string, title: string, type: ProgramType = 'local') => ({ ...seg(d, start, end, title, type), airing: 'live' as const })
+    const g = build([
+      ...[1, 2, 3].map((d) => live(d, '07:00', '08:00', 'Wake Up!')), seg(4, '07:00', '08:00', 'Wake Up!'),
+      live(5, '17:00', '18:00', 'Catholic Answers Live', 'ewtn'), { ...seg(5, '18:00', '19:00', 'Catholic Answers Live', 'ewtn'), airing: 'encore' as const },
+    ])
+    expect(at(g, 1, '07:00')).toMatchObject({ day: 1, colSpan: 3, title: 'Wake Up!', live: true })
+    expect(at(g, 4, '07:00')).toMatchObject({ day: 4, colSpan: 1, title: 'Wake Up!', live: false })
+    expect(at(g, 5, '17:00')).toMatchObject({ rowSpan: 2, live: true })
+    expect(at(g, 5, '18:00')).toMatchObject({ row: 36, live: false })
+    expect(at(g, 3, '03:00').live).toBe(false)
+  })
+
   it('back-to-back different programs or types are not joined', () => {
     const g = build([seg(1, '17:00', '18:00', 'Show A', 'ewtn'), seg(1, '18:00', '19:00', 'Show B', 'ewtn'), seg(2, '17:00', '18:00', 'Show A', 'ewtn'), seg(2, '18:00', '19:00', 'Show A', 'partner')])
     expect(at(g, 1, '18:00').title).toBe('Show B')

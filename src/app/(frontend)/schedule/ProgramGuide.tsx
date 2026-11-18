@@ -16,6 +16,7 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
   // The key lists only the types that appear in this grid.
   const present = new Set(grid.rows.flatMap((r) => r.cells.map((c) => c.type)))
   const keyTypes = PROGRAM_TYPES.filter((t) => present.has(t))
+  const anyLive = grid.rows.some((r) => r.cells.some((c) => c.live))
   return (
     <section className="guide" aria-labelledby="guide-h">
       <header className="guide__head">
@@ -43,6 +44,7 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
                 <th scope="row">{r.label}</th>
                 {r.cells.map((c) => (
                   <td key={c.day} rowSpan={c.rowSpan > 1 ? c.rowSpan : undefined} colSpan={c.colSpan > 1 ? c.colSpan : undefined} data-type={c.type ?? undefined}>
+                    {c.live ? <span className="guide__live">LIVE</span> : null}
                     {c.title}
                     {c.type ? <span className="visually-hidden"> ({PROGRAM_TYPE_CELL[c.type]})</span> : null}
                   </td>
@@ -55,6 +57,7 @@ export function ProgramGuide({ grid, specials, weekLabel, marketName, frequencie
       <footer className="guide__foot">
         <ul className="guide__key" aria-label="Key">
           {keyTypes.map((t) => <li key={t} data-type={t}>{PROGRAM_TYPE_KEY[t]}</li>)}
+          {anyLive ? <li className="guide__key-live"><span className="guide__live">LIVE</span> Live broadcast</li> : null}
         </ul>
         {specials.length ? (
           <section className="guide__specials" aria-labelledby="guide-specials-h">

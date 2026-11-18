@@ -25,7 +25,7 @@
   .guide__table thead th { background: #ffffff; color: #000000; border-bottom: 1.5px solid #000000; }
   .guide__table tbody th { color: #000000; }
   .guide__table td[data-type='partner'], .guide__key li[data-type='partner']::before { border-left: 3px solid #1b6fa8; }
-  .guide__table td, .guide__key li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .guide__table td, .guide__key li::before, .guide__live { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   .guide__foot { font-size: 8.5pt; }
   .guide__key { margin: 0.06in 0 0.04in; gap: 0.2in; font-size: 8.5pt; }
