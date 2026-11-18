@@ -84,9 +84,9 @@ export function MobileMenu({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
   )
 }
 
-/** The Give column's other pages (Give itself is the big button below), as one more accordion row. */
+/** The Give button's other ways to give (Give itself is the big button below), as one more accordion row. */
 function sheetGive(menu: PublicMenu, give: SiteChrome['quick']['give']): MenuColumn | null {
-  const items = (menu.give ?? []).filter((i) => i.href !== give.href)
+  const items = menu.give.items.filter((i) => i.href !== give.href)
   if (!items.length) return null
   return { id: 'give', label: 'Ways to Give', kind: 'menu', loose: items, groups: [] }
 }

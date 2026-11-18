@@ -29,6 +29,9 @@
 /* Quick Links */
 .sbx .quick { background: var(--sb-surface); border: 1px solid var(--sb-line); border-radius: 10px; padding: 8px 12px; }
 .sbx .quick__title, .sbx .tray__title { font-weight: 700; font-size: 16px; }
+.sbx .give-area { display: grid; gap: 4px; margin-top: 8px; }
+.sbx .give-area__row { display: grid; grid-template-columns: 10rem 1fr; align-items: center; gap: 8px; }
+@media (max-width: 640px) { .sbx .give-area__row { grid-template-columns: 1fr; } }
 .sbx .quick__list { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-height: 52px; }
 
 /* Footer link columns */
@@ -55,9 +58,6 @@
 .sbx .col__addgroup { margin: 8px; justify-content: center; }
 .sbx .field-inline { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--sb-muted); }
 .sbx .field-inline input { min-height: 44px; border: 1px solid var(--sb-line); border-radius: 6px; padding: 0 8px; font: inherit; color: var(--sb-ink); background: #fff; }
-.sbx .field-check { display: flex; align-items: flex-start; gap: 8px; min-height: 44px; padding: 8px 0 0; font-size: 13px; color: var(--sb-ink); cursor: pointer; }
-.sbx .field-check input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--sb-blue); }
-.sbx .field-check small { display: block; color: var(--sb-muted); }
 .sbx .is-dragging { opacity: 0.4; }
 
 /* groups */

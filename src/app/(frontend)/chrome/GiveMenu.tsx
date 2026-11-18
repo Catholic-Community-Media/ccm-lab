@@ -13,7 +13,7 @@ const CLOSE_DELAY = 200
 
 /**
  * The header's Give button. Give itself always goes straight to the donate link (one tap to give); on desktop a
- * ▾ beside it opens the other ways to give (the Menu & pages column marked "Show under the Give button").
+ * ▾ beside it opens the other ways to give (Menu & pages → Give button).
  * Phones get the plain button; those pages are in the menu sheet.
  */
 export function GiveMenu({ give, items }: { give: NavLink; items: MenuItem[] | null }) {

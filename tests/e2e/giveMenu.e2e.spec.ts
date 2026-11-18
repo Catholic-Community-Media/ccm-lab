@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 import { addLabCookie } from './helpers'
 
-// Runs against the lab's real board: "Ways to Give" ticked "Show under the Give button" (Coffee Club among its
-// pages) and Site Settings → Give link = /donate.
+// Runs against the lab's real board: Menu & pages → Give button has Donate (/donate) as "Give goes to" and
+// Coffee Club among "More ways to give"; the Ways to Give column is gone from the menu bar.
 test.use({ viewport: { width: 1280, height: 900 } })
 test.beforeEach(async ({ context, baseURL }) => addLabCookie(context, baseURL))
 

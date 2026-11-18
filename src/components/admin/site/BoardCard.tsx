@@ -6,7 +6,7 @@ import type { BoardItem } from '@/lib/site/queries'
 import { useBoard } from './boardContext'
 import { Slot } from './Slot'
 
-export type CardScope = 'col' | 'quick' | 'tray' | 'child' | 'footer'
+export type CardScope = 'col' | 'quick' | 'tray' | 'child' | 'footer' | 'giveMain' | 'give'
 
 const STATE_TEXT = { inMenu: 'In menu', hidden: 'Hidden', off: 'Off' } as const
 
@@ -37,7 +37,7 @@ export function BoardCard({ cardRef, scope }: { cardRef: CardRef; scope: CardSco
       <button
         ref={setNodeRef}
         type="button"
-        className={`card card--${item.state}${scope === 'quick' ? ' card--pill' : ''}${scope === 'child' ? ' card--child' : ''}`}
+        className={`card card--${item.state}${scope === 'quick' || scope === 'give' || scope === 'giveMain' ? ' card--pill' : ''}${scope === 'child' ? ' card--child' : ''}`}
         data-card-key={key}
         data-scope={scope}
         {...attributes}

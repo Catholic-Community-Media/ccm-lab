@@ -25,7 +25,7 @@ export function SiteHeader({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
           </span>
         </Link>
         <MegaMenu menu={menu} />
-        <GiveMenu give={chrome.quick.give} items={menu.give} />
+        <GiveMenu give={chrome.quick.give} items={menu.give.items} />
         <MobileMenu chrome={chrome} menu={menu} />
       </div>
     </HeaderShell>

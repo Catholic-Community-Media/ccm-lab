@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSiteChrome } from '@/lib/siteChromeModel'
+import { normalizeSiteChrome, withGiveButton } from '@/lib/siteChromeModel'
 
 describe('normalizeSiteChrome', () => {
   it('applies safe defaults for empty globals', () => {
@@ -28,7 +28,8 @@ describe('normalizeSiteChrome', () => {
       { label: 'About', href: 'https://catholiccommunityradio.org/about-us', external: true },
     ])
     expect(c.quick.watch.external).toBe(true)
-    expect(c.quick.give).toEqual({ label: 'Give', href: '/give', external: false })
+    // Give's target lives in Menu & pages (the Give button); the old Site settings field is ignored.
+    expect(c.quick.give).toEqual({ label: 'Give', href: '/donate', external: false })
   })
 
   it('rejects javascript: and protocol-relative hrefs', () => {
@@ -68,3 +69,14 @@ describe('normalizeSiteChrome', () => {
   })
 })
 
+
+describe('withGiveButton', () => {
+  const c = normalizeSiteChrome(null, null)
+  it('Give goes to the Give button’s target from Menu & pages', () => {
+    expect(withGiveButton(c, { label: 'Donate', href: '/donate-now', external: false, newTab: false }).quick.give).toEqual({ label: 'Give', href: '/donate-now', external: false })
+    expect(withGiveButton(c, { label: 'Zeffy', href: 'https://zeffy.com/x', external: true, newTab: true }).quick.give).toEqual({ label: 'Give', href: 'https://zeffy.com/x', external: true })
+  })
+  it('falls back to /donate when none is set', () => {
+    expect(withGiveButton(c, null).quick.give).toEqual({ label: 'Give', href: '/donate', external: false })
+  })
+})

@@ -8,6 +8,7 @@ const tree: MenuTree = {
   ],
   quickLinks: [{ kind: 'link', id: 9 }],
   footer: [{ id: 'f1', heading: 'About', cards: [{ kind: 'page', id: 1 }, { kind: 'link', id: 9 }] }],
+  give: { main: null, cards: [] },
 }
 
 describe('menu tree', () => {
@@ -88,14 +89,29 @@ describe('menu tree footer', () => {
   })
 })
 
-describe('menu tree Give column', () => {
-  const col = (n: number, extra: Record<string, unknown> = {}) => ({ id: `c${n}`, label: `C${n}`, page: null, loose: [], groups: [], ...extra })
-  it('keeps the give flag on one column and drops anything but true', () => {
-    const r = validateMenuTree({ columns: [col(1, { give: true }), col(2, { give: 'yes' })], quickLinks: [] })
-    expect(r.ok && r.tree.columns.map((c) => c.give)).toEqual([true, undefined])
+describe('menu tree Give button', () => {
+  const base = { columns: [], quickLinks: [] }
+  it('reads trees saved before the Give button existed as empty', () => {
+    const r = validateMenuTree(base)
+    expect(r.ok && r.tree.give).toEqual({ main: null, cards: [] })
+    expect(emptyTree.give).toEqual({ main: null, cards: [] })
   })
-  it('refuses two Give columns', () => {
-    expect(validateMenuTree({ columns: [col(1, { give: true }), col(2, { give: true })], quickLinks: [] }))
-      .toMatchObject({ ok: false, error: expect.stringMatching(/Give button/) })
+  it('keeps the Give target and the other ways to give; a card may also be in the menu', () => {
+    const give = { main: { kind: 'page', id: 1 }, cards: [{ kind: 'page', id: 2 }, { kind: 'link', id: 9 }] }
+    const r = validateMenuTree({ columns: [{ id: 'c', label: 'C', page: null, loose: [{ kind: 'page', id: 2 }], groups: [] }], quickLinks: [], give })
+    expect(r.ok && r.tree.give).toEqual(give)
+  })
+  it('refuses a card twice in the Give button, child pages, and too many cards', () => {
+    const err = (give: unknown, re: RegExp) => expect(validateMenuTree({ ...base, give })).toMatchObject({ ok: false, error: expect.stringMatching(re) })
+    err({ main: { kind: 'page', id: 1 }, cards: [{ kind: 'page', id: 1 }] }, /twice in the Give button/)
+    err({ main: null, cards: [{ kind: 'page', id: 1, children: [{ kind: 'page', id: 2 }] }] }, /child pages/)
+    err({ main: null, cards: Array.from({ length: 9 }, (_, i) => ({ kind: 'page', id: i })) }, /at most 8/)
+    err({ main: 'x', cards: [] }, /Give button/)
+  })
+  it('collects Give refs and removes a deleted card from it', () => {
+    const t = { columns: [], quickLinks: [], footer: [], give: { main: { kind: 'page' as const, id: 1 }, cards: [{ kind: 'page' as const, id: 2 }] } }
+    expect(collectRefs(t).map((r) => r.id)).toEqual([1, 2])
+    expect(removeRef(t, 'page:1').give).toEqual({ main: null, cards: [{ kind: 'page', id: 2 }] })
+    expect(removeRef(t, 'page:2').give.cards).toEqual([])
   })
 })

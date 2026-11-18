@@ -7,8 +7,8 @@ export type MenuColumn = {
   overview?: MenuItem; loose: MenuItem[]; groups: { title: string; items: MenuItem[] }[]
 }
 export type FooterLinks = { heading: string; items: MenuItem[] }
-/** `give`: the pages listed under the header's Give button (null when no column is marked Give). */
-export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[]; footer: FooterLinks[]; give: MenuItem[] | null }
+/** `give`: where the header's Give button goes (`main`) and the other ways to give in its ▾ list. */
+export type PublicMenu = { columns: MenuColumn[]; quickLinks: MenuItem[]; footer: FooterLinks[]; give: { main: MenuItem | null; items: MenuItem[] } }
 export type RefInfo = { label: string; href: string; state: 'inMenu' | 'hidden' | 'off'; external: boolean; newTab: boolean }
 
 export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo | undefined): PublicMenu {
@@ -27,12 +27,7 @@ export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo
     .filter((f) => f.items.length > 0)
 
   const columns: MenuColumn[] = []
-  let give: MenuItem[] | null = null
   for (const c of tree.columns) {
-    if (c.give) {
-      give = [...items(c.loose), ...c.groups.flatMap((g) => items(g.cards))]
-      continue
-    }
     const page = c.page ? item(c.page) : null
     const loose = items(c.loose)
     const groups = c.groups.map((g) => ({ title: g.title, items: items(g.cards) })).filter((g) => g.items.length > 0)
@@ -46,5 +41,7 @@ export function buildPublicMenu(tree: MenuTree, lookup: (key: string) => RefInfo
     }
     columns.push(col)
   }
+    // Like the footer, the Give button shows Hidden pages too (a donate page needn't be in the menu).
+  const give = { main: tree.give.main ? footerItem(tree.give.main) : null, items: tree.give.cards.map(footerItem).filter((x): x is MenuItem => !!x) }
   return { columns, quickLinks: items(tree.quickLinks), footer, give }
 }

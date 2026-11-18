@@ -1,15 +1,16 @@
 export type RefKind = 'page' | 'link' | 'system'
 export type CardRef = { kind: RefKind; id: number | string; children?: CardRef[] } // children only for kind 'page'
 export type Group = { id: string; title: string; cards: CardRef[] }
-/** `give`: this column's pages drop out of the menu bar and open from the header's Give button instead (one column at most). */
-export type Column = { id: string; label: string; page: CardRef | null; overviewLabel?: string; give?: true; loose: CardRef[]; groups: Group[] }
+export type Column = { id: string; label: string; page: CardRef | null; overviewLabel?: string; loose: CardRef[]; groups: Group[] }
 /** A footer link column: a heading over cards. Cards here are copies; they may also sit in the menu. */
 export type FooterColumn = { id: string; heading: string; cards: CardRef[] }
-export type MenuTree = { columns: Column[]; quickLinks: CardRef[]; footer: FooterColumn[] }
+/** The header's Give button: `main` is where Give goes in one click; `cards` are the other ways to give (its ▾ list). Cards here are copies. */
+export type GiveButton = { main: CardRef | null; cards: CardRef[] }
+export type MenuTree = { columns: Column[]; quickLinks: CardRef[]; footer: FooterColumn[]; give: GiveButton }
 
-export const emptyTree: MenuTree = { columns: [], quickLinks: [], footer: [] }
+export const emptyTree: MenuTree = { columns: [], quickLinks: [], footer: [], give: { main: null, cards: [] } }
 
-const MAX = { columns: 12, groups: 30, cardsPerColumn: 60, children: 20, quickLinks: 12, footerColumns: 4, footerCards: 12, text: 120 }
+const MAX = { columns: 12, groups: 30, cardsPerColumn: 60, children: 20, quickLinks: 12, footerColumns: 4, footerCards: 12, giveCards: 8, text: 120 }
 const KINDS: readonly string[] = ['page', 'link', 'system']
 type Result<T> = { ok: true; value: T } | { ok: false; error: string }
 const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
@@ -88,7 +89,6 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
     if (cardCount > MAX.cardsPerColumn) return fail(`A column can have at most ${MAX.cardsPerColumn} cards`)
     const col: Column = { id: c.id, label: c.label, page, loose: loose.value, groups }
     if (typeof c.overviewLabel === 'string') col.overviewLabel = c.overviewLabel
-    if (c.give === true) col.give = true
     columns.push(col)
   }
   const quick = parseRefs(input.quickLinks, 'Quick Links', 'none')
@@ -107,11 +107,28 @@ export function validateMenuTree(input: unknown): { ok: true; tree: MenuTree } |
     if (!cards.ok) return fail(cards.error)
     footer.push({ id: f.id, heading: f.heading, cards: cards.value })
   }
-  if (columns.filter((c) => c.give).length > 1) return fail('Only one column can open from the Give button')
-  const tree: MenuTree = { columns, quickLinks: quick.value, footer }
+  // Trees saved before the Give button existed have no `give`.
+  const rawGive = input.give ?? { main: null, cards: [] }
+  if (!isObj(rawGive)) return fail('The Give button is invalid')
+  let giveMain: CardRef | null = null
+  if (rawGive.main != null) {
+    const r = parseRef(rawGive.main, 'The Give button', { children: 'none' })
+    if (!r.ok) return fail(r.error)
+    giveMain = r.value
+  }
+  if (Array.isArray(rawGive.cards) && rawGive.cards.length > MAX.giveCards) return fail(`The Give button can list at most ${MAX.giveCards} other ways to give`)
+  const giveCards = parseRefs(rawGive.cards, 'The Give button', 'none')
+  if (!giveCards.ok) return fail(giveCards.error)
+  const inGive = new Set<string>()
+  for (const r of [...(giveMain ? [giveMain] : []), ...giveCards.value]) {
+    const k = refKey(r)
+    if (inGive.has(k)) return fail(`A card is used twice in the Give button (${k})`)
+    inGive.add(k)
+  }
+  const tree: MenuTree = { columns, quickLinks: quick.value, footer, give: { main: giveMain, cards: giveCards.value } }
 
   const seen = new Set<string>()
-  for (const r of collectRefs({ columns, quickLinks: [], footer: [] })) {
+  for (const r of collectRefs({ ...emptyTree, columns })) {
     const k = refKey(r)
     if (seen.has(k)) return fail(`A card is used twice in the menu (${k})`)
     seen.add(k)
@@ -159,6 +176,8 @@ export function collectRefs(tree: MenuTree): CardRef[] {
   }
   for (const r of tree.quickLinks) out.push(...flatten(r))
   for (const f of tree.footer) for (const r of f.cards) out.push(r)
+  if (tree.give.main) out.push(tree.give.main)
+  out.push(...tree.give.cards)
   return out
 }
 
@@ -176,5 +195,6 @@ export function removeRef(tree: MenuTree, key: string): MenuTree {
     })),
     quickLinks: list(tree.quickLinks),
     footer: tree.footer.map((f) => ({ ...f, cards: list(f.cards) })),
+    give: { main: tree.give.main && keep(tree.give.main) ? tree.give.main : null, cards: list(tree.give.cards) },
   }
 }
