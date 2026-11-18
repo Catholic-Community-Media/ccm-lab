@@ -90,10 +90,10 @@ test.describe('admin schedule (signed in)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Special programming' })).toBeVisible()
   })
 
-  test('events role cannot create schedule slots', async ({ page }) => {
+  test('events role cannot change the schedule', async ({ page }) => {
     await signIn(page, 'events')
-    await page.goto('/admin/collections/scheduleSlots/create')
-    await expect(page.getByLabel('Title')).toHaveCount(0)
+    await page.goto('/admin/collections/shows/create')
+    await expect(page.getByLabel('Name')).toHaveCount(0)
     // The calendar view redirects non-editors back to the dashboard, and the nav link is absent.
     await page.goto('/admin/schedule')
     await expect(page).not.toHaveURL(/\/admin\/schedule/)

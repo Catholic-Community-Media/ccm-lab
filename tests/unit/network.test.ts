@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { attributionLine, isEwtnNetwork, isEwtnShow } from '@/lib/shows/network'
+import { attributionLine, isEwtnShow } from '@/lib/shows/network'
 
 const n = (o: object) => ({ producedBy: 'ewtn' as const, ...o })
 const o = (network?: object) => ({ producedBy: 'other' as const, network: network as never })
@@ -10,7 +10,6 @@ describe('network helpers', () => {
     expect(isEwtnShow(n({}))).toBe(true)
     expect(isEwtnShow(o({ name: 'Ave Maria Radio', slug: 'ave-maria-radio' }))).toBe(false)
     expect(isEwtnShow({ producedBy: 'ccm' })).toBe(false)
-    expect(isEwtnNetwork(7)).toBe(false)
   })
   it('EWTN attribution is exact, with or without the network', () => {
     expect(attributionLine(n({}))).toBe('An EWTN Global Catholic Radio program')

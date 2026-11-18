@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
-import { kindFor, networkFor } from '@/lib/shows/producedBy'
+import { networkFor } from '@/lib/shows/producedBy'
 
 const at = (start: string, end: string) => ({ days: ['1'], start, end, market: 'all', live: false, video: false, pledgeSegment: false, encore: false })
 const other = { id: 2, name: 'Other Show', slug: 'other', airtimes: [at('09:00', '10:00')] }
@@ -34,14 +34,7 @@ describe('airtimeOverlapHook', () => {
   })
 })
 
-describe('kindFor / networkFor', () => {
-  it('kind follows producedBy, and is kept when producedBy is not in the save', () => {
-    expect(kindFor('ccm', 'national')).toBe('local')
-    expect(kindFor('ewtn', 'local')).toBe('national')
-    expect(kindFor('other', 'local')).toBe('national')
-    expect(kindFor(undefined, 'national')).toBe('national')
-    expect(kindFor(undefined, undefined)).toBe('local')
-  })
+describe('networkFor', () => {
   it('network is cleared when producedBy is in the save and is not other', () => {
     expect(networkFor('ccm', 5)).toBeNull()
     expect(networkFor('ewtn', 5)).toBeNull()

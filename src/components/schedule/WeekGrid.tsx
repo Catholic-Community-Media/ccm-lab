@@ -11,7 +11,7 @@ const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: SPECIAL.singular 
 export function ScheduleItem({ s, editLinks, market, editableIds }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket; editableIds?: readonly string[] }) {
   const time = formatChicagoTime(Date.parse(s.start))
   const title = s.showSlug && !editLinks ? <Link href={`/shows/${s.showSlug}`}>{s.title}</Link> : s.title
-  // Legacy scheduleSlots rows (until they are moved) have refIds the editor doesn't know: plain text, not a dead button.
+  // Rows with refIds the editor doesn't know: plain text, not a dead button.
   const editable = editLinks && s.source === 'local' && s.refId && (!editableIds || editableIds.includes(s.refId))
   const editOverride = editLinks && s.source === 'override' && s.refId ? `/admin/collections/scheduleOverrides/${s.refId}` : undefined
   return (

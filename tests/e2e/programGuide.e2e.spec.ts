@@ -72,18 +72,17 @@ test.describe('program guide fixtures (signed in)', () => {
 
   test('a partner-network weekly program is sky, a special this week is in the box and not in the grid', async ({ page }) => {
     await signIn(page, 'admin')
-    const kresta = (await (await page.request.get('/api/shows?where[slug][equals]=kresta-in-the-afternoon&depth=0')).json()).docs[0] as { id: number } | undefined
+    const kresta = (await (await page.request.get('/api/shows?where[slug][equals]=kresta-in-the-afternoon&depth=0')).json()).docs[0] as { id: number; updatedAt: string } | undefined
     expect(kresta, 'run: npx payload run src/seed/networks.ts && SEED_E2E=1 npx payload run src/seed/shows.ts').toBeTruthy()
-    const slotRes = await page.request.post('/api/scheduleSlots', { data: { title: 'Kresta in the Afternoon (e2e)', show: kresta!.id, days: ['0', '1', '2', '3', '4', '5', '6'], start: '03:00', end: '04:00', market: 'br', live: false, video: false, pledgeSegment: false } })
-    expect(slotRes.ok()).toBe(true)
-    const slot = (await slotRes.json()).doc as { id: number }
+    const addRes = await page.request.post('/api/schedule/airtime', { data: { op: 'add', showId: kresta!.id, base: kresta!.updatedAt, airtime: { days: ['0', '1', '2', '3', '4', '5', '6'], start: '03:00', end: '04:00', market: 'br', live: false, video: false, pledgeSegment: false, encore: false } } })
+    expect(addRes.ok()).toBe(true)
     const specialRes = await page.request.post('/api/scheduleOverrides', { data: { airs: 'program', date: `${chicagoToday()}T12:00:00.000Z`, start: '04:00', end: '05:00', market: 'br', title: 'E2E special (plan 8)', live: false, video: false, pledgeSegment: false } })
     expect(specialRes.ok()).toBe(true)
     const special = (await specialRes.json()).doc as { id: number }
     try {
       await page.setViewportSize({ width: 1280, height: 900 })
       const table = page.getByRole('table', { name: /typical week of Baton Rouge/ })
-      const kr = table.locator('td[data-type="partner"]', { hasText: 'Kresta in the Afternoon (e2e)' })
+      const kr = table.locator('td[data-type="partner"]', { hasText: 'Kresta in the Afternoon' })
       // Admin saves expire the schedule cache asynchronously; reload until the new slot is served.
       await expect(async () => {
         await page.goto('/schedule?market=br&view=grid')
@@ -98,7 +97,10 @@ test.describe('program guide fixtures (signed in)', () => {
       const box = page.getByRole('region', { name: /^Special programming this week/ })
       await expect(box.getByRole('listitem').filter({ hasText: 'E2E special (plan 8)' })).toHaveText(/^E2E special \(plan 8\), (Sun|Mon|Tue|Wed|Thu|Fri|Sat) 4:00 am$/)
     } finally {
-      await page.request.delete(`/api/scheduleSlots/${slot.id}`)
+      // Remove the airtime added above: a fresh read gives the row id and the current updatedAt.
+      const fresh = (await (await page.request.get(`/api/shows/${kresta!.id}?depth=0`)).json()) as { updatedAt: string; airtimes?: { id: string; start: string; end: string; market: string }[] }
+      const row = (fresh.airtimes ?? []).find((a) => a.start === '03:00' && a.end === '04:00' && a.market === 'br')
+      if (row) await page.request.post('/api/schedule/airtime', { data: { op: 'delete', showId: kresta!.id, base: fresh.updatedAt, rowId: row.id } })
       await page.request.delete(`/api/scheduleOverrides/${special.id}`)
     }
   })

@@ -2,7 +2,7 @@ import type { Payload } from 'payload'
 import { EWTN_UA } from '@/lib/schedule/importPlan'
 import type { EwtnEntry, ShowRef } from '@/lib/schedule/types'
 import { EWTN_SHOWS_URL, ewtnShowUrl, parseEwtnDirectory, parseEwtnShowPage } from './ewtnShowPage'
-import { isEwtnNetwork } from './network'
+import { isEwtnShow } from './network'
 import { planStubs } from './stubs'
 
 const REFRESH_MS = 20 * 3600_000
@@ -26,7 +26,7 @@ export async function ensureShowStubs(payload: Payload, entries: EwtnEntry[], fe
   let created = 0
   for (const p of plans) {
     try {
-      await payload.create({ collection: 'shows', data: { ...p, visible: false, kind: 'national', producedBy: 'ewtn', onDemandSource: 'none' } as never })
+      await payload.create({ collection: 'shows', data: { ...p, visible: false, producedBy: 'ewtn', onDemandSource: 'none' } as never })
       created++
     } catch (err) {
       payload.logger.warn({ err, show: p.name }, 'show stub create failed; continuing')
@@ -40,7 +40,7 @@ export async function refreshEwtnRecent(payload: Payload, opts: { fetchImpl?: ty
   const fetchImpl = opts.fetchImpl ?? fetch
   const now = opts.now ?? Date.now()
   const { docs } = await payload.find({ collection: 'shows', where: { and: [{ visible: { equals: true } }, { ewtnSlug: { exists: true } }] }, limit: 200, depth: 1, pagination: false })
-  const due = docs.filter((s: any) => s.visible && s.ewtnSlug && isEwtnNetwork(s.network) && (!s.ewtnFetchedAt || now - Date.parse(s.ewtnFetchedAt) >= REFRESH_MS))
+  const due = docs.filter((s: any) => s.visible && s.ewtnSlug && isEwtnShow(s) && (!s.ewtnFetchedAt || now - Date.parse(s.ewtnFetchedAt) >= REFRESH_MS))
   let n = 0
   for (const s of due as any[]) {
     try {
@@ -67,7 +67,7 @@ export async function fillFromEwtn(payload: Payload, id: number | string, fetchI
     throw err
   }
   if (!show) throw new ShowNotFoundError('Show not found')
-  if (!isEwtnNetwork(show.network)) throw new Error('Fill from EWTN is only for EWTN programs')
+  if (!isEwtnShow(show)) throw new Error('Fill from EWTN is only for EWTN programs')
   if (!show.ewtnSlug) throw new Error('Add the EWTN slug first')
   const info = parseEwtnShowPage(await get(ewtnShowUrl(show.ewtnSlug), fetchImpl))
   const data: Record<string, unknown> = {}
