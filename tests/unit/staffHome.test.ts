@@ -90,7 +90,7 @@ describe('Needs attention', () => {
     expect(ewtnFailed({ importedAt: ago(1), lastAttemptAt: ago(1), lastError: null })).toBe(false)
     expect(ewtnFailed({ importedAt: null, lastAttemptAt: ago(1), lastError: 'x' })).toBe(true)
   })
-  it('counts one-off changes this week (any overlap with today … today+6)', () => {
+  it('counts special programming this week (any overlap with today … today+6)', () => {
     expect(changesThisWeek([oneOff(1, '2026-11-16'), oneOff(2, '2026-11-22'), oneOff(3, '2026-11-23'), oneOff(4, '2026-11-01', '2026-11-16'), oneOff(5, '2026-11-01', '2026-11-15')], TODAY)).toBe(3)
   })
 })
@@ -134,10 +134,10 @@ describe('tiles and tools', () => {
   it('editors get the main tiles with live hints; admins also get the Admin group; events only Photos & files', () => {
     const ed = homeTiles('editor', { announcementOn: true, changesThisWeek: 2 })
     expect(ed.primary?.label).toBe('Change a page →')
-    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 changes this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On']])
+    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 special programs this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On']])
     expect(ed.small.map((t) => t.label)).toEqual(['Staff list', 'Photos & files'])
     expect(ed.admin).toEqual([])
-    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 change this week', undefined, undefined, 'Off'])
+    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 special program this week', undefined, undefined, 'Off'])
     expect(homeTiles('admin', { announcementOn: false, changesThisWeek: 0 }).admin.map((t) => t.label)).toEqual(['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages'])
     const ev = homeTiles('events', { announcementOn: true, changesThisWeek: 3 })
     expect([ev.primary, ev.main, ev.small.map((t) => t.label), ev.admin]).toEqual([null, [], ['Photos & files'], []])

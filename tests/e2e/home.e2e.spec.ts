@@ -19,7 +19,7 @@ test.describe('staff home (signed in)', () => {
       await expect(page.getByRole('heading', { level: 1, name: 'Hello, E2E' })).toBeVisible()
       const tools = page.getByRole('region', { name: 'Your tools' })
       await expect(tools.getByRole('link', { name: /^Change a page/ })).toHaveAttribute('href', '/admin/pages-picker')
-      await expect(tools.getByRole('link', { name: /^Schedule/ })).toContainText(/change/)
+      await expect(tools.getByRole('link', { name: /^Schedule/ })).toContainText(/special program/)
       await expect(tools.getByRole('link', { name: /^Menu & pages/ })).toHaveAttribute('href', '/admin/site')
       await expect(tools.getByRole('link', { name: /^Show pages/ })).toHaveAttribute('href', '/admin/show-pages')
       await expect(tools.getByRole('link', { name: /^Announcement bar/ })).toContainText(/(On|Off)$/)

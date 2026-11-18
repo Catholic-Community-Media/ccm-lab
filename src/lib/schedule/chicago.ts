@@ -57,5 +57,11 @@ export const TIME_OPTIONS: { label: string; value: string }[] = [
   { label: '12:00 AM (midnight)', value: '24:00' },
 ]
 
+/** "7:00 am" for minutes after midnight — the program guide's lower-case style. */
+export function wallTimeLabel(min: number): string {
+  const h = Math.floor(min / 60) % 24
+  return `${h % 12 === 0 ? 12 : h % 12}:${pad(min % 60)} ${h < 12 ? 'am' : 'pm'}`
+}
+
 /** Today's date in Chicago. Reads the clock here (not inline in a page) so callers stay free of render-time impurity. */
 export const chicagoToday = (): string => chicagoParts(Date.now()).ymd

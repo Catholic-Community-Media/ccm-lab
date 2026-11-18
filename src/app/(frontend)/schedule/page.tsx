@@ -1,31 +1,52 @@
 import { getMarkets } from '@/lib/getMarkets'
+import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
+import { getGuideData } from '@/lib/schedule/guideQuery'
 import { getSchedule } from '@/lib/schedule/queries'
 import { toJSON } from '@/lib/schedule/resolve'
+import { longDateLabel } from '@/lib/schedule/typicalWeek'
 import type { ScheduleMarket } from '@/lib/schedule/types'
-import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { buildWeek } from '@/lib/schedule/week'
+import { buildWeekGrid } from '@/lib/schedule/weekGrid'
 import { MarketTabs } from './MarketTabs'
+import { ProgramGuide } from './ProgramGuide'
+import { ViewSwitch, type ScheduleViewMode } from './ViewSwitch'
 
 export const metadata = { title: 'Schedule — Catholic Community Media' }
 
-export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ market?: string }> }) {
-  const { market: m } = await searchParams
+export default async function SchedulePage({ searchParams }: { searchParams: Promise<{ market?: string; view?: string }> }) {
+  const { market: m, view: v } = await searchParams
   const market: ScheduleMarket = m === 'nola' ? 'nola' : 'br'
-  const markets = (await getMarkets()).map((x) => ({ key: x.key, name: x.name }))
+  const view: ScheduleViewMode = v === 'grid' ? 'grid' : 'day'
+  const all = await getMarkets()
+  const markets = all.map((x) => ({ key: x.key, name: x.name }))
+  const current = all.find((x) => x.key === market)
+  const name = current?.name ?? ''
   const today = chicagoToday()
   const from = chicagoWallToUtc(today, 0)
   const to = chicagoWallToUtc(addDays(today, 7), 0)
-  const segments = (await getSchedule(market, from, to)).map(toJSON)
-  const days = buildWeek(segments, today, today)
-  const name = markets.find((x) => x.key === market)?.name ?? ''
+  const [resolved, guide] = await Promise.all([getSchedule(market, from, to), getGuideData(market, today)])
+  const days = buildWeek(resolved.map(toJSON), today, today)
   return (
-    <main className="page schedule">
+    <main className="page schedule" data-view={view}>
       <h1>Schedule</h1>
-      <p className="muted">All times Central. {name} programming for the next seven days.</p>
-      <MarketTabs current={market} markets={markets} />
-      <Legend />
-      <WeekGrid days={days} />
+      <div className="schedule__controls">
+        <MarketTabs current={market} markets={markets} view={view} />
+        <ViewSwitch market={market} view={view} />
+      </div>
+      <div className="schedule__day">
+        <p className="muted">All times Central. {name} programming for the next seven days.</p>
+        <Legend />
+        <WeekGrid days={days} />
+      </div>
+      <ProgramGuide
+        grid={buildWeekGrid(guide.segments)}
+        specials={guide.specials}
+        weekLabel={guide.weekLabel}
+        marketName={name}
+        frequencies={current?.frequencies ?? []}
+        printedOn={longDateLabel(today)}
+      />
     </main>
   )
 }

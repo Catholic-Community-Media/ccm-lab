@@ -27,7 +27,8 @@ export type OneOff = {
   live: boolean; video: boolean; pledgeSegment: boolean
 }
 
-export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean }
+/** `kind` and `networkSlug` give the program guide its types (Plan 8). A national show with no network is EWTN. */
+export type ShowRef = { slug: string; name: string; aliases: string[]; visible: boolean; kind?: 'local' | 'national'; networkSlug?: string }
 
 export type ScheduleInputs = { ewtn: EwtnEntry[]; slots: LocalSlot[]; overrides: OneOff[]; shows: ShowRef[] }
 

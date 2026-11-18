@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
 import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
+import { SPECIAL } from '@/lib/schedule/labels'
 import { buildWeek } from '@/lib/schedule/week'
 import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
 import { getScheduleInputs } from '@/lib/schedule/queries'
@@ -30,10 +31,10 @@ export async function ScheduleView({ initPageResult, params, searchParams }: Adm
           <a href={q({ market: 'nola' })} aria-current={market === 'nola' ? 'page' : undefined}>New Orleans</a> ·{' '}
           {offset > -1 ? <a href={q({ week: offset - 1 })}>← Previous week</a> : null}{offset > -1 && offset < 3 ? ' · ' : null}{offset < 3 ? <a href={q({ week: offset + 1 })}>Next week →</a> : null}
         </p>
-        <p><small>Past weeks show only the last 8 days of EWTN and one-off history.</small></p>
+        <p><small>Past weeks show only the last 8 days of EWTN and special programming history.</small></p>
         <p>
           <Link className="btn btn--style-primary" href="/admin/collections/scheduleSlots/create">Add weekly program</Link>{' '}
-          <Link className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">Add one-off change</Link>
+          <Link className="btn btn--style-secondary" href="/admin/collections/scheduleOverrides/create">{SPECIAL.add}</Link>
         </p>
         <Legend />
         <WeekGrid days={buildWeek(segs, start, today)} editLinks market={market} />

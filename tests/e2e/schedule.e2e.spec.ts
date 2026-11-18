@@ -11,6 +11,7 @@ test('Schedule page: 7 days from today, market switch, source colors, accessible
   await expect(days).toHaveCount(7)
   await expect(days.first().getByRole('heading', { level: 2 })).toHaveText(/^Today · /)
   await expect(page.locator('.sched__item').first()).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Key' }).getByRole('listitem')).toHaveText(['EWTN', 'Local', 'Special programming'])
   await page.getByRole('navigation', { name: 'Market' }).getByRole('link', { name: /New Orleans/ }).click()
   await expect(page).toHaveURL(/market=nola/)
   await expect(page.getByRole('navigation', { name: 'Market' }).getByRole('link', { name: /New Orleans/ })).toHaveAttribute('aria-current', 'page')
