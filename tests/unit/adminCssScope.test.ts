@@ -8,6 +8,7 @@ const WRAPPERS: Record<string, string> = {
   'src/components/admin/pageEditor/pageEditor.css': 'pe',
   'src/components/admin/screens/screens.css': 'cs',
   'src/components/admin/forms/responses.css': 'forms-admin',
+  'src/components/admin/prayer/prayer.css': 'prayer',
   'src/components/admin/nav/nav.css': 'ccm-nav',
   'src/components/admin/brand/brand.css': 'ccm-brand',
   'src/components/admin/schedule/scheduleEditor.css': 'sched-edit',

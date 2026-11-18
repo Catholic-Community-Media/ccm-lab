@@ -22,6 +22,7 @@ import { Staff } from './collections/Staff'
 import { Episodes } from './collections/Episodes'
 import { ScheduleOverrides } from './collections/ScheduleOverrides'
 import { EditLog } from './collections/EditLog'
+import { Intentions } from './collections/Intentions'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -30,11 +31,13 @@ import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { StaffPage } from './globals/StaffPage'
 import { FooterTop } from './globals/FooterTop'
+import { PrayerSettings } from './globals/PrayerSettings'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
 import { importEwtnTask } from './jobs/importEwtn'
 import { formEmailRetryTask } from './jobs/formEmailRetry'
 import { purgeFormResponsesTask } from './jobs/purgeFormResponses'
+import { prayerTask } from './jobs/prayer'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
@@ -42,6 +45,7 @@ import { importEwtnNowEndpoint } from './endpoints/importEwtnNow'
 import { securePageUnlockEndpoint } from './endpoints/securePage'
 import { pageEditorSaveEndpoint } from './endpoints/pageEditor'
 import { airtimeEndpoint } from './endpoints/airtime'
+import { prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint } from './endpoints/prayer'
 import { formSubmitEndpoint } from './endpoints/formSubmit'
 import { formResponsesXlsxEndpoint } from './endpoints/formResponsesXlsx'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
@@ -65,16 +69,18 @@ export default buildConfig({
         pageEditor: { Component: '/components/admin/pageEditor/PageEditorView#PageEditorView', path: '/page-editor' },
         showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
         formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
+        prayer: { Component: '/components/admin/prayer/PrayerView#PrayerView', path: '/prayer', exact: true },
+        prayerPrint: { Component: '/components/admin/prayer/PrayerPrintView#PrayerPrintView', path: '/prayer/print', exact: true },
         pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
       Nav: '/components/admin/nav/StaffNav#StaffNav',
       beforeNavLinks: ['/components/admin/nav/StaffNavLinks#StaffNavLinks'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop],
-  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings],
+  jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

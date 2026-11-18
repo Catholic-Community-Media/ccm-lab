@@ -1,0 +1,85 @@
+/* Prayer intentions screen and print page. Every rule sits under .prayer-admin / .prayer-print (tests/unit/adminCssScope.test.ts).
+   Dialogs live in the top layer, so .prayer-dialog carries its own tokens for both themes.
+   White text only on navy/red; dark ink on gold and grey. Buttons are at least 44px tall. */
+.prayer-admin { --pa-ink: var(--cs-ink, #0b1220); --pa-muted: var(--cs-muted, #4a5a73); --pa-line: var(--cs-line, #c3d4ea); --pa-surface: var(--cs-surface, #ffffff); --pa-wash: var(--cs-wash, #eef5ff); --pa-navy: var(--cs-navy, #1f2f66); --pa-on-navy: var(--cs-on-navy, #ffffff); --pa-head: #e3edf9; --pa-danger: #b42318; --pa-on-danger: #ffffff; --pa-gold: #ffbd00; --pa-on-gold: #0b1220; --pa-grey: #d5dbe5; --pa-on-grey: #0b1220; --pa-mark: #fff4cc;
+  color: var(--pa-ink); }
+html[data-theme='dark'] .prayer-admin { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; --pa-line: #34405a; --pa-surface: #161c2a; --pa-wash: #0e1420; --pa-navy: #a9b8ec; --pa-on-navy: #0b1220; --pa-head: #1f2840; --pa-danger: #ff9a9e; --pa-on-danger: #0b1220; --pa-gold: #ffbd00; --pa-on-gold: #0b1220; --pa-grey: #aab4c6; --pa-on-grey: #0b1220; --pa-mark: #3a3216; }
+.prayer-admin .prayer-admin__warn { margin: 0 0 12px; padding: 10px 14px; border: 2px solid var(--pa-gold); border-radius: 8px; background: var(--pa-surface); }
+.prayer-admin .prayer-admin__warn a { color: var(--pa-navy); font-weight: 700; }
+.prayer-admin .prayer-admin__empty { margin: 8px 0; color: var(--pa-muted); }
+.prayer-admin .prayer-admin__error { margin: 0 0 12px; color: var(--pa-danger); font-weight: 700; }
+.prayer-admin .prayer-admin__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.prayer-admin .prayer-admin__toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin-bottom: 12px; }
+.prayer-admin .prayer-admin__field { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: 14px; }
+.prayer-admin .prayer-admin__field select, .prayer-admin .prayer-admin__field input { min-height: 44px; padding: 0 12px; border: 2px solid var(--pa-line); border-radius: 8px; background: var(--pa-surface); color: var(--pa-ink); font: inherit; font-weight: 400; }
+.prayer-admin .prayer-admin__count { align-self: center; color: var(--pa-muted); }
+.prayer-admin .prayer-admin__tools { display: flex; flex-wrap: wrap; gap: 8px; margin-left: auto; }
+.prayer-admin .prayer-admin__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--pa-navy); border-radius: 8px; background: var(--pa-navy); color: var(--pa-on-navy); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.prayer-admin .prayer-admin__btn--ghost { background: transparent; color: var(--pa-ink); border-color: var(--pa-line); }
+.prayer-admin .prayer-admin__btn--danger { background: var(--pa-danger); border-color: var(--pa-danger); color: var(--pa-on-danger); }
+.prayer-admin .prayer-admin__btn:disabled { opacity: 0.6; cursor: default; }
+.prayer-admin *:focus-visible { outline: 3px solid var(--cs-focus, #d13239); outline-offset: 2px; }
+
+.prayer-admin .prayer-admin__table { border-collapse: separate; border-spacing: 0; width: 100%; border: 1px solid var(--pa-line); border-radius: 10px; background: var(--pa-surface); font-size: 15px; }
+.prayer-admin .prayer-admin__table th, .prayer-admin .prayer-admin__table td { padding: 10px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--pa-line); background: var(--pa-surface); }
+.prayer-admin .prayer-admin__table thead th { background: var(--pa-head); font-weight: 800; }
+.prayer-admin .prayer-admin__table tbody tr:last-child td { border-bottom: 0; }
+.prayer-admin .prayer-admin__when { white-space: nowrap; }
+.prayer-admin .prayer-admin__text { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 18rem; }
+.prayer-admin .prayer-admin__row--focus td { background: var(--pa-mark); }
+.prayer-admin .prayer-admin__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.prayer-admin .prayer-admin__select { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 44px; margin: 0 0 8px; }
+.prayer-admin .prayer-admin__check { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.prayer-admin .prayer-admin__pick { width: 1%; }
+.prayer-admin .prayer-admin__select input[type='checkbox'], .prayer-admin .prayer-admin__pick input[type='checkbox'] { width: 22px; height: 22px; margin: 0; accent-color: var(--pa-navy); cursor: pointer; }
+.prayer-admin .prayer-admin__chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--pa-grey); color: var(--pa-on-grey); }
+.prayer-admin .prayer-admin__chip--fail { margin-left: 6px; background: var(--pa-danger); color: var(--pa-on-danger); }
+.prayer-admin .prayer-admin__chip[data-status='new'] { background: var(--pa-gold); color: var(--pa-on-gold); }
+.prayer-admin .prayer-admin__chip[data-status='approved'] { background: var(--pa-navy); color: var(--pa-on-navy); }
+
+@media (max-width: 699.98px) {
+  .prayer-admin .prayer-admin__tools { margin-left: 0; }
+  .prayer-admin .prayer-admin__table, .prayer-admin .prayer-admin__table tbody { display: block; border: 0; background: transparent; }
+  .prayer-admin .prayer-admin__table thead { display: none; }
+  .prayer-admin .prayer-admin__table tr { display: block; margin-bottom: 10px; border: 1px solid var(--pa-line); border-radius: 10px; background: var(--pa-surface); overflow: hidden; }
+  .prayer-admin .prayer-admin__table td { display: block; border-bottom: 0; padding: 6px 14px; }
+  .prayer-admin .prayer-admin__table td[data-label]::before { content: attr(data-label); display: block; color: var(--pa-muted); font-size: 13px; font-weight: 700; }
+  .prayer-admin .prayer-admin__text { min-width: 0; }
+  .prayer-admin .prayer-admin__actions { padding-bottom: 12px; }
+  .prayer-admin .prayer-admin__table td.prayer-admin__pick { width: auto; padding-top: 12px; }
+}
+
+/* Dialogs: top layer, so their own tokens in both themes. */
+.prayer-admin dialog.prayer-dialog { --pa-ink: #0b1220; --pa-muted: #4a5a73; --pa-line: #c3d4ea; --pa-surface: #ffffff; --pa-navy: #1f2f66; --pa-on-navy: #ffffff; --pa-danger: #b42318; --pa-on-danger: #ffffff; --pa-ok: #1d5c1d;
+  width: min(28rem, calc(100vw - 32px)); padding: 0; border: 1px solid var(--pa-line); border-radius: 12px; background: var(--pa-surface); color: var(--pa-ink); font-family: inherit; }
+html[data-theme='dark'] .prayer-admin dialog.prayer-dialog { --pa-ink: #e8eef8; --pa-muted: #b4c0d4; --pa-line: #34405a; --pa-surface: #161c2a; --pa-navy: #a9b8ec; --pa-on-navy: #0b1220; --pa-danger: #ff9a9e; --pa-on-danger: #0b1220; --pa-ok: #9ee493; }
+.prayer-admin dialog.prayer-dialog::backdrop { background: rgba(11, 18, 32, 0.55); }
+.prayer-admin .prayer-dialog__body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.prayer-admin .prayer-dialog h2 { margin: 0; font-size: 20px; }
+.prayer-admin .prayer-dialog__meta { margin: 0; color: var(--pa-muted); }
+.prayer-admin .prayer-dialog__radio { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 600; }
+.prayer-admin .prayer-dialog__radio input { width: 20px; height: 20px; accent-color: var(--pa-navy); }
+.prayer-admin .prayer-dialog__field { display: flex; flex-direction: column; gap: 2px; font-weight: 700; font-size: 14px; }
+.prayer-admin .prayer-dialog__field input { min-height: 44px; padding: 0 12px; border: 2px solid var(--pa-line); border-radius: 8px; background: var(--pa-surface); color: var(--pa-ink); font: inherit; font-weight: 400; }
+.prayer-admin .prayer-dialog__error { margin: 0; color: var(--pa-danger); font-weight: 700; }
+.prayer-admin .prayer-dialog__ok { margin: 0; color: var(--pa-ok); font-weight: 700; }
+.prayer-admin .prayer-dialog__actions { display: flex; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+
+/* Print page: serif, big and plain on screen; black on white on paper. */
+.prayer-print { max-width: 48rem; margin: 0 auto; padding: 32px 24px 64px; background: #ffffff; color: #000000; font-family: var(--font-serif-src), 'Source Serif 4', Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 1.5; }
+.prayer-print .prayer-print__head { margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid #000000; }
+.prayer-print .prayer-print__head h1 { margin: 0; font-size: 32px; line-height: 1.2; }
+.prayer-print .prayer-print__head p { margin: 4px 0 12px; }
+.prayer-print .prayer-print__btn { min-height: 44px; padding: 0 20px; border: 2px solid #1f2f66; border-radius: 8px; background: #1f2f66; color: #ffffff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.prayer-print .prayer-print__list { margin: 0; padding: 0; list-style: none; }
+.prayer-print .prayer-print__list li { margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #c8c8c8; }
+.prayer-print .prayer-print__list h2 { margin: 0 0 4px; font-size: 28px; line-height: 1.2; }
+.prayer-print .prayer-print__list h2 small { font-size: 16px; font-weight: 400; }
+.prayer-print .prayer-print__list p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media print {
+  .prayer-print .prayer-print__btn { display: none; }
+  body:has(.prayer-print) { background: #ffffff; color: #000000; }
+  body:has(.prayer-print) header:not(.prayer-print__head), body:has(.prayer-print) nav, body:has(.prayer-print) aside { display: none; }
+  .prayer-print { max-width: none; padding: 0; }
+  .prayer-print .prayer-print__list li { break-inside: avoid; }
+}

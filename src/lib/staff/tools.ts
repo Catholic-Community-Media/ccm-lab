@@ -16,6 +16,8 @@ export const TOOLS = {
   photos: { label: 'Photos & files', hint: 'Images and PDFs used on the site', href: '/admin/collections/media', roles: STAFF },
   forms: { label: 'Forms', hint: 'Build forms and choose who gets them', href: '/admin/collections/forms', roles: EDITORS },
   responses: { label: 'Responses', hint: 'Everything people have sent through the forms', href: '/admin/forms/responses', roles: EDITORS },
+  prayer: { label: 'Prayer intentions', hint: 'Approve names, print or email the list', href: '/admin/prayer', roles: EDITORS },
+  prayerSettings: { label: 'Prayer settings', hint: 'Who gets prayer emails, and when', href: '/admin/globals/prayerSettings', roles: EDITORS },
   schedule: { label: 'Schedule', hint: SPECIAL.scheduleHint, href: '/admin/schedule', roles: EDITORS },
   oneOffChanges: { label: SPECIAL.plural, hint: 'Specials, games, Best ofs', href: '/admin/collections/scheduleOverrides', roles: EDITORS, sub: true },
   ewtnImport: { label: 'EWTN import', hint: 'The nightly EWTN schedule import', href: '/admin/globals/ewtnSchedule', roles: EDITORS, sub: true },

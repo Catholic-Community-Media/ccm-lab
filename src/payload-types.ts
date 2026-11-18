@@ -80,6 +80,7 @@ export interface Config {
     staff: Staff;
     staffSections: StaffSection;
     editLog: EditLog;
+    intentions: Intention;
     forms: Form;
     'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
@@ -103,6 +104,7 @@ export interface Config {
     staff: StaffSelect<false> | StaffSelect<true>;
     staffSections: StaffSectionsSelect<false> | StaffSectionsSelect<true>;
     editLog: EditLogSelect<false> | EditLogSelect<true>;
+    intentions: IntentionsSelect<false> | IntentionsSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -124,6 +126,7 @@ export interface Config {
     ewtnSchedule: EwtnSchedule;
     staffPage: StaffPage;
     footerTop: FooterTop;
+    prayerSettings: PrayerSetting;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -134,6 +137,7 @@ export interface Config {
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
     staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
     footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
+    prayerSettings: PrayerSettingsSelect<false> | PrayerSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -147,6 +151,7 @@ export interface Config {
       importEwtn: TaskImportEwtn;
       formEmailRetry: TaskFormEmailRetry;
       purgeFormResponses: TaskPurgeFormResponses;
+      prayer: TaskPrayer;
       inline: {
         input: unknown;
         output: unknown;
@@ -560,7 +565,7 @@ export interface Show {
   createdAt: string;
 }
 /**
- * Who produces a national program (EWTN, Ave Maria Radio, …). Pick one on the show; deleting a network clears it from its shows, which then fall back to EWTN.
+ * Who produces a national program (EWTN, Ave Maria Radio, …). Pick one on the show; Deleting a network leaves its shows on Another provider with no provider; pick a new one on each show.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "networks".
@@ -1050,6 +1055,34 @@ export interface EditLog {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "intentions".
+ */
+export interface Intention {
+  id: number;
+  firstName?: string | null;
+  lastName?: string | null;
+  display: 'initials' | 'first' | 'firstLast' | 'anonymous';
+  intention: string;
+  status: 'new' | 'approved' | 'hidden';
+  approvedBy?: (number | null) | User;
+  approvedAt?: string | null;
+  emailSentTo?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  emailStatus?: ('pending' | 'sent' | 'failed' | 'skipped' | 'notConfigured') | null;
+  emailError?: string | null;
+  emailAttempts?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Forms for any page (add one with the Form module in the Page editor).
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1283,7 +1316,8 @@ export interface PayloadJob {
     | {
         executedAt: string;
         completedAt: string;
-        taskSlug: 'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses';
+        taskSlug:
+          'inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer';
         taskID: string;
         input?:
           | {
@@ -1316,7 +1350,9 @@ export interface PayloadJob {
         id?: string | null;
       }[]
     | null;
-  taskSlug?: ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses') | null;
+  taskSlug?:
+    | ('inline' | 'heartbeat' | 'fetchEpisodes' | 'importEwtn' | 'formEmailRetry' | 'purgeFormResponses' | 'prayer')
+    | null;
   queue?: string | null;
   waitUntil?: string | null;
   processing?: boolean | null;
@@ -1381,6 +1417,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'editLog';
         value: number | EditLog;
+      } | null)
+    | ({
+        relationTo: 'intentions';
+        value: number | Intention;
       } | null)
     | ({
         relationTo: 'forms';
@@ -1734,6 +1774,25 @@ export interface EditLogSelect<T extends boolean = true> {
   targetId?: T;
   label?: T;
   action?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "intentions_select".
+ */
+export interface IntentionsSelect<T extends boolean = true> {
+  firstName?: T;
+  lastName?: T;
+  display?: T;
+  intention?: T;
+  status?: T;
+  approvedBy?: T;
+  approvedAt?: T;
+  emailSentTo?: T;
+  emailStatus?: T;
+  emailError?: T;
+  emailAttempts?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -2145,6 +2204,86 @@ export interface FooterTop {
   createdAt?: string | null;
 }
 /**
+ * Who gets prayer intentions by email, and when. Intentions are deleted after 90 days; copies already emailed are not affected.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prayerSettings".
+ */
+export interface PrayerSetting {
+  id: number;
+  /**
+   * Stops every prayer email (each new intention, the daily list, Email this list). Intentions are still saved.
+   */
+  pauseAll?: boolean | null;
+  dailyOn?: boolean | null;
+  dailyTime:
+    | '00:00'
+    | '00:30'
+    | '01:00'
+    | '01:30'
+    | '02:00'
+    | '02:30'
+    | '03:00'
+    | '03:30'
+    | '04:00'
+    | '04:30'
+    | '05:00'
+    | '05:30'
+    | '06:00'
+    | '06:30'
+    | '07:00'
+    | '07:30'
+    | '08:00'
+    | '08:30'
+    | '09:00'
+    | '09:30'
+    | '10:00'
+    | '10:30'
+    | '11:00'
+    | '11:30'
+    | '12:00'
+    | '12:30'
+    | '13:00'
+    | '13:30'
+    | '14:00'
+    | '14:30'
+    | '15:00'
+    | '15:30'
+    | '16:00'
+    | '16:30'
+    | '17:00'
+    | '17:30'
+    | '18:00'
+    | '18:30'
+    | '19:00'
+    | '19:30'
+    | '20:00'
+    | '20:30'
+    | '21:00'
+    | '21:30'
+    | '22:00'
+    | '22:30'
+    | '23:00'
+    | '23:30';
+  dailyLastSentAt?: string | null;
+  dailyLastResult?: string | null;
+  /**
+   * Each person gets their own email; nobody sees the other addresses. Only people with a staff login see the Approve button.
+   */
+  recipients?:
+    | {
+        name?: string | null;
+        email: string;
+        eachNew?: boolean | null;
+        daily?: boolean | null;
+        paused?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
@@ -2303,6 +2442,30 @@ export interface FooterTopSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "prayerSettings_select".
+ */
+export interface PrayerSettingsSelect<T extends boolean = true> {
+  pauseAll?: T;
+  dailyOn?: T;
+  dailyTime?: T;
+  dailyLastSentAt?: T;
+  dailyLastResult?: T;
+  recipients?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        eachNew?: T;
+        daily?: T;
+        paused?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "collections_widget".
  */
 export interface CollectionsWidget {
@@ -2353,6 +2516,19 @@ export interface TaskPurgeFormResponses {
   input?: unknown;
   output: {
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPrayer".
+ */
+export interface TaskPrayer {
+  input?: unknown;
+  output: {
+    retried?: number | null;
+    dailySent?: number | null;
+    deleted?: number | null;
+    errors?: number | null;
   };
 }
 /**

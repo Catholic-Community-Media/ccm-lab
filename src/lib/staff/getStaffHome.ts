@@ -3,9 +3,10 @@ import type { Payload } from 'payload'
 import { hasRole } from '@/access/roles'
 import type { EditLogRow } from '@/lib/editLog/record'
 import { chicagoParts } from '@/lib/schedule/chicago'
-import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OneOff } from './attention'
+import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OneOff, type PrayerAttention } from './attention'
 import { pageStatuses, type PageStatus } from './pageStatus'
 import { buildRecentlyEdited, type RecentRow } from './recent'
+import type { PrayerSettings } from '@/lib/prayer/types'
 import { firstNameOf } from './time'
 import { canUse, homeTiles, type HomeTiles } from './tools'
 
@@ -45,7 +46,8 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   const today = chicagoParts(now).ymd
   const since = `${today}T00:00:00.000Z`
   const withForms = canUse(user.role, 'responses')
-  const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs, newShowRes] = await Promise.all([
+  const withPrayer = canUse(user.role, 'prayer')
+  const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs, newShowRes, prayerNew, prayerFailed, prayerSettings] = await Promise.all([
     loadPageStatuses(payload),
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
@@ -58,7 +60,16 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
     withForms ? payload.find({ collection: 'forms', depth: 0, limit: 100, overrideAccess: true, select: { title: true, recipients: true } }) : null,
     payload.find({ collection: 'shows', depth: 0, limit: 50, sort: '-createdAt', overrideAccess: true, select: { name: true, producedBy: true, createdAt: true } as never,
       where: { and: [{ visible: { equals: false } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] } }),
+    withPrayer ? payload.count({ collection: 'intentions', where: { and: [{ status: { equals: 'new' } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] }, overrideAccess: true }) : null,
+    withPrayer
+      ? payload.count({ collection: 'intentions', overrideAccess: true,
+          where: { and: [{ emailStatus: { equals: 'failed' } }, { createdAt: { greater_than: new Date(now - 7 * 86_400_000).toISOString() } }] } })
+      : null,
+    withPrayer ? payload.findGlobal({ slug: 'prayerSettings', depth: 0, overrideAccess: true }) : null,
   ])
+  const prayer: PrayerAttention | undefined = prayerNew && prayerFailed && prayerSettings
+    ? { toApprove: prayerNew.totalDocs, failed: prayerFailed.totalDocs, noRecipients: !(prayerSettings as unknown as PrayerSettings).recipients?.length }
+    : undefined
   const forms: FormAttention | undefined = failedSubs && formDocs
     ? {
         failed: (failedSubs.docs as unknown as { id: number; form: { id: number; title: string }; createdAt: string }[]).map((d) => ({ id: d.id, formId: d.form.id, formTitle: d.form.title, createdAt: d.createdAt })),
@@ -69,7 +80,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   return {
     firstName,
     tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }),
-    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
+    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
     recent: buildRecentlyEdited(log, user.id, now),
   }
 }
