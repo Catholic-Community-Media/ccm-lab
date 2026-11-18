@@ -10,7 +10,7 @@ test.describe('sidebar (signed in)', () => {
 
   test('editor: plain-named tools by group; no raw lists, no Admin group', async ({ page }) => {
     await signIn(page, 'editor')
-    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Weekly programs', 'Special programming', 'EWTN import', 'Shows', 'People', 'Sections', 'Staff page', 'Forms', 'Responses']) {
+    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Special programming', 'EWTN import', 'Shows', 'People', 'Sections', 'Staff page', 'Forms', 'Responses']) {
       await expect(nav(page).getByRole('link', { name, exact: true }), name).toBeVisible()
     }
     for (const name of ['Users', 'Pages', 'Menu links', 'System pages', 'Site settings', 'Navigation', 'Site menu', 'Media']) await expect(page.locator('.nav__wrap').getByRole('link', { name, exact: true }), name).toHaveCount(0)

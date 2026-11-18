@@ -7,7 +7,7 @@ const SECTIONS: { label: string | null; tools: ToolId[] }[] = [
   { label: null, tools: ['home'] },
   { label: 'Website', tools: ['pagePicker', 'menuPages', 'showPages', 'announcement', 'photos'] },
   { label: 'Forms', tools: ['forms', 'responses'] },
-  { label: 'Radio', tools: ['schedule', 'weeklyPrograms', 'oneOffChanges', 'ewtnImport', 'shows'] },
+  { label: 'Radio', tools: ['schedule', 'oneOffChanges', 'ewtnImport', 'shows'] },
   { label: 'Staff list', tools: ['people', 'staffSections', 'staffPage'] },
   { label: 'Admin', tools: ['users', 'siteSettings', 'markets', 'labStatus', 'networks', 'episodes', 'rawPages', 'rawMenuLinks', 'rawSystemPages'] },
 ]

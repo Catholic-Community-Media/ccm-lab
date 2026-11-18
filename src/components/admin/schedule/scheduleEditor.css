@@ -1,0 +1,18 @@
+.sched-edit { --se-ink: #0b1220; --se-muted: #4a5a73; --se-line: #c3d4ea; --se-surface: #ffffff; --se-danger: #b42318; --se-on-danger: #ffffff; }
+html[data-theme='dark'] .sched-edit { --se-ink: #e8eef8; --se-muted: #b4c0d4; --se-line: #34405a; --se-surface: #161c2a; --se-danger: #ff9a9e; --se-on-danger: #0b1220; }
+.sched-edit .sched__edit { padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; cursor: pointer; min-height: 24px; }
+.sched-edit dialog.sched-edit__panel { --se-ink: #0b1220; --se-muted: #4a5a73; --se-line: #c3d4ea; --se-surface: #ffffff; --se-danger: #b42318; --se-on-danger: #ffffff;
+  width: min(34rem, calc(100vw - 32px)); padding: 0; border: 1px solid var(--se-line); border-radius: 12px; background: var(--se-surface); color: var(--se-ink); font-family: inherit; }
+html[data-theme='dark'] .sched-edit dialog.sched-edit__panel { --se-ink: #e8eef8; --se-muted: #b4c0d4; --se-line: #34405a; --se-surface: #161c2a; --se-danger: #ff9a9e; --se-on-danger: #0b1220; }
+.sched-edit dialog.sched-edit__panel::backdrop { background: rgba(11, 18, 32, 0.55); }
+.sched-edit .sched-edit__body { display: flex; flex-direction: column; gap: 12px; padding: 20px; }
+.sched-edit .sched-edit__body h2 { margin: 0; font-size: 20px; }
+.sched-edit .sched-edit__meta { margin: 0; color: var(--se-muted); }
+.sched-edit .sched-edit__row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; border: 0; padding: 0; margin: 0; }
+.sched-edit .sched-edit__row label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.sched-edit .sched-edit__field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.sched-edit .sched-edit__field input, .sched-edit .sched-edit__field select { min-height: 44px; padding: 0 10px; border: 2px solid var(--se-line); border-radius: 8px; background: var(--se-surface); color: var(--se-ink); font: inherit; font-weight: 400; }
+.sched-edit .sched-edit__new { border: 1px solid var(--se-line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sched-edit .sched-edit__actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.sched-edit .sched-edit__danger { background: var(--se-danger); border-color: var(--se-danger); color: var(--se-on-danger); }
+.sched-edit .sched-edit__error { margin: 0; color: var(--se-danger); font-weight: 700; }

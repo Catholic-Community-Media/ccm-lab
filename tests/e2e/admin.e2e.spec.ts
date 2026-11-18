@@ -14,13 +14,17 @@ const PASSWORD = process.env.E2E_PASSWORD
 test.describe('admin schedule (signed in)', () => {
   test.skip(!PASSWORD, 'E2E_PASSWORD not set')
 
-  test('admin: Home has the Schedule tile; calendar lists Wake Up! with an edit link', async ({ page }) => {
+  test('admin: Home has the Schedule tile; calendar lists Wake Up! as a button that opens the airtime panel', async ({ page }) => {
     await signIn(page, 'admin')
     await expect(page.getByRole('region', { name: 'Your tools' }).getByRole('link', { name: /^Schedule/ })).toContainText(/change/)
     await page.goto('/admin/schedule')
     await expect(page.getByRole('heading', { level: 1, name: 'Schedule' })).toBeVisible()
     const wake = page.locator('.sched__item[data-source="local"]', { hasText: 'Wake Up!' }).first()
-    await expect(wake.getByRole('link')).toHaveAttribute('href', /\/admin\/collections\/scheduleSlots\//)
+    await wake.getByRole('button', { name: /Wake Up!/ }).click()
+    const panel = page.getByRole('dialog', { name: /Wake Up!/ })
+    await expect(panel.getByRole('button', { name: 'Edit' })).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'Delete this airtime' })).toBeVisible()
+    await expect(panel.getByRole('link', { name: 'Open show' })).toBeVisible()
   })
 
   for (const role of ['admin', 'editor'] as const) {
@@ -74,18 +78,16 @@ test.describe('admin schedule (signed in)', () => {
     await expect(page.locator('#field-market .rs__single-value')).toHaveText(q.get('market') === 'nola' ? 'New Orleans only' : 'Baton Rouge only')
   })
 
-  test('editor: sees the Schedule group, Special programming, and can open the create forms', async ({ page }) => {
+  test('editor: sees the Schedule group, Special programming, and can open the create form', async ({ page }) => {
     await signIn(page, 'editor')
     await page.goto('/admin/schedule')
-    await expect(page.getByRole('link', { name: 'Add weekly program' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Add airtime' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Add special program' })).toBeVisible()
     await expect(page.locator('.sched__legend')).toContainText('Special programming')
-    await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Weekly programs' })).toBeVisible()
+    await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Weekly programs' })).toHaveCount(0)
     await expect(page.locator('.ccm-nav').getByRole('link', { name: 'Special programming', exact: true })).toBeVisible()
     await page.goto('/admin/collections/scheduleOverrides')
     await expect(page.getByRole('heading', { level: 1, name: 'Special programming' })).toBeVisible()
-    await page.goto('/admin/collections/scheduleSlots/create')
-    await expect(page.getByLabel('Title')).toBeVisible()
   })
 
   test('events role cannot create schedule slots', async ({ page }) => {

@@ -8,15 +8,17 @@ import './schedule.css'
 
 const SOURCE_LABEL = { ewtn: 'EWTN', local: 'Local', override: SPECIAL.singular } as const
 
-export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket }) {
+export function ScheduleItem({ s, editLinks, market, editableIds }: { s: SegmentJSON; editLinks?: boolean; market?: ScheduleMarket; editableIds?: readonly string[] }) {
   const time = formatChicagoTime(Date.parse(s.start))
   const title = s.showSlug && !editLinks ? <Link href={`/shows/${s.showSlug}`}>{s.title}</Link> : s.title
-  const edit = editLinks && s.refId ? `/admin/collections/${s.source === 'local' ? 'scheduleSlots' : 'scheduleOverrides'}/${s.refId}` : undefined
+  // Legacy scheduleSlots rows (until they are moved) have refIds the editor doesn't know: plain text, not a dead button.
+  const editable = editLinks && s.source === 'local' && s.refId && (!editableIds || editableIds.includes(s.refId))
+  const editOverride = editLinks && s.source === 'override' && s.refId ? `/admin/collections/scheduleOverrides/${s.refId}` : undefined
   return (
     <li className="sched__item" data-source={s.source}>
       <time dateTime={s.start}>{time}</time>
       <span className="sched__title">
-        {edit ? <a href={edit}>{s.title}</a> : title}
+        {editable ? <button type="button" className="sched__edit" data-airtime={s.refId}>{s.title}</button> : editOverride ? <a href={editOverride}>{s.title}</a> : title}
         {editLinks && s.source === 'ewtn' && !s.refId && market ? (
           <a className="sched__override" href={`/admin/collections/scheduleOverrides/create?${overridePrefill(s, market)}`} aria-label={`Override ${s.title} at ${time}`}>Override</a>
         ) : null}
@@ -29,7 +31,7 @@ export function ScheduleItem({ s, editLinks, market }: { s: SegmentJSON; editLin
   )
 }
 
-export function WeekGrid({ days, editLinks, market }: { days: DayColumn[]; editLinks?: boolean; market?: ScheduleMarket }) {
+export function WeekGrid({ days, editLinks, market, editableIds }: { days: DayColumn[]; editLinks?: boolean; market?: ScheduleMarket; editableIds?: readonly string[] }) {
   return (
     <div className="sched__week">
       {days.map((d) => (
@@ -37,7 +39,7 @@ export function WeekGrid({ days, editLinks, market }: { days: DayColumn[]; editL
           <h2>{d.isToday ? `Today · ${d.label}` : d.label}</h2>
           <ol className="sched__list">
             {d.segments.map((s) => (
-              <ScheduleItem key={`${s.start}-${s.title}`} s={s} editLinks={editLinks} market={market} />
+              <ScheduleItem key={`${s.start}-${s.title}`} s={s} editLinks={editLinks} market={market} editableIds={editableIds} />
             ))}
           </ol>
         </section>
