@@ -39,7 +39,7 @@ const litOf = (ymd: string): { name: string; color: LitColor } | null => { const
 
 async function lookups(payload: Payload) {
   const y = new Date().getUTCFullYear()
-  await warmLiturgy([y - 1, y, y + 1])
+  await warmLiturgy([y - 1, y, y + 1]).catch(() => {}) // decorative: on failure the tile just shows no liturgical name
   const [sections, feeds] = await Promise.all([
     payload.find({ collection: 'newsSections', sort: 'order', limit: 100, depth: 0, overrideAccess: true }),
     payload.find({ collection: 'newsFeeds', limit: 200, depth: 1, overrideAccess: true, select: { name: true, fallbackImage: true } }),
@@ -140,7 +140,8 @@ export const getReflection = unstable_cache(async (ymd: string): Promise<StoryPa
   const res = await payload.find({ collection: 'newsStories', limit: 1, depth: 1, overrideAccess: false, sort: '-publishAt',
     where: { and: [reflectionsWhere, { reflectionDate: { greater_than_equal: `${ymd}T00:00:00.000Z`, less_than_equal: `${ymd}T23:59:59.999Z` } }] } })
   const d = res.docs[0] as unknown as FullStory | undefined
-  await warmLiturgy([+ymd.slice(0, 4)])
+  const year = +ymd.slice(0, 4)
+  if (Number.isFinite(year)) await warmLiturgy([year]).catch(() => {}) // decorative: failure just means no liturgical name
   return d ? toStoryPage(d) : null
 }, ['news-reflection-v1'], CACHE)
 
