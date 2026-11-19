@@ -4,6 +4,8 @@ import { fontVariables } from '@/styles/fonts'
 import { StaffNavGroup } from './StaffNavGroup'
 import { StaffNavLink } from './StaffNavLink'
 import './nav.css'
+// Loaded with the sidebar so it's on every admin screen (Payload has no per-field stylesheet hook).
+import '../news/story-body.css'
 
 /** admin.components.beforeNavLinks: the whole sidebar, by role (spec §8). Home, then five colour-coded groups that open and close. */
 export function StaffNavLinks({ user }: ServerProps) {

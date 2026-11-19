@@ -1539,6 +1539,9 @@ export interface NewsStory {
    * Shown as “By …”. Empty uses the author’s name.
    */
   byline?: string | null;
+  /**
+   * Write the story here. Use the toolbar for headings, bold, lists and links.
+   */
   body?: {
     root: {
       type: string;

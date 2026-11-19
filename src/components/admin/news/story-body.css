@@ -1,0 +1,11 @@
+/* News story / reflection body (field className .news-body): a bordered "page" with its toolbar fixed on top, like a document editor. */
+.news-body {
+  --sb-line: #c4d3e8; --sb-page: #ffffff; --sb-bar: #f5f9ff; --sb-focus: #3954a5;
+}
+html[data-theme='dark'] .news-body { --sb-line: #34405a; --sb-page: #161c2a; --sb-bar: #0e1420; --sb-focus: #a9b8ec; }
+.news-body .rich-text-lexical { border: 1px solid var(--sb-line); border-radius: 10px; background: var(--sb-page); overflow: clip; }
+.news-body .rich-text-lexical:focus-within { border-color: var(--sb-focus); box-shadow: 0 0 0 2px var(--sb-focus); }
+.news-body .fixed-toolbar { transform: none; margin: 0; padding: 6px 8px; border: 0; border-bottom: 1px solid var(--sb-line); border-radius: 0; background: var(--sb-bar); }
+.news-body .editor { min-height: 22rem; padding: 18px 22px 28px; }
+.news-body .ContentEditable__root { min-height: 20rem; }
+.news-body .LexicalEditorTheme__paragraph { font-size: 17px; line-height: 1.6; }
