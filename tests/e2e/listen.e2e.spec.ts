@@ -50,7 +50,7 @@ test('pop-out player shows the full title without the market selector covering i
   const title = page.locator('.player__title')
   await expect(title).toHaveText('The Son Rise Morning Show')
   const t = (await title.boundingBox())!
-  const m = (await page.getByRole('group', { name: 'Market' }).boundingBox())!
+  const m = (await page.getByRole('group', { name: 'Station' }).boundingBox())!
   const overlaps = t.x < m.x + m.width && m.x < t.x + t.width && t.y < m.y + m.height && m.y < t.y + t.height
   expect(overlaps).toBe(false)
   expect(t.width).toBeGreaterThan(100)

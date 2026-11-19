@@ -17,7 +17,7 @@ describe('buildStaffNav', () => {
   it('admins also get news feeds/sections and the Admin group (Navigation and Site menu stay hidden for everyone)', () => {
     const admin = shape('admin')
     expect(admin[3]).toEqual(['News & events', ['News stories', 'Wire', '  News feeds', '  News sections', 'Events calendar', '  Event submissions settings']])
-    expect(admin[5]).toEqual(['Admin', ['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']])
+    expect(admin[5]).toEqual(['Admin', ['Users', 'Site settings', 'Radio markets & streams', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']])
     expect(JSON.stringify(admin)).not.toMatch(/Navigation|Site menu/)
   })
   it('events, contributors, volunteers, nobody', () => {

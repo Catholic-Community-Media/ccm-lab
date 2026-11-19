@@ -1,19 +1,18 @@
 'use client'
 import { useId } from 'react'
-import type { MarketKey } from '@/lib/markets'
 import { usePlayer } from './PlayerProvider'
 
-/** Two-position market switch (Baton Rouge | New Orleans). While an episode is loaded, choosing a market returns to live radio there. */
+/** Station switch (Baton Rouge | New Orleans | overflowFM). While an episode is loaded, choosing a station returns to live there. */
 export function MarketToggle({ className }: { className?: string }) {
-  const { markets, market, setMarket } = usePlayer()
+  const { stations, station, setMarket } = usePlayer()
   const name = useId()
-  if (!market) return null
+  if (!station) return null
   return (
-    <fieldset className={`seg-control${className ? ` ${className}` : ''}`}>
-      <legend className="visually-hidden">Market</legend>
-      {markets.map((m) => (
+    <fieldset className={`seg-control${stations.length > 2 ? ' seg-control--3' : ''}${className ? ` ${className}` : ''}`}>
+      <legend className="visually-hidden">Station</legend>
+      {stations.map((m) => (
         <label key={m.key}>
-          <input type="radio" name={name} value={m.key} checked={m.key === market.key} onChange={() => setMarket(m.key as MarketKey)} />
+          <input type="radio" name={name} value={m.key} checked={m.key === station.key} onChange={() => setMarket(m.key)} />
           <span>{m.name}</span>
         </label>
       ))}
@@ -23,12 +22,13 @@ export function MarketToggle({ className }: { className?: string }) {
 
 /** Shown while an episode is loaded: one tap back to the live stream of the current market. */
 export function BackToLive({ className }: { className?: string }) {
-  const { state, playLive } = usePlayer()
+  const { state, station, playLive } = usePlayer()
   if (state.source?.kind !== 'episode') return null
+  const name = station?.kind === 'music' ? station.name : 'Live radio'
   return (
-    <button type="button" className={`player__live${className ? ` ${className}` : ''}`} onClick={playLive} aria-label="Back to live radio">
+    <button type="button" className={`player__live${className ? ` ${className}` : ''}`} onClick={playLive} aria-label={station?.kind === 'music' ? `Back to ${station.name}` : 'Back to live radio'}>
       <span className="player__live-dot" aria-hidden="true" />
-      Live radio
+      {name}
     </button>
   )
 }

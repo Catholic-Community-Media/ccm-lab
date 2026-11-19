@@ -21,14 +21,15 @@ type Props = {
 
 /** Full-screen player for phones, opened from the bar title. Dialog behavior comes from useSheetDialog in PlayerBar. */
 export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
-  const { state, market, toggle } = usePlayer()
+  const { state, market, station, toggle } = usePlayer()
   const { current } = useOnNow(market?.key)
   if (!open || !market) return null
 
   const active = isActive(state)
-  const title = displayTitle(state.source, current)
+  const music = station?.kind === 'music' && state.source?.kind !== 'episode' ? station : null
+  const title = music ? music.name : displayTitle(state.source, current)
   const status = statusText(state)
-  const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
+  const artwork = state.source?.kind === 'episode' ? state.source.artwork : music?.artwork
 
   return createPortal(
     <div
@@ -53,7 +54,7 @@ export function PlayerSheet({ open, onClose, sheetRef, closeRef }: Props) {
           <span className="player__onair" aria-hidden="true" />
           {title}
         </h3>
-        {state.source?.kind !== 'episode' ? <OnNow market={market.key} /> : null}
+        {state.source?.kind !== 'episode' ? <OnNow market={market.key} station={station} /> : null}
         <p aria-live="polite">{status || 'Catholic Community Radio'}</p>
         <SeekControls className="player-sheet__seek" />
         <BackToLive />

@@ -2586,6 +2586,19 @@ export interface Market {
         id?: string | null;
       }[]
     | null;
+  /**
+   * A music-only stream offered as a third station in the player. It has no schedule, so the player shows its name and line instead of “On now”.
+   */
+  music?: {
+    enabled?: boolean | null;
+    name?: string | null;
+    tagline?: string | null;
+    streamUrl?: string | null;
+    /**
+     * Square works best. Shown in the player and on Listen Live.
+     */
+    artwork?: (number | null) | Media;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2888,6 +2901,15 @@ export interface MarketsSelect<T extends boolean = true> {
         backupPlayerUrl?: T;
         pledgePhone?: T;
         id?: T;
+      };
+  music?:
+    | T
+    | {
+        enabled?: T;
+        name?: T;
+        tagline?: T;
+        streamUrl?: T;
+        artwork?: T;
       };
   updatedAt?: T;
   createdAt?: T;

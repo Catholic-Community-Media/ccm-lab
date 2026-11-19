@@ -63,3 +63,11 @@
   .listen { grid-template-columns: 1fr 1fr; gap: var(--space-5); align-items: start; }
   .listen-hero { padding: var(--space-6) var(--space-5); }
 }
+
+/* overflowFM (music stream) card */
+.listen__music { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--space-3) var(--space-4); }
+.listen__music-art { width: 4.5rem; height: 4.5rem; border-radius: var(--radius-md); object-fit: cover; }
+.listen__music-text h2 { margin: 0; }
+.listen__music-text p { margin: var(--space-1) 0 0; color: var(--color-text-muted); }
+.listen__music-play { grid-column: 1 / -1; justify-self: start; gap: var(--space-2); min-height: 2.75rem; }
+.listen__music-play .icon { width: 1.1rem; height: 1.1rem; }

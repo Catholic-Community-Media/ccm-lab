@@ -2,7 +2,7 @@ import '@/styles/tokens.css'
 import '@/styles/base.css'
 import '@/player/player.css'
 import { fontVariables } from '@/styles/fonts'
-import { getMarkets } from '@/lib/getMarkets'
+import { getMarkets, getMusicStation } from '@/lib/getMarkets'
 import { PlayerProvider } from '@/player/PlayerProvider'
 import { PlayerBar } from '@/player/PlayerBar'
 import { getSiteChrome } from '@/lib/siteChrome'
@@ -20,12 +20,12 @@ export const metadata = {
 export const revalidate = 3600
 
 export default async function FrontendLayout({ children }: { children: React.ReactNode }) {
-  const [markets, siteChrome, menu] = await Promise.all([getMarkets(), getSiteChrome(), getPublicMenu()])
+  const [markets, music, siteChrome, menu] = await Promise.all([getMarkets(), getMusicStation(), getSiteChrome(), getPublicMenu()])
   const chrome = withGiveButton(siteChrome, menu.give.main)
   return (
     <html lang="en" className={fontVariables}>
       <body>
-        <PlayerProvider markets={markets}>
+        <PlayerProvider markets={markets} music={music}>
           <SiteHeader chrome={chrome} menu={menu} />
           {children}
           <FooterTop />

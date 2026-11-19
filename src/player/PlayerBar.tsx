@@ -12,16 +12,17 @@ import { usePlayer } from './PlayerProvider'
 import { SeekControls } from './SeekControls'
 
 export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
-  const { state, market, toggle, stop } = usePlayer()
+  const { state, market, station, toggle, stop } = usePlayer()
   const { open: sheetOpen, setOpen: setSheetOpen, close: closeSheet, opener, sheet: sheetEl, initialFocus } = useSheetDialog()
   const { current } = useOnNow(market?.key)
   if (!market) return <div className={`player player--${variant}`}>Live radio isn&apos;t configured yet.</div>
 
   const active = isActive(state)
   const label = toggleLabel(state)
-  const title = displayTitle(state.source, current)
-  const artwork = state.source?.kind === 'episode' ? state.source.artwork : undefined
-  const backupUrl = state.source?.kind === 'live' ? state.source.backupPlayerUrl : market.backupPlayerUrl
+  const music = station?.kind === 'music' && state.source?.kind !== 'episode' ? station : null
+  const title = music ? music.name : displayTitle(state.source, current)
+  const artwork = state.source?.kind === 'episode' ? state.source.artwork : music?.artwork
+  const backupUrl = state.source?.kind === 'live' ? state.source.backupPlayerUrl : (station ?? market).backupPlayerUrl
 
   const popOut = () => {
     const win = window.open('/player', 'ccm-player', 'popup,width=380,height=600')
@@ -62,7 +63,7 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
           <span className="player__onair" aria-hidden="true" />
           {title}
         </strong>
-        {state.source?.kind !== 'episode' ? <OnNow market={market.key} /> : null}
+        {state.source?.kind !== 'episode' ? <OnNow market={market.key} station={station} /> : null}
         <span className="player__status" aria-live="polite">
           {state.status === 'loading' && 'Connecting…'}
           {state.status === 'reconnecting' && 'Reconnecting…'}

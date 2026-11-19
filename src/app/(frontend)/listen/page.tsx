@@ -1,6 +1,7 @@
 import { getMarkets } from '@/lib/getMarkets'
 import '@/components/schedule/schedule.css'
 import { ListenHero } from './ListenHero'
+import { MusicStationCard } from './MusicStation'
 import { TodaySchedule } from './TodaySchedule'
 import './listen.css'
 
@@ -15,6 +16,7 @@ export default async function ListenPage() {
       <ListenHero />
       <div className="listen__info">
         <TodaySchedule />
+        <MusicStationCard />
         <section className="listen__box" aria-labelledby="on-your-radio">
           <h2 id="on-your-radio">On your radio</h2>
           {markets.map((m) => (

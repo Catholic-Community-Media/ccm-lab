@@ -35,7 +35,7 @@ export const TOOLS = {
   staffPage: { label: 'Staff page heading', hint: 'The heading of the Our Staff page', href: '/admin/globals/staffPage', roles: EDITORS, sub: true },
   users: { label: 'Users', hint: 'Staff accounts and roles', href: '/admin/collections/users', roles: ADMINS },
   siteSettings: { label: 'Site settings', hint: 'Footer, contact details, quick actions', href: '/admin/globals/siteSettings', roles: ADMINS },
-  markets: { label: 'Radio markets', hint: 'Streams and frequencies', href: '/admin/globals/markets', roles: ADMINS },
+  markets: { label: 'Radio markets & streams', hint: 'Streams, frequencies and overflowFM', href: '/admin/globals/markets', roles: ADMINS },
   labStatus: { label: 'Lab status', hint: 'Lab message and heartbeat', href: '/admin/globals/labStatus', roles: ADMINS },
   networks: { label: 'Networks', hint: 'Who produces national programs', href: '/admin/collections/networks', roles: ADMINS },
   episodes: { label: 'Episodes', hint: 'Imported from show feeds', href: '/admin/collections/episodes', roles: ADMINS },

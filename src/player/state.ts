@@ -1,6 +1,6 @@
-import type { MarketKey } from '@/lib/markets'
+import type { StationKey } from '@/lib/markets'
 
-export type LiveSource = { kind: 'live'; marketKey: MarketKey; url: string; title: string; backupPlayerUrl: string }
+export type LiveSource = { kind: 'live'; marketKey: StationKey; url: string; title: string; backupPlayerUrl: string }
 export type EpisodeSource = { kind: 'episode'; id: string; url: string; title: string; artwork?: string; showName?: string }
 export type Source = LiveSource | EpisodeSource
 export type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'reconnecting' | 'failed'
