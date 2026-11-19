@@ -9,7 +9,7 @@ const SECTIONS: { label: string | null; icon: NavIcon | null; tools: ToolId[] }[
   { label: null, icon: null, tools: ['home'] },
   { label: 'Website', icon: 'website', tools: ['pagePicker', 'menuPages', 'showPages', 'announcement', 'photos', 'people', 'staffSections', 'staffPage'] },
   { label: 'Radio', icon: 'radio', tools: ['schedule', 'oneOffChanges', 'ewtnImport', 'shows'] },
-  { label: 'News & events', icon: 'news', tools: ['newsStories', 'wire', 'newsFeeds', 'newsSections', 'eventsCalendar', 'eventSettings'] },
+  { label: 'News & events', icon: 'news', tools: ['newsStories', 'wire', 'newsFeeds', 'newsSections', 'eventsCalendar', 'eventSettings', 'localFeasts'] },
   { label: 'Forms & prayer', icon: 'forms', tools: ['forms', 'responses', 'prayer', 'prayerSettings'] },
   { label: 'Admin', icon: 'admin', tools: ['users', 'siteSettings', 'markets', 'labStatus', 'networks', 'episodes', 'rawPages', 'rawMenuLinks', 'rawSystemPages'] },
 ]
