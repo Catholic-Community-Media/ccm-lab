@@ -10,6 +10,7 @@ export const heartbeatTask: TaskConfig<'heartbeat'> = {
       req,
     })
     safeRevalidate('/')
+    safeRevalidate('/today')
     return { output: {} }
   },
 }
