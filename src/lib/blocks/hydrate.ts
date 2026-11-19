@@ -5,6 +5,7 @@ import { mapBlocks, type PageLayout } from './layout'
 import type { FeedVideo } from './youtubeFeed'
 import type { PublicForm } from '@/lib/forms/types'
 import type { NewsCard } from '@/lib/news/types'
+import type { DayInfo } from '@/lib/liturgy/types'
 
 type UpcomingKind = 'ccm' | 'community' | null
 const upcomingSpec = (props: Record<string, unknown>): { count: number; kind: UpcomingKind; key: string } => {
@@ -40,6 +41,13 @@ export function latestNewsSpecs(layout: PageLayout): { count: number; sections: 
   return [...seen.values()]
 }
 
+/** Whether a layout has a Today in the Church module (the caller then loads today once). */
+export function hasTodayBlock(layout: PageLayout): boolean {
+  let found = false
+  mapBlocks(layout, (b) => { if (b.type === 'TodayInTheChurch') found = true; return b })
+  return found
+}
+
 /** Playlist ids used by the LatestVideos modules of a layout (for the caller to fetch). */
 export function playlistIds(layout: PageLayout): string[] {
   const ids = new Set<string>()
@@ -65,7 +73,7 @@ export function formIds(layout: PageLayout): number[] {
 }
 
 /** Fills server-side data into modules that need it before rendering (pure: callers fetch the data). */
-export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; forms?: Record<number, PublicForm>; upcoming?: Record<string, unknown[]>; news?: Record<string, NewsCard[]> }): PageLayout {
+export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; forms?: Record<number, PublicForm>; upcoming?: Record<string, unknown[]>; news?: Record<string, NewsCard[]>; today?: DayInfo | null }): PageLayout {
   return mapBlocks(layout, (b) => {
     if (b.type === 'People') {
       const pick = b.props.section as { id?: number | string } | null | undefined
@@ -83,6 +91,7 @@ export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff
     }
     if (b.type === 'UpcomingEvents') return { ...b, props: { ...b.props, items: ctx.upcoming?.[upcomingSpec(b.props).key] ?? [] } }
     if (b.type === 'LatestNews') return { ...b, props: { ...b.props, items: ctx.news?.[latestNewsSpec(b.props).key] ?? [] } }
+    if (b.type === 'TodayInTheChurch') return { ...b, props: { ...b.props, today: ctx.today ?? null } }
     return b
   })
 }

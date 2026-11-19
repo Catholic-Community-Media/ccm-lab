@@ -3,6 +3,8 @@ import config from '@payload-config'
 import { LiveButton } from './LiveButton'
 import { UpcomingEvents } from '@/components/events/UpcomingEvents'
 import { LatestNews } from '@/components/news/LatestNews'
+import { TodayCard } from '@/components/liturgy/TodayCard'
+import { getToday } from '@/lib/liturgy/queries'
 import { getLatest } from '@/lib/news/queries'
 
 export const revalidate = 3600
@@ -23,6 +25,7 @@ export default async function HomePage() {
             : 'never'}
         </time>
       </p>
+      <TodayCard day={await getToday()} />
       <UpcomingEvents count={3} kind={null} title="Upcoming events" />
       <LatestNews title="Latest news" items={await getLatest(4, null)} moreHref="/news" />
     </main>

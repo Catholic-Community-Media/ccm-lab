@@ -49,6 +49,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
   Donate: <Frame><path d="M60 38 c-14 -9 -17 -15 -17 -20 a8.5 8.5 0 0 1 17 -3 a8.5 8.5 0 0 1 17 3 c0 5 -3 11 -17 20 Z" fill={BLUE} /><Pill x={38} y={46} w={44} fill={MID} /></Frame>,
   PrayerIntentions: <Frame><path d="M60 10 a10 10 0 0 1 10 10 c0 8 -10 14 -10 14 s-10 -6 -10 -14 a10 10 0 0 1 10 -10 Z" fill={BLUE} /><Pill x={34} y={42} w={52} fill={MID} /><Pill x={44} y={54} w={32} fill={GREY} /></Frame>,
   UpcomingEvents: <Frame><rect x="22" y="10" width="76" height="52" rx="4" fill="#fff" stroke={BLUE} strokeWidth="1.5" /><rect x="22" y="10" width="76" height="11" rx="4" fill={BLUE} />{[0, 1, 2, 3].map((c) => [0, 1].map((r) => <rect key={`${c}${r}`} x={28 + c * 17} y={27 + r * 16} width="13" height="11" rx="2" fill={c === 1 && r === 0 ? MID : GREY} />))}</Frame>,
+  TodayInTheChurch: <Frame><rect x="22" y="10" width="76" height="52" rx="4" fill="#fff" stroke={BLUE} strokeWidth="1.5" /><rect x="22" y="10" width="76" height="7" rx="3" fill={MID} /><rect x="30" y="25" width="50" height="6" rx="2" fill={BLUE} /><rect x="30" y="37" width="36" height="4" rx="2" fill={GREY} /><rect x="30" y="46" width="42" height="4" rx="2" fill={GREY} /></Frame>,
   LatestNews: <Frame>{[0, 1].map((c) => <g key={c}><rect x={22 + c * 40} y="10" width="36" height="22" rx="3" fill={c === 0 ? MID : GREY} /><rect x={22 + c * 40} y="36" width="34" height="5" rx="2" fill={BLUE} /><rect x={22 + c * 40} y="45" width="28" height="4" rx="2" fill={GREY} /><rect x={22 + c * 40} y="53" width="20" height="4" rx="2" fill={GREY} /></g>)}</Frame>,
   Form: <Frame><rect x="30" y="10" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="22" width="60" height="8" rx="3" fill={MID} /><rect x="30" y="34" width="60" height="8" rx="3" fill={MID} /><Pill x={30} y={48} w={26} fill={BLUE} /></Frame>,
   Embed: <Frame><path d="M45 22 l-14 13 l14 13 M75 22 l14 13 l-14 13" fill="none" stroke={MID} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" /><path d="M65 18 l-10 34" stroke={BLUE} strokeWidth="4" strokeLinecap="round" /></Frame>,
@@ -60,7 +61,7 @@ export const TRAY_ICONS: Record<string, ReactNode> = {
 export const TRAY_LABELS: Record<string, string> = {
   Text: 'Text', TextImage: 'Text + image', Columns: 'Columns', Image: 'Image', Buttons: 'Buttons', Links: 'Links', Documents: 'Documents (PDFs)',
   People: 'People (staff)', SideNav: 'Side menu', YouTube: 'YouTube video or playlist', Vimeo: 'Vimeo video', LatestVideos: 'Latest videos',
-  GoogleMap: 'Map', Donate: 'Zeffy form', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions', UpcomingEvents: 'Upcoming events', LatestNews: 'Latest news',
+  GoogleMap: 'Map', Donate: 'Zeffy form', Embed: 'Embed (admins)', Headline: 'Headline', Cards: 'Cards', Form: 'Form', PrayerIntentions: 'Prayer intentions', UpcomingEvents: 'Upcoming events', LatestNews: 'Latest news', TodayInTheChurch: 'Today in the Church',
 }
 
 /**
