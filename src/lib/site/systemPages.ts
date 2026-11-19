@@ -13,6 +13,7 @@ export const FIXED_SYSTEM_PAGES: { route: string; menuLabel: string }[] = [
   { route: '/events/submit', menuLabel: 'Submit an Event' },
   { route: '/news', menuLabel: 'News' },
   { route: '/reflections', menuLabel: 'Gospel Reflections' },
+  { route: '/today', menuLabel: 'Today in the Church' },
 ]
 
 type Id = number | string
