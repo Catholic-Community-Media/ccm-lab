@@ -31,3 +31,8 @@
 .news-story__lead { font-size: var(--step-1); }
 .news-credit { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); color: var(--color-text-muted); }
 .news-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand); font-weight: 700; }
+
+/* Gospel reflection pages */
+.reflection-citation { margin: 0 0 var(--space-5); }
+.reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand); font-weight: 700; }
+.news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: 1.25rem; }

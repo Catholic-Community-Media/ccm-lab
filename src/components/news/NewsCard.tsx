@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { hostOf, newsTime } from '@/lib/news/format'
 import type { NewsCard } from '@/lib/news/types'
 import { FallbackImg } from './FallbackImg'
+import { ReflectionTile } from './ReflectionTile'
 import './news-card.css'
 
 export type CardSize = 'lead' | 'medium' | 'small'
@@ -18,7 +19,9 @@ export function NewsCardView({ card: c, size, now, headingLevel = 3 }: { card: N
   )
   return (
     <article className={`news-card news-card--${size}${c.kind === 'story' ? ' news-card--ccm' : ''}`}>
-      <div className="news-card__media">{c.image ? <FallbackImg src={c.image} alt={c.imageAlt} /> : null}</div>
+      <div className="news-card__media">
+        {c.image ? <FallbackImg src={c.image} alt={c.imageAlt} /> : c.reflection ? <ReflectionTile ymd={c.reflection.date} citation={c.reflection.citation} /> : null}
+      </div>
       <div className="news-card__body">
         <H className="news-card__title">{link}</H>
         {size !== 'small' && c.summary ? <p className="news-card__summary">{c.summary}</p> : null}

@@ -4,6 +4,8 @@ import { getPayload, type Payload, type Where } from 'payload'
 import config from '@payload-config'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import { buildFrontPage, type Section } from './frontPage'
+import { reflectionPath, ymdOfStored } from './reflection'
+import { toPlain } from './text'
 import { CCM_SECTION_SLUG, NEWS_TAG, type NewsCard } from './types'
 
 const CACHE = { tags: [NEWS_TAG], revalidate: 600 } // revalidate also catches a publishAt going live
@@ -11,7 +13,22 @@ const PER_PAGE = 24
 type Img = { url?: string | null; alt?: string | null; width?: number | null; height?: number | null } | number | null | undefined
 type FeedRow = { id: number; name: string; fallbackImage?: Img }
 type WireRow = { id: number; feed: number; section: number; title: string; summary?: string | null; link: string; image?: string | null; publishedAt: string; featured?: boolean | null; topStoryUntil?: string | null }
-type StoryRow = { id: number; headline: string; summary?: string | null; slug: string; image?: Img; publishAt?: string | null; createdAt: string; featured?: boolean | null; topStoryUntil?: string | null }
+type StoryRow = { id: number; headline: string; summary?: string | null; slug: string; image?: Img; publishAt?: string | null; createdAt: string; featured?: boolean | null; topStoryUntil?: string | null
+  type?: 'news' | 'reflection' | null; reflectionDate?: string | null; citation?: string | null; body?: unknown }
+
+/** Plain text of a Lexical body (for reflection cards without a summary). */
+function lexicalText(body: unknown): string {
+  const out: string[] = []
+  const walk = (n: unknown) => {
+    if (!n || typeof n !== 'object') return
+    const node = n as { text?: unknown; children?: unknown[]; type?: string }
+    if (typeof node.text === 'string') out.push(node.text)
+    if (Array.isArray(node.children)) { for (const c of node.children) walk(c); if (node.type === 'paragraph' || node.type === 'heading') out.push(' ') }
+  }
+  walk((body as { root?: unknown } | null)?.root)
+  return out.join('')
+}
+const isRefl = (d: StoryRow) => d.type === 'reflection' && !!d.reflectionDate
 
 const urlOf = (i: Img) => (i && typeof i === 'object' ? i.url ?? null : null)
 const wireVisible: Where = { hidden: { not_equals: true } }
@@ -30,15 +47,19 @@ function wireCard(d: WireRow, l: Lookups): NewsCard {
   const feed = l.feeds.get(d.feed)
   const sec = l.byId.get(d.section)
   return {
-    key: `w:${d.id}`, kind: 'wire', title: d.title, summary: d.summary ?? '', href: d.link, external: true,
+    key: `w:${d.id}`, kind: 'wire', storyType: null, reflection: null, title: d.title, summary: d.summary ?? '', href: d.link, external: true,
     image: d.image || urlOf(feed?.fallbackImage) || null, imageAlt: '', source: feed?.name ?? '',
     sectionSlug: sec?.slug ?? '', sectionName: sec?.name ?? '', publishedAt: d.publishedAt, featured: !!d.featured, topStoryUntil: d.topStoryUntil ?? null,
   }
 }
 function storyCard(d: StoryRow, l: Lookups): NewsCard {
   const img = d.image && typeof d.image === 'object' ? d.image : null
+  const ymd = isRefl(d) ? ymdOfStored(d.reflectionDate) : ''
   return {
-    key: `s:${d.id}`, kind: 'story', title: d.headline, summary: d.summary ?? '', href: `/news/${d.slug}`, external: false,
+    key: `s:${d.id}`, kind: 'story', title: d.headline, external: false,
+    summary: d.summary || (ymd ? toPlain(lexicalText(d.body), 200) : ''),
+    href: ymd ? reflectionPath(ymd) : `/news/${d.slug}`,
+    storyType: ymd ? 'reflection' : 'news', reflection: ymd ? { date: ymd, citation: d.citation ?? '' } : null,
     image: img?.url ?? null, imageAlt: img?.alt || '', source: 'Catholic Community Media',
     sectionSlug: CCM_SECTION_SLUG, sectionName: l.ccm?.name ?? 'From CCM', publishedAt: d.publishAt ?? d.createdAt, featured: !!d.featured, topStoryUntil: d.topStoryUntil ?? null,
   }
@@ -72,12 +93,17 @@ export type StoryPage = {
   id: number; headline: string; summary: string; slug: string; bodyHtml: string; byline: string; publishedAt: string
   image: { url: string; alt: string; width: number | null; height: number | null } | null
   basedOn: { title: string; link: string; source: string } | null
+  reflection: { date: string; citation: string } | null
 }
 export const getStory = unstable_cache(async (slug: string): Promise<StoryPage | null> => {
   const payload = await getPayload({ config })
-  const res = await payload.find({ collection: 'newsStories', where: { slug: { equals: slug } }, limit: 1, depth: 2, overrideAccess: false })
+  const res = await payload.find({ collection: 'newsStories', where: { and: [{ slug: { equals: slug } }, { type: { not_equals: 'reflection' } }] }, limit: 1, depth: 2, overrideAccess: false })
   const d = res.docs[0] as unknown as (StoryRow & { body?: unknown; byline?: string | null; author?: { name?: string | null } | number | null; basedOn?: { title: string; link: string; feed?: { name?: string } | number } | number | null }) | undefined
-  if (!d) return null
+  return d ? toStoryPage(d) : null
+}, ['news-story-v1'], CACHE)
+
+type FullStory = StoryRow & { byline?: string | null; author?: { name?: string | null } | number | null; basedOn?: { title: string; link: string; feed?: { name?: string } | number } | number | null }
+function toStoryPage(d: FullStory): StoryPage {
   const img = d.image && typeof d.image === 'object' && d.image.url ? d.image : null
   const based = d.basedOn && typeof d.basedOn === 'object' ? d.basedOn : null
   const author = d.author && typeof d.author === 'object' ? d.author.name ?? '' : ''
@@ -87,8 +113,36 @@ export const getStory = unstable_cache(async (slug: string): Promise<StoryPage |
     byline: d.byline?.trim() || author,
     image: img ? { url: img.url!, alt: img.alt ?? '', width: img.width ?? null, height: img.height ?? null } : null,
     basedOn: based ? { title: based.title, link: based.link, source: typeof based.feed === 'object' ? based.feed?.name ?? '' : '' } : null,
+    reflection: isRefl(d) ? { date: ymdOfStored(d.reflectionDate), citation: d.citation ?? '' } : null,
   }
-}, ['news-story-v1'], CACHE)
+}
+
+const reflectionsWhere: Where = { type: { equals: 'reflection' } }
+
+/** /reflections: published, live reflections, newest reflection date first. */
+export const getReflections = unstable_cache(async (page: number) => {
+  const payload = await getPayload({ config })
+  const l = await lookups(payload)
+  const p = Math.max(1, Math.floor(page) || 1)
+  const res = await payload.find({ collection: 'newsStories', where: reflectionsWhere, sort: '-reflectionDate', limit: 20, page: p, depth: 1, overrideAccess: false })
+  return { cards: (res.docs as unknown as StoryRow[]).map((d) => storyCard(d, l)), page: p, totalPages: res.totalPages }
+}, ['news-reflections-v1'], CACHE)
+
+/** /reflections/<ymd>: the published reflection for that day. */
+export const getReflection = unstable_cache(async (ymd: string): Promise<StoryPage | null> => {
+  const payload = await getPayload({ config })
+  const res = await payload.find({ collection: 'newsStories', limit: 1, depth: 1, overrideAccess: false, sort: '-publishAt',
+    where: { and: [reflectionsWhere, { reflectionDate: { greater_than_equal: `${ymd}T00:00:00.000Z`, less_than_equal: `${ymd}T23:59:59.999Z` } }] } })
+  const d = res.docs[0] as unknown as FullStory | undefined
+  return d ? toStoryPage(d) : null
+}, ['news-reflection-v1'], CACHE)
+
+/** The newest published reflections, for /reflections/feed.xml. */
+export const getFeedReflections = unstable_cache(async () => {
+  const payload = await getPayload({ config })
+  const res = await payload.find({ collection: 'newsStories', where: reflectionsWhere, sort: '-publishAt', limit: 20, depth: 0, overrideAccess: false })
+  return (res.docs as unknown as StoryRow[]).filter(isRefl).map((d) => ({ title: d.headline, summary: d.summary || toPlain(lexicalText(d.body), 300), path: reflectionPath(ymdOfStored(d.reflectionDate)), publishedAt: d.publishAt ?? d.createdAt }))
+}, ['news-reflections-feed-v1'], CACHE)
 
 /** For Home and the Latest news module: a current Top story first, then newest. Empty `sections` = all. */
 export const getLatest = unstable_cache(async (count: number, sectionSlugs: string[] | null): Promise<NewsCard[]> => {
@@ -112,6 +166,6 @@ export const getLatest = unstable_cache(async (count: number, sectionSlugs: stri
 /** The newest published CCM stories, for /news/feed.xml. */
 export const getFeedStories = unstable_cache(async () => {
   const payload = await getPayload({ config })
-  const res = await findStories(payload, undefined, 20)
+  const res = await findStories(payload, { type: { not_equals: 'reflection' } }, 20)
   return (res.docs as unknown as StoryRow[]).map((d) => ({ title: d.headline, summary: d.summary ?? '', path: `/news/${d.slug}`, publishedAt: d.publishAt ?? d.createdAt }))
 }, ['news-feed-v1'], CACHE)

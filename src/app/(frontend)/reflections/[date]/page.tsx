@@ -1,0 +1,49 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import { ReflectionTile } from '@/components/news/ReflectionTile'
+import { isYmd, longDate, usccbReadingsUrl } from '@/lib/news/reflection'
+import { getReflection } from '@/lib/news/queries'
+import '../../news/news.css'
+import '@/components/news/news-card.css'
+
+export const revalidate = 600
+type Props = { params: Promise<{ date: string }> }
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { date } = await params
+  const r = isYmd(date) ? await getReflection(date) : null
+  if (!r) return { title: 'Not found — Catholic Community Media' }
+  const description = r.summary || `${longDate(date)} · ${r.reflection?.citation ?? ''}`
+  return { title: `${r.headline} — Catholic Community Media`, description, openGraph: { title: r.headline, description, type: 'article', ...(r.image ? { images: [{ url: r.image.url, alt: r.image.alt }] } : {}) } }
+}
+
+/** One Gospel reflection: the citation and a link to the day's readings at USCCB — never the Scripture text itself. */
+export default async function ReflectionPage({ params }: Props) {
+  const { date } = await params
+  if (!isYmd(date)) notFound()
+  const r = await getReflection(date)
+  if (!r) notFound()
+  const citation = r.reflection?.citation ?? ''
+  return (
+    <main className="page news">
+      <article className="news-story">
+        <p className="news-crumb"><Link href="/reflections">Gospel Reflections</Link></p>
+        <h1>{r.headline}</h1>
+        <p className="news-story__meta">{longDate(date)}</p>
+        <p className="reflection-citation">
+          {citation ? <><strong>{citation}</strong> · </> : null}
+          <a href={usccbReadingsUrl(date)} target="_blank" rel="noopener noreferrer">Read the Gospel at USCCB<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens bible.usccb.org)</span></a>
+        </p>
+        <div className="news-story__img">
+          {r.image
+            ? <Image src={r.image.url} alt={r.image.alt} width={r.image.width ?? 1200} height={r.image.height ?? 675} sizes="(min-width: 60rem) 46rem, 100vw" priority />
+            : <ReflectionTile ymd={date} citation={citation} />}
+        </div>
+        {r.byline ? <p className="news-story__meta">By {r.byline}</p> : null}
+        {r.bodyHtml ? <div className="prose news-story__body" dangerouslySetInnerHTML={{ __html: r.bodyHtml }} /> : null}
+      </article>
+    </main>
+  )
+}

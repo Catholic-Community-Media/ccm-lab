@@ -25,3 +25,13 @@
 .latest-news__head h2 { margin: 0; font-size: var(--step-2); }
 .latest-news__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand); }
 .latest-news__cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
+
+/* Gospel reflection date tile (when a reflection has no picture) */
+.reflection-tile {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1em; width: 100%; height: 100%; aspect-ratio: 16 / 9;
+  padding: var(--space-3); background: var(--color-brand); color: var(--color-brand-contrast); font-family: var(--font-heading); text-align: center; line-height: 1.05;
+}
+.reflection-tile__weekday { font-size: 0.8em; font-weight: 800; font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
+.reflection-tile__day { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); font-weight: 800; }
+.reflection-tile__month { font-weight: 700; }
+.reflection-tile__citation { margin-top: 0.35em; font-size: 0.85em; font-weight: 700; opacity: 0.9; }

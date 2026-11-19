@@ -1516,11 +1516,20 @@ export interface WireItem {
  */
 export interface NewsStory {
   id: number;
-  headline: string;
   /**
-   * One or two sentences for cards and sharing.
+   * Reflections: leave empty for “Gospel Reflection for <date>”.
    */
-  summary: string;
+  headline?: string | null;
+  type: 'news' | 'reflection';
+  reflectionDate?: string | null;
+  /**
+   * e.g. Matthew 5:1–12. Only the citation — no Scripture text.
+   */
+  citation?: string | null;
+  /**
+   * One or two sentences for cards and sharing. Reflections: optional (the start of the reflection is used).
+   */
+  summary?: string | null;
   image?: (number | null) | Media;
   /**
    * Shown as “By …”. Empty uses the author’s name.
@@ -2314,6 +2323,9 @@ export interface WireItemsSelect<T extends boolean = true> {
  */
 export interface NewsStoriesSelect<T extends boolean = true> {
   headline?: T;
+  type?: T;
+  reflectionDate?: T;
+  citation?: T;
   summary?: T;
   image?: T;
   byline?: T;

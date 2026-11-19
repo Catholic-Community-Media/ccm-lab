@@ -14,4 +14,7 @@ export type NewsCard = {
   image: string | null; imageAlt: string
   source: string; sectionSlug: string; sectionName: string
   publishedAt: string; featured: boolean; topStoryUntil: string | null
+  /** null for feed items */
+  storyType: 'news' | 'reflection' | null
+  reflection: { date: string; citation: string } | null
 }
