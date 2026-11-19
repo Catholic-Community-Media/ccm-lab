@@ -30,6 +30,7 @@ import * as migration_20261118_030937_prayer_intentions from './20261118_030937_
 import * as migration_20261118_191530_events_calendar from './20261118_191530_events_calendar';
 import * as migration_20261118_235011_event_address from './20261118_235011_event_address';
 import * as migration_20261119_175003_contributor_role from './20261119_175003_contributor_role';
+import * as migration_20261119_175137_news from './20261119_175137_news';
 
 export const migrations = [
   {
@@ -190,6 +191,11 @@ export const migrations = [
   {
     up: migration_20261119_175003_contributor_role.up,
     down: migration_20261119_175003_contributor_role.down,
-    name: '20261119_175003_contributor_role'
+    name: '20261119_175003_contributor_role',
+  },
+  {
+    up: migration_20261119_175137_news.up,
+    down: migration_20261119_175137_news.down,
+    name: '20261119_175137_news'
   },
 ];

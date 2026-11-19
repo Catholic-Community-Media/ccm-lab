@@ -83,6 +83,10 @@ export interface Config {
     intentions: Intention;
     events: Event;
     eventFiles: EventFile;
+    newsSections: NewsSection;
+    newsFeeds: NewsFeed;
+    wireItems: WireItem;
+    newsStories: NewsStory;
     forms: Form;
     'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
@@ -109,6 +113,10 @@ export interface Config {
     intentions: IntentionsSelect<false> | IntentionsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
     eventFiles: EventFilesSelect<false> | EventFilesSelect<true>;
+    newsSections: NewsSectionsSelect<false> | NewsSectionsSelect<true>;
+    newsFeeds: NewsFeedsSelect<false> | NewsFeedsSelect<true>;
+    wireItems: WireItemsSelect<false> | WireItemsSelect<true>;
+    newsStories: NewsStoriesSelect<false> | NewsStoriesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -1418,6 +1426,142 @@ export interface Form {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsSections".
+ */
+export interface NewsSection {
+  id: number;
+  name: string;
+  /**
+   * The web address: /news/<this>. Lowercase letters, numbers and dashes.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first on the News page.
+   */
+  order?: number | null;
+  fixed?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsFeeds".
+ */
+export interface NewsFeed {
+  id: number;
+  /**
+   * Shown on every story card as the source.
+   */
+  name: string;
+  url: string;
+  section: number | NewsSection;
+  enabled?: boolean | null;
+  /**
+   * Only take stories in these categories. Comma-separated; leave empty for none.
+   */
+  includeCategories?: string | null;
+  /**
+   * Skip stories in these categories. Comma-separated; leave empty for none.
+   */
+  excludeCategories?: string | null;
+  /**
+   * Only take stories mentioning one of these words. Comma-separated; leave empty for none.
+   */
+  includeKeywords?: string | null;
+  /**
+   * Skip stories mentioning these words. Comma-separated; leave empty for none.
+   */
+  excludeKeywords?: string | null;
+  /**
+   * Used when a story has no picture.
+   */
+  fallbackImage?: (number | null) | Media;
+  lastCheckedAt?: string | null;
+  lastSuccessAt?: string | null;
+  lastError?: string | null;
+  lastCount?: number | null;
+  etag?: string | null;
+  lastModified?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wireItems".
+ */
+export interface WireItem {
+  id: number;
+  feed: number | NewsFeed;
+  section: number | NewsSection;
+  guid: string;
+  link: string;
+  linkKey: string;
+  title: string;
+  titleKey?: string | null;
+  summary?: string | null;
+  image?: string | null;
+  category?: string | null;
+  publishedAt: string;
+  topStoryUntil?: string | null;
+  featured?: boolean | null;
+  hidden?: boolean | null;
+  usedBy?: (number | null) | NewsStory;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsStories".
+ */
+export interface NewsStory {
+  id: number;
+  headline: string;
+  /**
+   * One or two sentences for cards and sharing.
+   */
+  summary: string;
+  image?: (number | null) | Media;
+  /**
+   * Shown as “By …”. Empty uses the author’s name.
+   */
+  byline?: string | null;
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Contributors mark a story Ready; an editor publishes it.
+   */
+  status: 'draft' | 'ready' | 'published';
+  /**
+   * Optional: goes live at this time.
+   */
+  publishAt?: string | null;
+  forAir?: boolean | null;
+  topStoryUntil?: string | null;
+  featured?: boolean | null;
+  basedOn?: (number | null) | WireItem;
+  author?: (number | null) | User;
+  /**
+   * The web address: /news/<this>. Made from the headline; stays the same if you rename.
+   */
+  slug?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1634,6 +1778,22 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'eventFiles';
         value: number | EventFile;
+      } | null)
+    | ({
+        relationTo: 'newsSections';
+        value: number | NewsSection;
+      } | null)
+    | ({
+        relationTo: 'newsFeeds';
+        value: number | NewsFeed;
+      } | null)
+    | ({
+        relationTo: 'wireItems';
+        value: number | WireItem;
+      } | null)
+    | ({
+        relationTo: 'newsStories';
+        value: number | NewsStory;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2086,6 +2246,85 @@ export interface EventFilesSelect<T extends boolean = true> {
   focalX?: T;
   focalY?: T;
   sizes?: T | {};
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsSections_select".
+ */
+export interface NewsSectionsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  order?: T;
+  fixed?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsFeeds_select".
+ */
+export interface NewsFeedsSelect<T extends boolean = true> {
+  name?: T;
+  url?: T;
+  section?: T;
+  enabled?: T;
+  includeCategories?: T;
+  excludeCategories?: T;
+  includeKeywords?: T;
+  excludeKeywords?: T;
+  fallbackImage?: T;
+  lastCheckedAt?: T;
+  lastSuccessAt?: T;
+  lastError?: T;
+  lastCount?: T;
+  etag?: T;
+  lastModified?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wireItems_select".
+ */
+export interface WireItemsSelect<T extends boolean = true> {
+  feed?: T;
+  section?: T;
+  guid?: T;
+  link?: T;
+  linkKey?: T;
+  title?: T;
+  titleKey?: T;
+  summary?: T;
+  image?: T;
+  category?: T;
+  publishedAt?: T;
+  topStoryUntil?: T;
+  featured?: T;
+  hidden?: T;
+  usedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "newsStories_select".
+ */
+export interface NewsStoriesSelect<T extends boolean = true> {
+  headline?: T;
+  summary?: T;
+  image?: T;
+  byline?: T;
+  body?: T;
+  status?: T;
+  publishAt?: T;
+  forAir?: T;
+  topStoryUntil?: T;
+  featured?: T;
+  basedOn?: T;
+  author?: T;
+  slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
