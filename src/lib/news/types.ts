@@ -1,3 +1,4 @@
+import type { LitColor } from '@/lib/liturgy/types'
 export const NEWS_TAG = 'news'
 export const CCM_SECTION_SLUG = 'from-ccm'
 export const LIMITS = { title: 200, summary: 400, name: 120 } as const
@@ -16,5 +17,5 @@ export type NewsCard = {
   publishedAt: string; featured: boolean; topStoryUntil: string | null
   /** null for feed items */
   storyType: 'news' | 'reflection' | null
-  reflection: { date: string; citation: string } | null
+  reflection: { date: string; citation: string; lit?: { name: string; color: LitColor } | null } | null
 }

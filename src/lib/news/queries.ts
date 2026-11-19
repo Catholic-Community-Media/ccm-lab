@@ -3,6 +3,8 @@ import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload, type Where } from 'payload'
 import config from '@payload-config'
 import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
+import { litDayIfLoaded, warmLiturgy } from '@/lib/liturgy/romcal'
+import type { LitColor } from '@/lib/liturgy/types'
 import { buildFrontPage, type Section } from './frontPage'
 import { reflectionPath, ymdOfStored } from './reflection'
 import { toPlain } from './text'
@@ -33,7 +35,11 @@ const isRefl = (d: StoryRow) => d.type === 'reflection' && !!d.reflectionDate
 const urlOf = (i: Img) => (i && typeof i === 'object' ? i.url ?? null : null)
 const wireVisible: Where = { hidden: { not_equals: true } }
 
+const litOf = (ymd: string): { name: string; color: LitColor } | null => { const d = litDayIfLoaded(ymd); return d ? { name: d.name, color: d.color } : null }
+
 async function lookups(payload: Payload) {
+  const y = new Date().getUTCFullYear()
+  await warmLiturgy([y - 1, y, y + 1])
   const [sections, feeds] = await Promise.all([
     payload.find({ collection: 'newsSections', sort: 'order', limit: 100, depth: 0, overrideAccess: true }),
     payload.find({ collection: 'newsFeeds', limit: 200, depth: 1, overrideAccess: true, select: { name: true, fallbackImage: true } }),
@@ -59,7 +65,7 @@ function storyCard(d: StoryRow, l: Lookups): NewsCard {
     key: `s:${d.id}`, kind: 'story', title: d.headline, external: false,
     summary: d.summary || (ymd ? toPlain(lexicalText(d.body), 200) : ''),
     href: ymd ? reflectionPath(ymd) : `/news/${d.slug}`,
-    storyType: ymd ? 'reflection' : 'news', reflection: ymd ? { date: ymd, citation: d.citation ?? '' } : null,
+    storyType: ymd ? 'reflection' : 'news', reflection: ymd ? { date: ymd, citation: d.citation ?? '', lit: litOf(ymd) } : null,
     image: img?.url ?? null, imageAlt: img?.alt || '', source: 'Catholic Community Media',
     sectionSlug: CCM_SECTION_SLUG, sectionName: l.ccm?.name ?? 'From CCM', publishedAt: d.publishAt ?? d.createdAt, featured: !!d.featured, topStoryUntil: d.topStoryUntil ?? null,
   }
@@ -93,7 +99,7 @@ export type StoryPage = {
   id: number; headline: string; summary: string; slug: string; bodyHtml: string; byline: string; publishedAt: string
   image: { url: string; alt: string; width: number | null; height: number | null } | null
   basedOn: { title: string; link: string; source: string } | null
-  reflection: { date: string; citation: string } | null
+  reflection: { date: string; citation: string; lit?: { name: string; color: LitColor } | null } | null
 }
 export const getStory = unstable_cache(async (slug: string): Promise<StoryPage | null> => {
   const payload = await getPayload({ config })
@@ -113,7 +119,7 @@ function toStoryPage(d: FullStory): StoryPage {
     byline: d.byline?.trim() || author,
     image: img ? { url: img.url!, alt: img.alt ?? '', width: img.width ?? null, height: img.height ?? null } : null,
     basedOn: based ? { title: based.title, link: based.link, source: typeof based.feed === 'object' ? based.feed?.name ?? '' : '' } : null,
-    reflection: isRefl(d) ? { date: ymdOfStored(d.reflectionDate), citation: d.citation ?? '' } : null,
+    reflection: isRefl(d) ? { date: ymdOfStored(d.reflectionDate), citation: d.citation ?? '', lit: litOf(ymdOfStored(d.reflectionDate)) } : null,
   }
 }
 
@@ -134,6 +140,7 @@ export const getReflection = unstable_cache(async (ymd: string): Promise<StoryPa
   const res = await payload.find({ collection: 'newsStories', limit: 1, depth: 1, overrideAccess: false, sort: '-publishAt',
     where: { and: [reflectionsWhere, { reflectionDate: { greater_than_equal: `${ymd}T00:00:00.000Z`, less_than_equal: `${ymd}T23:59:59.999Z` } }] } })
   const d = res.docs[0] as unknown as FullStory | undefined
+  await warmLiturgy([+ymd.slice(0, 4)])
   return d ? toStoryPage(d) : null
 }, ['news-reflection-v1'], CACHE)
 

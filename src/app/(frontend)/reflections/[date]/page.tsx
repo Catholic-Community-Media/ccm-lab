@@ -39,7 +39,7 @@ export default async function ReflectionPage({ params }: Props) {
         <div className="news-story__img">
           {r.image
             ? <Image src={r.image.url} alt={r.image.alt} width={r.image.width ?? 1200} height={r.image.height ?? 675} sizes="(min-width: 60rem) 46rem, 100vw" priority />
-            : <ReflectionTile ymd={date} citation={citation} />}
+            : <ReflectionTile ymd={date} citation={citation} lit={r.reflection?.lit} />}
         </div>
         {r.byline ? <p className="news-story__meta">By {r.byline}</p> : null}
         {r.bodyHtml ? <div className="prose news-story__body" dangerouslySetInnerHTML={{ __html: r.bodyHtml }} /> : null}

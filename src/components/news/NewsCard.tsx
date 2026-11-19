@@ -20,7 +20,7 @@ export function NewsCardView({ card: c, size, now, headingLevel = 3 }: { card: N
   return (
     <article className={`news-card news-card--${size}${c.kind === 'story' ? ' news-card--ccm' : ''}`}>
       <div className="news-card__media">
-        {c.image ? <FallbackImg src={c.image} alt={c.imageAlt} /> : c.reflection ? <ReflectionTile ymd={c.reflection.date} citation={c.reflection.citation} /> : null}
+        {c.image ? <FallbackImg src={c.image} alt={c.imageAlt} /> : c.reflection ? <ReflectionTile ymd={c.reflection.date} citation={c.reflection.citation} lit={c.reflection.lit} /> : null}
       </div>
       <div className="news-card__body">
         <H className="news-card__title">{link}</H>
