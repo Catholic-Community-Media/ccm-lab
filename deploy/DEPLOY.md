@@ -88,6 +88,7 @@ back automatically. If a bad migration ran, use `npx payload migrate:down` again
    - `formEmailRetry`: re-sends failed form emails (Forms, below).
    - `prayer`: each-new emails and the daily digest; at least every 30 minutes (Plan 10, below).
    - `events`: email retry, annual events reverting to Draft, 90-day submitted-file purge; every 30 minutes (Plan 11, below).
+   - `news`: fetches news feeds; every 30 minutes (Plan 12).
 6. After the switch, check each task logs a 200 once (Netlify function logs), as the lab's `cron.log` shows today.
 
 ## Plan 7b: page layouts
@@ -126,3 +127,13 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - FullCalendar 6.1.22 standard (MIT) packages only. Premium isn't used; if it's ever wanted, the non-profit licence key `CC-Attribution-NonCommercial-NoDerivatives` needs no application (spec §2).
 - Email uses the same SMTP setup and `SITE_URL` as Forms; without `SITE_URL` the email has no **Review the draft** button.
 - **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=events` (every 30 minutes); until then annual events don't revert and failed submission emails aren't retried there.
+
+## Plan 12 — news and Gospel reflections
+
+- The deploy runs four migrations: `contributor_role` (the new **Contributor** role + `events.created_by`), `news` (sections, feeds, wire items, stories), `news_task` (adds `news` to the jobs task-slug enums — without it every cron run fails) and `news_reflections` (story type, reflection date, citation).
+- After deploying, on the host (same env line as the other seeds): `npx payload run src/seed/news.ts` (6 sections, 9 partner feeds; safe to re-run, never overwrites edits) and `npx payload run src/seed/systemPages.ts` (adds `/news` and `/reflections` as **Hidden** system pages; place them on Menu & pages).
+- `deploy/cron.sh` now also runs the `news` task every 30 minutes: fetches every enabled feed (all at once, 15 s timeout each), adds new stories to the Wire, drops Wire items older than 60 days (unless a CCM story was written from one or it's a current Top story). Check it with `grep news ~/apps/ccm-lab/logs/cron.log`.
+- **Adding a feed:** News feeds → Create (admins). Feed address must be an `https://` RSS or Atom feed. Pick its section; optionally limit it with categories/keywords. The next cron run fills it; the feed's **Status** box shows the last success or error. A feed failing for over a day shows on admins' Home under Needs attention.
+- The Diocese of Baton Rouge feed is behind Cloudflare bot protection (`HTTP 403 (blocked)`); we don't try to get around it. Its section stays hidden until it has stories.
+- Feed stories are summary + link out only (never the article text); pictures are hot-linked from the partner. `/news/feed.xml` and `/reflections/feed.xml` (CCM's own stories) are **not** behind the lab passcode, like `/events.ics`.
+- **December carry-forward:** a Netlify scheduled function for `/api/lab/cron?task=news` (listed under "Back to Netlify in December").

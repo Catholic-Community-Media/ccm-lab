@@ -22,7 +22,7 @@ export function parseRange(p: { from?: string | null; to?: string | null; kind?:
   return { from, to, kind: kindOf(p.kind) }
 }
 
-export type CalendarItem = { id: number; occurrenceDate: string; title: string; kind: Kind; start: string; end: string; allDay: boolean; href: string; location: string; city: string; status: 'draft' | 'published'; repeat: Repeat; source?: string | null; updatedAt: string }
+export type CalendarItem = { id: number; occurrenceDate: string; title: string; kind: Kind; start: string; end: string; allDay: boolean; href: string; location: string; city: string; status: 'draft' | 'published'; repeat: Repeat; source?: string | null; createdBy: number | null; updatedAt: string; editable?: boolean }
 
 /** Events that can have an occurrence in [from, to): singles overlapping it, series starting before `to` and running until at least `from`. */
 const overlapWhere = (from: number, to: number): Where => {
@@ -34,7 +34,7 @@ const overlapWhere = (from: number, to: number): Where => {
 }
 const items = (docs: EventDoc[], from: number, to: number): CalendarItem[] => docs.flatMap((e) => expand(e, from, to).map((o) => ({
   id: e.id, occurrenceDate: o.occurrenceDate, title: e.title, kind: e.kind, start: o.start, end: o.end, allDay: o.allDay, href: eventHref(e),
-  location: e.location ?? '', city: e.city ?? '', status: e.status, repeat: e.repeat ?? 'none', source: e.source, updatedAt: e.updatedAt ?? '',
+  location: e.location ?? '', city: e.city ?? '', status: e.status, repeat: e.repeat ?? 'none', source: e.source, createdBy: (e.createdBy && typeof e.createdBy === 'object' ? e.createdBy.id : e.createdBy) ?? null, updatedAt: e.updatedAt ?? '',
 }))).sort((a, b) => a.start.localeCompare(b.start))
 
 async function findEvents(payload: Payload, where: Where): Promise<EventDoc[]> {

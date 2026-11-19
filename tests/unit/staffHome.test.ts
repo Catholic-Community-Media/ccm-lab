@@ -158,13 +158,13 @@ describe('tiles and tools', () => {
   it('editors get the main tiles with live hints; admins also get the Admin group; events get the Events calendar and Photos & files', () => {
     const ed = homeTiles('editor', { announcementOn: true, changesThisWeek: 2 })
     expect(ed.primary?.label).toBe('Change a page →')
-    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 special programs this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On'], ['Events calendar', undefined]])
+    expect(ed.main.map((t) => [t.label, t.badge])).toEqual([['Schedule', '2 special programs this week'], ['Menu & pages', undefined], ['Show pages', undefined], ['Announcement bar', 'On'], ['Events calendar', undefined], ['News stories', undefined]])
     expect(ed.small.map((t) => t.label)).toEqual(['Staff list', 'Photos & files'])
     expect(ed.admin).toEqual([])
-    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 special program this week', undefined, undefined, 'Off', undefined])
+    expect(homeTiles('editor', { announcementOn: false, changesThisWeek: 1 }).main.map((t) => t.badge)).toEqual(['1 special program this week', undefined, undefined, 'Off', undefined, undefined])
     expect(homeTiles('admin', { announcementOn: false, changesThisWeek: 0 }).admin.map((t) => t.label)).toEqual(['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages'])
     const ev = homeTiles('events', { announcementOn: true, changesThisWeek: 3 })
-    expect([ev.primary, ev.main.map((t) => t.label), ev.small.map((t) => t.label), ev.admin]).toEqual([null, ['Events calendar'], ['Photos & files'], []])
+    expect([ev.primary, ev.main.map((t) => t.label), ev.small.map((t) => t.label), ev.admin]).toEqual([null, ['Events calendar', 'News stories'], ['Photos & files'], []])
   })
   it('roles', () => {
     expect(canUse('editor', 'menuPages')).toBe(true)
@@ -182,5 +182,20 @@ describe('form rows', () => {
     expect(rows.map((r) => r.key)).toEqual(['ewtn', 'formfail:123', 'formnorecip:8'])
     expect(rows[1]).toEqual({ key: 'formfail:123', title: 'Form email failed: Underwriting inquiry #123', detail: 'Nobody was emailed about this one — open it to follow up.', href: '/admin/forms/responses?form=7&open=123' })
     expect(rows[2]).toEqual({ key: 'formnorecip:8', title: 'General inquiry has no recipients', detail: 'Submissions are saved but nobody is emailed. Add recipients to the form.', href: '/admin/collections/forms/8' })
+  })
+})
+
+describe('news attention', () => {
+  it('ready stories, and feeds failing for over a day', async () => {
+    const { buildNeedsAttention } = await import('@/lib/staff/attention')
+    const now = Date.parse('2026-11-18T12:00:00Z')
+    const rows = buildNeedsAttention({ pages: [], oneOffs: [], ewtn: null, today: '2026-11-18', now, news: { ready: 2, failingFeeds: [
+      { id: 1, name: 'Diocese of Baton Rouge', error: 'HTTP 403 (blocked)', lastSuccessAt: null },
+      { id: 2, name: 'EWTN News', error: 'timed out', lastSuccessAt: '2026-11-18T09:00:00Z' },
+    ] } })
+    expect(rows.map((r) => [r.key, r.title, r.detail])).toEqual([
+      ['newsready', '2 news stories ready to review', 'Read them, then publish the ones that are ready.'],
+      ['newsfeed:1', 'News feed failing: Diocese of Baton Rouge', 'HTTP 403 (blocked)'],
+    ])
   })
 })

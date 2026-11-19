@@ -15,7 +15,8 @@ export type OneOff = { id: number | string; title: string; date: string; endDate
 export type EwtnStatus = { importedAt?: string | null; lastAttemptAt?: string | null; lastError?: string | null }
 export type FormAttention = { failed: { id: number; formId: number; formTitle: string; createdAt: string }[]; noRecipients: { id: number; title: string }[] }
 export type PrayerAttention = { toApprove: number; failed: number; noRecipients: boolean }
-export type EventAttention = { submitted: number; needsDate: { id: number; title: string }[] }
+export type EventAttention = { submitted: number; contributed?: number; needsDate: { id: number; title: string }[] }
+export type NewsAttention = { ready: number; failingFeeds: { id: number; name: string; error: string; lastSuccessAt?: string | null }[] }
 export type NewShow = { id: number; name: string; producedBy?: string | null; createdAt: string }
 export type AttentionRow = { key: string; title: string; detail: string; href: string }
 
@@ -27,7 +28,7 @@ const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.upd
 /**
  * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
  */
-export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; events?: EventAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; events?: EventAttention; news?: NewsAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
   const rows: AttentionRow[] = []
   // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
   if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
@@ -39,7 +40,14 @@ export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[];
   if (pr?.toApprove) rows.push({ key: 'prayerapprove', title: `${pr.toApprove} prayer intention${pr.toApprove === 1 ? '' : 's'} to approve`, detail: 'Names show on the website after you approve them.', href: '/admin/prayer?range=30d' })
   const ev = i.events
   if (ev?.submitted) rows.push({ key: 'eventsubmitted', title: `${ev.submitted} event${ev.submitted === 1 ? '' : 's'} submitted`, detail: 'Review the drafts, then publish the ones you want on the calendar.', href: '/admin/collections/events?where[status][equals]=draft&where[source][equals]=submission' })
+  if (ev?.contributed) rows.push({ key: 'eventcontrib', title: `${ev.contributed} contributed event${ev.contributed === 1 ? '' : 's'} ready to review`, detail: 'Drafts from contributors. Check them, then publish.', href: '/admin/collections/events?where[status][equals]=draft&where[source][equals]=staff' })
   for (const e of ev?.needsDate ?? []) rows.push({ key: `eventdate:${e.id}`, title: `Set next year’s date: ${e.title}`, detail: 'It went back to Draft after it ended. Add the new dates, then publish.', href: `/admin/collections/events/${e.id}` })
+  const nw = i.news
+  if (nw?.ready) rows.push({ key: 'newsready', title: `${nw.ready} news ${nw.ready === 1 ? 'story' : 'stories'} ready to review`, detail: 'Read them, then publish the ones that are ready.', href: '/admin/collections/newsStories?where[status][equals]=ready' })
+  // A feed is "failing" once it hasn't worked for a day (one bad fetch is normal).
+  for (const f of (nw?.failingFeeds ?? []).filter((f) => !f.lastSuccessAt || i.now - Date.parse(f.lastSuccessAt) > 86_400_000)) {
+    rows.push({ key: `newsfeed:${f.id}`, title: `News feed failing: ${f.name}`, detail: f.error, href: `/admin/collections/newsFeeds/${f.id}` })
+  }
   for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
     rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })
   }

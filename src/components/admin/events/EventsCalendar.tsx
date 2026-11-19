@@ -49,6 +49,8 @@ export function EventsCalendar() {
       id: `${e.id}:${e.occurrenceDate}`,
       title: e.status === 'draft' ? `${e.source === 'submission' ? 'Submitted' : 'Draft'} · ${e.title}` : e.title,
       start: e.start, end: e.end, allDay: e.allDay,
+      // Contributors can only drag their own drafts.
+      ...(e.editable === false ? { startEditable: false, durationEditable: false } : {}),
       classNames: ['ev', `ev--${e.kind}`, ...(e.status === 'draft' ? ['ev--draft'] : [])],
       extendedProps: { eventId: e.id, occurrenceDate: e.occurrenceDate, repeat: e.repeat, updatedAt: e.updatedAt, title: e.title } satisfies Props,
     }))

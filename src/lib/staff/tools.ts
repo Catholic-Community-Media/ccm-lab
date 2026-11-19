@@ -2,10 +2,11 @@ import { hasRole, type Role } from '@/access/roles'
 import { SPECIAL } from '@/lib/schedule/labels'
 
 export type Tool = { label: string; hint: string; href: string; roles: readonly Role[]; sub?: boolean }
-const STAFF: readonly Role[] = ['admin', 'editor', 'events', 'volunteer']
+const STAFF: readonly Role[] = ['admin', 'editor', 'events', 'contributor', 'volunteer']
 const EDITORS: readonly Role[] = ['admin', 'editor']
 const ADMINS: readonly Role[] = ['admin']
 const EVENTS: readonly Role[] = ['admin', 'editor', 'events']
+const WRITERS: readonly Role[] = ['admin', 'editor', 'events', 'contributor']
 
 /** Every tool's one name (spec §3), its hint and where it lives. Home tiles and the sidebar both read this. */
 export const TOOLS = {
@@ -19,8 +20,12 @@ export const TOOLS = {
   responses: { label: 'Responses', hint: 'Everything people have sent through the forms', href: '/admin/forms/responses', roles: EDITORS },
   prayer: { label: 'Prayer intentions', hint: 'Approve names, print or email the list', href: '/admin/prayer', roles: EDITORS },
   prayerSettings: { label: 'Prayer settings', hint: 'Who gets prayer emails, and when', href: '/admin/globals/prayerSettings', roles: EDITORS },
-  eventsCalendar: { label: 'Calendar', hint: 'Community and CCM events — drag to move', href: '/admin/events', roles: EVENTS },
+  eventsCalendar: { label: 'Calendar', hint: 'Community and CCM events — drag to move', href: '/admin/events', roles: WRITERS },
   eventSettings: { label: 'Event submissions settings', hint: 'Who gets the Submit an event emails', href: '/admin/globals/eventSettings', roles: EVENTS },
+  newsStories: { label: 'News stories', hint: 'Write and publish CCM news', href: '/admin/collections/newsStories', roles: WRITERS },
+  wire: { label: 'Wire', hint: 'Every story coming in from the news feeds', href: '/admin/wire', roles: WRITERS },
+  newsFeeds: { label: 'News feeds', hint: 'Sources and sections for News', href: '/admin/collections/newsFeeds', roles: ADMINS },
+  newsSections: { label: 'News sections', hint: 'The rows of the News page', href: '/admin/collections/newsSections', roles: ADMINS, sub: true },
   schedule: { label: 'Schedule', hint: SPECIAL.scheduleHint, href: '/admin/schedule', roles: EDITORS },
   oneOffChanges: { label: SPECIAL.plural, hint: 'Specials, games, Best ofs', href: '/admin/collections/scheduleOverrides', roles: EDITORS, sub: true },
   ewtnImport: { label: 'EWTN import', hint: 'The nightly EWTN schedule import', href: '/admin/globals/ewtnSchedule', roles: EDITORS, sub: true },
@@ -61,6 +66,7 @@ export function homeTiles(role: string | null | undefined, hints: { announcement
       tile('showPages'),
       tile('announcement', { badge: hints.announcementOn ? 'On' : 'Off' }),
       tile('eventsCalendar', { label: 'Events calendar' }),
+      tile('newsStories'),
     ]),
     small: keep([tile('people', { label: 'Staff list', hint: 'Who’s on staff and how they’re grouped' }), tile('photos')]),
     admin: keep(ADMIN_TOOL_IDS.map((id) => tile(id))),

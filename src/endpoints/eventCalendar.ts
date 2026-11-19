@@ -7,7 +7,8 @@ import { prepareUpload } from '@/lib/events/upload'
 import { hasRole } from '@/access/roles'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
 import { planDelete, planMove } from '@/lib/events/seriesEdit'
-import { EVENT_STAFF, type EventDoc, type EventOps, type MoveMode } from '@/lib/events/types'
+import { canEditEvent, contributorEventData, isContributorOnly } from '@/lib/events/ownership'
+import { EVENT_STAFF, EVENT_WRITERS, type EventDoc, type EventOps, type MoveMode } from '@/lib/events/types'
 
 const noStore = { 'Cache-Control': 'private, no-store' }
 export const json = (body: unknown, status = 200, headers: Record<string, string> = noStore) => Response.json(body, { status, headers })
@@ -74,11 +75,12 @@ const YMD = /^\d{4}-\d{2}-\d{2}$/
 async function body(req: PayloadRequest): Promise<Record<string, unknown>> {
   try { const b = await (req as unknown as { json: () => Promise<unknown> }).json(); return b && typeof b === 'object' ? (b as Record<string, unknown>) : {} } catch { return {} }
 }
-function guard(req: PayloadRequest): Response | null {
+function guard(req: PayloadRequest, roles: readonly string[] = EVENT_STAFF): Response | null {
   if (!req.user) return json({ error: 'Sign in' }, 401)
-  if (!hasRole(req.user as never, ...EVENT_STAFF)) return json({ error: 'Forbidden' }, 403)
+  if (!hasRole(req.user as never, ...(roles as typeof EVENT_STAFF))) return json({ error: 'Forbidden' }, 403)
   return null
 }
+const forbidden = (req: PayloadRequest, ev: EventDoc & { createdBy?: number | { id: number } | null }) => (canEditEvent(req.user as never, ev) ? null : json({ error: 'Forbidden' }, 403))
 
 export async function applyOps(payload: Payload, ops: EventOps, req: PayloadRequest): Promise<{ created?: number }> {
   if (ops.delete != null) { await payload.delete({ collection: 'events', id: ops.delete, req, overrideAccess: false }); return {} }
@@ -90,14 +92,15 @@ export async function applyOps(payload: Payload, ops: EventOps, req: PayloadRequ
 export const eventQuickEndpoint: Endpoint = {
   path: '/event-calendar/quick', method: 'post',
   handler: async (req) => {
-    const g = guard(req); if (g) return g
+    const g = guard(req, EVENT_WRITERS); if (g) return g
     const b = await body(req)
     const title = typeof b.title === 'string' ? b.title.trim().slice(0, 150) : ''
     if (!title || !okTime(b.start) || !okTime(b.end)) return json({ error: 'Give a title and times.' }, 400)
     const { toStored } = await import('@/lib/events/recur')
     const t = toStored({ start: b.start, end: b.end, allDay: b.allDay === true })
+    const data = { title, kind: b.kind === 'ccm' ? 'ccm' : 'community', status: 'draft', source: 'staff', repeat: 'none', allDay: b.allDay === true, ...t }
     const doc = await req.payload.create({ collection: 'events', req, overrideAccess: false, depth: 0,
-      data: { title, kind: b.kind === 'ccm' ? 'ccm' : 'community', status: 'draft', source: 'staff', repeat: 'none', allDay: b.allDay === true, ...t } as never })
+      data: (isContributorOnly(req.user as never) ? contributorEventData(data) : data) as never })
     return json({ id: doc.id })
   },
 }
@@ -105,11 +108,12 @@ export const eventQuickEndpoint: Endpoint = {
 export const eventMoveEndpoint: Endpoint = {
   path: '/event-calendar/move', method: 'post',
   handler: async (req) => {
-    const g = guard(req); if (g) return g
+    const g = guard(req, EVENT_WRITERS); if (g) return g
     const b = await body(req)
     const id = Number(b.id)
     if (!Number.isInteger(id) || !okTime(b.start) || !okTime(b.end) || typeof b.occurrenceDate !== 'string' || !YMD.test(b.occurrenceDate) || !MODES.includes(b.mode as MoveMode)) return json({ error: 'Bad request' }, 400)
     const ev = (await req.payload.findByID({ collection: 'events', id, depth: 0, req, overrideAccess: false })) as unknown as EventDoc
+    const f = forbidden(req, ev); if (f) return f
     if (isStale(b.base, ev.updatedAt)) return json({ error: STALE_MESSAGE }, 409)
     const ops = planMove({ event: ev, occurrenceDate: b.occurrenceDate, start: b.start, end: b.end, allDay: b.allDay === true, mode: b.mode as MoveMode })
     return json({ ok: true, ...(await applyOps(req.payload, ops, req)) })
@@ -119,11 +123,12 @@ export const eventMoveEndpoint: Endpoint = {
 export const eventDeleteEndpoint: Endpoint = {
   path: '/event-calendar/delete', method: 'post',
   handler: async (req) => {
-    const g = guard(req); if (g) return g
+    const g = guard(req, EVENT_WRITERS); if (g) return g
     const b = await body(req)
     const id = Number(b.id)
     if (!Number.isInteger(id) || typeof b.occurrenceDate !== 'string' || !YMD.test(b.occurrenceDate) || !MODES.includes(b.mode as MoveMode)) return json({ error: 'Bad request' }, 400)
     const ev = (await req.payload.findByID({ collection: 'events', id, depth: 0, req, overrideAccess: false })) as unknown as EventDoc
+    const f = forbidden(req, ev); if (f) return f
     if (isStale(b.base, ev.updatedAt)) return json({ error: STALE_MESSAGE }, 409)
     await applyOps(req.payload, planDelete({ event: ev, occurrenceDate: b.occurrenceDate, mode: b.mode as MoveMode }), req)
     return json({ ok: true })
@@ -133,12 +138,16 @@ export const eventDeleteEndpoint: Endpoint = {
 export const eventAdminRangeEndpoint: Endpoint = {
   path: '/event-calendar/admin-range', method: 'get',
   handler: async (req) => {
-    const g = guard(req); if (g) return g
+    const g = guard(req, EVENT_WRITERS); if (g) return g
     const u = new URL(req.url ?? '', 'http://localhost')
     const { parseRange, getAdminRange } = await import('@/lib/events/queries')
     const r = parseRange({ from: u.searchParams.get('from'), to: u.searchParams.get('to') })
     if ('error' in r) return json({ error: r.error }, 400)
-    return json({ events: await getAdminRange(req.payload, r.from, r.to) })
+    const user = req.user as never
+    const all = await getAdminRange(req.payload, r.from, r.to)
+    // A contributor sees published events plus their own drafts; each item says whether this user may drag it.
+    const events = all.filter((e) => e.status === 'published' || canEditEvent(user, e)).map((e) => ({ ...e, editable: canEditEvent(user, e) }))
+    return json({ events })
   },
 }
 

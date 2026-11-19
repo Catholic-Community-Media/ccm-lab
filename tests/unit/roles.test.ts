@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { ROLES, hasRole } from '@/access/roles'
 
 describe('roles', () => {
-  it('lists exactly the four roles', () => {
-    expect(ROLES).toEqual(['admin', 'editor', 'events', 'volunteer'])
+  it('lists exactly the five roles', () => {
+    expect(ROLES).toEqual(['admin', 'editor', 'events', 'contributor', 'volunteer'])
   })
   it('matches any of the given roles', () => {
     expect(hasRole({ role: 'editor' }, 'admin', 'editor')).toBe(true)

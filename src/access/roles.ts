@@ -1,6 +1,6 @@
 import type { Access, FieldAccess } from 'payload'
 
-export const ROLES = ['admin', 'editor', 'events', 'volunteer'] as const
+export const ROLES = ['admin', 'editor', 'events', 'contributor', 'volunteer'] as const
 export type Role = (typeof ROLES)[number]
 
 type MaybeUser = { role?: Role | string | null } | null | undefined

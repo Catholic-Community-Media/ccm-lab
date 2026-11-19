@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+    <channel>
+        <lastBuildDate>Thu, 19 Nov 2026 18:30:05 +0100</lastBuildDate>
+        <title><![CDATA[Vatican News - English]]></title>
+        <description><![CDATA[News from the Vatican - News about the Church]]></description>
+        <link>https://www.vaticannews.va/en.html</link>
+        <atom:link href="https://www.vaticannews.va/en.rss.xml" rel="self"/>
+        <language>en</language>
+        <copyright><![CDATA[© 2017-2026 Dicasterium pro Communicatione]]></copyright>
+
+        <item>
+                <title><![CDATA[Franciscan Month: US colleges promote initiatives of peace, care for creation]]></title>
+                <description><![CDATA[<p>As the Church celebrates the 800th anniversary of the death of St. Francis of Assisi, school communities across the United States have embraced a nationwide initiative inviting people of all ages and faiths to rediscover the values of simplicity and dialogue.</p><p><a href="https://www.vaticannews.va/en/church/news/2026-11/franciscan-month-2026-initiatives-pace-care-creation.html">Read all</a></p><p>&nbsp;</p>]]></description>
+                <link>https://www.vaticannews.va/en/church/news/2026-11/franciscan-month-2026-initiatives-pace-care-creation.html</link>
+                <pubDate>Thu, 19 Nov 2026 17:00:00 +0100</pubDate>
+                <guid isPermaLink="true">https://www.vaticannews.va/en/church/news/2026-11/franciscan-month-2026-initiatives-pace-care-creation.html</guid>
+
+                <media:content url="https://www.vaticannews.va/content/dam/vaticannews/multimedia/2026/novembre/04/le-iniziative-del-franciscan-month-negli-stati-uniti-1.jpg/_jcr_content/renditions/cq5dam.thumbnail.cropped.750.422.jpeg" width="750" height="422" medium="image" type="image/jpeg"/>
+                </item>
+<item>
+                <title><![CDATA[Pope Leo to meet with former and current cycling champions at Vatican]]></title>
+                <description><![CDATA[<p>Some 100 cyclists from around the world will gather at the Vatican on November 23 to meet with Pope Leo XIV and the Union Cycliste Internationale will donate bicycles to Caritas Rome at the end of the meeting.</p><p><a href="https://www.vaticannews.va/en/pope/news/2026-11/pope-leo-to-meet-with-former-current-cycling-champions-at-vatica.html">Read all</a></p><p>&nbsp;</p>]]></description>
+                <link>https://www.vaticannews.va/en/pope/news/2026-11/pope-leo-to-meet-with-former-current-cycling-champions-at-vatica.html</link>
+                <pubDate>Thu, 19 Nov 2026 16:30:00 +0100</pubDate>
+                <guid isPermaLink="true">https://www.vaticannews.va/en/pope/news/2026-11/pope-leo-to-meet-with-former-current-cycling-champions-at-vatica.html</guid>
+
+                <media:content url="https://www.vaticannews.va/content/dam/vaticannews/multimedia/2026/novembre/19/sfdg.jpg/_jcr_content/renditions/cq5dam.thumbnail.cropped.750.422.jpeg" width="750" height="422" medium="image" type="image/jpeg"/>
+                </item>
+<item>
+                <title><![CDATA[Myanmar: International Court of Justice recognizes "genocide" of the Rohingya]]></title>
+                <description><![CDATA[<p>Myanmar has been held responsible for the atrocities committed by the military against the Muslim Rohingya minority in 2017.</p><p><a href="https://www.vaticannews.va/en/world/news/2026-11/international-court-justice-rules-rohingya-genocide-case.html">Read all</a></p><p>&nbsp;</p>]]></description>
+                <link>https://www.vaticannews.va/en/world/news/2026-11/international-court-justice-rules-rohingya-genocide-case.html</link>
+                <pubDate>Thu, 19 Nov 2026 14:24:00 +0100</pubDate>
+                <guid isPermaLink="true">https://www.vaticannews.va/en/world/news/2026-11/international-court-justice-rules-rohingya-genocide-case.html</guid>
+
+                <media:content url="https://www.vaticannews.va/content/dam/vaticannews/agenzie/images/reuters/2026/11/19/13/1795091557240.JPG/_jcr_content/renditions/cq5dam.thumbnail.cropped.750.422.jpeg" width="750" height="422" medium="image" type="image/jpeg"/>
+                </item>
+
+        </channel>
+</rss>

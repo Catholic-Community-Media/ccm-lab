@@ -43,6 +43,7 @@ import { ShowPagesView as ShowPagesView_6ddf27a7c83de0d03912ac95ea2c5ead } from 
 import { ResponsesView as ResponsesView_461a2fc2b1091060727038e35b143020 } from '../../../components/admin/forms/ResponsesView'
 import { PrayerView as PrayerView_0cde0ba1889d385372c51abcd80f4fd5 } from '../../../components/admin/prayer/PrayerView'
 import { EventsView as EventsView_ac0e36c92ce6943a8bfdc174678ac662 } from '../../../components/admin/events/EventsView'
+import { WireView as WireView_611fd24ba40994e3fc4c06c621d71cdb } from '../../../components/admin/news/WireView'
 import { PrayerPrintView as PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190 } from '../../../components/admin/prayer/PrayerPrintView'
 import { PickerView as PickerView_df3d8b67f6b0dd6ba9199224111685bc } from '../../../components/admin/picker/PickerView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -95,6 +96,7 @@ export const importMap = {
   "/components/admin/forms/ResponsesView#ResponsesView": ResponsesView_461a2fc2b1091060727038e35b143020,
   "/components/admin/prayer/PrayerView#PrayerView": PrayerView_0cde0ba1889d385372c51abcd80f4fd5,
   "/components/admin/events/EventsView#EventsView": EventsView_ac0e36c92ce6943a8bfdc174678ac662,
+  "/components/admin/news/WireView#WireView": WireView_611fd24ba40994e3fc4c06c621d71cdb,
   "/components/admin/prayer/PrayerPrintView#PrayerPrintView": PrayerPrintView_59912df68971f8b5d2ac283c6ec4a190,
   "/components/admin/picker/PickerView#PickerView": PickerView_df3d8b67f6b0dd6ba9199224111685bc,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,

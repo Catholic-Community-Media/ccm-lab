@@ -29,6 +29,10 @@ import * as migration_20261118_015357_drop_slots_and_kind from './20261118_01535
 import * as migration_20261118_030937_prayer_intentions from './20261118_030937_prayer_intentions';
 import * as migration_20261118_191530_events_calendar from './20261118_191530_events_calendar';
 import * as migration_20261118_235011_event_address from './20261118_235011_event_address';
+import * as migration_20261119_175003_contributor_role from './20261119_175003_contributor_role';
+import * as migration_20261119_175137_news from './20261119_175137_news';
+import * as migration_20261119_175652_news_task from './20261119_175652_news_task';
+import * as migration_20261119_180555_news_reflections from './20261119_180555_news_reflections';
 
 export const migrations = [
   {
@@ -184,6 +188,26 @@ export const migrations = [
   {
     up: migration_20261118_235011_event_address.up,
     down: migration_20261118_235011_event_address.down,
-    name: '20261118_235011_event_address'
+    name: '20261118_235011_event_address',
+  },
+  {
+    up: migration_20261119_175003_contributor_role.up,
+    down: migration_20261119_175003_contributor_role.down,
+    name: '20261119_175003_contributor_role',
+  },
+  {
+    up: migration_20261119_175137_news.up,
+    down: migration_20261119_175137_news.down,
+    name: '20261119_175137_news',
+  },
+  {
+    up: migration_20261119_175652_news_task.up,
+    down: migration_20261119_175652_news_task.down,
+    name: '20261119_175652_news_task',
+  },
+  {
+    up: migration_20261119_180555_news_reflections.up,
+    down: migration_20261119_180555_news_reflections.down,
+    name: '20261119_180555_news_reflections'
   },
 ];

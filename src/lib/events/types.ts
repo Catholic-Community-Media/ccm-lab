@@ -19,6 +19,7 @@ export const FILE_KEEP_DAYS = 90
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 export const RESERVED_SLUGS: ReadonlySet<string> = new Set(['submit', 'print'])
 export const EVENT_STAFF = ['admin', 'editor', 'events'] as const
+export const EVENT_WRITERS = ['admin', 'editor', 'events', 'contributor'] as const
 export const COPY = {
   badge: 'Hosted by Catholic Community Media',
   disclaimer: 'Opens an external site. Catholic Community Media isn’t responsible for the content or transactions of other sites.',
@@ -37,7 +38,7 @@ export type EventDoc = EventTiming & {
   registrationUrl?: string | null; register?: 'link' | 'zeffy' | 'form' | null; zeffyUrl?: string | null; rsvpForm?: number | { id: number } | null
   moreInfoPage?: number | { id: number; url?: string | null } | null
   featured?: boolean | null; featureUntil?: string | null; annual?: boolean | null; needsDate?: boolean | null
-  source?: 'staff' | 'submission' | null; detachedFrom?: number | { id: number } | null; submittedFile?: number | { id: number } | null
+  source?: 'staff' | 'submission' | null; createdBy?: number | { id: number } | null; detachedFrom?: number | { id: number } | null; submittedFile?: number | { id: number } | null
   submitter?: { firstName?: string | null; lastName?: string | null; email?: string | null; phone?: string | null; sponsor?: string[] | null; submittedAt?: string | null } | null
   emailStatus?: string | null; emailError?: string | null; emailAttempts?: number | null
   updatedAt?: string; createdAt?: string

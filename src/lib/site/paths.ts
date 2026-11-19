@@ -1,6 +1,6 @@
 export const RESERVED: ReadonlySet<string> = new Set([
   'admin', 'api', '_next', 'lab-access', 'secure', 'listen', 'watch', 'schedule', 'shows', 'staff', 'terms', 'give', 'events', 'calendar',
-  'news', 'media', 'brand', 'icons', 'popout', 'player', 'design', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'test-fixtures',
+  'news', 'reflections', 'media', 'brand', 'icons', 'popout', 'player', 'design', 'robots.txt', 'sitemap.xml', 'favicon.ico', 'test-fixtures',
 ])
 const SEGMENT = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
