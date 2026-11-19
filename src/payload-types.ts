@@ -167,6 +167,7 @@ export interface Config {
       purgeFormResponses: TaskPurgeFormResponses;
       prayer: TaskPrayer;
       events: TaskEvents;
+      news: TaskNews;
       inline: {
         input: unknown;
         output: unknown;
@@ -1657,7 +1658,8 @@ export interface PayloadJob {
           | 'formEmailRetry'
           | 'purgeFormResponses'
           | 'prayer'
-          | 'events';
+          | 'events'
+          | 'news';
         taskID: string;
         input?:
           | {
@@ -1700,6 +1702,7 @@ export interface PayloadJob {
         | 'purgeFormResponses'
         | 'prayer'
         | 'events'
+        | 'news'
       )
     | null;
   queue?: string | null;
@@ -3109,6 +3112,19 @@ export interface TaskEvents {
     reverted?: number | null;
     deleted?: number | null;
     errors?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskNews".
+ */
+export interface TaskNews {
+  input?: unknown;
+  output: {
+    feeds?: number | null;
+    added?: number | null;
+    failed?: number | null;
+    deleted?: number | null;
   };
 }
 /**
