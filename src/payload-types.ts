@@ -201,6 +201,10 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
+  /**
+   * Your picture in the top corner of the staff screens. A square photo works best.
+   */
+  photo?: (number | null) | Media;
   role: 'admin' | 'editor' | 'events' | 'contributor' | 'volunteer';
   updatedAt: string;
   createdAt: string;
@@ -1535,6 +1539,9 @@ export interface NewsStory {
    * Shown as “By …”. Empty uses the author’s name.
    */
   byline?: string | null;
+  /**
+   * Write the story here. Use the toolbar for headings, bold, lists and links.
+   */
   body?: {
     root: {
       type: string;
@@ -1863,6 +1870,7 @@ export interface PayloadMigration {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  photo?: T;
   role?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2578,6 +2586,19 @@ export interface Market {
         id?: string | null;
       }[]
     | null;
+  /**
+   * A music-only stream offered as a third station in the player. It has no schedule, so the player shows its name and line instead of “On now”.
+   */
+  music?: {
+    enabled?: boolean | null;
+    name?: string | null;
+    tagline?: string | null;
+    streamUrl?: string | null;
+    /**
+     * Square works best. Shown in the player and on Listen Live.
+     */
+    artwork?: (number | null) | Media;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2880,6 +2901,15 @@ export interface MarketsSelect<T extends boolean = true> {
         backupPlayerUrl?: T;
         pledgePhone?: T;
         id?: T;
+      };
+  music?:
+    | T
+    | {
+        enabled?: T;
+        name?: T;
+        tagline?: T;
+        streamUrl?: T;
+        artwork?: T;
       };
   updatedAt?: T;
   createdAt?: T;

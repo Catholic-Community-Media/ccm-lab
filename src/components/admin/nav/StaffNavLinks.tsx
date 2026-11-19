@@ -1,24 +1,26 @@
 import type { ServerProps } from 'payload'
-import { NavGroup } from '@payloadcms/ui'
 import { buildStaffNav } from '@/lib/staff/nav'
 import { fontVariables } from '@/styles/fonts'
+import { StaffNavGroup } from './StaffNavGroup'
 import { StaffNavLink } from './StaffNavLink'
 import './nav.css'
+// Loaded with the sidebar so it's on every admin screen (Payload has no per-field stylesheet hook).
+import '../news/story-body.css'
 
-/** admin.components.beforeNavLinks: the whole sidebar, by role (spec §8). */
+/** admin.components.beforeNavLinks: the whole sidebar, by role (spec §8). Home, then five colour-coded groups that open and close. */
 export function StaffNavLinks({ user }: ServerProps) {
   const sections = buildStaffNav((user as { role?: string | null } | null | undefined)?.role)
   return (
-    <div className={`ccm-nav ${fontVariables}`}>
+    <nav className={`ccm-nav ${fontVariables}`} aria-label="Staff tools">
       {sections.map((s) =>
-        s.label ? (
-          <NavGroup key={s.label} label={s.label}>
+        s.label && s.icon ? (
+          <StaffNavGroup key={s.label} label={s.label} icon={s.icon} links={s.links}>
             {s.links.map((l) => <StaffNavLink key={l.id} link={l} />)}
-          </NavGroup>
+          </StaffNavGroup>
         ) : (
           s.links.map((l) => <StaffNavLink key={l.id} link={l} />)
         ),
       )}
-    </div>
+    </nav>
   )
 }

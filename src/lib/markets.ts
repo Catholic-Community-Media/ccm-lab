@@ -57,3 +57,26 @@ export function normalizeMarkets(raw: unknown): Market[] {
 export function pickMarket(markets: Market[], key: string | null | undefined): Market | undefined {
   return markets.find((m) => m.key === key) ?? markets.find((m) => m.key === DEFAULT_MARKET) ?? markets[0]
 }
+
+/** Anything the player can play live: the radio markets plus the music stream (overflowFM), which has no schedule. */
+export type StationKey = MarketKey | 'overflow'
+export type Station = { key: StationKey; kind: 'radio' | 'music'; name: string; streamUrl: string; backupPlayerUrl: string; tagline?: string; artwork?: string }
+export const isStationKey = (k: unknown): k is StationKey => k === 'br' || k === 'nola' || k === 'overflow'
+
+type RawMusic = { enabled?: boolean | null; name?: string | null; tagline?: string | null; streamUrl?: string | null; artwork?: { url?: string | null; sizes?: { thumb?: { url?: string | null } } } | number | null }
+
+/** The Radio markets global's Music stream group → a station, or null when switched off or incomplete. */
+export function normalizeMusic(raw: unknown, backupPlayerUrl: string): Station | null {
+  const m = (raw as { music?: RawMusic | null } | null)?.music
+  if (!m?.enabled || !m.name || !m.streamUrl) return null
+  const art = m.artwork && typeof m.artwork === 'object' ? m.artwork.url || m.artwork.sizes?.thumb?.url || undefined : undefined
+  return { key: 'overflow', kind: 'music', name: m.name, tagline: m.tagline || undefined, streamUrl: m.streamUrl, backupPlayerUrl, artwork: art }
+}
+
+export const marketStation = (m: Market): Station => ({ key: m.key, kind: 'radio', name: m.name, streamUrl: m.streamUrl, backupPlayerUrl: m.backupPlayerUrl })
+export const stationsOf = (markets: Market[], music: Station | null): Station[] => [...markets.map(marketStation), ...(music ? [music] : [])]
+
+/** The chosen station, else the default radio market. */
+export function pickStation(stations: Station[], key: string | null | undefined): Station | undefined {
+  return stations.find((s) => s.key === key) ?? stations.find((s) => s.key === DEFAULT_MARKET) ?? stations[0]
+}

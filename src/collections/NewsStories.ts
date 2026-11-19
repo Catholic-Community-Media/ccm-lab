@@ -1,4 +1,5 @@
 import { APIError, type CollectionConfig } from 'payload'
+import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { uniqueStorySlug } from '@/lib/news/slug'
 import { allowedStoryStatus, isNewsWriter, publisherField, storyRead, storyUpdate } from '@/lib/news/storyAccess'
@@ -62,7 +63,9 @@ export const NewsStories: CollectionConfig = {
       validate: (v: unknown, { siblingData }: Sib) => isReflection(siblingData) || !!String(v ?? '').trim() || 'Add a summary.' },
     { name: 'image', type: 'upload', relationTo: 'media' },
     { name: 'byline', type: 'text', admin: { description: 'Shown as “By …”. Empty uses the author’s name.' } },
-    { name: 'body', type: 'richText' },
+    // A document-style writing space: a fixed formatting toolbar above a bordered page (styles: components/admin/news/story-body.css).
+    { name: 'body', label: 'Story', type: 'richText', editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature()] }),
+      admin: { className: 'news-body', description: 'Write the story here. Use the toolbar for headings, bold, lists and links.' } },
     { type: 'row', fields: [
       { name: 'status', type: 'select', required: true, defaultValue: 'draft', index: true, options: STORY_STATUSES.map((s) => ({ ...s })), admin: { width: '50%', description: 'Contributors mark a story Ready; an editor publishes it.' } },
       { name: 'publishAt', type: 'date', index: true, access: { update: publisherField, create: publisherField }, admin: { width: '50%', date: { pickerAppearance: 'dayAndTime' }, description: 'Optional: goes live at this time.' } },

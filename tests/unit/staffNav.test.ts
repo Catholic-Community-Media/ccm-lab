@@ -1,38 +1,35 @@
 import { describe, expect, it } from 'vitest'
-import { buildStaffNav } from '@/lib/staff/nav'
+import { buildStaffNav, isNavLinkActive } from '@/lib/staff/nav'
 
-const shape = (role: string | null) => buildStaffNav(role).map((s) => [s.label, s.links.map((l) => l.label)])
+const shape = (role: string | null) => buildStaffNav(role).map((s) => [s.label, s.links.map((l) => (l.sub ? `  ${l.label}` : l.label))])
 
 describe('buildStaffNav', () => {
-  it('editors: Home, Website, Forms, Prayer, Events, News, Radio, Staff list — no Admin group, no raw lists', () => {
+  it('editors: Home and four groups with icons — no Admin group, no raw lists', () => {
     expect(shape('editor')).toEqual([
       [null, ['Home']],
-      ['Website', ['Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files']],
-      ['Forms', ['Forms', 'Responses']],
-      ['Prayer', ['Prayer intentions', 'Prayer settings']],
-      ['Events', ['Calendar', 'Event submissions settings']],
-      ['News', ['News stories', 'Wire']],
-      ['Radio', ['Schedule', 'Special programming', 'EWTN import', 'Shows']],
-      ['Staff list', ['People', 'Sections', 'Staff page']],
+      ['Website', ['Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Staff list', '  Staff sections', '  Staff page heading']],
+      ['Radio', ['Schedule', '  Special programming', '  EWTN import', 'Shows']],
+      ['News & events', ['News stories', 'Wire', 'Events calendar', '  Event submissions settings']],
+      ['Forms & prayer', ['Forms', 'Form responses', 'Prayer intentions', '  Prayer settings']],
     ])
+    expect(buildStaffNav('editor').map((s) => s.icon)).toEqual([null, 'website', 'radio', 'news', 'forms'])
   })
-  it('admins additionally get the Admin group (Navigation and Site menu stay hidden for everyone)', () => {
+  it('admins also get news feeds/sections and the Admin group (Navigation and Site menu stay hidden for everyone)', () => {
     const admin = shape('admin')
-    const editor = shape('editor')
-    expect(admin[5]).toEqual(['News', ['News stories', 'Wire', 'News feeds', 'News sections']])
-    expect([...admin.slice(0, 5), ...admin.slice(6, 8)]).toEqual([...editor.slice(0, 5), ...editor.slice(6)])
-    expect(admin[8]).toEqual(['Admin', ['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']])
+    expect(admin[3]).toEqual(['News & events', ['News stories', 'Wire', '  News feeds', '  News sections', 'Events calendar', '  Event submissions settings']])
+    expect(admin[5]).toEqual(['Admin', ['Users', 'Site settings', 'Radio markets & streams', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']])
     expect(JSON.stringify(admin)).not.toMatch(/Navigation|Site menu/)
   })
-  it('events: Home, Photos & files and Events; volunteers: Home and Photos & files; nobody signed in: nothing', () => {
-    expect(shape('events')).toEqual([[null, ['Home']], ['Website', ['Photos & files']], ['Events', ['Calendar', 'Event submissions settings']], ['News', ['News stories', 'Wire']]])
-    expect(shape('contributor')).toEqual([[null, ['Home']], ['Website', ['Photos & files']], ['Events', ['Calendar']], ['News', ['News stories', 'Wire']]])
+  it('events, contributors, volunteers, nobody', () => {
+    expect(shape('events')).toEqual([[null, ['Home']], ['Website', ['Photos & files']], ['News & events', ['News stories', 'Wire', 'Events calendar', '  Event submissions settings']]])
+    expect(shape('contributor')).toEqual([[null, ['Home']], ['Website', ['Photos & files']], ['News & events', ['News stories', 'Wire', 'Events calendar']]])
     expect(shape('volunteer')).toEqual([[null, ['Home']], ['Website', ['Photos & files']]])
     expect(shape(null)).toEqual([])
   })
-  it('schedule parts are indented under Schedule', () => {
-    const radio = buildStaffNav('editor')[6].links
-    expect(radio.filter((l) => l.sub).map((l) => l.label)).toEqual(['Special programming', 'EWTN import'])
-    expect(buildStaffNav('admin')[5].links.filter((l) => l.sub).map((l) => l.label)).toEqual(['News sections'])
+  it('knows the current screen, including a record inside a list', () => {
+    expect(isNavLinkActive({ id: 'home', href: '/admin' }, '/admin')).toBe(true)
+    expect(isNavLinkActive({ id: 'home', href: '/admin' }, '/admin/wire')).toBe(false)
+    expect(isNavLinkActive({ id: 'newsStories', href: '/admin/collections/newsStories' }, '/admin/collections/newsStories/4')).toBe(true)
+    expect(isNavLinkActive({ id: 'responses', href: '/admin/forms/responses' }, '/admin/collections/form-submissions/9')).toBe(true)
   })
 })

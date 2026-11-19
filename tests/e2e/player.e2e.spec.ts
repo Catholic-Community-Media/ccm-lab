@@ -29,9 +29,9 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
 
 test('market choice is remembered', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' }).check()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: 'New Orleans' }).check()
   await page.reload()
-  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' })).toBeChecked()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: 'New Orleans' })).toBeChecked()
 })
 
 test('a live stream that ends goes to reconnecting, not paused', async ({ page }) => {
@@ -77,10 +77,10 @@ test('switching market while paused resumes the newly selected market', async ({
   await page.getByRole('button', { name: 'Pause' }).click()
   await expect(page.getByRole('button', { name: 'Play live radio' })).toBeVisible()
   const nolaName = 'New Orleans'
-  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: nolaName }).check()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: nolaName }).check()
   await page.getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.locator('.player__title--static')).toHaveText('Live radio')
-  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: nolaName })).toBeChecked()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: nolaName })).toBeChecked()
 })
 
 test('switching market while playing with a failing stream still reconnects', async ({ page }) => {
@@ -91,7 +91,7 @@ test('switching market while playing with a failing stream still reconnects', as
   // From now on every stream request fails.
   await page.unroute((url) => url.hostname !== 'localhost' && /\.(mp3|aac)$|stream|icecast|streamguys/i.test(url.href)).catch(() => {})
   await page.route((url) => url.hostname !== 'localhost' && /\.(mp3|aac)$|stream|icecast|streamguys/i.test(url.href), (route) => route.abort())
-  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio', { name: 'New Orleans' }).check()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: 'New Orleans' }).check()
   await expect(page.getByText('Reconnecting…')).toBeVisible({ timeout: 5_000 })
 })
 
@@ -139,10 +139,16 @@ test('starting the main player pauses a basic-player fallback that is playing', 
   await expect.poll(() => fallback.evaluate((a: HTMLAudioElement) => a.paused)).toBe(true)
 })
 
-test('the bar has one market toggle with both markets', async ({ page }) => {
+test('the bar has one station switch: both markets and overflowFM', async ({ page }) => {
   await page.goto('/')
-  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' })).toHaveCount(1)
-  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Market' }).getByRole('radio')).toHaveCount(2)
+  const group = page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' })
+  await expect(group).toHaveCount(1)
+  await expect(group.getByRole('radio')).toHaveCount(3)
+  await group.getByRole('radio', { name: 'overflowFM' }).check()
+  const bar = page.getByRole('region', { name: 'Radio player' })
+  await expect(bar.getByTestId('on-now').first()).toHaveText('Contemporary Catholic & Sacred Music Mix')
+  await page.reload()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: 'overflowFM' })).toBeChecked()
 })
 
 test('while live radio plays, the bar pulses and shows the red on-air light', async ({ page }) => {

@@ -52,13 +52,11 @@ import { buildNeedsAttention } from '@/lib/staff/attention'
 import { buildStaffNav } from '@/lib/staff/nav'
 
 describe('Events in the staff admin', () => {
-  it('editors and the events role get an Events section; volunteers do not', () => {
-    for (const role of ['editor', 'events']) {
-      expect(buildStaffNav(role).find((x) => x.label === 'Events')?.links.map((l) => [l.label, l.href]))
-        .toEqual([['Calendar', '/admin/events'], ['Event submissions settings', '/admin/globals/eventSettings']])
-    }
-    expect(buildStaffNav('volunteer').some((x) => x.label === 'Events')).toBe(false)
-    expect(buildStaffNav('contributor').find((x) => x.label === 'Events')?.links.map((l) => l.label)).toEqual(['Calendar'])
+  it('editors and the events role get the events tools in News & events; volunteers do not', () => {
+    const ev = (role: string) => buildStaffNav(role).find((x) => x.label === 'News & events')?.links.filter((l) => l.id.startsWith('event')).map((l) => [l.label, l.href])
+    for (const role of ['editor', 'events']) expect(ev(role)).toEqual([['Events calendar', '/admin/events'], ['Event submissions settings', '/admin/globals/eventSettings']])
+    expect(buildStaffNav('volunteer').some((x) => x.label === 'News & events')).toBe(false)
+    expect(ev('contributor')).toEqual([['Events calendar', '/admin/events']])
   })
   it('contributed event drafts get a review row', () => {
     const rows = buildNeedsAttention({ pages: [], oneOffs: [], ewtn: null, today: '2026-11-18', now: Date.parse('2026-11-18T12:00:00Z'),

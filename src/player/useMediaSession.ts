@@ -5,7 +5,7 @@ import type { PlayerState } from './state'
 
 type Handlers = { resume(): void; pause(): void; stop(): void; seekBy(delta: number): void; seekTo(sec: number): void }
 
-export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>, live: { program?: string; marketName?: string } = {}) {
+export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef: RefObject<HTMLAudioElement | null>, live: { program?: string; marketName?: string; artist?: string; artwork?: string } = {}) {
   const isEpisode = state.source?.kind === 'episode'
 
   useEffect(() => {
@@ -19,11 +19,12 @@ export function useMediaSession(state: PlayerState, handlers: Handlers, audioRef
     const src = state.source
     navigator.mediaSession.metadata = new MediaMetadata({
       ...mediaText(src, live.program ? { title: live.program } : null, live.marketName),
+      ...(src.kind === 'live' && live.artist ? { artist: live.artist } : {}),
       album: 'Catholic Community Media',
-      artwork: [{ src: (src.kind === 'episode' && src.artwork) || '/icons/ccr-logo-blue-bg-512x512.png', sizes: '512x512', type: 'image/png' }],
+      artwork: [{ src: (src.kind === 'episode' && src.artwork) || (src.kind === 'live' && live.artwork) || '/icons/ccr-logo-blue-bg-512x512.png', sizes: '512x512' }],
     })
     navigator.mediaSession.playbackState = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting' ? 'playing' : 'paused'
-  }, [state.source, state.status, live.program, live.marketName])
+  }, [state.source, state.status, live.program, live.marketName, live.artist, live.artwork])
 
   useEffect(() => {
     if (typeof navigator === 'undefined' || !('mediaSession' in navigator)) return

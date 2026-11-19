@@ -3,6 +3,10 @@ import { addLabCookie, signIn } from './helpers'
 
 const SHOTS = '.superpowers/sdd/2026-11-16-ccm-lab-07c-staff-admin'
 const nav = (page: import('@playwright/test').Page) => page.locator('.ccm-nav')
+/** Groups start closed except the current screen's; open them all. */
+async function openAll(page: import('@playwright/test').Page) {
+  for (const head of await nav(page).locator('.ccm-nav__head[aria-expanded="false"]').all()) await head.click()
+}
 
 test.describe('sidebar (signed in)', () => {
   test.skip(!process.env.E2E_PASSWORD, 'E2E_PASSWORD not set')
@@ -10,7 +14,10 @@ test.describe('sidebar (signed in)', () => {
 
   test('editor: plain-named tools by group; no raw lists, no Admin group', async ({ page }) => {
     await signIn(page, 'editor')
-    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Special programming', 'EWTN import', 'Shows', 'People', 'Sections', 'Staff page', 'Forms', 'Responses']) {
+    await expect(nav(page).locator('.ccm-nav__head')).toHaveText(['Website', 'Radio', 'News & events', 'Forms & prayer'])
+    await expect(nav(page).locator('.ccm-nav__head[aria-expanded="true"]')).toHaveCount(0) // on Home every group starts closed
+    await openAll(page)
+    for (const name of ['Home', 'Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Schedule', 'Special programming', 'EWTN import', 'Shows', 'Staff list', 'Staff sections', 'Staff page heading', 'Forms', 'Form responses']) {
       await expect(nav(page).getByRole('link', { name, exact: true }), name).toBeVisible()
     }
     for (const name of ['Users', 'Pages', 'Menu links', 'System pages', 'Site settings', 'Navigation', 'Site menu', 'Media']) await expect(page.locator('.nav__wrap').getByRole('link', { name, exact: true }), name).toHaveCount(0)
@@ -20,6 +27,7 @@ test.describe('sidebar (signed in)', () => {
     await page.reload()
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     await page.locator('.nav-toggler').first().click()
+    await expect(nav(page).locator('.ccm-nav__head[aria-expanded="true"]')).toHaveCount(4) // the opened groups are remembered
     // The nav scrolls (Plan 3 added a Forms section); what matters is that dark-mode links are visible once in view.
     const shows = nav(page).getByRole('link', { name: 'Shows', exact: true })
     await shows.scrollIntoViewIfNeeded()
@@ -43,15 +51,17 @@ test.describe('sidebar (signed in)', () => {
 
   test('admin: sees the Admin group and the real lists', async ({ page }) => {
     await signIn(page, 'admin')
+    await openAll(page)
     for (const name of ['Users', 'Site settings', 'Radio markets', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']) await expect(nav(page).getByRole('link', { name, exact: true }), name).toBeVisible()
     for (const name of ['Navigation', 'Site menu']) await expect(page.locator('.nav__wrap').getByRole('link', { name, exact: true })).toHaveCount(0)
     await page.goto('/admin/collections/pages')
     await expect(page.locator('.collection-list')).toBeVisible()
   })
 
-  test('events: Home and Photos & files only', async ({ page }) => {
+  test('events: Home, Photos & files and the events tools', async ({ page }) => {
     await signIn(page, 'events')
-    await expect(nav(page).getByRole('link')).toHaveText(['Home', 'Photos & files'])
-    for (const name of ['Forms', 'Responses']) await expect(nav(page).getByRole('link', { name, exact: true }), name).toHaveCount(0)
+    await openAll(page)
+    await expect(nav(page).getByRole('link')).toHaveText(['Home', 'Photos & files', 'News stories', 'Wire', 'Events calendar', 'Event submissions settings'])
+    for (const name of ['Forms', 'Form responses']) await expect(nav(page).getByRole('link', { name, exact: true }), name).toHaveCount(0)
   })
 })

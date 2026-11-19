@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, useSyncExternalStore, type RefObject } from 'react'
-import { pickMarket, type Market, type MarketKey } from '@/lib/markets'
+import { pickMarket, pickStation, stationsOf, type Market, type Station, type StationKey } from '@/lib/markets'
 import { STALL_TIMEOUT_MS, initialState, reducer, retryDelayMs, type EpisodeSource, type LiveSource, type PlayerState, type Source } from './state'
 import { useOnNow } from '@/lib/schedule/useOnNow'
 import { LIVE_FALLBACK_TITLE } from './display'
@@ -10,8 +10,15 @@ import { useMediaSession } from './useMediaSession'
 export type PlayerApi = {
   state: PlayerState
   markets: Market[]
+  /** The radio market whose schedule and "On now" apply (the default market while the music stream is chosen). */
   market: Market | undefined
-  setMarket(key: MarketKey): void
+  /** Everything the station switch offers: the radio markets, then the music stream. */
+  stations: Station[]
+  /** The chosen station: a radio market or the music stream. */
+  station: Station | undefined
+  setMarket(key: StationKey): void
+  /** Choose a station and start it playing now. */
+  playStation(key: StationKey): void
   playLive(): void
   playEpisode(source: EpisodeSource): void
   toggle(): void
@@ -31,20 +38,22 @@ export function usePlayer(): PlayerApi {
   return ctx
 }
 
-const liveSourceFor = (m: Market): LiveSource => ({
+const liveSourceFor = (m: Station): LiveSource => ({
   kind: 'live',
   marketKey: m.key,
   url: m.streamUrl,
-  title: LIVE_FALLBACK_TITLE,
+  title: m.kind === 'music' ? m.name : LIVE_FALLBACK_TITLE,
   backupPlayerUrl: m.backupPlayerUrl,
 })
 
-export function PlayerProvider({ markets, children }: { markets: Market[]; children: React.ReactNode }) {
+export function PlayerProvider({ markets, music = null, children }: { markets: Market[]; music?: Station | null; children: React.ReactNode }) {
   const audioRef = useRef<HTMLAudioElement>(null)
   const [state, dispatch] = useReducer(reducer, initialState)
   // null on the server and during hydration; the stored choice afterwards.
   const marketKey = useSyncExternalStore(subscribeMarket, readStoredMarket, () => null)
-  const market = pickMarket(markets, marketKey)
+  const stations = useMemo(() => stationsOf(markets, music), [markets, music])
+  const station = pickStation(stations, marketKey)
+  const market = pickMarket(markets, station?.kind === 'radio' ? station.key : null)
 
   const statusRef = useRef(state.status)
   useEffect(() => {
@@ -114,8 +123,8 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   }, [onPlayRejected, armStall, cancelRestore])
 
   const playLive = useCallback(() => {
-    if (market) start(liveSourceFor(market))
-  }, [market, start])
+    if (station) start(liveSourceFor(station))
+  }, [station, start])
 
   const playEpisode = useCallback((source: EpisodeSource) => start(source), [start])
 
@@ -173,14 +182,23 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
   }, [clearStall, cancelRestore])
 
   const setMarket = useCallback(
-    (key: MarketKey) => {
+    (key: StationKey) => {
       storeMarket(key)
-      const next = pickMarket(markets, key)
+      const next = pickStation(stations, key)
       const active = state.status === 'playing' || state.status === 'loading' || state.status === 'reconnecting'
       // Live: switch streams only while playing. Episode loaded: choosing a market means "back to live" there.
       if (next && ((state.source?.kind === 'live' && active) || state.source?.kind === 'episode')) start(liveSourceFor(next))
     },
-    [markets, state.source, state.status, start],
+    [stations, state.source, state.status, start],
+  )
+
+  const playStation = useCallback(
+    (key: StationKey) => {
+      storeMarket(key)
+      const next = pickStation(stations, key)
+      if (next) start(liveSourceFor(next))
+    },
+    [stations, start],
   )
 
   // Media element → reducer
@@ -236,11 +254,12 @@ export function PlayerProvider({ markets, children }: { markets: Market[]; child
 
   // Shares the per-market schedule store with the bar/sheet (one fetch); `current` flips as the clock passes a boundary.
   const { current } = useOnNow(market?.key)
-  useMediaSession(state, { resume, pause, stop, seekBy, seekTo }, audioRef, { program: current?.title, marketName: market?.name })
+  useMediaSession(state, { resume, pause, stop, seekBy, seekTo }, audioRef,
+    station?.kind === 'music' ? { program: station.name, artist: station.tagline ?? station.name, artwork: station.artwork } : { program: current?.title, marketName: market?.name })
 
   const api = useMemo<PlayerApi>(
-    () => ({ state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo, audioRef }),
-    [state, markets, market, setMarket, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo],
+    () => ({ state, markets, market, stations, station, setMarket, playStation, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo, audioRef }),
+    [state, markets, market, stations, station, setMarket, playStation, playLive, playEpisode, toggle, resume, pause, stop, seekBy, seekTo],
   )
 
   return (
