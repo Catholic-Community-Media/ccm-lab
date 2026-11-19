@@ -47,6 +47,7 @@ import { purgeFormResponsesTask } from './jobs/purgeFormResponses'
 import { prayerTask } from './jobs/prayer'
 import { eventsTask } from './jobs/events'
 import { newsTask } from './jobs/news'
+import { wireActionEndpoint, wireStoryEndpoint } from './endpoints/news'
 import { hasRole } from './access/roles'
 import { cronEndpoint } from './endpoints/cron'
 import { scheduleEndpoint } from './endpoints/schedule'
@@ -81,6 +82,7 @@ export default buildConfig({
         formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
         prayer: { Component: '/components/admin/prayer/PrayerView#PrayerView', path: '/prayer', exact: true },
         events: { Component: '/components/admin/events/EventsView#EventsView', path: '/events', exact: true },
+        wire: { Component: '/components/admin/news/WireView#WireView', path: '/wire', exact: true },
         prayerPrint: { Component: '/components/admin/prayer/PrayerPrintView#PrayerPrintView', path: '/prayer/print', exact: true },
         pagesPicker: { Component: '/components/admin/picker/PickerView#PickerView', path: '/pages-picker' },
       },
@@ -91,7 +93,7 @@ export default buildConfig({
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask, newsTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

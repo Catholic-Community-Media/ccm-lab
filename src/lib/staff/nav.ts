@@ -9,6 +9,7 @@ const SECTIONS: { label: string | null; tools: ToolId[] }[] = [
   { label: 'Forms', tools: ['forms', 'responses'] },
   { label: 'Prayer', tools: ['prayer', 'prayerSettings'] },
   { label: 'Events', tools: ['eventsCalendar', 'eventSettings'] },
+  { label: 'News', tools: ['newsStories', 'wire', 'newsFeeds', 'newsSections'] },
   { label: 'Radio', tools: ['schedule', 'oneOffChanges', 'ewtnImport', 'shows'] },
   { label: 'Staff list', tools: ['people', 'staffSections', 'staffPage'] },
   { label: 'Admin', tools: ['users', 'siteSettings', 'markets', 'labStatus', 'networks', 'episodes', 'rawPages', 'rawMenuLinks', 'rawSystemPages'] },

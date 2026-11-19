@@ -4,7 +4,7 @@ import { hasRole } from '@/access/roles'
 import { EVENT_STAFF } from '@/lib/events/types'
 import type { EditLogRow } from '@/lib/editLog/record'
 import { chicagoParts } from '@/lib/schedule/chicago'
-import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OneOff, type PrayerAttention, type EventAttention } from './attention'
+import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OneOff, type PrayerAttention, type EventAttention, type NewsAttention } from './attention'
 import { pageStatuses, type PageStatus } from './pageStatus'
 import { buildRecentlyEdited, type RecentRow } from './recent'
 import type { PrayerSettings } from '@/lib/prayer/types'
@@ -57,7 +57,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   const withForms = canUse(user.role, 'responses')
   const withPrayer = canUse(user.role, 'prayer')
   const withEvents = canUse(user.role, 'eventsCalendar')
-  const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs, newShowRes, prayerNew, prayerFailed, prayerSettings, eventsSubmitted, eventsNeedDate, eventsContributed] = await Promise.all([
+  const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs, newShowRes, prayerNew, prayerFailed, prayerSettings, eventsSubmitted, eventsNeedDate, eventsContributed, newsReady, newsFeeds] = await Promise.all([
     loadPageStatuses(payload),
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
     payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
@@ -79,7 +79,15 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
     withEvents ? payload.count({ collection: 'events', overrideAccess: true, where: { and: [{ status: { equals: 'draft' } }, { source: { equals: 'submission' } }] } }) : null,
     withEvents ? payload.find({ collection: 'events', depth: 0, limit: 3, overrideAccess: true, select: { title: true } as never, where: { needsDate: { equals: true } } }) : null,
     withEvents && hasRole(user, ...EVENT_STAFF) ? countContributedEvents(payload) : 0,
+    payload.count({ collection: 'newsStories', overrideAccess: true, where: { status: { equals: 'ready' } } }),
+    hasRole(user, 'admin')
+      ? payload.find({ collection: 'newsFeeds', depth: 0, limit: 20, overrideAccess: true, select: { name: true, lastError: true, lastSuccessAt: true }, where: { and: [{ enabled: { equals: true } }, { lastError: { exists: true } }, { lastError: { not_equals: '' } }] } })
+      : null,
   ])
+  const news: NewsAttention = {
+    ready: newsReady.totalDocs,
+    failingFeeds: ((newsFeeds?.docs ?? []) as unknown as { id: number; name: string; lastError?: string | null; lastSuccessAt?: string | null }[]).map((f) => ({ id: f.id, name: f.name, error: f.lastError ?? '', lastSuccessAt: f.lastSuccessAt })),
+  }
   const events: EventAttention | undefined = eventsSubmitted && eventsNeedDate
     ? { submitted: eventsSubmitted.totalDocs, contributed: eventsContributed, needsDate: (eventsNeedDate.docs as unknown as { id: number; title: string }[]).map((d) => ({ id: d.id, title: d.title })) }
     : undefined
@@ -96,7 +104,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   return {
     firstName,
     tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }),
-    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, events, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
+    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, events, news, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
     recent: buildRecentlyEdited(log, user.id, now),
   }
 }
