@@ -15,7 +15,7 @@ export async function isLabAuthorized(cookie: string | undefined, passcode: stri
   return cookie === (await passcodeToken(passcode))
 }
 
-const EXEMPT = [/^\/admin(\/|$)/, /^\/api(\/|$)/, /^\/_next\//, /^\/lab-access(\/|$)/, /^\/robots\.txt$/, /^\/favicon\.ico$/, /^\/test-fixtures\//, /^\/brand\//, /^\/events\.ics$/]
+const EXEMPT = [/^\/admin(\/|$)/, /^\/api(\/|$)/, /^\/_next\//, /^\/lab-access(\/|$)/, /^\/robots\.txt$/, /^\/favicon\.ico$/, /^\/test-fixtures\//, /^\/brand\//, /^\/events\.ics$/, /^\/news\/feed\.xml$/, /^\/reflections\/feed\.xml$/]
 
 export function isExemptPath(pathname: string): boolean {
   return EXEMPT.some((re) => re.test(pathname))

@@ -20,6 +20,8 @@ export const NewsStories: CollectionConfig = {
       if (data.status && data.status !== originalDoc?.status && req.user && !allowedStoryStatus(role, data.status as StoryStatus)) {
         throw new APIError('Only editors and admins can publish.', 403, null, true)
       }
+      // Every published story has a publish time (cards and lists sort by it); scheduling sets it ahead.
+      if ((data.status ?? originalDoc?.status) === 'published' && !(data.publishAt ?? originalDoc?.publishAt)) data.publishAt = new Date().toISOString()
       if (!data.slug && !originalDoc?.slug) data.slug = await uniqueStorySlug(String(data.headline ?? originalDoc?.headline ?? ''), req, originalDoc?.id)
       return data
     }],
