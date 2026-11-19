@@ -58,6 +58,12 @@ describe('Events in the staff admin', () => {
         .toEqual([['Calendar', '/admin/events'], ['Event submissions settings', '/admin/globals/eventSettings']])
     }
     expect(buildStaffNav('volunteer').some((x) => x.label === 'Events')).toBe(false)
+    expect(buildStaffNav('contributor').find((x) => x.label === 'Events')?.links.map((l) => l.label)).toEqual(['Calendar'])
+  })
+  it('contributed event drafts get a review row', () => {
+    const rows = buildNeedsAttention({ pages: [], oneOffs: [], ewtn: null, today: '2026-11-18', now: Date.parse('2026-11-18T12:00:00Z'),
+      events: { submitted: 0, contributed: 2, needsDate: [] } })
+    expect(rows.map((r) => [r.key, r.title])).toEqual([['eventcontrib', '2 contributed events ready to review']])
   })
   it('event submissions and annual dates', () => {
     const rows = buildNeedsAttention({ pages: [], oneOffs: [], ewtn: null, today: '2026-11-18', now: Date.parse('2026-11-18T12:00:00Z'),

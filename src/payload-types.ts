@@ -192,7 +192,7 @@ export interface UserAuthOperations {
 export interface User {
   id: number;
   name?: string | null;
-  role: 'admin' | 'editor' | 'events' | 'volunteer';
+  role: 'admin' | 'editor' | 'events' | 'contributor' | 'volunteer';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1225,6 +1225,7 @@ export interface Event {
    * The web address: /events/<this>. Made from the title; stays the same if you rename.
    */
   slug?: string | null;
+  createdBy?: (number | null) | User;
   /**
    * Set next year’s dates, then publish.
    */
@@ -2045,6 +2046,7 @@ export interface EventsSelect<T extends boolean = true> {
   featured?: T;
   featureUntil?: T;
   slug?: T;
+  createdBy?: T;
   needsDate?: T;
   source?: T;
   detachedFrom?: T;

@@ -1,7 +1,7 @@
 import type { AdminViewServerProps } from 'payload'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
-import { EVENT_STAFF } from '@/lib/events/types'
+import { EVENT_WRITERS } from '@/lib/events/types'
 import { ScreenFrame } from '../screens/ScreenFrame'
 import { EventsCalendar } from './EventsCalendar'
 import './events-admin.css'
@@ -10,7 +10,7 @@ import './events-admin.css'
 export async function EventsView({ initPageResult }: AdminViewServerProps) {
   const { req } = initPageResult
   if (!req.user) redirect('/admin/login')
-  if (!hasRole(req.user as never, ...EVENT_STAFF)) redirect('/admin')
+  if (!hasRole(req.user as never, ...EVENT_WRITERS)) redirect('/admin')
   return (
     <ScreenFrame wide title="Events" hint="Drag to move, drag the bottom edge to change the length, click to edit. Drafts are striped.">
       <div className="events-admin">

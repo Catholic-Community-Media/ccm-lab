@@ -29,6 +29,7 @@ import * as migration_20261118_015357_drop_slots_and_kind from './20261118_01535
 import * as migration_20261118_030937_prayer_intentions from './20261118_030937_prayer_intentions';
 import * as migration_20261118_191530_events_calendar from './20261118_191530_events_calendar';
 import * as migration_20261118_235011_event_address from './20261118_235011_event_address';
+import * as migration_20261119_175003_contributor_role from './20261119_175003_contributor_role';
 
 export const migrations = [
   {
@@ -184,6 +185,11 @@ export const migrations = [
   {
     up: migration_20261118_235011_event_address.up,
     down: migration_20261118_235011_event_address.down,
-    name: '20261118_235011_event_address'
+    name: '20261118_235011_event_address',
+  },
+  {
+    up: migration_20261119_175003_contributor_role.up,
+    down: migration_20261119_175003_contributor_role.down,
+    name: '20261119_175003_contributor_role'
   },
 ];

@@ -1,17 +1,27 @@
-import type { Access, CollectionConfig, FieldAccess } from 'payload'
+import type { Access, CollectionConfig, FieldAccess, Where } from 'payload'
 import { hasRole } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { EMAIL_STATUSES } from '@/lib/forms/types'
 import { US_STATES } from '@/lib/forms/limits'
 import { uniqueSlug } from '@/lib/events/slug'
 import { endError, repeatError } from '@/lib/events/validate'
-import { EVENT_STAFF, EVENTS_TAG, KINDS, LIMITS, REGISTER_MODES, REPEATS, SPONSORS, STATUSES } from '@/lib/events/types'
+import { contributorEventData, isContributorOnly } from '@/lib/events/ownership'
+import { EVENT_STAFF, EVENT_WRITERS, EVENTS_TAG, KINDS, LIMITS, REGISTER_MODES, REPEATS, SPONSORS, STATUSES } from '@/lib/events/types'
 
 type U = { role?: string | null } | null | undefined
 const staff = (u: unknown) => hasRole(u as U, ...EVENT_STAFF)
 export const isEventStaff: Access = ({ req }) => staff(req.user)
 export const eventStaffField: FieldAccess = ({ req }) => staff(req.user)
 export const publishedOrStaff: Access = ({ req }) => (staff(req.user) ? true : { status: { equals: 'published' } })
+const writer = (u: unknown) => hasRole(u as U, ...EVENT_WRITERS)
+/** Writers (incl. contributors) see every event in the admin; the public sees published ones. */
+export const publishedOrWriter: Access = ({ req }) => (writer(req.user) ? true : { status: { equals: 'published' } })
+/** Event staff change anything; a contributor only their own drafts. */
+export const eventOwnerOrStaff: Access = ({ req }) => {
+  if (staff(req.user)) return true
+  if (!hasRole(req.user as U, 'contributor')) return false
+  return { and: [{ createdBy: { equals: req.user!.id } }, { status: { equals: 'draft' } }] } as Where
+}
 const priv = { read: eventStaffField }
 const ro = { readOnly: true }
 type Data = Record<string, unknown>
@@ -45,13 +55,20 @@ const revalidate = () => safeRevalidateTag(EVENTS_TAG)
 export const Events: CollectionConfig = {
   slug: 'events',
   labels: { singular: 'Event', plural: 'Events' },
-  admin: { group: 'Events', useAsTitle: 'title', defaultColumns: ['title', 'start', 'kind', 'status', 'source'], hidden: ({ user }) => !staff(user) },
-  access: { read: publishedOrStaff, create: isEventStaff, update: isEventStaff, delete: isEventStaff },
+  admin: { group: 'Events', useAsTitle: 'title', defaultColumns: ['title', 'start', 'kind', 'status', 'source'], hidden: ({ user }) => !writer(user) },
+  access: { read: publishedOrWriter, create: ({ req }) => writer(req.user), update: eventOwnerOrStaff, delete: eventOwnerOrStaff },
   hooks: {
-    beforeChange: [async ({ data, originalDoc, operation, req }) => prepareEvent({
+    beforeChange: [async ({ data: raw, originalDoc, operation, req }) => {
+      let data = raw as Data
+      // createdBy is set once, by the hook: who made it (empty for public submissions), never from the request.
+      if (operation === 'create') data = { ...data, createdBy: req.user?.id ?? null }
+      else if ('createdBy' in data) { const { createdBy: _c, ...rest } = data; data = rest }
+      if (isContributorOnly(req.user as U)) data = contributorEventData(data)
+      return prepareEvent({
       data, originalDoc, operation: operation as 'create' | 'update',
       taken: async (s) => (await req.payload.count({ collection: 'events', where: { and: [{ slug: { equals: s } }, ...(originalDoc?.id ? [{ id: { not_equals: originalDoc.id } }] : [])] }, overrideAccess: true, req })).totalDocs > 0,
-    })],
+      })
+    }],
     afterChange: [revalidate],
     afterDelete: [async ({ doc, req }) => {
       revalidate()
@@ -64,7 +81,7 @@ export const Events: CollectionConfig = {
     { name: 'title', type: 'text', required: true, maxLength: LIMITS.title },
     { type: 'row', fields: [
       { name: 'kind', type: 'select', required: true, defaultValue: 'community', options: KINDS.map((k) => ({ ...k })), admin: { width: '50%' } },
-      { name: 'status', type: 'select', required: true, defaultValue: 'draft', index: true, options: STATUSES.map((s) => ({ ...s })), admin: { width: '50%', description: 'Only published events are on the website.' } },
+      { name: 'status', type: 'select', required: true, defaultValue: 'draft', index: true, access: { update: eventStaffField }, options: STATUSES.map((s) => ({ ...s })), admin: { width: '50%', description: 'Only published events are on the website.' } },
     ] },
     { type: 'row', fields: [
       { name: 'start', type: 'date', required: true, index: true, admin: { width: '50%', date: { pickerAppearance: 'dayAndTime', timeIntervals: 15 } } },
@@ -97,11 +114,12 @@ export const Events: CollectionConfig = {
     { name: 'rsvpForm', type: 'relationship', relationTo: 'forms', label: 'RSVP form', admin: { condition: (d) => d.kind === 'ccm' && d.register === 'form' } },
     { name: 'moreInfoPage', type: 'relationship', relationTo: 'pages', label: 'More info page', admin: { description: 'Optional. The calendar and Home link to this page instead of the event page.' } },
     { type: 'row', fields: [
-      { name: 'featured', type: 'checkbox', label: 'Feature on Home', defaultValue: false, admin: { width: '50%' } },
-      { name: 'featureUntil', type: 'date', label: 'Feature until', admin: { width: '50%', condition: (d) => !!d.featured, date: { pickerAppearance: 'dayAndTime' }, description: 'Defaults to the end of the event.' } },
+      { name: 'featured', type: 'checkbox', label: 'Feature on Home', defaultValue: false, access: { create: eventStaffField, update: eventStaffField }, admin: { width: '50%' } },
+      { name: 'featureUntil', type: 'date', label: 'Feature until', access: { create: eventStaffField, update: eventStaffField }, admin: { width: '50%', condition: (d) => !!d.featured, date: { pickerAppearance: 'dayAndTime' }, description: 'Defaults to the end of the event.' } },
     ] },
     { name: 'publicLinks', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/admin/events/PublicLinks#PublicLinks' } } },
     { name: 'slug', type: 'text', unique: true, index: true, admin: { position: 'sidebar', description: 'The web address: /events/<this>. Made from the title; stays the same if you rename.' } },
+    { name: 'createdBy', type: 'relationship', relationTo: 'users', admin: { position: 'sidebar', readOnly: true } },
     { name: 'needsDate', type: 'checkbox', defaultValue: false, access: priv, admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d.needsDate, description: 'Set next year’s dates, then publish.' } },
     { name: 'source', type: 'select', defaultValue: 'staff', options: [{ label: 'Staff', value: 'staff' }, { label: 'Submission', value: 'submission' }], access: priv, admin: { position: 'sidebar', readOnly: true } },
     { name: 'detachedFrom', type: 'relationship', relationTo: 'events', admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d.detachedFrom, description: 'Split off a repeating event.' } },
