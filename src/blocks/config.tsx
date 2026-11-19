@@ -27,6 +27,7 @@ import { textFieldWithHelp } from './FieldShell'
 import { FormBlock } from './Form'
 import { PrayerBlock } from './Prayer'
 import { UpcomingEventsBlock } from './UpcomingEvents'
+import { LatestNewsBlock } from './LatestNews'
 import { formPickField, mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
@@ -213,6 +214,16 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       defaultProps: { title: 'Upcoming events', count: 3, kind: 'all' },
       render: ({ title, items, puck }) => <UpcomingEventsBlock title={title} items={items} editing={puck?.isEditing} />,
     },
+    LatestNews: {
+      label: 'Latest news',
+      fields: {
+        title: { type: 'text', label: 'Heading' },
+        count: { type: 'number', label: 'How many', min: 1, max: 12 },
+        sections: { type: 'text', label: 'Only these sections (optional)', placeholder: 'e.g. gulf-coast, baton-rouge' },
+      },
+      defaultProps: { title: 'Latest news', count: 4, sections: '' },
+      render: ({ title, items, puck }) => <LatestNewsBlock title={title} items={items} editing={puck?.isEditing} />,
+    },
     SideNav: {
       label: 'Side menu',
       fields: { width: widthField },
@@ -292,7 +303,8 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
     catholic: { title: 'Catholic', components: noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions', 'UpcomingEvents'] },
+    ...(noPageContext ? {} : { news: { title: 'News', components: ['LatestNews'] } }),
   }
-  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions; delete components.UpcomingEvents }
+  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions; delete components.UpcomingEvents; delete components.LatestNews }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

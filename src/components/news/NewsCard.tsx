@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { hostOf, newsTime } from '@/lib/news/format'
 import type { NewsCard } from '@/lib/news/types'
 import { FallbackImg } from './FallbackImg'
+import './news-card.css'
 
 export type CardSize = 'lead' | 'medium' | 'small'
 

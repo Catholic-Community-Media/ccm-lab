@@ -1,0 +1,27 @@
+/* News cards: /news, Home Latest news and the Latest news module. Signal tokens only. */
+.news-card { position: relative; display: grid; align-content: start; gap: var(--space-3); min-width: 0; }
+.news-card__media { aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--radius-md); background: var(--color-surface-2); }
+.news-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.news-card__body { display: grid; gap: var(--space-2); min-width: 0; }
+.news-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); line-height: 1.2; overflow-wrap: anywhere; }
+.news-card__link { color: var(--color-text); text-decoration: none; }
+.news-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.news-card__link:hover { color: var(--color-brand); text-decoration: underline; }
+.news-card__link:focus-visible { outline: none; }
+.news-card:focus-within { outline: 3px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-md); }
+.news-card__summary { margin: 0; color: var(--color-text); }
+.news-card__meta { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
+.news-card__source { display: inline-block; padding: 0 0.5rem; border-radius: 999px; background: var(--color-surface-2); color: var(--color-text); font-weight: 700; }
+.news-card--ccm .news-card__source { background: var(--color-brand); color: var(--color-brand-contrast); }
+.news-card--lead .news-card__title { font-size: var(--step-3); }
+.news-card--lead .news-card__summary { font-size: var(--step-1); }
+.news-card--medium .news-card__title { font-size: var(--step-2); }
+.news-card--small .news-card__title { font-size: var(--step-0); }
+
+
+/* Latest news (Home + module) */
+.latest-news { margin: var(--space-6) 0; }
+.latest-news__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
+.latest-news__head h2 { margin: 0; font-size: var(--step-2); }
+.latest-news__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand); }
+.latest-news__cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
