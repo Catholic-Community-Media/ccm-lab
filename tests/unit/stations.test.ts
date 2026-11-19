@@ -8,7 +8,7 @@ const raw = (music: Record<string, unknown> | null) => ({ items: [], music })
 describe('stations', () => {
   it('the music stream is a station only when switched on and complete', () => {
     expect(normalizeMusic(raw({ enabled: true, name: 'overflowFM', tagline: 'Sacred', streamUrl: 'https://s/overflow', artwork: { url: '/a.png', sizes: { thumb: { url: '/a-256.png' } } } }), 'https://b'))
-      .toEqual({ key: 'overflow', kind: 'music', name: 'overflowFM', tagline: 'Sacred', streamUrl: 'https://s/overflow', backupPlayerUrl: 'https://b', artwork: '/a-256.png' })
+      .toEqual({ key: 'overflow', kind: 'music', name: 'overflowFM', tagline: 'Sacred', streamUrl: 'https://s/overflow', backupPlayerUrl: 'https://b', artwork: '/a.png' })
     expect(normalizeMusic(raw({ enabled: false, name: 'overflowFM', streamUrl: 'https://s/overflow' }), '')).toBeNull()
     expect(normalizeMusic(raw({ enabled: true, name: '', streamUrl: 'https://s/overflow' }), '')).toBeNull()
     expect(normalizeMusic(raw(null), '')).toBeNull()

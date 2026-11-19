@@ -69,7 +69,7 @@ type RawMusic = { enabled?: boolean | null; name?: string | null; tagline?: stri
 export function normalizeMusic(raw: unknown, backupPlayerUrl: string): Station | null {
   const m = (raw as { music?: RawMusic | null } | null)?.music
   if (!m?.enabled || !m.name || !m.streamUrl) return null
-  const art = m.artwork && typeof m.artwork === 'object' ? m.artwork.sizes?.thumb?.url || m.artwork.url || undefined : undefined
+  const art = m.artwork && typeof m.artwork === 'object' ? m.artwork.url || m.artwork.sizes?.thumb?.url || undefined : undefined
   return { key: 'overflow', kind: 'music', name: m.name, tagline: m.tagline || undefined, streamUrl: m.streamUrl, backupPlayerUrl, artwork: art }
 }
 
