@@ -22,3 +22,6 @@
 .litcal__panel::backdrop { background: rgb(11 18 32 / 0.5); }
 .litcal__close { min-height: 44px; margin-top: var(--space-3); }
 @media (max-width: 40rem) { .litcal__name, .litcal__tag { display: none; } .litcal__tag--refl { display: block; font-size: 0; width: 0.5rem; height: 0.5rem; padding: 0; background: var(--color-brand); } }
+.litcal .fc-button { min-height: 44px; min-width: 44px; }
+.litcal .fc-toolbar-title { font-size: var(--step-1); }
+@media (max-width: 40rem) { .litcal .fc-toolbar { flex-wrap: wrap; gap: var(--space-2); } .litcal .fc-daygrid-day-frame { min-height: 44px; } }
