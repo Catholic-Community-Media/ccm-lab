@@ -226,4 +226,5 @@
 }
 @media (max-width: 600px) {
   .player .player__pill { padding: 0 var(--space-3); }
+  .player .player__popout { display: none; } /* phones: no pop-up windows; the title needs the room */
 }
