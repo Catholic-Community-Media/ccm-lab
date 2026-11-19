@@ -38,6 +38,7 @@ export const Users: CollectionConfig = {
   },
   fields: [
     { name: 'name', type: 'text' },
+    { name: 'photo', type: 'upload', relationTo: 'media', admin: { description: 'Your picture in the top corner of the staff screens. A square photo works best.' } },
     {
       name: 'role',
       type: 'select',

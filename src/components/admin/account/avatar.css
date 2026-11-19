@@ -1,0 +1,4 @@
+/* The avatar in Payload's top bar (admin.avatar). Every rule under .staff-avatar. */
+.staff-avatar { --av-bg: #3954a5; --av-ink: #ffffff; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; overflow: hidden; border-radius: 50%; background: var(--av-bg); color: var(--av-ink); font: 800 13px/1 var(--font-body-src), 'Nunito Sans', system-ui, sans-serif; letter-spacing: 0.02em; }
+html[data-theme='dark'] .staff-avatar { --av-bg: #a9b8ec; --av-ink: #0b1220; }
+.staff-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
