@@ -14,7 +14,7 @@ export function DayDetails({ day, heading: H = 'h2', reflectionLabel = 'Today’
       </p>
       {day.optional.length ? <p className="litday__opt">or {day.optional.map((o) => `the optional memorial of ${o.name}`).join('; or ')}</p> : null}
       {day.local.map((l) => (
-        <p key={l.name} className="litday__local"><strong>{l.where}:</strong> {l.name}{l.rankLabel ? ` · ${l.rankLabel}` : ''}{l.note ? ` (${l.note})` : ''}</p>
+        <p key={`${l.where}:${l.name}`} className="litday__local"><strong>{l.where}:</strong> {l.name}{l.rankLabel ? ` · ${l.rankLabel}` : ''}{l.note ? ` (${l.note})` : ''}</p>
       ))}
       {day.readings.map((s, i) => (
         <div key={i} className="litday__readings">

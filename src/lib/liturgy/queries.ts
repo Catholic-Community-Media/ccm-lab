@@ -32,6 +32,11 @@ export async function getLitRange(start: string, end: string): Promise<DayInfo[]
 }
 
 export async function getToday(): Promise<DayInfo | null> {
-  const t = chicagoToday()
-  return (await getLitRange(t, addDays(t, 1)))[0] ?? null
+  try {
+    const t = chicagoToday()
+    return (await getLitRange(t, addDays(t, 1)))[0] ?? null
+  } catch (e) {
+    console.error('[liturgy] getToday', e)
+    return null
+  }
 }

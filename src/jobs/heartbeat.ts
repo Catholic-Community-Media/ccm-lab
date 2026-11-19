@@ -1,5 +1,6 @@
 import type { TaskConfig } from 'payload'
-import { safeRevalidate } from '@/lib/revalidate'
+import { safeRevalidate, safeRevalidateTag } from '@/lib/revalidate'
+import { LITURGY_TAG } from '@/lib/liturgy/types'
 
 export const heartbeatTask: TaskConfig<'heartbeat'> = {
   slug: 'heartbeat',
@@ -11,6 +12,7 @@ export const heartbeatTask: TaskConfig<'heartbeat'> = {
     })
     safeRevalidate('/')
     safeRevalidate('/today')
+    safeRevalidateTag(LITURGY_TAG)
     return { output: {} }
   },
 }

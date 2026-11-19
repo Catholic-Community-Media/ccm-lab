@@ -1,9 +1,10 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin, { type DateClickArg } from '@fullcalendar/interaction'
 import type { EventClickArg, EventContentArg, EventInput, EventSourceFuncArg } from '@fullcalendar/core'
+import { chicagoToday } from '@/lib/schedule/chicago'
 import { seasonVars } from '@/lib/liturgy/colors'
 import type { DayInfo } from '@/lib/liturgy/types'
 import { DayDetails } from './DayDetails'
@@ -13,7 +14,8 @@ export function TodayMonth({ month }: { month: string }) {
   const days = useRef(new Map<string, DayInfo>())
   const dialog = useRef<HTMLDialogElement>(null)
   const [open, setOpen] = useState<DayInfo | null>(null)
-  const show = (ymd: string) => { const d = days.current.get(ymd); if (!d) return; setOpen(d); dialog.current?.showModal() }
+  const show = (ymd: string) => { const d = days.current.get(ymd); if (!d) return; setOpen(d) }
+  useEffect(() => { if (open && dialog.current && !dialog.current.open) dialog.current.showModal() }, [open])
 
   const load = async (info: EventSourceFuncArg): Promise<EventInput[]> => {
     const q = new URLSearchParams({ start: info.startStr.slice(0, 10), end: info.endStr.slice(0, 10) })
@@ -41,6 +43,7 @@ export function TodayMonth({ month }: { month: string }) {
         initialView="dayGridMonth"
         initialDate={`${month}-01`}
         timeZone="UTC"
+        now={() => chicagoToday()}
         height="auto"
         fixedWeekCount={false}
         headerToolbar={{ left: 'prev,next today', center: 'title', right: '' }}

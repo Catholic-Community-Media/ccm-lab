@@ -21,4 +21,11 @@ describe('parseLitRange', () => {
     expect(parseLitRange('2026-01-01', '2026-06-01')).toHaveProperty('error')
     expect(parseLitRange(null, '2026-06-01')).toHaveProperty('error')
   })
+  it('accepts a 62-day span and rejects 63, equal, and out-of-window years', () => {
+    expect(parseLitRange('2026-01-01', '2026-03-04')).toEqual({ start: '2026-01-01', end: '2026-03-04' })
+    expect(parseLitRange('2026-01-01', '2026-03-05')).toHaveProperty('error')
+    expect(parseLitRange('2026-01-01', '2026-01-01')).toHaveProperty('error')
+    expect(parseLitRange('1969-12-01', '1969-12-20')).toEqual({ error: 'dates must be between 1970 and 2100' })
+    expect(parseLitRange('2101-01-01', '2101-01-20')).toEqual({ error: 'dates must be between 1970 and 2100' })
+  })
 })

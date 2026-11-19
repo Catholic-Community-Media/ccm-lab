@@ -1,7 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidate, safeRevalidateTag } from '@/lib/revalidate'
-import { LOCAL_RANKS, LOCAL_WHERE } from '@/lib/liturgy/local'
+import { LOCAL_RANKS, LOCAL_WHERE, validMonthDay } from '@/lib/liturgy/local'
 import { LITURGY_TAG } from '@/lib/liturgy/types'
 
 const refresh = () => { safeRevalidateTag(LITURGY_TAG); safeRevalidate('/'); safeRevalidate('/today') }
@@ -17,7 +17,12 @@ export const LocalObservances: CollectionConfig = {
     { name: 'name', type: 'text', required: true, maxLength: 160 },
     { type: 'row', fields: [
       { name: 'month', type: 'number', required: true, min: 1, max: 12 },
-      { name: 'day', type: 'number', required: true, min: 1, max: 31 },
+      { name: 'day', type: 'number', required: true, min: 1, max: 31,
+        validate: (v: number | null | undefined, { siblingData }: { siblingData: unknown }) => {
+          const m = (siblingData as { month?: number } | undefined)?.month
+          if (v == null || m == null) return true
+          return validMonthDay(m, v) || 'That day does not exist in the chosen month.'
+        } },
     ] },
     { name: 'rank', type: 'select', required: true, defaultValue: 'memorial', options: LOCAL_RANKS },
     { name: 'where', label: 'Observed in', type: 'select', required: true, options: LOCAL_WHERE.map((w) => ({ label: w, value: w })) },
