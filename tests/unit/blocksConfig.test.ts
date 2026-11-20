@@ -98,6 +98,17 @@ describe('buildBlocksConfig', () => {
   })
 })
 
+describe('Today in the Church module', () => {
+  it('is offered on pages and show pages, never in the footer top', () => {
+    const show = buildBlocksConfig({ role: 'editor', zone: 'show' })
+    expect(show.components.TodayInTheChurch).toBeDefined()
+    expect(show.categories?.catholic?.components).toEqual(['Donate', 'TodayInTheChurch'])
+    const footer = buildBlocksConfig({ role: 'editor', zone: 'footer-top' })
+    expect(footer.components.TodayInTheChurch).toBeUndefined()
+    expect(footer.categories?.catholic?.components).toEqual(['Donate'])
+  })
+})
+
 describe('Form module', () => {
   it('is offered on pages only (not footer-top or show zones) and never in Columns', () => {
     const c = buildBlocksConfig({ role: 'editor' })

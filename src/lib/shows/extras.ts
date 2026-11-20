@@ -3,7 +3,7 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { SHOW_EXTRAS_TAG } from '@/collections/ShowExtras'
-import { hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
+import { hasTodayBlock, hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
 import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
 import { getPlaylistVideos, type FeedVideo } from '@/lib/blocks/youtubeFeed'
 
@@ -20,11 +20,13 @@ export async function getShowExtras(showId: number | string): Promise<PageLayout
   try {
     const stored = await readExtras(showId)
     if (!stored) return null
-    // People and Side menu aren't offered here (no page context); Latest videos is, and needs its feed.
+    // People and Side menu aren't offered here (no page context). Latest videos and Today in the Church need data.
     const lists = playlistIds(stored)
-    if (!lists.length) return stored
+    const wantsToday = hasTodayBlock(stored)
+    if (!lists.length && !wantsToday) return stored
     const videos: Record<string, FeedVideo[]> = Object.fromEntries(await Promise.all(lists.map(async (id) => [id, await getPlaylistVideos(id)] as const)))
-    return hydrateLayout(stored, { staff: [], sideNav: null, videos })
+    const today = wantsToday ? await (await import('@/lib/liturgy/queries')).getToday() : null
+    return hydrateLayout(stored, { staff: [], sideNav: null, videos, today })
   } catch (err) {
     console.error('[showExtras] skipped:', err instanceof Error ? err.message : err)
     return null
