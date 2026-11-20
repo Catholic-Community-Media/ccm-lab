@@ -1,9 +1,9 @@
 import { contrastRatio } from './contrast'
 
 // Brand colours for rich text. Content stores class names only (tc-*, hl-*), so a future site dark mode
-// (html[data-site-theme="dark"]) needs no content change. Light values: deeper shades of the brand red/green/sky/gold so
+// (prefers-color-scheme: dark) needs no content change. Light values: deeper shades of the brand red/green/sky/gold so
 // text passes on the light page; dark values: bright brand sky/gold and lighter navy/red/green tints.
-// tokens.css must hold exactly richColorVars('light') on :root and richColorVars('dark') on :root[data-site-theme='dark'].
+// tokens.css must hold exactly richColorVars('light') on :root and richColorVars('dark') in its dark @media :root.
 export type Theme = 'light' | 'dark'
 export type TextColorName = 'navy' | 'red' | 'green' | 'sky' | 'gold'
 export type HighlightName = 'gold' | 'sky'
@@ -23,8 +23,8 @@ export const HIGHLIGHTS: readonly { name: HighlightName; label: string; light: {
 export type PageBackgrounds = Record<Theme, readonly string[]>
 /** tokens.css names the light page backgrounds (page, cards, pale sky band) — read them from there, never copy them. */
 export const LIGHT_BACKGROUND_TOKENS = ['--color-bg', '--color-surface', '--color-surface-2'] as const
-/** The future dark page has no token yet; this is its planned background. Move it to tokens.css when the dark theme lands. */
-export const DARK_PAGE_BACKGROUND = '#0e1420'
+/** The same three background tokens, read from tokens.css's dark @media block. */
+export const DARK_BACKGROUND_TOKENS = LIGHT_BACKGROUND_TOKENS
 
 export const TEXT_COLOR_NAMES = TEXT_COLORS.filter((c) => c.name !== 'default').map((c) => c.name as TextColorName)
 export const HIGHLIGHT_NAMES = HIGHLIGHTS.map((h) => h.name)

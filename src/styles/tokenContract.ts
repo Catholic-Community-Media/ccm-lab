@@ -40,6 +40,12 @@ export const TOKEN_NAMES = [
   '--shadow-1',
   '--header-h',
   '--player-h',
+  '--section-gap',
+  '--shadow-2',
+  '--ratio-media',
+  '--ratio-square',
+  '--w-reading',
+  '--w-wide',
 ] as const
 
 export type TokenName = (typeof TOKEN_NAMES)[number]
