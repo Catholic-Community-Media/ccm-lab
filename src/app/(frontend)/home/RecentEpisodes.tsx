@@ -8,7 +8,7 @@ import { usePlayer } from '@/player/PlayerProvider'
 
 const dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'short', day: 'numeric' })
 
-/** Swipe row of square episode cards; Play goes straight into the player bar. */
+/** Square episode cards (a swipe row on phones, a grid on desktop); Play goes straight into the player bar. */
 export function RecentEpisodes({ episodes }: { episodes: EpisodeView[] }) {
   const { state, playEpisode, toggle } = usePlayer()
   if (!episodes.length) return <p className="muted">No episodes yet. Check back soon.</p>

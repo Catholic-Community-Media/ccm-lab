@@ -8,12 +8,13 @@ test('home: AV-first order with Play and Give in the hero', async ({ page }) => 
   await page.goto('/')
   const hero = page.locator('.home-hero')
   await expect(hero.getByRole('button', { name: /Play live radio|Pause/ })).toBeVisible()
-  await expect(hero.getByRole('link', { name: 'Give now' })).toBeVisible()
+  await expect(hero.getByRole('link', { name: /Give now/ })).toBeVisible()
   const order = await page.locator('main h1, main h2').evaluateAll((hs) => hs.map((h) => h.textContent?.trim() ?? ''))
   const at = (re: RegExp) => order.findIndex((t) => re.test(t))
-  expect(at(/Recent episodes/)).toBeGreaterThan(0)
-  expect(at(/Upcoming events/)).toBeGreaterThan(at(/Recent episodes/))
-  expect(at(/Latest news/)).toBeGreaterThan(at(/Upcoming events/))
+  // Penpot board order: hero → Today → events | news → prayer → newsletter → recent episodes.
+  const seq = [/^Today/, /Event Calendar/, /Latest News/, /Pray For You/, /Newsletter/, /Recent episodes/].map(at)
+  for (const i of seq) expect(i).toBeGreaterThan(0)
+  expect([...seq].sort((a, b) => a - b)).toEqual(seq)
   await expect(page.getByRole('link', { name: /More news/ })).toHaveAttribute('href', '/news')
 })
 
@@ -21,7 +22,7 @@ test('home on a phone: Play and Give above the fold, no sideways scroll', async 
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
   const hero = page.locator('.home-hero')
-  for (const b of [hero.getByRole('button', { name: /Play live radio|Pause/ }), hero.getByRole('link', { name: 'Give now' })]) {
+  for (const b of [hero.getByRole('button', { name: /Play live radio|Pause/ }), hero.getByRole('link', { name: /Give now/ })]) {
     const box = await b.boundingBox()
     expect(box && box.y + box.height).toBeLessThanOrEqual(844)
   }
