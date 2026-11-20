@@ -25,3 +25,6 @@
 .litcal .fc-button { min-height: 44px; min-width: 44px; }
 .litcal .fc-toolbar-title { font-size: var(--step-1); }
 @media (max-width: 40rem) { .litcal .fc-toolbar { flex-wrap: wrap; gap: var(--space-2); } .litcal .fc-daygrid-day-frame { min-height: 44px; } }
+/* Other-month days stay legible (FullCalendar fades them to 30%, below 4.5:1). */
+.litcal .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+.litcal .fc-day-other .fc-daygrid-day-number { color: var(--color-text-muted); }
