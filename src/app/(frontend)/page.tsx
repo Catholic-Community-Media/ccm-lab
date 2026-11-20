@@ -8,9 +8,12 @@ import { Container, SectionHeader } from '@/components/ui'
 import { getEpisodes } from '@/lib/episodes/queries'
 import { getToday } from '@/lib/liturgy/queries'
 import { getLatest } from '@/lib/news/queries'
+import { getPublicMenu } from '@/lib/site/queries'
 import { getSiteChrome } from '@/lib/siteChrome'
+import { withGiveButton } from '@/lib/siteChromeModel'
 import { AppCard } from './home/AppCard'
 import { HomeHero } from './home/HomeHero'
+import { MusicFeature } from './home/MusicFeature'
 import { Newsletter } from './home/Newsletter'
 import { OnNowStack } from './home/OnNowStack'
 import { RecentEpisodes } from './home/RecentEpisodes'
@@ -25,10 +28,10 @@ const dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', m
 /** Home, per the Penpot "Home · Desktop 1440" board: hero → Today (on now | liturgy) → events | news → prayer → newsletter → episodes + app. */
 export default async function HomePage() {
   const payload = await getPayload({ config })
-  const [status, settings, chrome, episodes, today, news] = await Promise.all([
+  const [status, chrome, menu, episodes, today, news] = await Promise.all([
     payload.findGlobal({ slug: 'labStatus' }),
-    payload.findGlobal({ slug: 'siteSettings' }),
     getSiteChrome(),
+    getPublicMenu(),
     getEpisodes({ limit: 4 }),
     getToday(),
     getLatest(3, null),
@@ -36,7 +39,7 @@ export default async function HomePage() {
   return (
     <main>
       <Container className="home">
-        <HomeHero giveHref={chrome.quick.give.href} />
+        <HomeHero giveHref={withGiveButton(chrome, menu.give.main).quick.give.href} />
 
         <section className="home-today" aria-labelledby="home-today-title">
           <h2 id="home-today-title" className="home-today__title">Today · {dayFmt.format(new Date())}</h2>
@@ -45,6 +48,8 @@ export default async function HomePage() {
             <TodayCard day={today} />
           </div>
         </section>
+
+        <MusicFeature />
 
         <div className="home-pair">
           <div className="home-panel"><UpcomingEvents count={3} kind={null} title="Event Calendar" /></div>
@@ -58,7 +63,7 @@ export default async function HomePage() {
         <SectionHeader title="Recent episodes" moreHref="/shows" moreLabel="All shows" />
         <div className="home-media">
           <RecentEpisodes episodes={episodes} />
-          <AppCard ios={settings.appIosUrl} android={settings.appAndroidUrl} roku={settings.appRokuUrl} fireTv={settings.appFireTvUrl} />
+          <AppCard ios={chrome.apps.ios} android={chrome.apps.android} roku={chrome.apps.roku} fireTv={chrome.apps.fireTv} />
         </div>
 
         <p className="home-status">

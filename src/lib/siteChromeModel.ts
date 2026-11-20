@@ -12,7 +12,11 @@ export type SiteChrome = {
   fccPublicFiles: NavLink[]
   legalLinks: NavLink[]
   affiliate: { src: string; alt: string; width: number; height: number; href?: string } | null
+  /** CCM app store links (Site settings); empty ones are left out. */
+  apps: AppLinks
 }
+
+export type AppLinks = { ios?: string; android?: string; roku?: string; fireTv?: string }
 
 export const SITE_CHROME_TAG = 'site-chrome'
 
@@ -62,6 +66,12 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
     fccPublicFiles: links(s.fccPublicFiles),
     legalLinks: links(s.legalLinks),
     affiliate: toAffiliate(s.affiliateBadge, s.affiliateHref),
+    apps: {
+      ios: s.appIosUrl || undefined,
+      android: s.appAndroidUrl || undefined,
+      roku: s.appRokuUrl || undefined,
+      fireTv: s.appFireTvUrl || undefined,
+    },
   }
 }
 

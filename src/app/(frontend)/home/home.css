@@ -43,9 +43,10 @@
 
 /* Today: on now | liturgy. */
 .home-today__title { margin: 0 0 var(--space-4); font-size: var(--step-2); }
-.home-today__grid { display: grid; gap: var(--space-5); align-items: start; }
+.home-today__grid { display: grid; gap: var(--space-5); align-items: stretch; }
 @media (min-width: 56rem) { .home-today__grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
-.home-today .today-card { margin: 0; }
+.home-today .today-card { margin: 0; height: 100%; }
+.onnow { display: flex; flex-direction: column; }
 .onnow__list { display: grid; gap: var(--space-3); list-style: none; margin: 0; padding: 0; }
 .onnow__item { padding: var(--space-4); background: var(--color-surface-2); border-radius: var(--radius-sm); }
 .onnow__item--now { background: var(--color-surface); border-left: 0.25rem solid var(--color-live); box-shadow: var(--shadow-1); }
@@ -75,7 +76,8 @@
 
 /* Recent episodes + app card. */
 .home-media { display: grid; gap: var(--space-5); }
-@media (min-width: 64rem) { .home-media { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+@media (min-width: 64rem) { .home-media { grid-template-columns: minmax(0, 1fr) 20rem; align-items: stretch; } }
+.home-media .home-episodes { align-items: stretch; }
 .home-episodes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(10.5rem, 12rem); gap: var(--space-4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; list-style: none; margin: 0; padding: 0 0 var(--space-3); }
 @media (min-width: 48rem) { .home-episodes { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; } }
 .home-episodes > li { display: flex; scroll-snap-align: start; }
@@ -85,5 +87,13 @@
 .home-app h2 { font-size: var(--step-2); margin-bottom: var(--space-2); }
 .home-app__tv { margin: var(--space-4) 0 0; }
 .home-app__tv a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* overflowFM strip. */
+.home-music { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-1); }
+.home-music__avatar { flex: none; width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; }
+.home-music__text { flex: 1 1 14rem; min-width: 0; }
+.home-music__text > * { margin: 0; }
+.home-music h2 { font-size: var(--step-2); }
+.home-music__tagline { color: var(--color-text-muted); }
 
 .home-status { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }

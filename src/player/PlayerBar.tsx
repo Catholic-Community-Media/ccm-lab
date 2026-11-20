@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { Icon } from '@/components/icons'
+import type { AppLinks } from '@/lib/siteChromeModel'
+import { GetApp } from './GetApp'
 import { useSheetDialog } from '@/lib/useSheetDialog'
 import { useOnNow } from '@/lib/schedule/useOnNow'
 import { displayTitle } from './display'
@@ -11,7 +13,7 @@ import { PlayerSheet } from './PlayerSheet'
 import { usePlayer } from './PlayerProvider'
 import { SeekControls } from './SeekControls'
 
-export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
+export function PlayerBar({ variant = 'bar', apps }: { variant?: 'bar' | 'full'; apps?: AppLinks }) {
   const { state, market, station, toggle, stop } = usePlayer()
   const { open: sheetOpen, setOpen: setSheetOpen, close: closeSheet, opener, sheet: sheetEl, initialFocus } = useSheetDialog()
   const { current } = useOnNow(market?.key)
@@ -83,10 +85,14 @@ export function PlayerBar({ variant = 'bar' }: { variant?: 'bar' | 'full' }) {
       <div className="player__actions">
         <MarketToggle className="player__market" />
         {variant === 'bar' ? (
-          <button type="button" className="player__pill player__popout" onClick={popOut}>
-            <Icon name="popout" />
-            Pop out
-          </button>
+          // Split pill: Pop out | Get app (Christopher, 2026-11-20).
+          <span className="player__split">
+            <button type="button" className="player__pill player__popout" onClick={popOut}>
+              <Icon name="popout" />
+              Pop out
+            </button>
+            <GetApp apps={apps} />
+          </span>
         ) : null}
         {variant === 'bar' ? (
           <Link className="player__pill player__donate" href={DONATE_URL}><Icon name="heart" />Donate</Link>

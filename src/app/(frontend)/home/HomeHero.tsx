@@ -18,7 +18,7 @@ export function HomeHero({ giveHref }: { giveHref: string }) {
     <section className="home-hero" aria-labelledby="home-hero-title">
       <div className="home-hero__text">
         <p className="home-hero__onair">On air</p>
-        <MarketToggle />
+        <MarketToggle radioOnly />
         <h1 id="home-hero-title">Catholic radio, on air now.</h1>
         {current && (
           <p className="home-hero__meta">

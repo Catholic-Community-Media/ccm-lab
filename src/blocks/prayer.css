@@ -2,8 +2,7 @@
 .blk-prayer__form { margin-top: 0; }
 .blk-prayer__display { border: 0; padding: 0; margin: 0; min-width: 0; }
 .blk-prayer__display legend { padding: 0; margin-bottom: var(--space-2); font-weight: 600; color: var(--color-text); }
-.blk-prayer__display label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 400; color: var(--color-text); cursor: pointer; }
-.blk-prayer__display input[type='radio'] { width: 24px; height: 24px; min-height: 0; flex: none; margin: 0; padding: 0; accent-color: var(--color-text); }
+.blk-prayer__private label { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 400; color: var(--color-text); cursor: pointer; }
 .blk-prayer__display input[type='radio']:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .blk-prayer__note { margin: var(--space-2) 0 0; font-size: 0.9375rem; color: var(--color-text-muted); }
 .blk-prayer__recent h3 { margin-top: 0; }

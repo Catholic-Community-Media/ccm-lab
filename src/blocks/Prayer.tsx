@@ -78,8 +78,10 @@ function PrayerForm() {
         <textarea name="intention" required rows={6} maxLength={LIMITS.intention} onInput={(e) => setLen(e.currentTarget.value.length)} {...aria('intention')} />
         {len > LIMITS.intention * 0.8 ? <p className="blk-form__count" aria-live="polite">{len.toLocaleString()} / {LIMITS.intention.toLocaleString()}</p> : null}
         {err('intention')}</div>
-      <fieldset className="blk-form__field blk-prayer__display"><legend>How should we show your name in the list?</legend>
-        {DISPLAY_CHOICES.map((c) => <label key={c.value}><input type="radio" name="display" value={c.value} defaultChecked={c.value === DEFAULT_DISPLAY} onChange={() => setDisplay(c.value)} /> {c.label}</label>)}
+      <div className="blk-form__field blk-prayer__display"><label htmlFor={fid('display')}>How should we show your name in the list?</label>
+        <select id={fid('display')} name="display" defaultValue={DEFAULT_DISPLAY} onChange={(e) => setDisplay(e.currentTarget.value as typeof display)}>
+          {DISPLAY_CHOICES.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
+        </select>
         {display === 'anonymous' ? (
           <div className="blk-prayer__private">
             <p className="blk-prayer__note" id={fid('anon-hint')}>{ANON_HINT}</p>
@@ -87,7 +89,7 @@ function PrayerForm() {
           </div>
         ) : null}
         <p className="blk-prayer__note">Your request itself is never shown on the website. Names appear after our staff review them.</p>
-      </fieldset>
+      </div>
       <button type="submit" className="blk-form__send" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
     </form>
   )
