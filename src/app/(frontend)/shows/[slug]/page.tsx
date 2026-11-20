@@ -74,7 +74,7 @@ export default async function ShowPage({ params }: Props) {
       <Container>
       {airtimes.length ? (
         <section aria-labelledby="air-h">
-          <SectionHeader id="air-h" title="Hear it on CCM" moreHref="/schedule" moreLabel="Full schedule" />
+          <SectionHeader id="air-h" title="Hear it on Catholic Community Media" moreHref="/schedule" moreLabel="Full schedule" />
           {airtimes.map((g, i) => (
             <div key={g.market ?? i} className="show__airgroup">
               {g.market ? <h3 className="show__market">{MARKET_LABEL[g.market]}</h3> : null}

@@ -1,4 +1,4 @@
-export const KINDS = [{ value: 'community', label: 'Community' }, { value: 'ccm', label: 'CCM event' }] as const
+export const KINDS = [{ value: 'community', label: 'Community' }, { value: 'ccm', label: 'Catholic Community Media event' }] as const
 export type Kind = (typeof KINDS)[number]['value']
 export const STATUSES = [{ value: 'draft', label: 'Draft' }, { value: 'published', label: 'Published' }] as const
 export const REPEATS = [

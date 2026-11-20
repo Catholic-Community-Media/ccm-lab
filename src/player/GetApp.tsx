@@ -21,8 +21,8 @@ export function GetApp({ apps }: { apps?: AppLinks }) {
         <Icon name="app" />
         Get app
       </button>
-      <div id={id} popover="auto" className="getapp" role="dialog" aria-label="Get the CCM app">
-        <p className="getapp__title">Get the CCM app</p>
+      <div id={id} popover="auto" className="getapp" role="dialog" aria-label="Get the Catholic Community Media app">
+        <p className="getapp__title">Get the Catholic Community Media app</p>
         <p className="getapp__text">Wake Up! live and every episode, on your phone or TV.</p>
         <div className="getapp__stores">
           {stores.map(([label, href]) => (

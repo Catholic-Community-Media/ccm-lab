@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui'
 
-/** "Get the CCM app" card (spec §6b): store links from Site settings; empty links are hidden. */
+/** "Get the Catholic Community Media app" card (spec §6b): store links from Site settings; empty links are hidden. */
 export function AppCard({ ios, android, roku, fireTv }: { ios?: string | null; android?: string | null; roku?: string | null; fireTv?: string | null }) {
   const tv = [
     ['Roku', roku],
@@ -10,7 +10,7 @@ export function AppCard({ ios, android, roku, fireTv }: { ios?: string | null; a
   return (
     <aside className="home-app" aria-labelledby="home-app-title">
       <p className="ui-kicker">Watch and listen anywhere</p>
-      <h2 id="home-app-title">Get the CCM app</h2>
+      <h2 id="home-app-title">Get the Catholic Community Media app</h2>
       <p>Wake Up! live and every episode, on your phone.</p>
       <div className="cluster">
         {ios && <Button href={ios} variant="primary" external>App Store</Button>}

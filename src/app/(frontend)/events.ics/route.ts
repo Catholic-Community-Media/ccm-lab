@@ -1,7 +1,7 @@
 import { getFeedEvents } from '@/lib/events/queries'
 import { eventsToIcs } from '@/lib/events/ics'
 
-const NAMES = { ccm: 'Catholic Community Media — CCM events', community: 'Catholic Community Media — Community events' } as const
+const NAMES = { ccm: 'Catholic Community Media events', community: 'Catholic Community Media — Community events' } as const
 
 /** Read-only subscribe feed (spec §5). Exempt from the lab gate; published events only. */
 export async function GET(req: Request) {

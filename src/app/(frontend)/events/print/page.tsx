@@ -9,7 +9,7 @@ import './print.css'
 
 export const metadata = { title: 'Print events — Catholic Community Media', robots: { index: false } }
 
-const KIND_LABEL = { ccm: 'CCM events', community: 'Community events' } as const
+const KIND_LABEL = { ccm: 'Catholic Community Media events', community: 'Community events' } as const
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const PER_CELL = 6
 const longDate = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' })

@@ -8,7 +8,7 @@ import { Button, Container, PageHero } from '@/components/ui'
 export function EventsHeader({ path, kind, month, siteUrl }: { path: '/events' | '/calendar'; kind: Kind | null; month: string; siteUrl: string }) {
   return (
     <>
-      <PageHero kicker="Community calendar" title="Events" intro={<p>Parish, diocesan and CCM events across South Louisiana.</p>}>
+      <PageHero kicker="Community calendar" title="Events" intro={<p>Parish, diocesan and Catholic Community Media events across South Louisiana.</p>}>
         <p className="evhead__submit">
           <Button href="/events/submit" variant="give">Submit an event</Button>
         </p>

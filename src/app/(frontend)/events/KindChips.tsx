@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { Kind } from '@/lib/events/types'
 
-const CHIPS: { kind: Kind | null; label: string }[] = [{ kind: null, label: 'All' }, { kind: 'ccm', label: 'CCM events' }, { kind: 'community', label: 'Community' }]
+const CHIPS: { kind: Kind | null; label: string }[] = [{ kind: null, label: 'All' }, { kind: 'ccm', label: 'Catholic Community Media events' }, { kind: 'community', label: 'Community' }]
 
 export const eventsHref = (path: string, o: { kind: Kind | null; month?: string | null }) => {
   const q = new URLSearchParams()

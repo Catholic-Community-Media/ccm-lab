@@ -75,7 +75,7 @@ export function emailAdapterFromEnv(env: Record<string, string | undefined>) {
   if (!user || !pass) return undefined
   return nodemailerAdapter({
     defaultFromAddress: user,
-    defaultFromName: 'CCM Website',
+    defaultFromName: 'Catholic Community Media',
     // Short timeouts so a slow SMTP server is an ordinary failure (the cron retries), never a stuck visitor.
     transportOptions: { host: 'smtp.gmail.com', port: 587, secure: false, requireTLS: true, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000, auth: { user, pass } },
   })

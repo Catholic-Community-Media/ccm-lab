@@ -53,7 +53,7 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
   if (!s) notFound()
   return (
     <main className="news">
-      <PageHero kicker="News · From CCM" title={s.headline} intro={<p className="news-story__meta">{s.byline ? <>By {s.byline} · </> : null}<time dateTime={s.publishedAt}>{longNewsDate(s.publishedAt)}</time></p>} />
+      <PageHero kicker="News · From Catholic Community Media" title={s.headline} intro={<p className="news-story__meta">{s.byline ? <>By {s.byline} · </> : null}<time dateTime={s.publishedAt}>{longNewsDate(s.publishedAt)}</time></p>} />
       <Container width="reading">
       <article className="news-story">
         <p className="news-crumb"><Link href="/news">← All news</Link></p>

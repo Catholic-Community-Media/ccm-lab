@@ -43,7 +43,7 @@ test('the rosary page highlights today’s mysteries and loads Lightcast only on
 
 test('Wake Up! show page: airtimes, 3 latest episodes and the Podbean archive link', async ({ page }) => {
   await page.goto('/shows/wake-up')
-  await expect(page.getByRole('heading', { name: 'Hear it on CCM' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Hear it on Catholic Community Media' })).toBeVisible()
   await expect(page.locator('.show__airtimes').first()).toContainText('Mon–Fri · 7:00 AM')
   await expect(page.locator('section[aria-labelledby="eps-h"] li.episode')).toHaveCount(3)
   await expect(page.getByRole('link', { name: /Full archive on Podbean/ })).toBeVisible()
