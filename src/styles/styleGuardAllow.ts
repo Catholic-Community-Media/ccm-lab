@@ -4,12 +4,10 @@ export const ALLOW: readonly { file: string; match: string; reason: string }[] =
 /** Public CSS not yet moved onto tokens (Plan 14). Each sweep task removes its files; the list must end empty. */
 export const PENDING: readonly string[] = [
   'src/app/(frontend)/events/events.css',
-  'src/app/(frontend)/listen/listen.css',
   'src/app/(frontend)/news/news.css',
   'src/app/(frontend)/pages/page.css',
   'src/app/(frontend)/schedule/guide.css',
   'src/app/(frontend)/staff/staff.css',
-  'src/app/(frontend)/watch/watch.css',
   'src/blocks/blocks.css',
   'src/blocks/form.css',
   'src/blocks/prayer.css',

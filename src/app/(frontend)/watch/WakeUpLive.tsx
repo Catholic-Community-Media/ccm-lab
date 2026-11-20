@@ -1,4 +1,5 @@
 'use client'
+import { SectionHeader } from '@/components/ui'
 import { useState } from 'react'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { formatChicagoTime } from '@/lib/schedule/chicago'
@@ -17,7 +18,7 @@ export function WakeUpLive() {
   const live = onAir || shown
   return (
     <section aria-label="Wake Up! live" className="watch__section">
-      <h2>Wake Up! live</h2>
+      <SectionHeader title="Wake Up! live" />
       {live ? (
         <>
           {onAir ? <p className="watch__onair">On the air now · until {formatChicagoTime(current!.end)}</p> : null}

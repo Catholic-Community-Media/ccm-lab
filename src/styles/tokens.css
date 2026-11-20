@@ -66,6 +66,8 @@
   --on-navy-soft-text: rgb(255 255 255 / 0.85);
   --shadow-player: 0 -2px 12px rgb(0 0 0 / 0.2);
   --shadow-sheet: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
+  --glow-white-start: rgb(255 255 255 / 0.6);
+  --glow-white-end: rgb(255 255 255 / 0);
   --glow-sky: rgb(108 199 254 / 0.35);
   --glow-sky-start: rgb(108 199 254 / 0.55);
   --glow-sky-end: rgb(108 199 254 / 0);

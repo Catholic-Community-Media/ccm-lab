@@ -16,7 +16,7 @@
 .listen-hero h1 { margin: 0; font-size: var(--step-3); }
 .listen-hero__art {
   width: min(11rem, 55%); height: auto; aspect-ratio: 1; object-fit: cover;
-  border-radius: var(--radius-lg); box-shadow: 0 0.5rem 1.5rem rgb(11 18 32 / 0.35);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet);
 }
 
 .play-big {
@@ -34,8 +34,8 @@
 .play-big small { display: block; font-size: var(--step--1); font-weight: 600; }
 .play-big.is-playing .play-big__disc { animation: listen-pulse 2s ease-out infinite; }
 @keyframes listen-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6); }
-  100% { box-shadow: 0 0 0 1rem rgb(255 255 255 / 0); }
+  0% { box-shadow: 0 0 0 0 var(--glow-white-start); }
+  100% { box-shadow: 0 0 0 1rem var(--glow-white-end); }
 }
 
 .listen__info { display: grid; gap: var(--space-4); align-content: start; }
