@@ -2,7 +2,7 @@ import { RichText } from '@payloadcms/richtext-lexical/react'
 import type { Media, Page } from '@/payload-types'
 import { parseHeadCode } from '@/lib/site/headCode'
 import { allBlocks, validateLayout } from '@/lib/blocks/layout'
-import { formIds, hydrateLayout, latestNewsSpecs, playlistIds, upcomingSpecs } from '@/lib/blocks/hydrate'
+import { formIds, hasTodayBlock, hydrateLayout, latestNewsSpecs, playlistIds, upcomingSpecs } from '@/lib/blocks/hydrate'
 import { getLatest } from '@/lib/news/queries'
 import { getUpcoming } from '@/lib/events/queries'
 import { getSideNavFor } from '@/lib/site/queries'
@@ -32,8 +32,10 @@ export async function PageView({ page }: { page: Page }) {
   const upcoming = Object.fromEntries(await Promise.all(specs.map(async (s) => [`${s.count}:${s.kind ?? 'all'}`, await getUpcoming(s.count, s.kind)] as const)))
   const newsSpecs = layoutResult ? latestNewsSpecs(layoutResult.layout) : []
   const news = Object.fromEntries(await Promise.all(newsSpecs.map(async (s) => [s.key, await getLatest(s.count, s.sections)] as const)))
-  const hydrate = needsData || lists.length > 0 || fids.length > 0 || specs.length > 0 || newsSpecs.length > 0
-  const layout = layoutResult ? (hydrate ? hydrateLayout(layoutResult.layout, { pageKey: `page:${page.id}`, staff: directory?.sections ?? [], sideNav, videos, forms, upcoming, news }) : layoutResult.layout) : null
+  const wantToday = layoutResult ? hasTodayBlock(layoutResult.layout) : false
+  const today = wantToday ? await (await import('@/lib/liturgy/queries')).getToday() : null
+  const hydrate = wantToday || needsData || lists.length > 0 || fids.length > 0 || specs.length > 0 || newsSpecs.length > 0
+  const layout = layoutResult ? (hydrate ? hydrateLayout(layoutResult.layout, { pageKey: `page:${page.id}`, staff: directory?.sections ?? [], sideNav, videos, forms, upcoming, news, today }) : layoutResult.layout) : null
   return (
     <main className="page cms-page">
       {tags.length > 0 && <HeadTags tags={tags} pageId={page.id} />}

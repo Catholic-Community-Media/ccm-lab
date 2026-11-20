@@ -29,6 +29,7 @@ import { NewsSections } from './collections/NewsSections'
 import { NewsFeeds } from './collections/NewsFeeds'
 import { WireItems } from './collections/WireItems'
 import { NewsStories } from './collections/NewsStories'
+import { LocalObservances } from './collections/LocalObservances'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -58,6 +59,7 @@ import { airtimeEndpoint } from './endpoints/airtime'
 import { prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint } from './endpoints/prayer'
 import { formSubmitEndpoint } from './endpoints/formSubmit'
 import { formResponsesXlsxEndpoint } from './endpoints/formResponsesXlsx'
+import { litRangeEndpoint } from './endpoints/liturgy'
 import { siteMenuTreeEndpoint, siteMenuCreateCardEndpoint } from './endpoints/siteMenu'
 import { eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint } from './endpoints/eventCalendar'
 
@@ -91,10 +93,10 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/nav/StaffNavLinks#StaffNavLinks'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories, LocalObservances],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask, newsTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint, litRangeEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

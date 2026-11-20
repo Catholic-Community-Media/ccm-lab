@@ -9,6 +9,7 @@ const dirname = path.dirname(__filename)
 const nextConfig: NextConfig = {
   // Dev-only: the "N" badge sits over the fixed player bar and blocks clicks (incl. e2e).
   devIndicators: false,
+  serverExternalPackages: ['romcal', '@romcal/calendar.united-states'],
   images: {
     remotePatterns: [
       { protocol: 'https', hostname: '**.podbean.com' },

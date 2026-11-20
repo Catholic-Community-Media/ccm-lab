@@ -9,14 +9,14 @@ describe('buildStaffNav', () => {
       [null, ['Home']],
       ['Website', ['Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Staff list', '  Staff sections', '  Staff page heading']],
       ['Radio', ['Schedule', '  Special programming', '  EWTN import', 'Shows']],
-      ['News & events', ['News stories', 'Wire', 'Events calendar', '  Event submissions settings']],
+      ['News & events', ['News stories', 'Wire', 'Events calendar', '  Event submissions settings', 'Local feasts']],
       ['Forms & prayer', ['Forms', 'Form responses', 'Prayer intentions', '  Prayer settings']],
     ])
     expect(buildStaffNav('editor').map((s) => s.icon)).toEqual([null, 'website', 'radio', 'news', 'forms'])
   })
   it('admins also get news feeds/sections and the Admin group (Navigation and Site menu stay hidden for everyone)', () => {
     const admin = shape('admin')
-    expect(admin[3]).toEqual(['News & events', ['News stories', 'Wire', '  News feeds', '  News sections', 'Events calendar', '  Event submissions settings']])
+    expect(admin[3]).toEqual(['News & events', ['News stories', 'Wire', '  News feeds', '  News sections', 'Events calendar', '  Event submissions settings', 'Local feasts']])
     expect(admin[5]).toEqual(['Admin', ['Users', 'Site settings', 'Radio markets & streams', 'Lab status', 'Networks', 'Episodes', 'Pages', 'Menu links', 'System pages']])
     expect(JSON.stringify(admin)).not.toMatch(/Navigation|Site menu/)
   })

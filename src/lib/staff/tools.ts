@@ -22,6 +22,7 @@ export const TOOLS = {
   prayerSettings: { label: 'Prayer settings', hint: 'Who gets prayer emails, and when', href: '/admin/globals/prayerSettings', roles: EDITORS, sub: true },
   eventsCalendar: { label: 'Events calendar', hint: 'Community and CCM events — drag to move', href: '/admin/events', roles: WRITERS },
   eventSettings: { label: 'Event submissions settings', hint: 'Who gets the Submit an event emails', href: '/admin/globals/eventSettings', roles: EVENTS, sub: true },
+  localFeasts: { label: 'Local feasts', hint: 'Province and diocese feasts on Today in the Church', href: '/admin/collections/localObservances', roles: EDITORS },
   newsStories: { label: 'News stories', hint: 'Write and publish CCM news', href: '/admin/collections/newsStories', roles: WRITERS },
   wire: { label: 'Wire', hint: 'Every story coming in from the news feeds', href: '/admin/wire', roles: WRITERS },
   newsFeeds: { label: 'News feeds', hint: 'Sources and sections for News', href: '/admin/collections/newsFeeds', roles: ADMINS, sub: true },

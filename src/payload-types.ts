@@ -87,6 +87,7 @@ export interface Config {
     newsFeeds: NewsFeed;
     wireItems: WireItem;
     newsStories: NewsStory;
+    localObservances: LocalObservance;
     forms: Form;
     'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
@@ -117,6 +118,7 @@ export interface Config {
     newsFeeds: NewsFeedsSelect<false> | NewsFeedsSelect<true>;
     wireItems: WireItemsSelect<false> | WireItemsSelect<true>;
     newsStories: NewsStoriesSelect<false> | NewsStoriesSelect<true>;
+    localObservances: LocalObservancesSelect<false> | LocalObservancesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -1578,6 +1580,25 @@ export interface NewsStory {
   createdAt: string;
 }
 /**
+ * Shown alongside the U.S. calendar on Today in the Church. They never replace the day.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "localObservances".
+ */
+export interface LocalObservance {
+  id: number;
+  name: string;
+  month: number;
+  day: number;
+  rank: 'solemnity' | 'feast' | 'memorial' | 'optional';
+  where: 'Province of New Orleans' | 'Archdiocese of New Orleans' | 'Diocese of Baton Rouge' | 'Louisiana';
+  color?: ('white' | 'red' | 'violet' | 'rose' | 'green') | null;
+  note?: string | null;
+  active?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
@@ -1813,6 +1834,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'newsStories';
         value: number | NewsStory;
+      } | null)
+    | ({
+        relationTo: 'localObservances';
+        value: number | LocalObservance;
       } | null)
     | ({
         relationTo: 'forms';
@@ -2346,6 +2371,22 @@ export interface NewsStoriesSelect<T extends boolean = true> {
   basedOn?: T;
   author?: T;
   slug?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "localObservances_select".
+ */
+export interface LocalObservancesSelect<T extends boolean = true> {
+  name?: T;
+  month?: T;
+  day?: T;
+  rank?: T;
+  where?: T;
+  color?: T;
+  note?: T;
+  active?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -36,6 +36,7 @@
     "@payloadcms/storage-s3": "3.93.0",
     "@payloadcms/ui": "3.93.0",
     "@puckeditor/core": "0.24.0",
+    "@romcal/calendar.united-states": "3.0.0-dev.140",
     "@tiptap/core": "3.34.0",
     "@tiptap/pm": "3.34.0",
     "cross-env": "^7.0.3",
@@ -48,6 +49,7 @@
     "qrcode": "1.5.4",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "romcal": "3.0.0-dev.140",
     "sanitize-html": "2.18.2",
     "server-only": "^0.0.1",
     "sharp": "0.35.4"

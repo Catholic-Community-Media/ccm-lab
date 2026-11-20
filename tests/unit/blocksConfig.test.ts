@@ -43,7 +43,7 @@ describe('buildBlocksConfig', () => {
     }
   })
   it('Catholic tab holds the Donate module', () => {
-    expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate', 'PrayerIntentions', 'UpcomingEvents'])
+    expect(buildBlocksConfig({ role: 'editor' }).categories?.catholic?.components).toEqual(['Donate', 'PrayerIntentions', 'UpcomingEvents', 'TodayInTheChurch'])
     expect((buildBlocksConfig({ role: 'editor' }).categories as Record<string, { components?: string[] }>).news?.components).toEqual(['LatestNews'])
   })
   it('Embed is insertable for admins only; editors keep a read-only Embed so existing ones still show', () => {
@@ -95,6 +95,17 @@ describe('buildBlocksConfig', () => {
   })
   it('People: the heading is edited in the side panel only, so an empty heading shows nothing in the preview', () => {
     expect(buildBlocksConfig({ role: 'editor' }).components.People.fields?.title).toEqual({ type: 'text', label: 'Heading' })
+  })
+})
+
+describe('Today in the Church module', () => {
+  it('is offered on pages and show pages, never in the footer top', () => {
+    const show = buildBlocksConfig({ role: 'editor', zone: 'show' })
+    expect(show.components.TodayInTheChurch).toBeDefined()
+    expect(show.categories?.catholic?.components).toEqual(['Donate', 'TodayInTheChurch'])
+    const footer = buildBlocksConfig({ role: 'editor', zone: 'footer-top' })
+    expect(footer.components.TodayInTheChurch).toBeUndefined()
+    expect(footer.categories?.catholic?.components).toEqual(['Donate'])
   })
 })
 

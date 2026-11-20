@@ -28,6 +28,7 @@ import { FormBlock } from './Form'
 import { PrayerBlock } from './Prayer'
 import { UpcomingEventsBlock } from './UpcomingEvents'
 import { LatestNewsBlock } from './LatestNews'
+import { TodayInTheChurchBlock } from './TodayInTheChurch'
 import { formPickField, mediaField, staffSectionField } from './fields'
 
 export type BlocksRole = 'admin' | 'editor' | 'public'
@@ -224,6 +225,12 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       defaultProps: { title: 'Latest news', count: 4, sections: '' },
       render: ({ title, items, puck }) => <LatestNewsBlock title={title} items={items} editing={puck?.isEditing} />,
     },
+    TodayInTheChurch: {
+      label: 'Today in the Church',
+      fields: { heading: { type: 'text', label: 'Heading (optional)' } },
+      defaultProps: { heading: '' },
+      render: ({ heading, today, puck }) => <TodayInTheChurchBlock heading={heading} today={today} editing={puck?.isEditing} />,
+    },
     SideNav: {
       label: 'Side menu',
       fields: { width: widthField },
@@ -296,15 +303,17 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
     if (c?.fields?.width) c.resolveFields = hideSizeInColumn
   }
   // The footer top and show extras have no page context (no menu position), so People and Side menu aren't offered there.
+  // Show pages still get Today in the Church (it needs no page context); the footer top does not.
   const noPageContext = zone !== 'page'
+  const showZone = zone === 'show'
   const categories = {
     sections: { title: 'Sections', components: ['Headline', 'Cards', 'TextImage', 'Columns'] },
     core: { title: 'Core', components: noPageContext ? ['Text', 'Image', 'Buttons', 'Links', 'Documents'] : ['Text', 'Image', 'Buttons', 'Links', 'Documents', 'People', 'SideNav', 'Form'] },
     media: { title: 'Images & Video', components: ['YouTube', 'Vimeo', 'LatestVideos'] },
     social: { title: 'Social & Embed', components: role === 'editor' ? ['GoogleMap'] : ['GoogleMap', 'Embed'] },
-    catholic: { title: 'Catholic', components: noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions', 'UpcomingEvents'] },
+    catholic: { title: 'Catholic', components: showZone ? ['Donate', 'TodayInTheChurch'] : noPageContext ? ['Donate'] : ['Donate', 'PrayerIntentions', 'UpcomingEvents', 'TodayInTheChurch'] },
     ...(noPageContext ? {} : { news: { title: 'News', components: ['LatestNews'] } }),
   }
-  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions; delete components.UpcomingEvents; delete components.LatestNews }
+  if (noPageContext) { delete components.People; delete components.SideNav; delete components.Form; delete components.PrayerIntentions; delete components.UpcomingEvents; delete components.LatestNews; if (!showZone) delete components.TodayInTheChurch }
   return { components, categories, root: { fields: {}, render: ({ children }: { children: ReactNode }) => <div className="blocks">{children}</div> } }
 }

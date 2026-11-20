@@ -137,3 +137,15 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - The Diocese of Baton Rouge feed is behind Cloudflare bot protection (`HTTP 403 (blocked)`); we don't try to get around it. Its section stays hidden until it has stories.
 - Feed stories are summary + link out only (never the article text); pictures are hot-linked from the partner. `/news/feed.xml` and `/reflections/feed.xml` (CCM's own stories) are **not** behind the lab passcode, like `/events.ics`.
 - **December carry-forward:** a Netlify scheduled function for `/api/lab/cron?task=news` (listed under "Back to Netlify in December").
+
+## Plan 13 — Today in the Church
+
+- **Gate:** `src/data/LECTIONARY-PROVENANCE.md` must record the Lectionary data owner's OK for the public site before deploying. Without it, ship link-only: `echo '{}' > src/data/lectionary.json` and update the committed-export test.
+- The deploy runs one migration, `local_observances` (the **Local feasts** collection, under News & events).
+- After deploying, on the host (same env line as the other seeds), run two seeds:
+  - `npx payload run src/seed/localObservances.ts` adds 4 starting feasts. It is safe to re-run and only adds missing names.
+  - `npx payload run src/seed/systemPages.ts` adds `/today` as a **Hidden** system page. Place it on Menu & pages.
+- There is no new cron task. The `heartbeat` now also refreshes `/today` and the `liturgy` cache tag, so the tile and the Today module turn over within 30 minutes of Central midnight.
+- **Calendar:** romcal US calendar (`romcal@3.0.0-dev.140` + `@romcal/calendar.united-states`), computed in-process.
+- **Citations:** from the committed `src/data/lectionary.json`, a one-time export of Ordo's Lectionary citations covering 2026-11-01 → 2030-12-31. Before 2031, re-run `npx tsx scripts/export-lectionary.ts` from a machine on the Rectory LAN. ccm-lab never calls Ordo or bible.usccb.org at runtime, and every day links to USCCB's readings page.
+- `/api/liturgy/range` (the `/today` grid) is public like the rest of `/api`. It accepts at most 62 days and only years 1970–2100.

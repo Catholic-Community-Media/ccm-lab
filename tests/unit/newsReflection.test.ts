@@ -28,3 +28,16 @@ describe('reflection addresses', async () => {
     expect(x).toContain('<link>https://x.org/r/1</link>')
   })
 })
+
+describe('reflection date tile', async () => {
+  const { renderToStaticMarkup } = await import('react-dom/server')
+  const { createElement } = await import('react')
+  const { ReflectionTile } = await import('@/components/news/ReflectionTile')
+  it('shows the liturgical day in its color when known', () => {
+    const html = renderToStaticMarkup(createElement(ReflectionTile, { ymd: '2026-11-22', citation: 'Mt 25:31-46', lit: { name: 'Our Lord Jesus Christ, King of the Universe', color: 'white' } }))
+    expect(html).toContain('reflection-tile__lit')
+    expect(html).toContain('King of the Universe')
+    expect(html).toContain('--season-accent:#ffbd00')
+    expect(renderToStaticMarkup(createElement(ReflectionTile, { ymd: '2026-11-22', citation: '' }))).not.toContain('reflection-tile__lit')
+  })
+})
