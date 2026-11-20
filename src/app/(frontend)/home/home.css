@@ -1,0 +1,34 @@
+/* Home (Plan 14): AV-first order, spec §6b. Tokens only. */
+.home-hero { background: var(--color-brand); color: var(--color-brand-contrast); padding-block: var(--space-6); }
+.home-hero .ui-kicker, .home-hero a { color: var(--color-brand-contrast); }
+.home-hero__inner { display: grid; gap: var(--space-5); align-items: center; }
+.home-hero h1 { margin: 0 0 var(--space-2); font-size: var(--step-3); overflow-wrap: anywhere; }
+.home-hero__meta, .home-hero__next { margin: 0 0 var(--space-1); font-size: var(--step-1); }
+.home-hero__next { font-size: var(--step-0); }
+.home-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
+.home-hero__station { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.home-hero__station a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-hero__video .watch__section { margin: 0; }
+.home-hero__video h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 47.99rem) {
+  .home-hero__actions > * { flex: 1 1 100%; }
+  .home-hero__video { order: -1; }
+}
+@media (min-width: 48rem) { .home-hero__inner:has(.home-hero__video) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); } }
+
+.home-body { padding-bottom: var(--section-gap); }
+.home-media { display: grid; gap: var(--space-5); }
+@media (min-width: 64rem) { .home-media { grid-template-columns: minmax(0, 1fr) 20rem; align-items: start; } }
+
+/* Episodes: a swipe row on every width. */
+.home-episodes { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(10.5rem, 12rem); gap: var(--space-4); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; list-style: none; margin: 0; padding: 0 0 var(--space-3); }
+.home-episodes > li { display: flex; scroll-snap-align: start; }
+.home-episodes .ui-card { width: 100%; }
+.home-episodes__play { align-self: start; margin-top: auto; min-height: 44px; padding-inline: var(--space-3); }
+
+.home-app { padding: var(--space-5); background: var(--color-surface-2); border-radius: var(--radius-md); }
+.home-app h2 { font-size: var(--step-2); margin-bottom: var(--space-2); }
+.home-app__tv { margin: var(--space-4) 0 0; }
+.home-app__tv a { display: inline-flex; align-items: center; min-height: 44px; }
+
+.home-status { margin-top: var(--section-gap); font-size: var(--step--1); color: var(--color-text-muted); }

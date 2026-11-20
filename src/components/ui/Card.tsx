@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { CSSProperties, ReactNode } from 'react'
 
 export type CardProps = {
@@ -21,11 +22,16 @@ export type CardProps = {
 /** The one card. The title link stretches over the whole card; interactive children (play buttons) sit above it. */
 export function Card({ href, external, media, ratio = 'media', kicker, title, level = 3, meta, chip, variant = 'default', className, children }: CardProps) {
   const H = `h${level}` as const
+  // Internal links go through next/link: a full page load would stop the persistent player.
   const link = href ? (
-    <a href={href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-      {title}
-      {external && <span className="visually-hidden"> (opens in new tab)</span>}
-    </a>
+    external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer">
+        {title}
+        <span className="visually-hidden"> (opens in new tab)</span>
+      </a>
+    ) : (
+      <Link href={href}>{title}</Link>
+    )
   ) : (
     title
   )

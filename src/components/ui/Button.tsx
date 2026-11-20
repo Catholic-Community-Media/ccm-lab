@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 
 type Common = { variant?: 'primary' | 'give' | 'live' | 'ghost'; size?: 'md' | 'lg'; className?: string; children: ReactNode }
@@ -9,11 +10,12 @@ export function Button(props: AsLink | AsButton) {
   const { variant = 'primary', size = 'md', className, children } = props
   const cls = `ui-btn ui-btn--${variant}${size === 'lg' ? ' ui-btn--lg' : ''}${className ? ` ${className}` : ''}`
   if (props.href !== undefined) {
-    const { external } = props as AsLink
+    // Internal links go through next/link so the persistent player keeps playing.
+    if (!(props as AsLink).external) return <Link className={cls} href={props.href}>{children}</Link>
     return (
-      <a className={cls} href={props.href} {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <a className={cls} href={props.href} target="_blank" rel="noopener noreferrer">
         {children}
-        {external && <span className="visually-hidden"> (opens in new tab)</span>}
+        <span className="visually-hidden"> (opens in new tab)</span>
       </a>
     )
   }
