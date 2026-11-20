@@ -30,3 +30,16 @@ describe('public CSS uses tokens', () => {
     for (const a of ALLOW) expect(files).toContain(a.file)
   })
 })
+
+// A var() that is never defined fails silently (the property just drops out). Plan 14 hit this with the guide's paper tokens.
+const RUNTIME_VARS = ['--font-heading-src', '--font-body-src', '--ui-grid-min', '--chip-color', '--season-accent', '--on-season-accent', '--w'] // set by next/font or inline styles
+
+describe('every CSS variable used on the public site is defined', () => {
+  it('finds a definition for each var(--name)', () => {
+    const defined = new Set<string>(RUNTIME_VARS)
+    for (const f of globSync('src/**/*.css')) for (const m of readFileSync(f, 'utf8').matchAll(/(--[\w-]+)\s*:/g)) defined.add(m[1])
+    const missing = new Set<string>()
+    for (const f of files) for (const m of readFileSync(f, 'utf8').matchAll(/var\((--[\w-]+)/g)) if (!defined.has(m[1])) missing.add(`${m[1]} (${f})`)
+    expect([...missing]).toEqual([])
+  })
+})

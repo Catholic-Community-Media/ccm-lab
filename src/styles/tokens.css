@@ -126,3 +126,37 @@
     --rt-hl-sky-ink: #0b1220;
   }
 }
+
+/* Program types on the schedule list (EWTN / local / special). Tints sit behind page text, so they change in dark mode. */
+:root {
+  --type-ewtn-edge: #8a8f9c;
+  --type-ewtn-bg: #f1f2f5;
+  --type-local-edge: #299cd9;
+  --type-local-bg: #e3f2fb;
+  --type-override-edge: #e8833a;
+  --type-override-bg: #fcebdd;
+  --chip-muted-bg: #5b6276;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --type-ewtn-bg: #1b2846;
+    --type-local-bg: #16314a;
+    --type-override-bg: #3d2716;
+  }
+}
+
+/* Printed-style program guide (/schedule guide view): a white "paper" sheet in both modes, like the printed guide. */
+:root {
+  --paper: #ffffff;
+  --paper-ink: #0b1220;
+  --paper-muted: #4a5a73;
+  --paper-rule: #c9d3e3;
+  --paper-key-rule: #8a8f9c;
+  --paper-head: #1f2f66;
+  --paper-on-head: #ffffff;
+  --paper-local-bg: #fdf3c4;
+  --paper-local-ink: #b42318;
+  --paper-partner-bg: #dff2fe;
+  --paper-partner-edge: #1b6fa8;
+  --paper-live: #d13239;
+}
