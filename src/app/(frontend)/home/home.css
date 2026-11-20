@@ -1,6 +1,6 @@
 /* Home (Plan 14): AV-first order, spec §6b. Tokens only. */
 .home-hero { background: var(--color-brand); color: var(--color-brand-contrast); padding-block: var(--space-6); }
-.home-hero .ui-kicker, .home-hero a { color: var(--color-brand-contrast); }
+.home-hero .ui-kicker, .home-hero a:not(.ui-btn) { color: var(--color-brand-contrast); }
 .home-hero__inner { display: grid; gap: var(--space-5); align-items: center; }
 .home-hero h1 { margin: 0 0 var(--space-2); font-size: var(--step-3); overflow-wrap: anywhere; }
 .home-hero__meta, .home-hero__next { margin: 0 0 var(--space-1); font-size: var(--step-1); }
