@@ -1,6 +1,7 @@
 /* News: /news front page, section pages, CCM story pages. Signal tokens only. */
-.news h1 { margin: 0 0 var(--space-5); font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
-.news-crumb { margin: 0 0 var(--space-2); font-weight: 700; color: var(--color-text-muted); }
+.news-crumb { margin: 0 0 var(--space-4); font-weight: 700; color: var(--color-text-muted); }
+.news-crumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); }
+.ui-hero .news-story__meta { margin: 0; color: var(--color-brand-contrast); }
 .news-crumb a { color: var(--color-brand-text); }
 
 /* Front page */
@@ -35,4 +36,4 @@
 /* Gospel reflection pages */
 .reflection-citation { margin: 0 0 var(--space-5); }
 .reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
-.news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: 1.25rem; }
+.news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: var(--step-1); }

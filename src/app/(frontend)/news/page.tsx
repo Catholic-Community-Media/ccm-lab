@@ -4,6 +4,7 @@ import { NewsCardView } from '@/components/news/NewsCard'
 import { renderTime } from '@/lib/news/format'
 import { getFrontPage } from '@/lib/news/queries'
 import './news.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const revalidate = 600
 export const metadata: Metadata = { title: 'News — Catholic Community Media', description: 'Catholic news from Baton Rouge, the Gulf Coast, the U.S. Church and the Vatican, and stories from Catholic Community Media.' }
@@ -13,8 +14,9 @@ export default async function NewsPage() {
   const { lead, secondary, rows } = await getFrontPage()
   const now = renderTime()
   return (
-    <main className="page news">
-      <h1>News</h1>
+    <main className="news">
+      <PageHero kicker="Catholic news" title="News" intro={<p>Local, national and world news from trusted Catholic sources.</p>} />
+      <Container width="wide">
       {!lead ? <p>No news yet. Check back soon.</p> : (
         <>
           <div className="news-top">
@@ -34,6 +36,7 @@ export default async function NewsPage() {
           ))}
         </>
       )}
+      </Container>
     </main>
   )
 }

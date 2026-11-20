@@ -6,6 +6,7 @@ import { NewsCardView } from '@/components/news/NewsCard'
 import { longNewsDate, renderTime } from '@/lib/news/format'
 import { getSectionPage, getStory } from '@/lib/news/queries'
 import '../news.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const revalidate = 600
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }
@@ -33,9 +34,9 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
   if (section) {
     const { cards, totalPages } = section
     return (
-      <main className="page news">
-        <p className="news-crumb"><Link href="/news">News</Link></p>
-        <h1>{section.section.name}</h1>
+      <main className="news">
+        <PageHero kicker="News" title={section.section.name} />
+        <Container>
         {cards.length ? <div className="news-list">{cards.map((c) => <NewsCardView key={c.key} card={c} size="medium" now={now} headingLevel={2} />)}</div> : <p>No stories here yet.</p>}
         {totalPages > 1 ? (
           <nav className="news-pager" aria-label="Pages">
@@ -44,17 +45,18 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
             {page < totalPages ? <Link href={`/news/${slug}?page=${page + 1}`}>Older →</Link> : <span />}
           </nav>
         ) : null}
+        </Container>
       </main>
     )
   }
   const s = await getStory(slug)
   if (!s) notFound()
   return (
-    <main className="page news">
+    <main className="news">
+      <PageHero kicker="News · From CCM" title={s.headline} intro={<p className="news-story__meta">{s.byline ? <>By {s.byline} · </> : null}<time dateTime={s.publishedAt}>{longNewsDate(s.publishedAt)}</time></p>} />
+      <Container width="reading">
       <article className="news-story">
-        <p className="news-crumb"><Link href="/news">News</Link> · From CCM</p>
-        <h1>{s.headline}</h1>
-        <p className="news-story__meta">{s.byline ? <>By {s.byline} · </> : null}<time dateTime={s.publishedAt}>{longNewsDate(s.publishedAt)}</time></p>
+        <p className="news-crumb"><Link href="/news">← All news</Link></p>
         {s.image ? (
           <div className="news-story__img">
             <Image src={s.image.url} alt={s.image.alt} width={s.image.width ?? 1200} height={s.image.height ?? 675} sizes="(min-width: 60rem) 52rem, 100vw" priority />
@@ -65,6 +67,7 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
           <p className="news-credit">Based on reporting by <a href={s.basedOn.link} target="_blank" rel="noopener noreferrer">{s.basedOn.source || 'the original source'}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>
         ) : null}
       </article>
+      </Container>
     </main>
   )
 }

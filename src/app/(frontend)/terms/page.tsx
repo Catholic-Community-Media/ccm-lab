@@ -3,6 +3,7 @@ import path from 'node:path'
 import { Fragment } from 'react'
 import { parseSimpleMarkdown } from '@/lib/simpleMarkdown'
 import './terms.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const metadata = { title: 'Terms of Use — Catholic Community Media' }
 
@@ -11,8 +12,9 @@ const blocks = parseSimpleMarkdown(readFileSync(path.join(process.cwd(), 'src/co
 
 export default function TermsPage() {
   return (
-    <main className="page legal">
-      <h1>Terms of Use</h1>
+    <main className="legal">
+      <PageHero kicker="Legal" title="Terms of Use" />
+      <Container width="reading">
       {blocks.map((b, i) =>
         b.type === 'h2' ? (
           <h2 key={i} id={b.id}>
@@ -39,6 +41,7 @@ export default function TermsPage() {
           </p>
         ),
       )}
+      </Container>
     </main>
   )
 }
