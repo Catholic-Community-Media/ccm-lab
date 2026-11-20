@@ -72,3 +72,8 @@ export const CONTRAST_PAIRS: ReadonlyArray<{ fg: TokenName; bg: TokenName; min: 
   { fg: '--color-focus', bg: '--color-bg', min: 3 },
   { fg: '--color-player-focus', bg: '--color-player-bg', min: 3 },
 ]
+
+/** Tokens added after the Plan 2 mockups (public/design/*) were frozen; the mockup e2e skips them. */
+export const ADDED_AFTER_MOCKUPS: readonly TokenName[] = [
+  '--color-ink', '--color-brand-text', '--section-gap', '--shadow-2', '--ratio-media', '--ratio-square', '--w-reading', '--w-wide',
+]

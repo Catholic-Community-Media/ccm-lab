@@ -1,7 +1,11 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
 import { contrastRatio } from '../../src/styles/contrast'
-import { CONTRAST_PAIRS, TOKEN_NAMES } from '../../src/styles/tokenContract'
+import { ADDED_AFTER_MOCKUPS, CONTRAST_PAIRS as ALL_PAIRS, TOKEN_NAMES as ALL_NAMES } from '../../src/styles/tokenContract'
+
+// The mockups were frozen at Plan 2; tokens added since (Plan 14) live only in tokens.css.
+const TOKEN_NAMES = ALL_NAMES.filter((n) => !ADDED_AFTER_MOCKUPS.includes(n))
+const CONTRAST_PAIRS = ALL_PAIRS.filter((p) => !ADDED_AFTER_MOCKUPS.includes(p.fg) && !ADDED_AFTER_MOCKUPS.includes(p.bg))
 import { addLabCookie } from './helpers'
 
 const ALLOWED = ['a-studio', 'b-parish', 'c-signal']
