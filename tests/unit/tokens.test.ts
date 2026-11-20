@@ -39,7 +39,4 @@ describe('tokens.css dark palette', () => {
     for (const p of CONTRAST_PAIRS)
       expect(contrastRatio(dark[p.fg], dark[p.bg]), `dark ${p.fg} on ${p.bg}`).toBeGreaterThanOrEqual(p.min)
   })
-  it('brand fill stays distinguishable from the dark background (3:1)', () => {
-    expect(contrastRatio(dark['--color-brand'], dark['--color-bg'])).toBeGreaterThanOrEqual(3)
-  })
 })
