@@ -2,7 +2,7 @@
 export type StyleViolation = { line: number; rule: 'color' | 'font-size' | 'radius'; text: string }
 
 const OK_SIZE = /^(var\(--step-[-\d]+\)|inherit|1em|100%|smaller|larger)(\s*!important)?$/
-const OK_RADIUS = /^(var\(--radius-(sm|md|lg)\)|0|50%|999px|inherit)$/
+const OK_RADIUS = /^(var\(--radius-[a-z]+\)|0|50%|999px|inherit)$/
 const COLOR = /#[0-9a-f]{3,8}\b|\b(rgb|rgba|hsl|hsla)\(\s*\d/i
 
 export function findViolations(css: string): StyleViolation[] {

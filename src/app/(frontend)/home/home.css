@@ -6,7 +6,7 @@
 .home-hero__meta, .home-hero__next { margin: 0 0 var(--space-1); font-size: var(--step-1); }
 .home-hero__next { font-size: var(--step-0); }
 .home-hero__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-5); }
-.home-hero__station { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-4) 0 0; }
+.home-hero__station { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-5) 0 0; }
 .home-hero__station a { display: inline-flex; align-items: center; min-height: 44px; }
 .home-hero__video .watch__section { margin: 0; }
 /* The hero already says Live now: the embed's own heading stays for screen readers only, its on-air line is dropped. */

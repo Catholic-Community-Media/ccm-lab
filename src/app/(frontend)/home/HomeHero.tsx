@@ -1,9 +1,10 @@
 'use client'
 import Link from 'next/link'
 import { Icon } from '@/components/icons'
-import { Button, Chip } from '@/components/ui'
+import { Button } from '@/components/ui'
 import { useOnNow } from '@/lib/schedule/useOnNow'
 import { isActive, toggleLabel } from '@/player/labels'
+import { MarketToggle } from '@/player/MarketToggle'
 import { usePlayer } from '@/player/PlayerProvider'
 import { WakeUpLive } from '../watch/WakeUpLive'
 
@@ -37,11 +38,10 @@ export function HomeHero({ giveHref }: { giveHref: string }) {
               Give now
             </Button>
           </div>
-          {market && (
-            <p className="home-hero__station">
-              <Chip kind="category">{market.name}</Chip> <Link href="/listen">Other stations and frequencies</Link>
-            </p>
-          )}
+          <div className="home-hero__station">
+            <MarketToggle />
+            <Link href="/listen">Frequencies</Link>
+          </div>
         </div>
         {current?.video && (
           <div className="home-hero__video">

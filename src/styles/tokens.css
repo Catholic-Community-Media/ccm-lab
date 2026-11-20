@@ -28,6 +28,8 @@
   --radius-sm: 0.375rem;
   --radius-md: 0.75rem;
   --radius-lg: 1.25rem;
+  /* Station switch: concentric with its 2.75rem pills inside 0.25rem of padding (1.375 + 0.25). */
+  --radius-seg: 1.625rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
