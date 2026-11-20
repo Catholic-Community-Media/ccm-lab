@@ -1,5 +1,4 @@
 /* Events: /events (list), /calendar (month), event pages. CCM = navy/white, Community = sky/ink. */
-.events h1, .evpage h1 { margin: 0; font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
 .evhead { display: grid; gap: var(--space-3); margin-bottom: var(--space-5); }
 .evhead__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
 .evhead__controls { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
@@ -12,7 +11,7 @@
   font-family: var(--font-heading); font-weight: 800; text-decoration: none;
 }
 .evchip[aria-current='page'] { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-contrast); }
-.evchip--community[aria-current='page'] { background: #6cc7fe; border-color: #6cc7fe; color: #121c34; }
+.evchip--community[aria-current='page'] { background: var(--c-sky); border-color: var(--c-sky); color: var(--color-ink); }
 
 .evhead__view { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; }
 .evmenu { position: relative; }
@@ -36,7 +35,7 @@
 .evmenu__menu hr { width: 100%; margin: var(--space-2) 0; border: 0; border-top: 1px solid var(--color-border); }
 
 .evmonthnav { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
-.evmonthnav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 1.5rem; text-decoration: none; color: var(--color-text); }
+.evmonthnav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: 1px solid var(--color-border); border-radius: 999px; font-size: var(--step-2); text-decoration: none; color: var(--color-text); }
 .evmonthnav__label { margin: 0; font-size: var(--step-2); }
 
 .evlist__day { margin-bottom: var(--space-5); }
@@ -48,26 +47,26 @@
 .evrow__title { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); color: var(--color-text); text-decoration: none; overflow-wrap: anywhere; }
 .evrow__title:hover { text-decoration: underline; }
 .evrow__where { color: var(--color-text-muted); font-size: var(--step--1); }
-.evrow--ccm { border-left: 4px solid #3954a5; padding-left: var(--space-3); }
-.evrow--community { border-left: 4px solid #6cc7fe; padding-left: var(--space-3); }
+.evrow--ccm { border-left: 4px solid var(--color-brand); padding-left: var(--space-3); }
+.evrow--community { border-left: 4px solid var(--c-sky); padding-left: var(--space-3); }
 @media (max-width: 30rem) { .evrow { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
 
-.evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #3954a5; color: #ffffff; font-size: var(--step--1); font-weight: 700; }
+.evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--color-brand); color: var(--color-brand-contrast); font-size: var(--step--1); font-weight: 700; }
 
 /* Month grid (FullCalendar v6 injects its own base styles). */
-.evmonth { --fc-border-color: var(--color-border); --fc-today-bg-color: #e6f4ff; --fc-button-bg-color: #3954a5; --fc-button-border-color: #3954a5; --fc-button-active-bg-color: #2b3f7d; --fc-button-active-border-color: #2b3f7d; --fc-button-hover-bg-color: #2b3f7d; --fc-button-hover-border-color: #2b3f7d; --fc-button-text-color: #ffffff; }
+.evmonth { --fc-border-color: var(--color-border); --fc-today-bg-color: var(--color-surface-2); --fc-button-bg-color: var(--color-brand); --fc-button-border-color: var(--color-brand); --fc-button-active-bg-color: #2b3f7d; --fc-button-active-border-color: #2b3f7d; --fc-button-hover-bg-color: #2b3f7d; --fc-button-hover-border-color: #2b3f7d; --fc-button-text-color: #ffffff; --fc-page-bg-color: var(--color-surface); --fc-neutral-bg-color: var(--color-surface-2); --fc-neutral-text-color: var(--color-text-muted); }
 .evmonth .fc-button { min-height: 44px; min-width: 44px; }
 .evmonth .fc-toolbar-title { font-size: var(--step-1); }
-.evmonth .fc-event.ev--ccm, .evmonth .fc-daygrid-dot-event.ev--ccm { background: #3954a5; border-color: #3954a5; color: #ffffff; }
-.evmonth .fc-event.ev--community, .evmonth .fc-daygrid-dot-event.ev--community { background: #6cc7fe; border-color: #6cc7fe; color: #121c34; }
-.evmonth .fc-event.ev--ccm .fc-event-time, .evmonth .fc-event.ev--ccm .fc-event-title { color: #ffffff; }
-.evmonth .fc-event.ev--community .fc-event-time, .evmonth .fc-event.ev--community .fc-event-title { color: #121c34; }
+.evmonth .fc-event.ev--ccm, .evmonth .fc-daygrid-dot-event.ev--ccm { background: var(--color-brand); border-color: var(--color-brand); color: var(--color-brand-contrast); }
+.evmonth .fc-event.ev--community, .evmonth .fc-daygrid-dot-event.ev--community { background: var(--c-sky); border-color: var(--c-sky); color: var(--color-ink); }
+.evmonth .fc-event.ev--ccm .fc-event-time, .evmonth .fc-event.ev--ccm .fc-event-title { color: var(--color-brand-contrast); }
+.evmonth .fc-event.ev--community .fc-event-time, .evmonth .fc-event.ev--community .fc-event-title { color: var(--color-ink); }
 .evmonth .fc-daygrid-event-dot { display: none; }
 .evmonth .fc-daygrid-more-link { font-weight: 700; }
 @media (max-width: 40rem) {
   .evmonth .fc-toolbar { flex-wrap: wrap; gap: var(--space-2); }
   .evmonth .fc-event-time { display: none; }
-  .evmonth .fc-daygrid-event { font-size: 0.7rem; }
+  .evmonth .fc-daygrid-event { font-size: var(--step--1); }
 }
 
 /* Event page */
@@ -85,7 +84,6 @@
 
 /* Submit an event */
 .evsubmit { max-width: 46rem; }
-.evsubmit h1 { margin: 0 0 var(--space-3); font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
 .evsubmit__intro { font-size: var(--step-1); }
 .evsubmit .blk-form__hint { flex: 1 1 100%; margin: calc(-1 * var(--space-3)) 0 0; font-size: var(--step--1); color: var(--color-text-muted); }
 .evsubmit .blk-form__field .blk-form__hint { margin: var(--space-1) 0 0; }
@@ -98,9 +96,9 @@
 /* List | Month: one segmented toggle (square-ish track, icons), so it doesn't read as another filter pill. */
 .evswitch { display: inline-flex; padding: 3px; gap: 3px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface-2); }
 .evswitch a {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border-radius: calc(var(--radius-sm) - 2px);
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 44px; padding: 0 0.9rem; border-radius: var(--radius-sm);
   color: var(--color-text); font-weight: 700; text-decoration: none;
 }
 .evswitch a:hover { background: var(--color-surface); }
-.evswitch a[aria-current='page'] { background: var(--color-surface); color: var(--color-brand-text); box-shadow: 0 1px 3px rgb(11 18 32 / 0.18); }
+.evswitch a[aria-current='page'] { background: var(--color-surface); color: var(--color-brand-text); box-shadow: var(--shadow-tab); }
 .evswitch a:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }

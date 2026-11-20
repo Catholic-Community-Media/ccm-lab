@@ -42,6 +42,9 @@ export function EventsMonth({ month, kind }: { month: string; kind: Kind | null 
         fixedWeekCount={false}
         dayMaxEvents={3}
         headerToolbar={{ left: 'prev,next today', center: 'title', right: '' }}
+        // Text buttons: FullCalendar's chevron icons are unlabeled images (axe label-content-name-mismatch).
+        buttonIcons={false}
+        buttonText={{ prev: '‹ Prev', next: 'Next ›', today: 'Today' }}
         events={load}
         datesSet={datesSet}
         eventTimeFormat={{ hour: 'numeric', minute: '2-digit', meridiem: 'short' }}

@@ -13,6 +13,7 @@ import { formatWhen } from '../format'
 import { RegisterBox } from './RegisterBox'
 import { EventEditLink } from '@/components/events/EventEditLink'
 import '../events.css'
+import { Container, PageHero } from '@/components/ui'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -36,13 +37,15 @@ export default async function EventPage({ params }: Props) {
   if (e.status === 'draft') {
     // An annual event waiting for next year's date: same page and link, no dates.
     return (
-      <main className="page evpage">
+      <main className="evpage">
+        <PageHero kicker="Event" title={e.title} />
+        <Container width="reading">
         {img}
-        <h1>{e.title}</h1>
         <p className="evpage__when">{COPY.nextYear}</p>
         {e.summary ? <p className="evpage__lead">{e.summary}</p> : null}
         <p><Link href="/events">← All events</Link></p>
         <EventEditLink id={e.id} variant="float" />
+        </Container>
       </main>
     )
   }
@@ -54,9 +57,10 @@ export default async function EventPage({ params }: Props) {
   const where = whereLines(e)
   const map = mapQuery(e)
   return (
-    <main className="page evpage">
+    <main className="evpage">
+      <PageHero kicker="Event" title={e.title} />
+      <Container width="reading">
       {img}
-      <h1>{e.title}</h1>
       {e.kind === 'ccm' ? <p><span className="evbadge">{COPY.badge}</span></p> : null}
       {next ? <p className="evpage__when">{formatWhen(next)}</p> : null}
       {e.repeat !== 'none' && upcoming.length > 1 ? (
@@ -81,6 +85,7 @@ export default async function EventPage({ params }: Props) {
         <Link href="/events">← All events</Link>
       </p>
       <EventEditLink id={e.id} variant="float" />
+      </Container>
     </main>
   )
 }

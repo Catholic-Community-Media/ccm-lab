@@ -3,8 +3,8 @@
 .upev__title { margin: 0 0 var(--space-4); font-size: var(--step-2); }
 .upev ul { list-style: none; margin: 0; padding: 0; }
 .upev__cards { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); margin-bottom: var(--space-4) !important; }
-.upev__card { display: flex; flex-direction: column; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 6px solid #6cc7fe; border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
-.upev__card--ccm { border-top-color: #3954a5; }
+.upev__card { display: flex; flex-direction: column; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-top: 6px solid var(--c-sky); border-radius: var(--radius-md); box-shadow: var(--shadow-1); }
+.upev__card--ccm { border-top-color: var(--color-brand); }
 .upev__img { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .upev__body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-4); }
 .upev__name { margin: 0; font-size: var(--step-1); line-height: 1.2; }
@@ -13,8 +13,8 @@
 .upev__when { font-weight: 700; }
 .upev__where, .upev__summary { color: var(--color-text-muted); }
 .upev__body p { margin: 0; }
-.upev__row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0 var(--space-3) var(--space-3); border-left: 4px solid #6cc7fe; border-bottom: 1px solid var(--color-border); }
-.upev__row--ccm { border-left-color: #3954a5; }
+.upev__row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0 var(--space-3) var(--space-3); border-left: 4px solid var(--c-sky); border-bottom: 1px solid var(--color-border); }
+.upev__row--ccm { border-left-color: var(--color-brand); }
 .upev__rowtitle { font-size: var(--step-1); }
 .upev__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand-text); }
-.upev .evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #3954a5; color: #ffffff; font-size: var(--step--1); font-weight: 700; }
+.upev .evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: var(--color-brand); color: var(--color-brand-contrast); font-size: var(--step--1); font-weight: 700; }

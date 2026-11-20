@@ -47,6 +47,7 @@
   --player-h: 4.5rem;
   --section-gap: clamp(2.5rem, 2rem + 2.5vw, 4.5rem);
   --shadow-2: 0 0.75rem 2rem rgb(57 84 165 / 0.18);
+  --shadow-tab: 0 1px 3px rgb(11 18 32 / 0.18);
   --ratio-media: 16 / 9;
   --ratio-square: 1 / 1;
   --w-reading: 42rem;
