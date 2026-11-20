@@ -8,7 +8,6 @@ export const PENDING: readonly string[] = [
   'src/app/(frontend)/news/news.css',
   'src/app/(frontend)/pages/page.css',
   'src/app/(frontend)/schedule/guide.css',
-  'src/app/(frontend)/shows/shows.css',
   'src/app/(frontend)/staff/staff.css',
   'src/app/(frontend)/watch/watch.css',
   'src/blocks/blocks.css',

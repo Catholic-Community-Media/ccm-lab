@@ -1,4 +1,5 @@
 import { EmbedFacade } from '@/components/EmbedFacade'
+import { SectionHeader } from '@/components/ui'
 import { MYSTERY_DAYS, MYSTERY_LABEL, mysteriesFor, type MysterySet } from '@/lib/rosary'
 
 const ORDER: MysterySet[] = ['joyful', 'luminous', 'sorrowful', 'glorious']
@@ -7,7 +8,7 @@ export function RosaryMysteries() {
   const today = mysteriesFor(new Date())
   return (
     <section className="rosary" aria-labelledby="mysteries-h">
-      <h2 id="mysteries-h">The Mysteries</h2>
+      <SectionHeader id="mysteries-h" title="The Mysteries" />
       <ol className="mysteries">
         {ORDER.map((set) => (
           <li key={set} className={set === today ? 'mystery mystery--today' : 'mystery'} aria-current={set === today ? 'date' : undefined}>

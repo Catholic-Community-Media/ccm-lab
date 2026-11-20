@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
-import Link from 'next/link'
+import { Button, Container, PageHero, SectionHeader } from '@/components/ui'
 import { notFound } from 'next/navigation'
 import { LayoutView } from '@/blocks/LayoutView'
 import { EditThisPage } from '@/components/EditThisPage'
@@ -57,19 +57,24 @@ export default async function ShowPage({ params }: Props) {
   const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId
   const showEpisodes = (episodes?.length ?? 0) > 0 || ewtnEpisodes.length > 0
   return (
-    <main className="page show">
-      <header className="show__head">
-        {show.artworkUrl ? <Image className="show__art" src={show.artworkUrl} alt="" width={192} height={192} priority /> : null}
-        <div>
-          <h1>{show.name}</h1>
-          {attribution ? <p className="show__network">{attribution}</p> : null}
-          {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
-          {show.description ? <p>{show.description}</p> : null}
-        </div>
-      </header>
+    <main className="show">
+      <PageHero
+        kicker={attribution ?? 'Show'}
+        title={show.name}
+        aside={show.artworkUrl ? <Image className="show__art" src={show.artworkUrl} alt="" width={256} height={256} priority /> : undefined}
+        intro={
+          show.hosts || show.description ? (
+            <>
+              {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
+              {show.description ? <p>{show.description}</p> : null}
+            </>
+          ) : undefined
+        }
+      />
+      <Container>
       {airtimes.length ? (
         <section aria-labelledby="air-h">
-          <h2 id="air-h">Hear it on CCM</h2>
+          <SectionHeader id="air-h" title="Hear it on CCM" moreHref="/schedule" moreLabel="Full schedule" />
           {airtimes.map((g, i) => (
             <div key={g.market ?? i} className="show__airgroup">
               {g.market ? <h3 className="show__market">{MARKET_LABEL[g.market]}</h3> : null}
@@ -80,7 +85,6 @@ export default async function ShowPage({ params }: Props) {
               </ul>
             </div>
           ))}
-          <p><Link className="show__link" href="/schedule">Full schedule</Link></p>
         </section>
       ) : null}
       {show.callIn ? (
@@ -91,7 +95,7 @@ export default async function ShowPage({ params }: Props) {
       ) : null}
       {showEpisodes || archive ? (
         <section aria-labelledby={showEpisodes ? 'eps-h' : undefined}>
-          {showEpisodes ? <h2 id="eps-h">Latest episodes</h2> : null}
+          {showEpisodes ? <SectionHeader id="eps-h" title="Latest episodes" /> : null}
           {episodes?.length ? (
             <EpisodeList episodes={episodes} />
           ) : ewtnEpisodes.length ? (
@@ -107,7 +111,7 @@ export default async function ShowPage({ params }: Props) {
               ))}
             </ul>
           ) : null}
-          {archive ? <a className="show__archive" href={archive.href} target="_blank" rel="noopener noreferrer">{archive.label}<span className="visually-hidden"> (opens in a new tab)</span></a> : null}
+          {archive ? <Button className="show__archive" variant="ghost" href={archive.href} external>{archive.label}</Button> : null}
         </section>
       ) : null}
       {rosary ? (
@@ -116,6 +120,7 @@ export default async function ShowPage({ params }: Props) {
         <EmbedFacade src={`https://www.lightcast.com/embed/player.php?id=${encodeURIComponent(show.lightcastVodId!)}&type=vod`} title={show.name} label={`Play ${show.name}`} aspect="audio" />
       ) : null}
       <MorePrograms shows={pickMorePrograms(allShows, slug)} />
+      </Container>
       <EditThisPage showId={show.id} />
     </main>
   )

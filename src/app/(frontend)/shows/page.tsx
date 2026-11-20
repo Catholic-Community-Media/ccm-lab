@@ -1,5 +1,4 @@
-import Image from 'next/image'
-import Link from 'next/link'
+import { Card, CardGrid, Chip, Container, PageHero } from '@/components/ui'
 import { getVisibleShows } from '@/lib/episodes/queries'
 import './shows.css'
 
@@ -9,27 +8,25 @@ export const revalidate = 3600
 export default async function ShowsPage() {
   const shows = await getVisibleShows()
   return (
-    <main className="page shows">
-      <h1>Shows</h1>
-      <ul className="show-grid">
-        {shows.map((s) => {
-          const inner = (
-            <>
-              {s.artworkUrl ? <Image className="show-card__art" src={s.artworkUrl} alt="" width={160} height={160} /> : <span className="show-card__art show-card__art--empty" aria-hidden="true" />}
-              <span className="show-card__text">
-                <span className="show-card__name">{s.name}</span>
-                {s.hosts ? <span className="show-card__hosts">{s.hosts}</span> : null}
-                {s.producedBy !== 'ccm' ? <span className="chip">National</span> : null}
-              </span>
-            </>
-          )
-          return (
+    <main className="shows">
+      <PageHero kicker="Programs" title="Shows" intro={<p>Local programs from our studio and the best of EWTN, on air and on demand.</p>} />
+      <Container>
+        <CardGrid as="ul" min="13rem">
+          {shows.map((s) => (
             <li key={s.id} className="show-card">
-              <Link href={`/shows/${s.slug}`} className="show-card__link">{inner}</Link>
+              <Card
+                href={`/shows/${s.slug}`}
+                media={s.artworkUrl ? { src: s.artworkUrl, alt: '' } : null}
+                ratio="square"
+                title={s.name}
+                level={2}
+                chip={s.producedBy !== 'ccm' ? <Chip kind="category">National</Chip> : undefined}
+                meta={s.hosts || undefined}
+              />
             </li>
-          )
-        })}
-      </ul>
+          ))}
+        </CardGrid>
+      </Container>
     </main>
   )
 }
