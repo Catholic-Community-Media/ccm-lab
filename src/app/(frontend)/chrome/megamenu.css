@@ -12,7 +12,7 @@
   display: inline-flex; align-items: center; min-height: 2.75rem;
   color: var(--color-text); font-size: var(--step--1); font-weight: 600; text-decoration: underline; text-underline-offset: 0.2em;
 }
-.quicklinks a:hover { color: var(--color-brand); }
+.quicklinks a:hover { color: var(--color-brand-text); }
 
 /* Main row */
 .mm-list { display: flex; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
@@ -26,7 +26,7 @@
 .mm-trigger { padding: 0 var(--space-3); }
 .mm-trigger--chevron { padding: 0 var(--space-2); margin-left: calc(var(--space-2) * -1); }
 .mm-link:hover, .mm-trigger:hover, .mm-item[data-open] .mm-link, .mm-item[data-open] .mm-trigger { background: var(--color-surface-2); }
-.mm-link[aria-current='page'] { background: var(--color-surface-2); color: var(--color-brand); }
+.mm-link[aria-current='page'] { background: var(--color-surface-2); color: var(--color-brand-text); }
 .mm-chevron { width: 1rem; height: 1rem; transition: transform 0.15s; }
 .mm-trigger[aria-expanded='true'] .mm-chevron { transform: rotate(180deg); }
 
@@ -40,7 +40,7 @@
 .megamenu__inner { max-width: 90rem; margin: 0 auto; padding: var(--space-4) var(--space-5) var(--space-5); }
 .megamenu__overview {
   display: inline-flex; align-items: center; min-height: 2.75rem; margin-bottom: var(--space-2);
-  color: var(--color-brand); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); text-decoration: none;
+  color: var(--color-brand-text); font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); text-decoration: none;
 }
 .megamenu__overview:hover { text-decoration: underline; }
 .megamenu__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: var(--space-2) var(--space-5); align-items: start; }
@@ -55,8 +55,8 @@
   border-radius: var(--radius-sm); color: var(--color-text); text-decoration: none; font-weight: 600;
 }
 .megamenu__link:hover { background: var(--color-surface-2); }
-.megamenu__link[aria-current='page'] { color: var(--color-brand); }
-.megamenu__more { color: var(--color-brand); }
+.megamenu__link[aria-current='page'] { color: var(--color-brand-text); }
+.megamenu__more { color: var(--color-brand-text); }
 
 /* Give split button (desktop): Give donates, the ▾ lists the other ways to give. Phones get Give alone. */
 .give { position: relative; display: flex; align-items: center; }
@@ -88,11 +88,11 @@
 .sheet__pills { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .sheet__pill {
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4);
-  border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.6);
+  border-radius: 999px; border: 1px solid var(--on-navy-border);
   color: var(--color-brand-contrast); text-decoration: none; font-weight: 700;
 }
 .sheet__nav ul { margin: 0; padding: 0; list-style: none; }
-.sheet__row { border-bottom: 1px solid rgb(255 255 255 / 0.25); }
+.sheet__row { border-bottom: 1px solid var(--on-navy-line); }
 .sheet__rowhead { display: flex; align-items: stretch; }
 .sheet__rowlink, .sheet__rowbtn {
   flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: 3.25rem; padding: 0 var(--space-2);
@@ -101,14 +101,14 @@
 }
 .sheet__chevbtn {
   display: grid; place-items: center; width: 3.25rem; min-height: 3.25rem; flex: none;
-  border: 0; border-left: 1px solid rgb(255 255 255 / 0.25); background: transparent; color: var(--color-brand-contrast); cursor: pointer;
+  border: 0; border-left: 1px solid var(--on-navy-line); background: transparent; color: var(--color-brand-contrast); cursor: pointer;
 }
 .sheet__chev { width: 1.25rem; height: 1.25rem; transition: transform 0.15s; }
 [aria-expanded='true'] > .sheet__chev { transform: rotate(180deg); }
 .sheet__panel { padding: 0 0 var(--space-3) var(--space-3); }
 .sheet__heading {
   margin: var(--space-3) 0 var(--space-1); font-family: var(--font-heading); font-weight: 700; font-size: var(--step--1);
-  letter-spacing: 0.1em; text-transform: uppercase; color: rgb(255 255 255 / 0.85);
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--on-navy-soft-text);
 }
 .sheet__sub {
   display: flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-2);

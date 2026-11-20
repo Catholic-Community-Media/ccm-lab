@@ -11,4 +11,4 @@
 .staff__name { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--step-1); line-height: 1.2; }
 .staff__title { margin: 0 0 var(--space-1); color: var(--color-text-muted); font-size: var(--step--1); }
 .staff__contact { margin: 0; overflow-wrap: break-word; }
-.staff__contact a { display: inline-flex; align-items: center; min-height: 32px; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; /* ≥ 24px target (WCAG 2.5.8); 44px spread each person's lines too far apart */ color: var(--color-brand); }
+.staff__contact a { display: inline-flex; align-items: center; min-height: 32px; max-width: 100%; overflow-wrap: anywhere; font-weight: 600; /* ≥ 24px target (WCAG 2.5.8); 44px spread each person's lines too far apart */ color: var(--color-brand-text); }

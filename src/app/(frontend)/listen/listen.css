@@ -3,7 +3,7 @@
 
 .eyebrow {
   margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: var(--step--1);
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-brand);
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-brand-text);
 }
 
 .listen-hero {
@@ -50,7 +50,7 @@
 .freq li {
   display: flex; align-items: center; min-height: 2.75rem; padding: var(--space-2) 0;
   border-top: 1px solid var(--color-border);
-  font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); color: var(--color-brand);
+  font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); color: var(--color-brand-text);
 }
 .freq li:first-child { border-top: 0; }
 .listen__basic summary { min-height: 2.75rem; display: flex; align-items: center; cursor: pointer; font-weight: 700; }

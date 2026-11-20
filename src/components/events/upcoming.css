@@ -16,5 +16,5 @@
 .upev__row { display: flex; flex-direction: column; gap: 2px; padding: var(--space-3) 0 var(--space-3) var(--space-3); border-left: 4px solid #6cc7fe; border-bottom: 1px solid var(--color-border); }
 .upev__row--ccm { border-left-color: #3954a5; }
 .upev__rowtitle { font-size: var(--step-1); }
-.upev__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand); }
+.upev__all a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand-text); }
 .upev .evbadge { display: inline-block; padding: 2px 10px; border-radius: 999px; background: #3954a5; color: #ffffff; font-size: var(--step--1); font-weight: 700; }

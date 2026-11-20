@@ -13,13 +13,13 @@
   z-index: 50;
   padding-bottom: calc(0.6rem + env(safe-area-inset-bottom));
   border-top: 3px solid var(--c-sky);
-  box-shadow: 0 -2px 12px rgb(0 0 0 / 0.2);
+  box-shadow: var(--shadow-player);
 }
 .player--full {
   flex-wrap: wrap;
   justify-content: center;
   padding: 1.5rem;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .player__toggle {
   inline-size: 3rem;
@@ -27,8 +27,8 @@
   border-radius: 50%;
   border: 0;
   background: var(--c-sky);
-  color: var(--color-text);
-  font-size: 1.1rem;
+  color: var(--color-ink);
+  font-size: var(--step-1);
   cursor: pointer;
 }
 .player__toggle:focus-visible,
@@ -50,7 +50,7 @@
   text-overflow: ellipsis;
 }
 .player__status {
-  font-size: 0.85rem;
+  font-size: var(--step--1);
   opacity: 0.85;
 }
 .player__status a {
@@ -68,7 +68,7 @@
   background: transparent;
   border: 1px solid currentColor;
   color: inherit;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   padding: 0.35rem 0.6rem;
 }
 @media (max-width: 600px) {
@@ -108,7 +108,7 @@
 .player-sheet { align-items: stretch; }
 .player-sheet__art {
   align-self: center; width: min(52vw, 15rem, 26vh); height: auto; aspect-ratio: 1; object-fit: cover;
-  border-radius: var(--radius-lg); box-shadow: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-sheet);
 }
 .player-sheet__status { text-align: center; display: grid; gap: var(--space-1); }
 .player-sheet__status h3 { margin: 0; font-size: var(--step-2); }
@@ -142,9 +142,9 @@
 .player--full .player__title { white-space: normal; }
 
 /* On-demand: artwork + seek controls */
-.player__art { flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: 6px; object-fit: cover; }
+.player__art { flex: none; inline-size: 2.5rem; block-size: 2.5rem; border-radius: var(--radius-sm); object-fit: cover; }
 .seek { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
-.seek__time { font-size: 0.8rem; font-variant-numeric: tabular-nums; flex: none; min-inline-size: 2.5rem; text-align: center; }
+.seek__time { font-size: var(--step--1); font-variant-numeric: tabular-nums; flex: none; min-inline-size: 2.5rem; text-align: center; }
 .seek__range { flex: 1; min-inline-size: 0; min-block-size: 2.75rem; margin: 0; accent-color: var(--c-sky); cursor: pointer; }
 .seek__range:disabled { cursor: default; opacity: 0.6; }
 .seek__skip {
@@ -177,13 +177,13 @@
 /* Playing indicator: a gentle sky ring breathing out from the play/pause button (bar + sheet). */
 .player__toggle, .player-sheet__play { position: relative; }
 [data-playing='true'] .player__toggle, [data-playing='true'] .player-sheet__play {
-  box-shadow: 0 0 0 0.25rem rgb(108 199 254 / 0.35);
+  box-shadow: 0 0 0 0.25rem var(--glow-sky);
   animation: player-pulse 2.4s ease-out infinite;
 }
 @keyframes player-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(108 199 254 / 0.55); }
-  70% { box-shadow: 0 0 0 0.75rem rgb(108 199 254 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(108 199 254 / 0); }
+  0% { box-shadow: 0 0 0 0 var(--glow-sky-start); }
+  70% { box-shadow: 0 0 0 0.75rem var(--glow-sky-end); }
+  100% { box-shadow: 0 0 0 0 var(--glow-sky-end); }
 }
 
 /* On-air light: red lamp beside the title only while the live stream plays. */
@@ -191,15 +191,15 @@
 [data-live='true'] .player__onair {
   display: inline-block; width: 0.625rem; height: 0.625rem; margin: 0 0.5rem 0 0.2rem; vertical-align: 0.12em;
   border-radius: 50%; background: var(--color-live);
-  box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.85), 0 0 0.5rem 0.125rem rgb(209 50 57 / 0.8);
+  box-shadow: var(--lamp-ring), var(--lamp-glow);
   animation: player-onair 2s ease-in-out infinite;
 }
-@keyframes player-onair { 50% { box-shadow: 0 0 0 0.125rem rgb(255 255 255 / 0.85), 0 0 0.125rem 0 rgb(209 50 57 / 0.4); } }
+@keyframes player-onair { 50% { box-shadow: var(--lamp-ring), var(--lamp-glow-dim); } }
 /* Reduced motion (base.css stops all animation): the ring and lamp stay visible, just still. */
-.player__onnow { display: block; min-height: 1.25em; font-size: 0.8125rem; opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.player__onnow { display: block; min-height: 1.25em; font-size: var(--step--1); opacity: 0.85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* Three stations (Baton Rouge | New Orleans | overflowFM): tighter segments, and they wrap rather than overflow on narrow screens. */
-.seg-control--3 { flex-wrap: wrap; justify-content: center; border-radius: 1.5rem; }
+.seg-control--3 { flex-wrap: wrap; justify-content: center; border-radius: var(--radius-lg); }
 .seg-control--3 span { padding: 0 var(--space-3); }
 @media (min-width: 768px) and (max-width: 1099px) {
   .player--bar .seg-control--3 span { padding: 0 var(--space-2); }
@@ -215,11 +215,11 @@
   font-family: var(--font-heading); font-weight: 800; font-size: var(--step--1); line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
 }
 .player .player__pill .icon { width: 1.05rem; height: 1.05rem; flex: none; }
-.player .player__popout { border: 1.5px solid rgb(255 255 255 / 0.55); background: rgb(255 255 255 / 0.12); color: var(--color-player-text); }
-.player .player__popout:hover { background: rgb(255 255 255 / 0.22); border-color: rgb(255 255 255 / 0.8); }
+.player .player__popout { border: 1.5px solid var(--on-navy-border); background: var(--on-navy-tint); color: var(--color-player-text); }
+.player .player__popout:hover { background: var(--on-navy-tint-strong); border-color: var(--on-navy-soft-text); }
 .player .player__donate { border: 1.5px solid var(--color-give); background: var(--color-give); color: var(--color-give-contrast); }
 .player .player__donate:hover { filter: brightness(1.05); }
-.player .player__market { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.55); }
+.player .player__market { box-shadow: inset 0 0 0 1.5px var(--on-navy-border); }
 /* Narrower desktops: icons stay, the pills get tighter. */
 @media (min-width: 768px) and (max-width: 1099px) {
   .player .player__pill { padding: 0 var(--space-3); }
