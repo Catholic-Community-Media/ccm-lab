@@ -229,22 +229,22 @@
   .player .player__popout { display: none; } /* phones: no pop-up windows; the title needs the room */
 }
 
-/* Pop out | Get app: built like the station switch (white outer pill, two inner pills) so the bar reads as one set (Christopher, 2026-11-20). */
+/* Pop out | Get app: shaped like the station switch (outer pill, two inner pills) but keeps the translucent-on-navy look (Christopher, 2026-11-20). */
 .player .player__split {
-  display: inline-flex; flex: none; gap: 0; padding: var(--space-1); border-radius: 999px; background: var(--color-surface);
+  display: inline-flex; flex: none; gap: 0; padding: var(--space-1); border-radius: 999px; background: var(--on-navy-tint);
   box-shadow: inset 0 0 0 1.5px var(--on-navy-border);
 }
 /* Donate stands alone but matches the outer height of the two switches. */
 .player--bar .player__donate { min-height: 3.25rem; }
 .player .player__split .player__pill {
-  min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--color-text);
+  min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--color-player-text);
 }
-.player .player__split .player__pill:hover { background: var(--color-surface-2); border: 0; }
+.player .player__split .player__pill:hover { background: var(--on-navy-tint-strong); border: 0; }
 .player .player__split .player__pill + .player__pill { position: relative; }
 .player .player__split .player__pill + .player__pill::before {
-  content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--color-border);
+  content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--on-navy-line);
 }
-.player .player__split :focus-visible { outline: 3px solid var(--color-focus); outline-offset: -4px; }
+.player .player__split :focus-visible { outline: 3px solid var(--color-player-focus); outline-offset: -4px; }
 
 /* Get app card: a popover above the player bar. */
 .getapp {
