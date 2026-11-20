@@ -70,6 +70,9 @@
   --shadow-player: 0 -2px 12px rgb(0 0 0 / 0.2);
   --shadow-sheet: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
   --scrim: rgb(11 18 32 / 0.5);
+  /* Editor-only warning note: dark ink on an amber tint in both modes. */
+  --warn-edge: #b7791f;
+  --warn-bg: #fffbeb;
   --glow-white-start: rgb(255 255 255 / 0.6);
   --glow-white-end: rgb(255 255 255 / 0);
   --glow-sky: rgb(108 199 254 / 0.35);

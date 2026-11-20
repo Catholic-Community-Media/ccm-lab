@@ -1,5 +1,5 @@
 .cms-page { max-width: 60rem; }
-.cms-banner { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 442; object-fit: cover; border-radius: var(--radius-2, 0.5rem); margin-bottom: var(--space-5); }
+.cms-banner { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 442; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: var(--space-5); }
 .cms-page h1 { font-size: var(--step-3); }
 .cms-body > * + * { margin-top: var(--space-4); }
 .cms-body img { max-width: 100%; height: auto; }

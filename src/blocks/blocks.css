@@ -42,14 +42,14 @@
 }
 /* Headline: a full-width banner. The picture covers it; a deep-navy veil (78%, so even a pure-white picture leaves white text at 5.7:1) sits between picture
    and text. The tests check that ratio. Phones: the text wraps (long words break) and the banner has a minimum height, never a sideways scroll. */
-.blk-headline { position: relative; display: flex; align-items: center; overflow: hidden; min-height: 14rem; background: #1f2f66; color: #fff; }
+.blk-headline { position: relative; display: flex; align-items: center; overflow: hidden; min-height: 14rem; background: #1f2f66; color: var(--color-brand-contrast); }
 .blk-headline--tall { min-height: 26rem; }
 .blk-headline__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; }
 .blk-headline::before { content: ''; position: absolute; inset: 0; z-index: 1; background: rgb(31 47 102 / .78); }
 .blk-headline__inner { position: relative; z-index: 2; width: 100%; max-width: 72rem; margin-inline: auto; padding: var(--space-6) var(--space-4); display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
 .blk-headline--center .blk-headline__inner { align-items: center; text-align: center; }
-.blk-headline h2 { margin: 0; max-width: 100%; color: #fff; font-family: var(--font-heading); font-size: var(--step-3); line-height: 1.1; overflow-wrap: anywhere; }
-.blk-headline p { margin: 0; max-width: 40rem; color: #fff; font-size: var(--step-1); overflow-wrap: anywhere; }
+.blk-headline h2 { margin: 0; max-width: 100%; color: var(--color-brand-contrast); font-family: var(--font-heading); font-size: var(--step-3); line-height: 1.1; overflow-wrap: anywhere; }
+.blk-headline p { margin: 0; max-width: 40rem; color: var(--color-brand-contrast); font-size: var(--step-1); overflow-wrap: anywhere; }
 .blk-headline .btn--give { margin-top: var(--space-2); }
 .blk-headline .blk-warning { align-self: stretch; }
 
@@ -75,7 +75,7 @@
 
 .blk-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); }
 .blk-buttons .btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
-.blk-buttons .btn--secondary { background: #fff; color: var(--color-brand-text); border-color: var(--color-brand); }
+.blk-buttons .btn--secondary { background: var(--color-surface); color: var(--color-brand-text); border-color: var(--color-brand); }
 .blk-links ul, .blk-docs ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-2); }
 .blk-links a, .blk-docs a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-brand-text); }
 .blk-links p { margin: 0; color: var(--color-text-muted); }
@@ -97,11 +97,11 @@
 .blk-zeffy iframe { background: transparent; }
 .blk-donate__dialog { width: min(40rem, 100% - 2rem); height: min(90vh, 60rem); padding: 0; border: 0; border-radius: var(--radius-lg); }
 .blk-donate__dialog iframe { width: 100%; height: 100%; }
-.blk-donate__dialog::backdrop { background: rgb(11 18 32 / .6); }
-.blk-donate__close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: #fff; color: var(--color-text); }
+.blk-donate__dialog::backdrop { background: var(--scrim); }
+.blk-donate__close { position: absolute; top: 8px; right: 8px; min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: var(--color-surface); color: var(--color-text); }
 
 /* Editor-only note while a module is unusable (amber outline, dark ink on a light tint in both themes). */
-.blk-warning { margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); border: 2px solid #b7791f; border-radius: var(--radius-md, 8px); background: #fffbeb; color: #0b1220; font-weight: 600; }
+.blk-warning { margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); border: 2px solid var(--warn-edge); border-radius: var(--radius-md); background: var(--warn-bg); color: var(--color-ink); font-weight: 600; }
 
 /* Inside a left-aligned column (show page extras, the footer strip) normal and wide modules start at the column's left edge instead of centring. */
 .show__extras .blk, .footer-top .blk { margin-inline: 0; }
@@ -114,6 +114,6 @@
 .tc-green { color: var(--rt-green); }
 .tc-sky { color: var(--rt-sky); }
 .tc-gold { color: var(--rt-gold); }
-.hl-gold { background: var(--rt-hl-gold); color: var(--rt-hl-gold-ink); padding: 0 .1em; border-radius: 2px; }
-.hl-sky { background: var(--rt-hl-sky); color: var(--rt-hl-sky-ink); padding: 0 .1em; border-radius: 2px; }
+.hl-gold { background: var(--rt-hl-gold); color: var(--rt-hl-gold-ink); padding: 0 .1em; border-radius: var(--radius-sm); }
+.hl-sky { background: var(--rt-hl-sky); color: var(--rt-hl-sky-ink); padding: 0 .1em; border-radius: var(--radius-sm); }
 .hl-gold [class*='tc-'], .hl-sky [class*='tc-'] { color: inherit; }

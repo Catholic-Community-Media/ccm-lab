@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { findViolations } from '@/styles/styleGuard'
-import { ALLOW, PENDING } from '@/styles/styleGuardAllow'
+import { ALLOW } from '@/styles/styleGuardAllow'
 
 describe('findViolations', () => {
   it('flags raw colours, font sizes and radii', () => {
@@ -20,14 +20,13 @@ const files = globSync('src/**/*.css').filter((f) => !f.includes('/admin/') && !
 
 describe('public CSS uses tokens', () => {
   for (const f of files) {
-    if (PENDING.includes(f)) continue
     it(f, () => {
       const allowed = ALLOW.filter((a) => a.file === f).map((a) => a.match)
       const bad = findViolations(readFileSync(f, 'utf8')).filter((v) => !allowed.some((m) => v.text.includes(m)))
       expect(bad, JSON.stringify(bad, null, 1)).toEqual([])
     })
   }
-  it('PENDING lists only existing public CSS files', () => {
-    for (const p of PENDING) expect(files).toContain(p)
+  it('every ALLOW entry still points at an existing public CSS file', () => {
+    for (const a of ALLOW) expect(files).toContain(a.file)
   })
 })
