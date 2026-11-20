@@ -47,6 +47,8 @@ export function TodayMonth({ month }: { month: string }) {
         height="auto"
         fixedWeekCount={false}
         headerToolbar={{ left: 'prev,next today', center: 'title', right: '' }}
+        buttonIcons={false}
+        buttonText={{ prev: '‹ Prev', next: 'Next ›', today: 'Today' }}
         events={load}
         eventContent={content}
         eventClick={(a: EventClickArg) => { a.jsEvent.preventDefault(); show(a.event.startStr.slice(0, 10)) }}

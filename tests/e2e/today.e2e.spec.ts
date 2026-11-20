@@ -10,7 +10,7 @@ test('/today: header, readings link, month grid pages, day panel opens', async (
   await expect(page.getByRole('link', { name: /readings at USCCB/ }).first()).toHaveAttribute('href', /bible\.usccb\.org\/bible\/readings\/\d{6}\.cfm/)
   await expect(page.locator('.litcal__ev').first()).toBeVisible()
   const title = await page.locator('.fc-toolbar-title').textContent()
-  await page.getByRole('button', { name: 'next' }).click()
+  await page.getByRole('button', { name: /next/i }).click()
   await expect(page.locator('.fc-toolbar-title')).not.toHaveText(title ?? '')
   await page.locator('.litcal__ev').first().click()
   await expect(page.locator('dialog.litcal__panel')).toBeVisible()
