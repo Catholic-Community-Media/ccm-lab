@@ -1,0 +1,86 @@
+/* Shared UI kit (Plan 14). Tokens only: the style guard (tests/unit/styleGuard.test.ts) covers this file. */
+
+.ui-container { width: 100%; margin-inline: auto; padding-inline: var(--space-4); }
+.ui-container--wide { max-width: var(--w-wide); }
+.ui-container--reading { max-width: var(--w-reading); }
+
+.ui-kicker {
+  margin: 0 0 var(--space-2); font-family: var(--font-heading); font-size: var(--step--1); font-weight: 700;
+  font-stretch: condensed; text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted);
+}
+
+/* Page hero: navy band, white text only. */
+.ui-hero { background: var(--color-brand); color: var(--color-brand-contrast); padding-block: var(--space-6); margin-bottom: var(--space-6); }
+.ui-hero .ui-kicker, .ui-hero a { color: var(--color-brand-contrast); }
+.ui-hero h1 { margin: 0; font-size: var(--step-3); overflow-wrap: anywhere; }
+.ui-hero__intro { margin-top: var(--space-3); font-size: var(--step-1); max-width: var(--w-reading); }
+.ui-hero__intro > :last-child { margin-bottom: 0; }
+.ui-hero__inner { display: grid; gap: var(--space-5); align-items: center; }
+.ui-hero__aside img { display: block; width: 100%; max-width: 16rem; border-radius: var(--radius-md); }
+@media (min-width: 48rem) { .ui-hero--aside .ui-hero__inner { grid-template-columns: minmax(0, 1fr) auto; } }
+
+/* Section header: kicker + heading + "See all". */
+.ui-section { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: var(--section-gap) 0 var(--space-4); }
+.ui-section:first-child { margin-top: 0; }
+.ui-section h2, .ui-section h3 { margin: 0; font-size: var(--step-2); }
+.ui-section__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--color-text); }
+
+/* Cards */
+.ui-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--ui-grid-min, 16rem)), 1fr)); list-style: none; margin: 0; padding: 0; }
+.ui-card {
+  position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: var(--color-surface); color: var(--color-text); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-1); transition: box-shadow 150ms ease, transform 150ms ease;
+}
+.ui-card--link:hover { box-shadow: var(--shadow-2); transform: translateY(-2px); }
+.ui-card__media { background: var(--color-surface-2); }
+.ui-card__media--media { aspect-ratio: var(--ratio-media); }
+.ui-card__media--square { aspect-ratio: var(--ratio-square); }
+.ui-card__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.ui-card__media-empty { display: block; height: 100%; }
+.ui-card__body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; padding: var(--space-4); }
+.ui-card__kicker { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: 0; font-size: var(--step--1); font-weight: 700; color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.ui-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); line-height: 1.2; overflow-wrap: anywhere; }
+.ui-card__title a { color: inherit; text-decoration: none; }
+.ui-card__title a::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.ui-card__title a:hover { text-decoration: underline; }
+.ui-card__title a:focus-visible { outline: none; }
+.ui-card:has(.ui-card__title a:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.ui-card__meta { margin: 0; font-size: var(--step--1); color: var(--color-text-muted); }
+.ui-card__body :where(button, a:not(.ui-card__title a)) { position: relative; z-index: 2; }
+.ui-card--compact .ui-card__body { padding: var(--space-3); gap: var(--space-1); }
+.ui-card--compact .ui-card__title { font-size: var(--step-0); }
+.ui-card--lead .ui-card__title { font-size: var(--step-2); }
+@media (min-width: 48rem) {
+  .ui-card--lead { flex-direction: row; }
+  .ui-card--lead .ui-card__media { flex: 1.4; }
+  .ui-card--lead .ui-card__body { flex: 1; justify-content: center; padding: var(--space-5); }
+}
+
+/* Buttons */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2);
+  min-height: 44px; min-width: 44px; padding: 0 var(--space-5); border: 1px solid transparent; border-radius: 999px;
+  font: inherit; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer;
+}
+.ui-btn svg { width: 1.25em; height: 1.25em; }
+.ui-btn--lg { min-height: 56px; padding-inline: var(--space-6); font-size: var(--step-1); }
+.ui-btn--primary { background: var(--color-brand); color: var(--color-brand-contrast); }
+.ui-btn--give { background: var(--color-give); color: var(--color-give-contrast); }
+.ui-btn--live { background: var(--color-live); color: var(--color-live-contrast); }
+.ui-btn--ghost { background: transparent; color: var(--color-text); border-color: var(--color-border); }
+.ui-btn:hover { filter: brightness(1.08); }
+.ui-btn--ghost:hover { background: var(--color-surface-2); filter: none; }
+.ui-hero .ui-btn--ghost { color: var(--color-brand-contrast); border-color: var(--color-brand-contrast); }
+.ui-hero .ui-btn--ghost:hover { background: transparent; text-decoration: underline; }
+
+/* Chips */
+.ui-chip {
+  display: inline-flex; align-items: center; gap: var(--space-1); padding: 0.125rem var(--space-2); border-radius: 999px;
+  background: var(--color-surface-2); color: var(--color-text); font-size: var(--step--1); font-weight: 700; letter-spacing: 0; text-transform: none;
+}
+.ui-chip--onair::before, .ui-chip--liturgical::before { content: ''; flex: none; border-radius: 50%; }
+.ui-chip--onair::before { width: 0.5em; height: 0.5em; background: var(--color-success); }
+.ui-chip--liturgical::before { width: 0.75em; height: 0.75em; background: var(--chip-color); border: 1px solid var(--color-border); }
+
+@media (prefers-reduced-motion: reduce) { .ui-card--link:hover { transform: none; } }

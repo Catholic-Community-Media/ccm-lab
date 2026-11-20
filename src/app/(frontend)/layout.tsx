@@ -1,5 +1,6 @@
 import '@/styles/tokens.css'
 import '@/styles/base.css'
+import '@/components/ui/ui.css'
 import '@/player/player.css'
 import { fontVariables } from '@/styles/fonts'
 import { getMarkets, getMusicStation } from '@/lib/getMarkets'
