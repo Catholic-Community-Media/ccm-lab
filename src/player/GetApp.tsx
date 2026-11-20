@@ -18,7 +18,7 @@ export function GetApp({ apps }: { apps?: AppLinks }) {
   return (
     <>
       <button type="button" className="player__pill player__getapp" popoverTarget={id}>
-        <Icon name="phone" />
+        <Icon name="app" />
         Get app
       </button>
       <div id={id} popover="auto" className="getapp" role="dialog" aria-label="Get the CCM app">
