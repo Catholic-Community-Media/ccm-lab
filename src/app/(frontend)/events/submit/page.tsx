@@ -5,6 +5,7 @@ import { EVENTS_TAG } from '@/lib/events/types'
 import { chicagoToday } from '@/lib/schedule/chicago'
 import { SubmitEventForm } from './SubmitEventForm'
 import '../events.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const metadata = { title: 'Submit an Event — Catholic Community Media' }
 
@@ -17,10 +18,12 @@ const getIntro = unstable_cache(async (): Promise<string> => {
 export default async function SubmitEventPage() {
   const intro = await getIntro()
   return (
-    <main className="page evsubmit">
-      <h1>Submit an Event</h1>
+    <main className="evsubmit">
+      <PageHero kicker="Events" title="Submit an Event" />
+      <Container width="reading">
       {intro ? <p className="evsubmit__intro">{intro}</p> : null}
       <div className="blk-form"><SubmitEventForm today={chicagoToday()} /></div>
+      </Container>
     </main>
   )
 }

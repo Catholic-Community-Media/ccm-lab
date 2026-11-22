@@ -67,7 +67,7 @@ function storyCard(d: StoryRow, l: Lookups): NewsCard {
     href: ymd ? reflectionPath(ymd) : `/news/${d.slug}`,
     storyType: ymd ? 'reflection' : 'news', reflection: ymd ? { date: ymd, citation: d.citation ?? '', lit: litOf(ymd) } : null,
     image: img?.url ?? null, imageAlt: img?.alt || '', source: 'Catholic Community Media',
-    sectionSlug: CCM_SECTION_SLUG, sectionName: l.ccm?.name ?? 'From CCM', publishedAt: d.publishAt ?? d.createdAt, featured: !!d.featured, topStoryUntil: d.topStoryUntil ?? null,
+    sectionSlug: CCM_SECTION_SLUG, sectionName: l.ccm?.name ?? 'From Catholic Community Media', publishedAt: d.publishAt ?? d.createdAt, featured: !!d.featured, topStoryUntil: d.topStoryUntil ?? null,
   }
 }
 

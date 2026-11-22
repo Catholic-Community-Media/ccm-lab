@@ -11,6 +11,7 @@ import { buildWeekGrid } from '@/lib/schedule/weekGrid'
 import { MarketTabs } from './MarketTabs'
 import { ProgramGuide } from './ProgramGuide'
 import { ViewSwitch, type ScheduleViewMode } from './ViewSwitch'
+import { Container, PageHero } from '@/components/ui'
 
 export const metadata = { title: 'Schedule — Catholic Community Media' }
 
@@ -28,8 +29,9 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
   const [resolved, guide] = await Promise.all([getSchedule(market, from, to), getGuideData(market, today)])
   const days = buildWeek(resolved.map(toJSON), today, today)
   return (
-    <main className="page schedule" data-view={view}>
-      <h1>Schedule</h1>
+    <main className="schedule" data-view={view}>
+      <PageHero kicker="On the air" title="Schedule" />
+      <Container>
       <div className="schedule__controls">
         <MarketTabs current={market} markets={markets} view={view} />
         <ViewSwitch market={market} view={view} />
@@ -47,6 +49,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         frequencies={current?.frequencies ?? []}
         printedOn={longDateLabel(today)}
       />
+      </Container>
     </main>
   )
 }

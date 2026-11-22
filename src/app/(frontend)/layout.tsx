@@ -1,5 +1,6 @@
 import '@/styles/tokens.css'
 import '@/styles/base.css'
+import '@/components/ui/ui.css'
 import '@/player/player.css'
 import { fontVariables } from '@/styles/fonts'
 import { getMarkets, getMusicStation } from '@/lib/getMarkets'
@@ -30,7 +31,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
           {children}
           <FooterTop />
           <SiteFooter chrome={chrome} markets={markets} links={menu.footer} />
-          <PlayerBar />
+          <PlayerBar apps={chrome.apps} />
         </PlayerProvider>
       </body>
     </html>

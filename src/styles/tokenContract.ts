@@ -20,6 +20,8 @@ export const TOKEN_NAMES = [
   '--color-player-bg',
   '--color-player-text',
   '--color-player-focus',
+  '--color-ink',
+  '--color-brand-text',
   '--font-heading',
   '--font-body',
   '--radius-sm',
@@ -40,6 +42,12 @@ export const TOKEN_NAMES = [
   '--shadow-1',
   '--header-h',
   '--player-h',
+  '--section-gap',
+  '--shadow-2',
+  '--ratio-media',
+  '--ratio-square',
+  '--w-reading',
+  '--w-wide',
 ] as const
 
 export type TokenName = (typeof TOKEN_NAMES)[number]
@@ -56,6 +64,16 @@ export const CONTRAST_PAIRS: ReadonlyArray<{ fg: TokenName; bg: TokenName; min: 
   { fg: '--color-give-contrast', bg: '--color-give', min: 4.5 },
   { fg: '--color-success-contrast', bg: '--color-success', min: 4.5 },
   { fg: '--color-player-text', bg: '--color-player-bg', min: 4.5 },
+  { fg: '--color-brand-text', bg: '--color-bg', min: 4.5 },
+  { fg: '--color-brand-text', bg: '--color-surface', min: 4.5 },
+  { fg: '--color-brand-text', bg: '--color-surface-2', min: 4.5 },
+  { fg: '--color-ink', bg: '--color-give', min: 4.5 },
+  { fg: '--color-ink', bg: '--color-accent', min: 4.5 },
   { fg: '--color-focus', bg: '--color-bg', min: 3 },
   { fg: '--color-player-focus', bg: '--color-player-bg', min: 3 },
+]
+
+/** Tokens added after the Plan 2 mockups (public/design/*) were frozen; the mockup e2e skips them. */
+export const ADDED_AFTER_MOCKUPS: readonly TokenName[] = [
+  '--color-ink', '--color-brand-text', '--section-gap', '--shadow-2', '--ratio-media', '--ratio-square', '--w-reading', '--w-wide',
 ]

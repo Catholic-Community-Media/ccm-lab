@@ -12,7 +12,7 @@ test.beforeEach(async ({ context, page, baseURL }) => {
 
 test('live audio keeps playing across client-side navigation', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
 
   const audio = page.locator('audio[data-ccm-audio]')
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.5)).toBe(true)
@@ -40,24 +40,24 @@ test('a live stream that ends goes to reconnecting, not paused', async ({ page }
     (route) => route.fulfill({ path: 'public/test-fixtures/tone-2s.mp3', contentType: 'audio/mpeg' }),
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.getByText('Reconnecting…')).toBeVisible({ timeout: 15_000 })
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
 })
 
 test('a stream that fails at startup is retried, not silently paused', async ({ page }) => {
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) => route.abort())
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.getByText(/Connecting…|Reconnecting…/)).toBeVisible()
   await expect(page.getByText('Reconnecting…')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
 })
 
 test('each failed retry counts once', async ({ page }) => {
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), (route) => route.abort())
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   const bar = page.locator('section.player')
   await expect(page.getByText('Reconnecting…')).toBeVisible()
   await expect(bar).toHaveAttribute('data-attempt', '1')
@@ -72,21 +72,21 @@ test('switching market while paused resumes the newly selected market', async ({
   // No program known: the title falls back to "Live radio"; the market is shown by the selector.
   await page.route('**/api/schedule?**', (r) => r.fulfill({ json: { market: 'br', segments: [] } }))
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
-  await page.getByRole('button', { name: 'Pause' }).click()
-  await expect(page.getByRole('button', { name: 'Play live radio' })).toBeVisible()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' }).click()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' })).toBeVisible()
   const nolaName = 'New Orleans'
   await page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: nolaName }).check()
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.locator('.player__title--static')).toHaveText('Live radio')
   await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('group', { name: 'Station' }).getByRole('radio', { name: nolaName })).toBeChecked()
 })
 
 test('switching market while playing with a failing stream still reconnects', async ({ page }) => {
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect.poll(() => page.locator('audio[data-ccm-audio]').evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.3)).toBe(true)
   // From now on every stream request fails.
   await page.unroute((url) => url.hostname !== 'localhost' && /\.(mp3|aac)$|stream|icecast|streamguys/i.test(url.href)).catch(() => {})
@@ -99,7 +99,7 @@ test('a stream connection that hangs without data is treated as a failure', asyn
   // Never fulfill or abort: the request hangs open.
   await page.route((url) => url.hostname !== 'localhost' && /streamguys/i.test(url.href), () => {})
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   await expect(page.getByText('Connecting…')).toBeVisible()
   await expect(page.getByText('Reconnecting…')).toBeVisible({ timeout: 12_000 })
 })
@@ -109,7 +109,7 @@ test('a spurious stalled event during healthy playback does not force a reconnec
     route.fulfill({ path: 'public/test-fixtures/tone.mp3', contentType: 'audio/mpeg' }),
   )
   await page.goto('/')
-  await page.getByRole('button', { name: 'Play live radio' }).click()
+  await page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Play live radio' }).click()
   const audio = page.locator('audio[data-ccm-audio]')
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.5)).toBe(true)
   // Record every attempt value the bar shows, so a brief reconnect that recovers cannot slip past.
@@ -123,7 +123,7 @@ test('a spurious stalled event during healthy playback does not force a reconnec
   await audio.evaluate((a: HTMLAudioElement) => a.dispatchEvent(new Event('stalled')))
   await page.waitForTimeout(11_000)
   const bar = page.locator('section.player')
-  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Radio player' }).getByRole('button', { name: 'Pause' })).toBeVisible()
   await expect(page.getByText('Reconnecting…')).toHaveCount(0)
   await expect(bar).toHaveAttribute('data-attempt', '0')
   expect(await page.evaluate(() => (window as unknown as { __attempts: string[] }).__attempts)).toEqual(['0'])

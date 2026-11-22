@@ -93,7 +93,7 @@ test('Anonymous + "don\u2019t share my name" saves no name at all', async ({ pag
   const box = main.getByLabel('Don’t share my name with anyone — not even our prayer team.')
   await expect(box).toHaveCount(0)
   await fillForm(page, `For a private intention, ${PRIVATE_TEXT}.`)
-  await main.getByLabel('Anonymous').check()
+  await main.getByLabel('How should we show your name in the list?').selectOption('anonymous')
   await expect(main.getByText('Our prayer team will still see your first name and last initial.')).toBeVisible()
   await box.check()
   const r = await new AxeBuilder({ page }).include('main').analyze()

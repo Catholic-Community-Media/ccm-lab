@@ -7,6 +7,7 @@ import { isYmd, longDate, usccbReadingsUrl } from '@/lib/news/reflection'
 import { getReflection } from '@/lib/news/queries'
 import '../../news/news.css'
 import '@/components/news/news-card.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const revalidate = 600
 type Props = { params: Promise<{ date: string }> }
@@ -27,11 +28,11 @@ export default async function ReflectionPage({ params }: Props) {
   if (!r) notFound()
   const citation = r.reflection?.citation ?? ''
   return (
-    <main className="page news">
+    <main className="news">
+      <PageHero kicker="Gospel Reflection" title={r.headline} intro={<p className="news-story__meta">{longDate(date)}</p>} />
+      <Container width="reading">
       <article className="news-story">
-        <p className="news-crumb"><Link href="/reflections">Gospel Reflections</Link></p>
-        <h1>{r.headline}</h1>
-        <p className="news-story__meta">{longDate(date)}</p>
+        <p className="news-crumb"><Link href="/reflections">← All reflections</Link></p>
         <p className="reflection-citation">
           {citation ? <><strong>{citation}</strong> · </> : null}
           <a href={usccbReadingsUrl(date)} target="_blank" rel="noopener noreferrer">Read the Gospel at USCCB<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens bible.usccb.org)</span></a>
@@ -44,6 +45,7 @@ export default async function ReflectionPage({ params }: Props) {
         {r.byline ? <p className="news-story__meta">By {r.byline}</p> : null}
         {r.bodyHtml ? <div className="prose news-story__body" dangerouslySetInnerHTML={{ __html: r.bodyHtml }} /> : null}
       </article>
+      </Container>
     </main>
   )
 }

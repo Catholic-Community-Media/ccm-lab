@@ -1,33 +1,78 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { LiveButton } from './LiveButton'
+import { PrayerBlock } from '@/blocks/Prayer'
 import { UpcomingEvents } from '@/components/events/UpcomingEvents'
-import { LatestNews } from '@/components/news/LatestNews'
 import { TodayCard } from '@/components/liturgy/TodayCard'
+import { LatestNews } from '@/components/news/LatestNews'
+import { Container, SectionHeader } from '@/components/ui'
+import { getEpisodes } from '@/lib/episodes/queries'
 import { getToday } from '@/lib/liturgy/queries'
 import { getLatest } from '@/lib/news/queries'
+import { getPublicMenu } from '@/lib/site/queries'
+import { getSiteChrome } from '@/lib/siteChrome'
+import { withGiveButton } from '@/lib/siteChromeModel'
+import { AppCard } from './home/AppCard'
+import { HomeHero } from './home/HomeHero'
+import { MusicFeature } from './home/MusicFeature'
+import { Newsletter } from './home/Newsletter'
+import { OnNowStack } from './home/OnNowStack'
+import { RecentEpisodes } from './home/RecentEpisodes'
+import './home/home.css'
 
 export const revalidate = 3600
 
+// Mailchimp hosted signup (footer "Newsletter" link). Swap for an inline form once the list's form address is known.
+const NEWSLETTER_HREF = 'https://eepurl.com/iibh1L'
+const dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' })
+
+/** Home, per the Penpot "Home · Desktop 1440" board: hero → Today (on now | liturgy) → events | news → prayer → newsletter → episodes + app. */
 export default async function HomePage() {
   const payload = await getPayload({ config })
-  const status = await payload.findGlobal({ slug: 'labStatus' })
+  const [status, chrome, menu, episodes, today, news] = await Promise.all([
+    payload.findGlobal({ slug: 'labStatus' }),
+    getSiteChrome(),
+    getPublicMenu(),
+    getEpisodes({ limit: 4 }),
+    getToday(),
+    getLatest(3, null),
+  ])
   return (
-    <main className="page">
-      <h1>Catholic Community Media — Lab</h1>
-      <LiveButton />
-      <p data-testid="lab-message">{status.message}</p>
-      <p className="muted">
-        Last heartbeat:{' '}
-        <time data-testid="heartbeat">
-          {status.lastHeartbeat
-            ? new Date(status.lastHeartbeat).toLocaleString('en-US', { timeZone: 'America/Chicago' })
-            : 'never'}
-        </time>
-      </p>
-      <TodayCard day={await getToday()} />
-      <UpcomingEvents count={3} kind={null} title="Upcoming events" />
-      <LatestNews title="Latest news" items={await getLatest(4, null)} moreHref="/news" />
+    <main>
+      <Container className="home">
+        <HomeHero giveHref={withGiveButton(chrome, menu.give.main).quick.give.href} />
+
+        <section className="home-today" aria-labelledby="home-today-title">
+          <h2 id="home-today-title" className="home-today__title">Today · {dayFmt.format(new Date())}</h2>
+          <div className="home-today__grid">
+            <OnNowStack />
+            <TodayCard day={today} />
+          </div>
+        </section>
+
+        <MusicFeature />
+
+        <div className="home-pair">
+          <div className="home-panel"><UpcomingEvents count={3} kind={null} title="Event Calendar" /></div>
+          <div className="home-panel"><LatestNews title="Latest News" items={news} moreHref="/news" /></div>
+        </div>
+
+        <div className="home-prayer"><PrayerBlock heading="Let us Pray For You" width="full" /></div>
+
+        <Newsletter href={NEWSLETTER_HREF} />
+
+        <SectionHeader title="Recent episodes" moreHref="/shows" moreLabel="All shows" />
+        <div className="home-media">
+          <RecentEpisodes episodes={episodes} />
+          <AppCard ios={chrome.apps.ios} android={chrome.apps.android} roku={chrome.apps.roku} fireTv={chrome.apps.fireTv} />
+        </div>
+
+        <p className="home-status">
+          <span data-testid="lab-message">{status.message}</span> · Last heartbeat:{' '}
+          <time data-testid="heartbeat">
+            {status.lastHeartbeat ? new Date(status.lastHeartbeat).toLocaleString('en-US', { timeZone: 'America/Chicago' }) : 'never'}
+          </time>
+        </p>
+      </Container>
     </main>
   )
 }

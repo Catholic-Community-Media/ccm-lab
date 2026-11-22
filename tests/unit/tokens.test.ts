@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { contrastRatio, parseRootTokens } from '@/styles/contrast'
+import { contrastRatio, parseDarkTokens, parseRootTokens } from '@/styles/contrast'
 import { CONTRAST_PAIRS, TOKEN_NAMES } from '@/styles/tokenContract'
 
 const tokens = parseRootTokens(readFileSync('src/styles/tokens.css', 'utf8'))
@@ -23,5 +23,20 @@ describe('tokens.css', () => {
       if (INK_ONLY.includes(bg)) expect(fg, `${p.fg} on ${p.bg} must be ink`).not.toBe('#ffffff')
       if (fg === '#ffffff' && [...WHITE_TEXT_OK, ...INK_ONLY].includes(bg)) expect(WHITE_TEXT_OK).toContain(bg)
     }
+  })
+})
+
+const css = readFileSync('src/styles/tokens.css', 'utf8')
+const darkOnly = parseDarkTokens(css)
+const dark = { ...tokens, ...darkOnly }
+
+describe('tokens.css dark palette', () => {
+  it('overrides surface and text tokens', () => {
+    for (const n of ['--color-bg', '--color-surface', '--color-surface-2', '--color-text', '--color-text-muted', '--color-border'])
+      expect(darkOnly[n], n).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+  it('meets every contrast pair in dark', () => {
+    for (const p of CONTRAST_PAIRS)
+      expect(contrastRatio(dark[p.fg], dark[p.bg]), `dark ${p.fg} on ${p.bg}`).toBeGreaterThanOrEqual(p.min)
   })
 })

@@ -5,7 +5,7 @@ import config from '@payload-config'
 
 const payload = await getPayload({ config })
 const SECTIONS = [
-  { name: 'From CCM', slug: 'from-ccm', order: 0, fixed: true }, { name: 'Baton Rouge', slug: 'baton-rouge', order: 1 },
+  { name: 'From Catholic Community Media', slug: 'from-ccm', order: 0, fixed: true }, { name: 'Baton Rouge', slug: 'baton-rouge', order: 1 },
   { name: 'Gulf Coast', slug: 'gulf-coast', order: 2 }, { name: 'Vatican & World', slug: 'vatican-world', order: 3 },
   { name: 'U.S. Church', slug: 'us-church', order: 4 }, { name: 'Faith & Ideas', slug: 'faith-ideas', order: 5 },
 ]

@@ -4,6 +4,7 @@ import { EventsMonth } from '../events/EventsMonth'
 import { kindParam, siteUrl } from '../events/params'
 import { monthBounds } from '../events/format'
 import '../events/events.css'
+import { Container } from '@/components/ui'
 
 export const metadata = { title: 'Events calendar — Catholic Community Media' }
 
@@ -13,10 +14,12 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   const kind = kindParam(sp.kind)
   const m = monthBounds(sp.month ?? null, chicagoToday())
   return (
-    <main className="page events events--month">
+    <main className="events events--month">
       <EventsHeader path="/calendar" kind={kind} month={m.ym} siteUrl={siteUrl()} />
+      <Container>
       <EventsMonth key={kind ?? 'all'} month={m.ym} kind={kind} />
       <noscript><p><a href={`/events?month=${m.ym}`}>See this month as a list</a></p></noscript>
+      </Container>
     </main>
   )
 }

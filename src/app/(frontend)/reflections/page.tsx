@@ -4,6 +4,7 @@ import { NewsCardView } from '@/components/news/NewsCard'
 import { renderTime } from '@/lib/news/format'
 import { getReflections } from '@/lib/news/queries'
 import '../news/news.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const revalidate = 600
 export const metadata: Metadata = {
@@ -18,8 +19,9 @@ export default async function ReflectionsPage({ searchParams }: { searchParams: 
   const { cards, totalPages } = await getReflections(page)
   const now = renderTime()
   return (
-    <main className="page news">
-      <h1>Gospel Reflections</h1>
+    <main className="news">
+      <PageHero kicker="Daily Gospel" title="Gospel Reflections" intro={<p>A short reflection on each day’s Gospel.</p>} />
+      <Container width="wide">
       {cards.length ? <div className="news-list">{cards.map((c) => <NewsCardView key={c.key} card={c} size="medium" now={now} headingLevel={2} />)}</div> : <p>No reflections yet.</p>}
       {totalPages > 1 ? (
         <nav className="news-pager" aria-label="Pages">
@@ -28,6 +30,7 @@ export default async function ReflectionsPage({ searchParams }: { searchParams: 
           {page < totalPages ? <Link href={`/reflections?page=${page + 1}`}>Older →</Link> : <span />}
         </nav>
       ) : null}
+      </Container>
     </main>
   )
 }

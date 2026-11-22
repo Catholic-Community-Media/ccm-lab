@@ -33,13 +33,23 @@ export function parseRootTokens(css: string): Record<string, string> {
   return out
 }
 
-/** Custom properties of every flat `selector { … }` block whose selector is exactly `selector` (later blocks win). Comments ignored. */
+/** Custom properties of every top-level `selector { … }` block whose selector is exactly `selector` (later blocks win).
+ *  Comments and blocks nested in `@media { … }` are ignored. */
 export function parseBlockTokens(css: string, selector: string): Record<string, string> {
   const out: Record<string, string> = {}
-  const src = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '')
   for (const m of src.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
     if (m[1].trim() !== selector) continue
     for (const d of m[2].matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[d[1]] = d[2].trim()
   }
+  return out
+}
+
+/** Custom properties inside `@media (prefers-color-scheme: dark) { :root { … } }` (the site dark palette). Comments ignored. */
+export function parseDarkTokens(css: string): Record<string, string> {
+  const src = css.replace(/\/\*[\s\S]*?\*\//g, '')
+  const m = /@media\s*\(prefers-color-scheme:\s*dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(src)
+  const out: Record<string, string> = {}
+  for (const t of (m?.[1] ?? '').matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) out[t[1]] = t[2].trim()
   return out
 }

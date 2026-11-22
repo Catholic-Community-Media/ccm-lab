@@ -86,6 +86,7 @@ test('footer lists radio frequencies and the station legal details', async ({ pa
   await expect(radio).toContainText('New Orleans')
   await expect(footer).toContainText('EIN 16-1769732')
   const badge = radio.getByRole('img', { name: 'We are an EWTN Radio Affiliate' })
+  await badge.scrollIntoViewIfNeeded() // lazy image, far below the fold on the long home page
   await expect(badge).toBeVisible()
   await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await expect(radio.getByRole('link', { name: 'We are an EWTN Radio Affiliate' })).toHaveAttribute('href', /ewtn\.com/)

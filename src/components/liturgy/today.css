@@ -12,14 +12,14 @@
 .litday__links a, .today-card__more a { display: inline-flex; align-items: center; min-height: 44px; }
 .today-card__more { margin: 0; }
 
-.litcal { margin-block: var(--space-5); }
+.litcal { margin-block: var(--space-5); --fc-border-color: var(--color-border); --fc-page-bg-color: var(--color-surface); --fc-neutral-bg-color: var(--color-surface-2); --fc-neutral-text-color: var(--color-text-muted); --fc-today-bg-color: var(--color-surface-2); }
 .litcal .fc-event.litcal__ev { background: none; border: 0; cursor: pointer; }
 .litcal__cell { display: grid; gap: 2px; white-space: normal; color: var(--color-text); font-size: var(--step--1); line-height: 1.25; padding: 2px; }
-.litcal__bar { height: 0.375rem; border-radius: 3px; background: var(--season-accent); }
-.litcal__tag { justify-self: start; font-size: 0.75rem; border: 1px solid var(--color-border); border-radius: 999px; padding: 0 0.375rem; }
+.litcal__bar { height: 0.375rem; border-radius: var(--radius-sm); background: var(--season-accent); }
+.litcal__tag { justify-self: start; font-size: var(--step--1); border: 1px solid var(--color-border); border-radius: 999px; padding: 0 0.375rem; }
 .litcal__tag--refl { background: var(--color-surface-2); }
 .litcal__panel { border: 0; border-top: 0.375rem solid var(--season-accent); border-radius: var(--radius-md); max-width: min(36rem, calc(100vw - 2rem)); padding: var(--space-5); }
-.litcal__panel::backdrop { background: rgb(11 18 32 / 0.5); }
+.litcal__panel::backdrop { background: var(--scrim); }
 .litcal__close { min-height: 44px; margin-top: var(--space-3); }
 @media (max-width: 40rem) { .litcal__name, .litcal__tag { display: none; } .litcal__tag--refl { display: block; font-size: 0; width: 0.5rem; height: 0.5rem; padding: 0; background: var(--color-brand); } }
 .litcal .fc-button { min-height: 44px; min-width: 44px; }

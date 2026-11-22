@@ -2,16 +2,19 @@ import Link from 'next/link'
 import type { Kind } from '@/lib/events/types'
 import { eventsHref, KindChips } from './KindChips'
 import { CalendarMenu } from './CalendarMenu'
+import { Button, Container, PageHero } from '@/components/ui'
 
 /** Shared by /events (list) and /calendar (month): heading, chips, List/Month switch, submit, and the sync/print menu. */
 export function EventsHeader({ path, kind, month, siteUrl }: { path: '/events' | '/calendar'; kind: Kind | null; month: string; siteUrl: string }) {
   return (
-    <header className="evhead">
-      <div className="evhead__top">
-        <h1>Events</h1>
-        <Link className="btn btn--brand" href="/events/submit">Submit an event</Link>
-      </div>
-      <div className="evhead__controls">
+    <>
+      <PageHero kicker="Community calendar" title="Events" intro={<p>Parish, diocesan and Catholic Community Media events across South Louisiana.</p>}>
+        <p className="evhead__submit">
+          <Button href="/events/submit" variant="give">Submit an event</Button>
+        </p>
+      </PageHero>
+      <Container>
+      <div className="evhead evhead__controls">
         <KindChips path={path} kind={kind} month={month} />
         <div className="evhead__view">
           <nav className="evswitch" aria-label="View">
@@ -27,6 +30,7 @@ export function EventsHeader({ path, kind, month, siteUrl }: { path: '/events' |
           <CalendarMenu siteUrl={siteUrl} kind={kind} month={month} />
         </div>
       </div>
-    </header>
+      </Container>
+    </>
   )
 }

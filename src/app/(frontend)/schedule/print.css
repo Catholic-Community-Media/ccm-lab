@@ -5,8 +5,9 @@
   html, body { background: #ffffff !important; }
   body { padding-bottom: 0 !important; }
   body:has(.guide) > *:not(main) { display: none !important; }
-  .page.schedule { max-width: none; margin: 0; padding: 0; }
-  .schedule > *:not(.guide) { display: none !important; }
+  .schedule, .schedule > .ui-container { max-width: none; margin: 0; padding: 0; }
+  /* Plan 14: the guide sits in the page Container; hide the hero and everything around it. */
+  .schedule > *:not(.ui-container), .schedule > .ui-container > *:not(.guide) { display: none !important; }
 
   /* Header / grid / footer; the grid track takes what is left, so rows shrink instead of spilling to page 2. */
   .schedule .guide { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 10in; margin: 0; color: #000000; }

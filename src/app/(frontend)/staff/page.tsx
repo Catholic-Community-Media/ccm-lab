@@ -1,14 +1,16 @@
 import Image from 'next/image'
 import { getStaffDirectory } from '@/lib/staff/queries'
 import './staff.css'
+import { Container, PageHero } from '@/components/ui'
 
 export const metadata = { title: 'Our Staff — Catholic Community Media' }
 
 export default async function StaffPage() {
   const { heading, sections } = await getStaffDirectory()
   return (
-    <main className="page staff">
-      <h1>{heading}</h1>
+    <main className="staff">
+      <PageHero kicker="About us" title={heading} />
+      <Container>
       {sections.map((s) => (
         <section key={s.id} aria-labelledby={`staff-section-${s.id}`}>
           <h2 id={`staff-section-${s.id}`}>{s.name}</h2>
@@ -39,6 +41,7 @@ export default async function StaffPage() {
           </ul>
         </section>
       ))}
+      </Container>
     </main>
   )
 }

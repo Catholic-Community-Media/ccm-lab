@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import Link from 'next/link'
+import { SectionHeader } from '@/components/ui'
 import type { ShowSummary } from '@/lib/episodes/types'
 
 /** Up to 6 other visible shows, in name order, starting after the current show and wrapping around. */
@@ -14,7 +15,7 @@ export function MorePrograms({ shows }: { shows: ShowSummary[] }) {
   if (!shows.length) return null
   return (
     <section aria-labelledby="more-h" className="more-programs">
-      <h2 id="more-h">More programs</h2>
+      <SectionHeader id="more-h" title="More programs" moreHref="/shows" moreLabel="All shows" />
       <ul className="more-programs__list">
         {shows.map((s) => (
           <li key={s.id}>

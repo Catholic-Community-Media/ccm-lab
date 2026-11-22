@@ -3,8 +3,10 @@ import { useId } from 'react'
 import { usePlayer } from './PlayerProvider'
 
 /** Station switch (Baton Rouge | New Orleans | overflowFM). While an episode is loaded, choosing a station returns to live there. */
-export function MarketToggle({ className }: { className?: string }) {
-  const { stations, station, setMarket } = usePlayer()
+export function MarketToggle({ className, radioOnly }: { className?: string; radioOnly?: boolean }) {
+  const { stations: all, station, setMarket } = usePlayer()
+  // radioOnly: just the two AM/FM markets (home hero); the music stream gets its own card there.
+  const stations = radioOnly ? all.filter((s) => s.kind === 'radio') : all
   const name = useId()
   if (!station) return null
   return (

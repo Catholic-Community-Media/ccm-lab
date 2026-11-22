@@ -6,7 +6,7 @@
 .news-card__title { margin: 0; font-family: var(--font-heading); font-size: var(--step-1); line-height: 1.2; overflow-wrap: anywhere; }
 .news-card__link { color: var(--color-text); text-decoration: none; }
 .news-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-md); }
-.news-card__link:hover { color: var(--color-brand); text-decoration: underline; }
+.news-card__link:hover { color: var(--color-brand-text); text-decoration: underline; }
 .news-card__link:focus-visible { outline: none; }
 .news-card:focus-within { outline: 3px solid var(--color-focus); outline-offset: 4px; border-radius: var(--radius-md); }
 .news-card__summary { margin: 0; color: var(--color-text); }
@@ -23,7 +23,7 @@
 .latest-news { margin: var(--space-6) 0; }
 .latest-news__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .latest-news__head h2 { margin: 0; font-size: var(--step-2); }
-.latest-news__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand); }
+.latest-news__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand-text); }
 .latest-news__cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
 
 /* Gospel reflection date tile (when a reflection has no picture) */
@@ -33,6 +33,6 @@
 }
 .reflection-tile__lit { align-self: stretch; background: var(--season-accent); color: var(--on-season-accent); font-size: var(--step--1); font-weight: 700; padding: 0.25rem 0.5rem; border-radius: var(--radius-sm); text-align: center; }
 .reflection-tile__weekday { font-size: 0.8em; font-weight: 800; font-variant-caps: all-small-caps; letter-spacing: 0.08em; }
-.reflection-tile__day { font-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem); font-weight: 800; }
+.reflection-tile__day { font-size: var(--step-4); font-weight: 800; }
 .reflection-tile__month { font-weight: 700; }
 .reflection-tile__citation { margin-top: 0.35em; font-size: 0.85em; font-weight: 700; opacity: 0.9; }

@@ -49,7 +49,7 @@
   font-family: var(--font-heading); font-weight: 800; font-size: var(--step-2);
 }
 .sheet__q .icon { width: 2rem; height: 2rem; }
-.sheet__q--listen { background: var(--c-sky); color: var(--color-text); }
+.sheet__q--listen { background: var(--c-sky); color: var(--color-ink); }
 .sheet__q--watch { background: var(--color-live); color: var(--color-live-contrast); }
 .sheet__q--give { background: var(--color-give); color: var(--color-give-contrast); }
 
@@ -78,12 +78,12 @@
 .site-footer__social { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; align-content: start; }
 .site-footer__social a {
   display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
-  background: var(--color-surface); color: var(--color-brand);
+  background: var(--color-surface); color: var(--color-brand-text);
 }
 .site-footer__social .icon { width: 1.25rem; height: 1.25rem; }
 .site-footer__columns {
   display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--space-5);
-  padding-top: var(--space-5); border-top: 1px solid rgb(255 255 255 / 0.25);
+  padding-top: var(--space-5); border-top: 1px solid var(--on-navy-line);
 }
 .site-footer__columns h2 {
   margin: 0 0 var(--space-2); font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase;
@@ -92,7 +92,7 @@
 .site-footer__columns a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .site-footer__radio {
   display: grid; gap: var(--space-3); padding: var(--space-4) var(--space-5);
-  border-radius: var(--radius-lg); background: rgb(255 255 255 / 0.1);
+  border-radius: var(--radius-lg); background: var(--on-navy-tint);
 }
 .site-footer__radio h2 { margin: 0; font-size: var(--step--1); letter-spacing: 0.1em; text-transform: uppercase; }
 .site-footer__radio ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2) var(--space-6); }
@@ -102,7 +102,7 @@
 .site-footer__radio b { font-family: var(--font-heading); font-weight: 800; font-size: var(--step-1); }
 .site-footer__legal {
   display: grid; gap: var(--space-3); padding-top: var(--space-4);
-  border-top: 1px solid rgb(255 255 255 / 0.25); font-size: var(--step--1);
+  border-top: 1px solid var(--on-navy-line); font-size: var(--step--1);
 }
 .site-footer__mission { max-width: 60rem; font-size: var(--step-0); }
 .site-footer__fineprint { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
@@ -124,7 +124,8 @@
   /* Both logos share one grid cell and crossfade; the tall header (top of the page) shows the vertical one. */
   /* The box follows the header height, so the faded-out vertical logo can't overhang the compact header (or catch clicks). */
   .site-header__logos { display: grid; grid-template-rows: minmax(0, 1fr); align-items: center; height: calc(var(--header-h) - 0.5rem); }
-  .site-header__logos > img { grid-area: 1 / 1; max-height: 100%; transition: opacity 200ms ease; }
+  .site-header__logos picture { display: contents; } /* dark-mode <source> wrappers stay out of the grid */
+  .site-header__logos img { grid-area: 1 / 1; max-height: 100%; transition: opacity 200ms ease; }
   .site-header__vertical { opacity: 0; }
   .site-header[data-tall='true'] { --header-h: 7rem; }
   .site-header[data-tall='true'] .site-header__wordmark { opacity: 0; }
@@ -132,5 +133,5 @@
   .site-header__inner { transition: height 200ms ease; }
 }
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
-  .site-header__logos > img, .site-header__inner { transition: none; }
+  .site-header__logos img, .site-header__inner { transition: none; }
 }

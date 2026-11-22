@@ -1,7 +1,8 @@
 /* News: /news front page, section pages, CCM story pages. Signal tokens only. */
-.news h1 { margin: 0 0 var(--space-5); font-size: clamp(2rem, 1.4rem + 3vw, 3.25rem); line-height: 1.1; }
-.news-crumb { margin: 0 0 var(--space-2); font-weight: 700; color: var(--color-text-muted); }
-.news-crumb a { color: var(--color-brand); }
+.news-crumb { margin: 0 0 var(--space-4); font-weight: 700; color: var(--color-text-muted); }
+.news-crumb a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); }
+.ui-hero .news-story__meta { margin: 0; color: var(--color-brand-contrast); }
+.news-crumb a { color: var(--color-brand-text); }
 
 /* Front page */
 .news-top { display: grid; gap: var(--space-6); margin-bottom: var(--space-6); }
@@ -9,7 +10,7 @@
 .news-row { padding-top: var(--space-5); margin-bottom: var(--space-6); border-top: 1px solid var(--color-border); }
 .news-row__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-bottom: var(--space-4); }
 .news-row__head h2 { margin: 0; font-size: var(--step-2); }
-.news-row__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand); }
+.news-row__more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand-text); }
 .news-row__cards { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(14rem, 100%), 1fr)); }
 @media (min-width: 900px) {
   .news-card--lead { grid-template-columns: 3fr 2fr; align-items: center; gap: var(--space-5); }
@@ -20,7 +21,7 @@
 /* Section pages */
 .news-list { display: grid; gap: var(--space-6); grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); }
 .news-pager { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-6); }
-.news-pager a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand); }
+.news-pager a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; color: var(--color-brand-text); }
 
 /* Story pages */
 .news-story { max-width: 46rem; margin: 0 auto; }
@@ -30,9 +31,9 @@
 .news-story__img img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
 .news-story__lead { font-size: var(--step-1); }
 .news-credit { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); color: var(--color-text-muted); }
-.news-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand); font-weight: 700; }
+.news-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
 
 /* Gospel reflection pages */
 .reflection-citation { margin: 0 0 var(--space-5); }
-.reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand); font-weight: 700; }
-.news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: 1.25rem; }
+.reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
+.news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: var(--step-1); }

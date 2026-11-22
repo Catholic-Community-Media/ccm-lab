@@ -5,7 +5,7 @@ import { fontVariables } from '@/styles/fonts'
 import { getMarkets, getMusicStation } from '@/lib/getMarkets'
 import { PlayerProvider } from '@/player/PlayerProvider'
 
-export const metadata = { title: 'CCM Radio Player', robots: { index: false, follow: false } }
+export const metadata = { title: 'Radio Player — Catholic Community Media', robots: { index: false, follow: false } }
 export const revalidate = 3600
 
 export default async function PopoutLayout({ children }: { children: React.ReactNode }) {
