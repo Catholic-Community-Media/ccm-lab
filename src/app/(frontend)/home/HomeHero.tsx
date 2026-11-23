@@ -5,6 +5,8 @@ import { useOnNow } from '@/lib/schedule/useOnNow'
 import { isActive } from '@/player/labels'
 import { MarketToggle } from '@/player/MarketToggle'
 import { usePlayer } from '@/player/PlayerProvider'
+import { PledgeHero } from '@/components/pledge/PledgeHero'
+import { usePledge } from '@/components/pledge/PledgeProvider'
 import { WakeUpLive } from '../watch/WakeUpLive'
 
 const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })
@@ -14,6 +16,9 @@ export function HomeHero({ giveHref }: { giveHref: string }) {
   const { state, market, toggle, playLive } = usePlayer()
   const { current } = useOnNow(market?.key)
   const playing = isActive(state) && state.source?.kind === 'live'
+  const pledge = usePledge()
+  // A pledge drive takes the hero over (spec §5); hooks above stay unconditional.
+  if (pledge && pledge.state !== 'off' && pledge.drive) return <PledgeHero p={pledge} giveHref={giveHref} />
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
       <div className="home-hero__text">
