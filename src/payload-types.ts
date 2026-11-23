@@ -176,6 +176,7 @@ export interface Config {
       prayer: TaskPrayer;
       events: TaskEvents;
       news: TaskNews;
+      pledge: TaskPledge;
       inline: {
         input: unknown;
         output: unknown;
@@ -2202,7 +2203,8 @@ export interface PayloadJob {
           | 'purgeFormResponses'
           | 'prayer'
           | 'events'
-          | 'news';
+          | 'news'
+          | 'pledge';
         taskID: string;
         input?:
           | {
@@ -2246,6 +2248,7 @@ export interface PayloadJob {
         | 'prayer'
         | 'events'
         | 'news'
+        | 'pledge'
       )
     | null;
   queue?: string | null;
@@ -3819,6 +3822,16 @@ export interface TaskNews {
     added?: number | null;
     failed?: number | null;
     deleted?: number | null;
+  };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskPledge".
+ */
+export interface TaskPledge {
+  input?: unknown;
+  output: {
+    reset?: number | null;
   };
 }
 /**

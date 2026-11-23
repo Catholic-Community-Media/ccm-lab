@@ -38,9 +38,9 @@ const MAX_TRIES = 5
 const attempts = new Map<string, number[]>()
 
 /** In-memory limiter (per server process): true = allowed. Counts every call; a successful unlock clears the key (clearRateLimit). */
-export function rateLimit(key: string, now = Date.now()): boolean {
+export function rateLimit(key: string, now = Date.now(), max = MAX_TRIES): boolean {
   const recent = (attempts.get(key) ?? []).filter((t) => now - t < WINDOW_MS)
-  if (recent.length >= MAX_TRIES) {
+  if (recent.length >= max) {
     attempts.set(key, recent)
     return false
   }
