@@ -26,8 +26,10 @@ const base = {
   driveOverride: 'auto', liveOverride: state === 'live' ? 'live' : state === 'offAir' ? 'off' : 'auto',
   liveUntil: state === 'offAir' ? new Date(chicagoWallToUtc(addDays(t, 1), 0)).toISOString() : null, liveOverrideAt: iso, liveOverrideBy: 'Lab seed',
 }
+// Re-seeding an existing drive only changes dates and state: clubs, Zeffy links and numbers staff entered are kept.
+const { clubs: _c, zeffyUrl: _z, total: _t, giftCount: _g, goal: _o, ...stateOnly } = base
 const drive = existing
-  ? await payload.update({ collection: 'pledgeDrives', id: existing.id, data: base as never, overrideAccess: true, depth: 0 })
+  ? await payload.update({ collection: 'pledgeDrives', id: existing.id, data: stateOnly as never, overrideAccess: true, depth: 0 })
   : await payload.create({ collection: 'pledgeDrives', data: base as never, overrideAccess: true, depth: 0 })
 if (!existing) {
   await payload.create({ collection: 'pledgeMatches', overrideAccess: true, data: { drive: drive.id, sponsor: 'Knights of Columbus', amount: 5000, start: iso, end: new Date(now + 2 * 3600_000).toISOString() } as never })
