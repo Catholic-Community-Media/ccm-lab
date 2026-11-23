@@ -42,13 +42,13 @@ export function PledgeHero({ p, giveHref }: { p: PledgePublic; giveHref: string 
   if (p.state === 'live') return (
     <section className="pledge-hero pledge-hero--live" aria-labelledby="pledge-hero-title" data-testid="pledge-hero-live">
       <div className="pledge-hero__video">
-        <p className="home-hero__onair pledge-hero__onair--live"><span className="pledge-pulse" aria-hidden="true" />Live pledge drive</p>
         <h1 id="pledge-hero-title" className="pledge-hero__sr">{d.name} Pledge Drive — live</h1>
         <div className="embed embed--video"><iframe src={LIGHTCAST_LIVE_SRC} title="Pledge drive live" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="eager" referrerPolicy="no-referrer-when-downgrade" /></div>
-        <div className="pledge-hero__actions">{call}{d.zeffyPath ? null : give}</div>
+        {d.zeffyPath ? null : <div className="pledge-hero__actions">{call}{give}</div>}
         <DriveBox p={p} />
       </div>
-      {d.zeffyPath ? give : null}
+      {/* "Live now" is already on the banner; the side column is the Zeffy form with Call under it (Christopher, 2026-11-23). */}
+      {d.zeffyPath ? <div className="pledge-hero__side">{give}{call}</div> : null}
     </section>
   )
   const playing = isActive(state) && state.source?.kind === 'live'
