@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { isAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { LIMITS } from '@/lib/photos/shapes'
+import { NEWS_TAG } from '@/lib/news/types'
 
 export const PHOTO_GRAPHICS_TAG = 'photo-graphics'
 
@@ -11,7 +12,7 @@ export const PhotoGraphics: GlobalConfig = {
   label: 'Photo graphics',
   admin: { group: 'Website', hidden: ({ user }) => (user as { role?: string } | null)?.role !== 'admin' },
   access: { read: () => true, update: isAdmin },
-  hooks: { afterChange: [() => safeRevalidateTag(PHOTO_GRAPHICS_TAG)] },
+  hooks: { afterChange: [() => { safeRevalidateTag(PHOTO_GRAPHICS_TAG); safeRevalidateTag(NEWS_TAG) }] }, // news pages carry tags, credits and the fallback
   fields: [
     { name: 'tags', type: 'array', labels: { singular: 'Tag', plural: 'Tags' }, admin: { description: 'e.g. Breaking, Live, Update. Shown in capitals.' }, fields: [
       { type: 'row', fields: [

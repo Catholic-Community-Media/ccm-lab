@@ -18,4 +18,7 @@ export type NewsCard = {
   /** null for feed items */
   storyType: 'news' | 'reflection' | null
   reflection: { date: string; citation: string; lit?: { name: string; color: LitColor } | null } | null
+  /** Plan 16: the story's tag and credit, drawn over the photo by the page (null for feed items and reflections). */
+  tag: { text: string; tone: 'red' | 'navy' | 'gold' | 'blue' } | null
+  credit: string | null
 }

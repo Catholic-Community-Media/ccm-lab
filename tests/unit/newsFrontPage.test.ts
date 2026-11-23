@@ -6,7 +6,7 @@ import type { NewsCard } from '@/lib/news/types'
 const NOW = Date.parse('2026-11-18T18:00:00Z')
 const sec = [{ id: 1, slug: 'from-ccm', name: 'From CCM', order: 0 }, { id: 2, slug: 'gulf-coast', name: 'Gulf Coast', order: 1 }, { id: 3, slug: 'baton-rouge', name: 'Baton Rouge', order: 2 }]
 let n = 0
-const card = (o: Partial<NewsCard>): NewsCard => ({ key: `w:${++n}`, kind: 'wire', title: `T${n}`, summary: '', href: 'https://x.org', external: true, image: null, imageAlt: '', source: 'X', sectionSlug: 'gulf-coast', sectionName: 'Gulf Coast', publishedAt: '2026-11-18T10:00:00Z', featured: false, topStoryUntil: null, storyType: null, reflection: null, ...o })
+const card = (o: Partial<NewsCard>): NewsCard => ({ key: `w:${++n}`, kind: 'wire', title: `T${n}`, summary: '', href: 'https://x.org', external: true, image: null, imageAlt: '', source: 'X', sectionSlug: 'gulf-coast', sectionName: 'Gulf Coast', publishedAt: '2026-11-18T10:00:00Z', featured: false, topStoryUntil: null, storyType: null, reflection: null, tag: null, credit: null, ...o } as NewsCard)
 
 describe('buildFrontPage', () => {
   it('a current Top story leads', () => {

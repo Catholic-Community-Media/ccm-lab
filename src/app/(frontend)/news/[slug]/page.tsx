@@ -3,6 +3,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NewsCardView } from '@/components/news/NewsCard'
+import { ShareButton } from '@/components/share/ShareButton'
+import '@/components/news/news-card.css'
 import { longNewsDate, renderTime } from '@/lib/news/format'
 import { getSectionPage, getStory } from '@/lib/news/queries'
 import '../news.css'
@@ -12,6 +14,8 @@ export const revalidate = 600
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string }> }
 
 const pageOf = (v?: string) => Math.max(1, Math.floor(Number(v)) || 1)
+/** Link previews and share links need full addresses. */
+const absolute = (p: string) => new URL(p, process.env.SITE_URL || 'https://catholiccommunityradio.org').toString()
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { slug } = await params
@@ -21,7 +25,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!s) return { title: 'Not found — Catholic Community Media' }
   return {
     title: `${s.headline} — Catholic Community Media`, description: s.summary,
-    openGraph: { title: s.headline, description: s.summary, type: 'article', ...(s.image ? { images: [{ url: s.image.url, alt: s.image.alt }] } : {}) },
+    openGraph: { title: s.headline, description: s.summary, type: 'article', ...(s.image?.social ? { images: [{ url: absolute(s.image.social), width: 1200, height: 630, alt: s.image.alt }] } : {}) },
+    ...(s.image?.social ? { twitter: { card: 'summary_large_image' as const, images: [absolute(s.image.social)] } } : {}),
   }
 }
 
@@ -56,16 +61,24 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
       <PageHero kicker="News · From Catholic Community Media" title={s.headline} intro={<p className="news-story__meta">{s.byline ? <>By {s.byline} · </> : null}<time dateTime={s.publishedAt}>{longNewsDate(s.publishedAt)}</time></p>} />
       <Container width="reading">
       <article className="news-story">
-        <p className="news-crumb"><Link href="/news">← All news</Link></p>
+        <div className="news-story__top">
+          <p className="news-crumb"><Link href="/news">← All news</Link></p>
+          <ShareButton url={absolute(`/news/${s.slug}`)} title={s.headline} text={s.summary} />
+        </div>
         {s.image ? (
-          <div className="news-story__img">
-            <Image src={s.image.url} alt={s.image.alt} width={s.image.width ?? 1200} height={s.image.height ?? 675} sizes="(min-width: 60rem) 52rem, 100vw" priority />
-          </div>
+          <figure className="news-story__img news-story__photo">
+            <div className="news-story__photo-frame">
+              <Image src={s.image.url} alt={s.image.alt} width={s.image.width ?? 1600} height={s.image.height ?? 900} sizes="(min-width: 60rem) 52rem, 100vw" priority />
+              {s.image.tag ? <span className={`news-photo-tag news-photo-tag--${s.image.tag.tone}`}>{s.image.tag.text}</span> : null}
+            </div>
+            {s.image.credit ? <figcaption className="news-story__photo-credit">{s.image.credit}</figcaption> : null}
+          </figure>
         ) : null}
         {s.bodyHtml ? <div className="prose news-story__body" dangerouslySetInnerHTML={{ __html: s.bodyHtml }} /> : <p className="news-story__lead">{s.summary}</p>}
         {s.basedOn ? (
           <p className="news-credit">Based on reporting by <a href={s.basedOn.link} target="_blank" rel="noopener noreferrer">{s.basedOn.source || 'the original source'}<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></a></p>
         ) : null}
+        <div className="news-story__share"><ShareButton url={absolute(`/news/${s.slug}`)} title={s.headline} text={s.summary} /></div>
       </article>
       </Container>
     </main>
