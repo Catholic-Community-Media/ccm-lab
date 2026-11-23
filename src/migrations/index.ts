@@ -36,6 +36,7 @@ import * as migration_20261119_180555_news_reflections from './20261119_180555_n
 import * as migration_20261119_191951_user_photo from './20261119_191951_user_photo';
 import * as migration_20261119_203412_overflow_stream from './20261119_203412_overflow_stream';
 import * as migration_20261119_222700_local_observances from './20261119_222700_local_observances';
+import * as migration_20261123_153050_pledge_drive from './20261123_153050_pledge_drive';
 
 export const migrations = [
   {
@@ -226,6 +227,11 @@ export const migrations = [
   {
     up: migration_20261119_222700_local_observances.up,
     down: migration_20261119_222700_local_observances.down,
-    name: '20261119_222700_local_observances'
+    name: '20261119_222700_local_observances',
+  },
+  {
+    up: migration_20261123_153050_pledge_drive.up,
+    down: migration_20261123_153050_pledge_drive.down,
+    name: '20261123_153050_pledge_drive'
   },
 ];
