@@ -151,7 +151,7 @@ export const getReflections = unstable_cache(async (page: number) => {
 /** /reflections/<ymd>: the published reflection for that day. */
 export const getReflection = unstable_cache(async (ymd: string): Promise<StoryPage | null> => {
   const payload = await getPayload({ config })
-  const res = await payload.find({ collection: 'newsStories', limit: 1, depth: 1, overrideAccess: false, sort: '-publishAt',
+  const res = await payload.find({ collection: 'newsStories', limit: 1, depth: 2, overrideAccess: false, sort: '-publishAt',
     where: { and: [reflectionsWhere, { reflectionDate: { greater_than_equal: `${ymd}T00:00:00.000Z`, less_than_equal: `${ymd}T23:59:59.999Z` } }] } })
   const d = res.docs[0] as unknown as FullStory | undefined
   const year = +ymd.slice(0, 4)

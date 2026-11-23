@@ -16,7 +16,8 @@ export function ShareButton({ url, title, text }: { url: string; title: string; 
   const copy = async () => { await navigator.clipboard?.writeText(url).catch(() => {}); setCopied(true); setTimeout(() => setCopied(false), 2000) }
   const l = shareLinks(url, title)
   return (
-    <div className="share" ref={menu} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}>
+    <div className="share" ref={menu} onKeyDown={(e) => { if (e.key === 'Escape') setOpen(false) }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false) }}>
       <button type="button" className="ui-btn ui-btn--ghost share__btn" aria-expanded={open} onClick={() => void share()}><Icon name="share" /> Share</button>
       {open ? (
         <div className="share__menu" role="menu">
