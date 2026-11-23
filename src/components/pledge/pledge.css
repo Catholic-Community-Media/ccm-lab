@@ -27,6 +27,8 @@
 .pledge-hero__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
 /* Call fills the rest of the side column, so its bottom lines up with the Drive box. */
 .pledge-hero__side .pledge-hero__call { flex: 1 1 auto; }
+/* Off air: Play live radio runs the full width of the Drive box below it. */
+.pledge-hero__radio .home-hero__btn--play { align-self: stretch; justify-content: center; }
 /* Off air the Drive box sits at the bottom of the radio column, level with Call. */
 .pledge-hero__radio .pledge-box { margin-block-start: auto; }
 .pledge-hero__zeffy { min-width: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
