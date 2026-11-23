@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { ValidationError } from 'payload'
-import { canPledge, isAdmin, isPledgeStaff } from '@/access/roles'
+import { canPledge, editorFieldOnly, isAdmin, isEditorOrAdmin, isPledgeStaff } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { TIME_OPTIONS } from '@/lib/schedule/chicago'
 import { hashPassword } from '@/lib/site/secure'
@@ -19,13 +19,15 @@ export function stampNumbers(data: Data, originalDoc: Data | undefined, by: stri
 const who = (u: unknown) => ((u as Data | null)?.name || (u as Data | null)?.email || 'Staff') as string
 const revalidate = () => safeRevalidateTag(PLEDGE_TAG)
 const ro = { readOnly: true }
+/** Drive settings and overrides: admins and editors only. Checkbox-only pledge staff can still save the numbers. */
+const EDIT = { create: editorFieldOnly, update: editorFieldOnly }
 const time = (name: string, label: string, defaultValue: string) => ({ name, label, type: 'select' as const, required: true, defaultValue, options: TIME_OPTIONS })
 
 export const PledgeDrives: CollectionConfig = {
   slug: 'pledgeDrives',
   labels: { singular: 'Pledge drive', plural: 'Pledge drives' },
   admin: { group: 'Pledge', useAsTitle: 'name', defaultColumns: ['name', 'startDate', 'endDate', 'goal', 'total'], hidden: ({ user }) => !canPledge(user as never) },
-  access: { read: isPledgeStaff, create: isPledgeStaff, update: isPledgeStaff, delete: isAdmin },
+  access: { read: isPledgeStaff, create: isEditorOrAdmin, update: isPledgeStaff, delete: isAdmin },
   hooks: {
     beforeValidate: [async ({ data, originalDoc, req }) => {
       if (!data) return data
@@ -47,44 +49,44 @@ export const PledgeDrives: CollectionConfig = {
     afterDelete: [revalidate],
   },
   fields: [
-    { name: 'name', type: 'text', required: true, admin: { description: 'e.g. Fall 2027' } },
+    { name: 'name', access: EDIT, type: 'text', required: true, admin: { description: 'e.g. Fall 2027' } },
     { type: 'row', fields: [
-      { name: 'startDate', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
-      { name: 'endDate', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+      { name: 'startDate', access: EDIT, type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
+      { name: 'endDate', access: EDIT, type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
     ] },
     { type: 'row', fields: [
       { name: 'goal', type: 'number', required: true, defaultValue: 25000, min: 0 },
       { name: 'total', type: 'number', defaultValue: 0, min: 0 },
       { name: 'giftCount', type: 'number', defaultValue: 0, min: 0 },
     ] },
-    { name: 'zeffyUrl', label: 'Zeffy donation form (link or embed code)', type: 'text', admin: { description: 'Shown on the pledge page. Leave empty to use the site’s Give now button.' } },
+    { name: 'zeffyUrl', access: EDIT, label: 'Zeffy donation form (link or embed code)', type: 'text', admin: { description: 'Shown on the pledge page. Leave empty to use the site’s Give now button.' } },
     { name: 'clubs', type: 'array', fields: [
-      { name: 'name', type: 'text', required: true },
-      { name: 'zeffyUrl', label: 'Zeffy join form (link or embed code)', type: 'text' },
+      { name: 'name', access: EDIT, type: 'text', required: true },
+      { name: 'zeffyUrl', access: EDIT, label: 'Zeffy join form (link or embed code)', type: 'text' },
       { name: 'newMembers', type: 'number', defaultValue: 0, min: 0 },
     ] },
-    { name: 'liveBlock', type: 'group', label: 'Default live block (every drive day)', fields: [{ type: 'row', fields: [time('start', 'Starts', '07:00'), time('end', 'Ends', '10:00')] }] },
-    { name: 'dayOverrides', label: 'Days with different live times', type: 'array', admin: { description: 'Add a day to give it its own segments. A day with no segments has no live pledge time.' }, fields: [
+    { name: 'liveBlock', access: EDIT, type: 'group', label: 'Default live block (every drive day)', fields: [{ type: 'row', fields: [time('start', 'Starts', '07:00'), time('end', 'Ends', '10:00')] }] },
+    { name: 'dayOverrides', access: EDIT, label: 'Days with different live times', type: 'array', admin: { description: 'Add a day to give it its own segments. A day with no segments has no live pledge time.' }, fields: [
       { name: 'date', type: 'date', required: true, admin: { date: { pickerAppearance: 'dayOnly' } } },
       { name: 'segments', type: 'array', fields: [{ type: 'row', fields: [time('start', 'Starts', '07:00'), time('end', 'Ends', '10:00')] }] },
     ] },
     { type: 'row', fields: [
-      { name: 'phoneBr', label: 'Pledge phone · Baton Rouge', type: 'text' },
-      { name: 'phoneNola', label: 'Pledge phone · New Orleans', type: 'text' },
+      { name: 'phoneBr', access: EDIT, label: 'Pledge phone · Baton Rouge', type: 'text' },
+      { name: 'phoneNola', access: EDIT, label: 'Pledge phone · New Orleans', type: 'text' },
     ] },
-    { name: 'volunteerPasscode', label: 'Volunteer passcode', type: 'text', virtual: true, admin: { description: 'Set or change the passcode for /pledge/shoutout. Leave blank to keep the current one. A new passcode signs everyone out.' } },
-    { name: 'passcodeHash', type: 'text', access: { read: () => false }, admin: { hidden: true } },
+    { name: 'volunteerPasscode', access: EDIT, label: 'Volunteer passcode', type: 'text', virtual: true, admin: { description: 'Set or change the passcode for /pledge/shoutout. Leave blank to keep the current one. A new passcode signs everyone out.' } },
+    { name: 'passcodeHash', type: 'text', access: { read: () => false, create: editorFieldOnly, update: editorFieldOnly }, admin: { hidden: true } },
     { type: 'row', fields: [
-      { name: 'thankYou', label: 'Thank You', type: 'select', defaultValue: 'auto', options: [{ label: 'Auto (for the days below after the drive)', value: 'auto' }, { label: 'On until I turn it off', value: 'on' }, { label: 'Off', value: 'off' }] },
-      { name: 'thankYouDays', type: 'number', defaultValue: 7, min: 0 },
+      { name: 'thankYou', access: EDIT, label: 'Thank You', type: 'select', defaultValue: 'auto', options: [{ label: 'Auto (for the days below after the drive)', value: 'auto' }, { label: 'On until I turn it off', value: 'on' }, { label: 'Off', value: 'off' }] },
+      { name: 'thankYouDays', access: EDIT, type: 'number', defaultValue: 7, min: 0 },
     ] },
-    { name: 'driveOverride', type: 'select', defaultValue: 'auto', options: ['auto', 'off'], admin: { position: 'sidebar', ...ro } },
-    { name: 'driveOverrideAt', type: 'date', admin: { position: 'sidebar', ...ro } },
-    { name: 'driveOverrideBy', type: 'text', admin: { position: 'sidebar', ...ro } },
-    { name: 'liveOverride', type: 'select', defaultValue: 'auto', options: ['auto', 'live', 'off'], admin: { position: 'sidebar', ...ro } },
-    { name: 'liveUntil', type: 'date', admin: { position: 'sidebar', ...ro } },
-    { name: 'liveOverrideAt', type: 'date', admin: { position: 'sidebar', ...ro } },
-    { name: 'liveOverrideBy', type: 'text', admin: { position: 'sidebar', ...ro } },
+    { name: 'driveOverride', access: EDIT, type: 'select', defaultValue: 'auto', options: ['auto', 'off'], admin: { position: 'sidebar', ...ro } },
+    { name: 'driveOverrideAt', access: EDIT, type: 'date', admin: { position: 'sidebar', ...ro } },
+    { name: 'driveOverrideBy', access: EDIT, type: 'text', admin: { position: 'sidebar', ...ro } },
+    { name: 'liveOverride', access: EDIT, type: 'select', defaultValue: 'auto', options: ['auto', 'live', 'off'], admin: { position: 'sidebar', ...ro } },
+    { name: 'liveUntil', access: EDIT, type: 'date', admin: { position: 'sidebar', ...ro } },
+    { name: 'liveOverrideAt', access: EDIT, type: 'date', admin: { position: 'sidebar', ...ro } },
+    { name: 'liveOverrideBy', access: EDIT, type: 'text', admin: { position: 'sidebar', ...ro } },
     { name: 'numbersUpdatedAt', type: 'date', admin: { position: 'sidebar', ...ro } },
     { name: 'numbersUpdatedBy', type: 'text', admin: { position: 'sidebar', ...ro } },
   ],

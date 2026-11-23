@@ -1,5 +1,5 @@
 import type { Endpoint, Payload, PayloadRequest } from 'payload'
-import { canPledge } from '@/access/roles'
+import { canPledge, canRunDrive } from '@/access/roles'
 import { cookieSecure } from '@/lib/cookieSecure'
 import { earlySpam } from '@/lib/forms/spam'
 import { clearRateLimit, clientIp, rateLimit as defaultRateLimit, verifyPassword } from '@/lib/site/secure'
@@ -27,7 +27,8 @@ const MATCH_KINDS = ['start', 'extend', 'until', 'end', 'auto']
 export function createActionHandler(kind: 'live' | 'drive' | 'match', deps: ActionDeps) {
   return async (req: PayloadRequest): Promise<Response> => {
     if (!req.user) return json({ error: 'Sign in' }, 401)
-    if (!canPledge(req.user as never)) return json({ error: 'Forbidden' }, 403)
+    // Matches: anyone with pledge access. Live segment and drive: admins and editors only.
+    if (!(kind === 'match' ? canPledge : canRunDrive)(req.user as never)) return json({ error: 'Forbidden' }, 403)
     const b = (await readJson(req)) ?? {}
     const now = deps.now()
     const a = b.action as Record<string, unknown> | string | undefined
@@ -112,7 +113,7 @@ export const pledgeDriveEndpoint: Endpoint = { path: '/pledge/drive', method: 'p
 export const pledgeMatchEndpoint: Endpoint = { path: '/pledge/match', method: 'post', handler: createActionHandler('match', { now: Date.now, load }) }
 export const pledgeNewDriveEndpoint: Endpoint = { path: '/pledge/new-drive', method: 'post', handler: async (req) => {
   if (!req.user) return json({ error: 'Sign in' }, 401)
-  if (!canPledge(req.user as never)) return json({ error: 'Forbidden' }, 403)
+  if (!canRunDrive(req.user as never)) return json({ error: 'Forbidden' }, 403)
   const b = (await readJson(req)) ?? {}
   const name = typeof b.name === 'string' ? b.name.trim() : ''
   const ymd = /^\d{4}-\d{2}-\d{2}$/

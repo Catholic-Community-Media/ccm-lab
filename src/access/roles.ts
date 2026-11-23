@@ -16,4 +16,7 @@ type PledgeUser = { role?: Role | string | null; pledgeAccess?: boolean | null }
 /** Pledge drive access is a per-person toggle (Christopher, 2026-11-23): admins and editors always; anyone else when the checkbox is on. */
 export const canPledge = (user: PledgeUser): boolean => hasRole(user, 'admin', 'editor') || user?.pledgeAccess === true
 export const isPledgeStaff: Access = ({ req }) => canPledge(req.user as PledgeUser)
+/** Running the drive (go live, extend, end, start/end the drive, drive settings) stays with admins and editors (Christopher, 2026-11-23); the checkbox alone gives Numbers, Shout-outs and Matches. */
+export const canRunDrive = (user: PledgeUser): boolean => hasRole(user, 'admin', 'editor')
+export const editorFieldOnly: FieldAccess = ({ req }) => hasRole(req.user as MaybeUser, 'admin', 'editor')
 export const adminFieldOnly: FieldAccess = ({ req }) => hasRole(req.user as MaybeUser, 'admin')

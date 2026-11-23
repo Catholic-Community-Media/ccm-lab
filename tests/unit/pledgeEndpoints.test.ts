@@ -17,12 +17,21 @@ const deps = { now: () => NOW, load: async () => ({ drives: [drive()], drive: dr
 
 describe('POST /pledge/live', () => {
   const h = createActionHandler('live', deps)
-  it('401 signed out, 403 without pledge access', async () => {
+  it('401 signed out, 403 without pledge access, 403 for checkbox-only pledge access (admins and editors run the drive)', async () => {
     expect((await h(req({ driveId: 1, action: { kind: 'goLive' } }).r)).status).toBe(401)
     expect((await h(req({ driveId: 1, action: { kind: 'goLive' } }, { user: { role: 'volunteer' } }).r)).status).toBe(403)
+    expect((await h(req({ driveId: 1, action: { kind: 'goLive' } }, { user: { role: 'volunteer', pledgeAccess: true } }).r)).status).toBe(403)
+    expect((await createActionHandler('drive', deps)(req({ driveId: 1, action: 'end' }, { user: { role: 'volunteer', pledgeAccess: true } }).r)).status).toBe(403)
+  })
+  it('checkbox-only pledge access can still run a match', async () => {
+    const m = createActionHandler('match', deps)
+    const { r, update } = req({ matchId: 1, action: { kind: 'auto' } }, { user: { role: 'volunteer', pledgeAccess: true } })
+    ;(r as unknown as { payload: { findByID: () => Promise<unknown> } }).payload.findByID = async () => ({ id: 1, drive: 1, sponsor: 'KC', amount: 5000, start: '2027-10-05T13:00:00.000Z', end: '2027-10-05T14:00:00.000Z', override: 'on' })
+    expect((await m(r)).status).toBe(200)
+    expect(update).toHaveBeenCalledWith(expect.objectContaining({ collection: 'pledgeMatches', data: expect.objectContaining({ override: 'auto' }) }))
   })
   it('Extend +30 saves liveUntil and who', async () => {
-    const { r, update } = req({ driveId: 1, action: { kind: 'extend', minutes: 30 } }, { user: { id: 3, role: 'volunteer', pledgeAccess: true, name: 'Christopher' } })
+    const { r, update } = req({ driveId: 1, action: { kind: 'extend', minutes: 30 } }, { user: { id: 3, role: 'editor', name: 'Christopher' } })
     expect((await h(r)).status).toBe(200)
     expect(update).toHaveBeenCalledWith(expect.objectContaining({ collection: 'pledgeDrives', id: 1,
       data: expect.objectContaining({ liveOverride: 'live', liveUntil: new Date(chicagoWallToUtc('2027-10-05', 10 * 60 + 30)).toISOString(), liveOverrideBy: 'Christopher' }) }))

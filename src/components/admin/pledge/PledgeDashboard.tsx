@@ -4,7 +4,7 @@ import { TIME_OPTIONS, formatChicagoTime } from '@/lib/schedule/chicago'
 import { TIER_LABEL, type Drive, type Match, type PledgeStateName, type Shoutout } from '@/lib/pledge/types'
 import './pledge.css'
 
-type Props = { drives: { id: number; name: string }[]; drive: Drive | null; state: PledgeStateName; status: string; liveOverridden: boolean; driveOverridden: boolean
+type Props = { canRun: boolean; drives: { id: number; name: string }[]; drive: Drive | null; state: PledgeStateName; status: string; liveOverridden: boolean; driveOverridden: boolean
   matches: Match[]; activeMatchId: number | null; shoutouts: Shoutout[] }
 const money = (n: number) => `$${n.toLocaleString('en-US')}`
 const when = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' })
@@ -39,7 +39,8 @@ export function PledgeDashboard(p: Props) {
       {error ? <p className="pledge-admin__error" role="alert">{error}</p> : null}
       <section className={`pledge-admin__strip pledge-admin__strip--${p.state}`} aria-label="Pledge status">
         <p className="pledge-admin__status" data-testid="pledge-status">{p.status}</p>
-        {d ? (
+        {/* Live and drive controls: admins and editors only (the endpoints refuse anyone else too). */}
+        {d && p.canRun ? (
           <div className="pledge-admin__controls">
             <div className="pledge-admin__group" role="group" aria-label="Live segment">
               <button type="button" className="pledge-admin__btn pledge-admin__btn--live" disabled={busy} onClick={() => live({ kind: 'goLive' })}>Go live now</button>
@@ -98,9 +99,9 @@ export function PledgeDashboard(p: Props) {
             {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a className="pledge-admin__btn pledge-admin__btn--ghost" href="/admin/collections/pledgeMatches/create">Add match</a>
           </section>
-          <DrivePanel drives={p.drives} drive={d} onError={setError} />
+          {p.canRun ? <DrivePanel drives={p.drives} drive={d} onError={setError} /> : null}
         </div>
-      ) : <DrivePanel drives={p.drives} drive={null} onError={setError} />}
+      ) : p.canRun ? <DrivePanel drives={p.drives} drive={null} onError={setError} /> : <p className="pledge-admin__muted">No pledge drive is set up yet.</p>}
     </>
   )
 }

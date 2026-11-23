@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ROLES, canPledge } from '@/access/roles'
+import { ROLES, canPledge, canRunDrive } from '@/access/roles'
 import { stampNumbers } from '@/collections/PledgeDrives'
 import { buildStaffNav } from '@/lib/staff/nav'
 import { canUse } from '@/lib/staff/tools'
@@ -12,6 +12,10 @@ describe('Pledge drive access (a toggle, not a role)', () => {
     expect(canPledge({ role: 'volunteer' })).toBe(false)
     expect(canPledge({ role: 'volunteer', pledgeAccess: true })).toBe(true)
     expect(canPledge(null)).toBe(false)
+  })
+  it('only admins and editors run the drive; the checkbox alone does not', () => {
+    expect(canRunDrive({ role: 'editor' })).toBe(true)
+    expect(canRunDrive({ role: 'volunteer', pledgeAccess: true })).toBe(false)
   })
   it('the tool and sidebar follow the checkbox; nothing else about the role changes', () => {
     expect(canUse('volunteer', 'pledge')).toBe(false)

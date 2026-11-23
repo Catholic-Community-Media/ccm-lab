@@ -1,6 +1,6 @@
 import type { AdminViewServerProps } from 'payload'
 import { redirect } from 'next/navigation'
-import { canPledge } from '@/access/roles'
+import { canPledge, canRunDrive } from '@/access/roles'
 import { loadPledge } from '@/lib/pledge/queries'
 import { activeMatch, pledgeState } from '@/lib/pledge/state'
 import { statusLine } from '@/lib/pledge/statusLine'
@@ -25,13 +25,14 @@ export async function PledgeView({ initPageResult, searchParams }: AdminViewServ
   const st = d ? pledgeState(d, slots, now) : null
   const am = d ? activeMatch(full.matches, now) : null
   return (
-    <ScreenFrame wide title="Pledge drive" hint="Go live, extend or end; keep the thermometer current; approve shout-outs.">
+    <ScreenFrame wide title="Pledge drive" hint={canRunDrive(req.user as never) ? 'Go live, extend or end; keep the thermometer current; approve shout-outs.' : 'Keep the thermometer current, approve shout-outs and run the matches.'}>
       <div className="pledge-admin">
         <PledgeDashboard
+          canRun={canRunDrive(req.user as never)}
           drives={drives.map((x) => ({ id: x.id, name: x.name }))}
           drive={d}
           state={st?.state ?? 'off'}
-          status={d && st ? statusLine(d, st, slots, now) : 'No drive yet — create one with New drive.'}
+          status={d && st ? statusLine(d, st, slots, now) : canRunDrive(req.user as never) ? 'No drive yet — create one with New drive.' : 'No drive yet.'}
           liveOverridden={!!d && d.liveOverride !== 'auto' && st?.source === 'manual'}
           driveOverridden={!!d && d.driveOverride !== 'auto'}
           matches={full.matches}
