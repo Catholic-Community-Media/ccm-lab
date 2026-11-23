@@ -20,5 +20,11 @@ export const Media: CollectionConfig = {
       { name: 'thumb', width: 256, height: 256, position: 'centre' },
     ],
     focalPoint: true,
+    // Public photos can be cached: a day in browsers, a week at a CDN (cost report 2026-11-23). Event submission files
+    // (eventFiles) are private and keep Payload's default (no cache header).
+    modifyResponseHeaders: ({ headers }) => {
+      headers.set('Cache-Control', 'public, max-age=86400, s-maxage=604800, stale-while-revalidate=86400')
+      return headers
+    },
   },
 }
