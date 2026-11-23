@@ -42,3 +42,11 @@
 .reflection-citation { margin: 0 0 var(--space-5); }
 .reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
 .news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: var(--step-1); }
+
+/* Plan 16: Story photo blocks and brand highlights inside a story. */
+.news-story__body .story-photo { margin: var(--space-5) 0; }
+.news-story__body .story-photo img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-md); }
+.news-story__body .story-photo--square { max-inline-size: 32rem; margin-inline: auto; }
+.news-story__body .story-photo figcaption { margin-block-start: var(--space-2); color: var(--color-text-muted); font-size: var(--step--1); }
+.news-story__body mark.hl-gold { background: var(--rt-hl-gold); color: var(--rt-hl-gold-ink); padding: 0 0.1em; border-radius: var(--radius-sm); }
+.news-story__body mark.hl-sky { background: var(--rt-hl-sky); color: var(--rt-hl-sky-ink); padding: 0 0.1em; border-radius: var(--radius-sm); }

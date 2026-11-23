@@ -1,5 +1,7 @@
-import { APIError, type CollectionConfig } from 'payload'
-import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { APIError, type Block, type CollectionConfig } from 'payload'
+import { BlocksFeature, FixedToolbarFeature, TextStateFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
+import { HIGHLIGHTS } from '@/styles/richColors'
+import { LIMITS as PHOTO_LIMITS } from '@/lib/photos/shapes'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { uniqueStorySlug } from '@/lib/news/slug'
 import { allowedStoryStatus, isNewsWriter, publisherField, storyRead, storyUpdate } from '@/lib/news/storyAccess'
@@ -11,6 +13,18 @@ type Sib = { siblingData: Record<string, unknown> }
 const isReflection = (d: Record<string, unknown> | undefined) => d?.type === 'reflection'
 
 const revalidate = () => safeRevalidateTag(NEWS_TAG)
+
+/** A photo inside a story, cropped Wide or Square (Plan 16 §9). Its image comes from /api/news-image/<story>/inline-<block id>. */
+const storyPhotoBlock: Block = {
+  slug: 'storyPhoto', labels: { singular: 'Story photo', plural: 'Story photos' },
+  fields: [
+    { name: 'photo', type: 'upload', relationTo: 'media', required: true },
+    { name: 'shape', type: 'select', required: true, defaultValue: 'wide', options: [{ label: 'Wide', value: 'wide' }, { label: 'Square', value: 'square' }] },
+    { name: 'crop', type: 'json', admin: { components: { Field: '/components/admin/news/StoryPhotoCropField#StoryPhotoCropField' } } },
+    { name: 'caption', type: 'text', maxLength: PHOTO_LIMITS.caption },
+    { name: 'credit', type: 'text', maxLength: PHOTO_LIMITS.credit, admin: { description: 'e.g. Courtesy CNS Photo' } },
+  ],
+}
 
 export const NewsStories: CollectionConfig = {
   slug: 'newsStories',
@@ -74,7 +88,13 @@ export const NewsStories: CollectionConfig = {
     { name: 'photoShapes', label: 'Photo shapes', type: 'json', admin: { components: { Field: '/components/admin/news/PhotoSuiteField#PhotoSuiteField' } } },
     { name: 'byline', type: 'text', admin: { description: 'Shown as “By …”. Empty uses the author’s name.' } },
     // A document-style writing space: a fixed formatting toolbar above a bordered page (styles: components/admin/news/story-body.css).
-    { name: 'body', label: 'Story', type: 'richText', editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature()] }),
+    // Plan 16: Story photo blocks replace plain uploads (photos come out cropped by /api/news-image); brand highlights only.
+    { name: 'body', label: 'Story', type: 'richText', editor: lexicalEditor({ features: ({ defaultFeatures }) => [
+      ...defaultFeatures.filter((f) => f.key !== 'upload'),
+      FixedToolbarFeature(),
+      TextStateFeature({ state: { highlight: Object.fromEntries(HIGHLIGHTS.map((h) => [h.name, { label: `${h.label} highlight`, css: { 'background-color': `light-dark(${h.light.fill}, ${h.dark.fill})`, color: h.light.ink } }])) } }),
+      BlocksFeature({ blocks: [storyPhotoBlock] }),
+    ] }),
       admin: { className: 'news-body', description: 'Write the story here. Use the toolbar for headings, bold, lists and links.' } },
     { type: 'row', fields: [
       { name: 'status', type: 'select', required: true, defaultValue: 'draft', index: true, options: STORY_STATUSES.map((s) => ({ ...s })), admin: { width: '50%', description: 'Contributors mark a story Ready; an editor publishes it.' } },

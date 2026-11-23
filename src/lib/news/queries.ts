@@ -2,13 +2,13 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getPayload, type Payload, type Where } from 'payload'
 import config from '@payload-config'
-import { convertLexicalToHTML } from '@payloadcms/richtext-lexical/html'
 import { litDayIfLoaded, warmLiturgy } from '@/lib/liturgy/romcal'
 import type { LitColor } from '@/lib/liturgy/types'
 import { buildFrontPage, type Section } from './frontPage'
 import { reflectionPath, ymdOfStored } from './reflection'
 import { toGraphicsSettings, type GraphicsSettings } from '@/lib/photos/graphicsSettings'
 import { storyPhotoInfo, wireImageOf, type StoryPhotoInfo } from './photoInfo'
+import { storyHtml } from './storyHtml'
 import { toPlain } from './text'
 import { CCM_SECTION_SLUG, NEWS_TAG, type NewsCard } from './types'
 
@@ -128,7 +128,7 @@ function toStoryPage(d: FullStory, gs: GraphicsSettings): StoryPage {
   const author = d.author && typeof d.author === 'object' ? d.author.name ?? '' : ''
   return {
     id: d.id, headline: d.headline, summary: d.summary ?? '', slug: d.slug, publishedAt: d.publishAt ?? d.createdAt,
-    bodyHtml: d.body && typeof d.body === 'object' && 'root' in (d.body as object) ? convertLexicalToHTML({ data: d.body as never }) : '',
+    bodyHtml: storyHtml(d.body, { storyId: d.id, storyUpdatedAt: d.updatedAt }),
     byline: d.byline?.trim() || author,
     image: info ? { url: info.wide, alt: img?.alt ?? '', width: 1600, height: 900, social: info.social, tag: info.tag, credit: info.credit }
       : img ? { url: img.url!, alt: img.alt ?? '', width: img.width ?? null, height: img.height ?? null, social: null, tag: null, credit: null } : null,
