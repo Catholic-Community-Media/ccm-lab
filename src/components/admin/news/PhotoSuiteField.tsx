@@ -22,6 +22,8 @@ export function PhotoSuiteField({ path }: { path: string }) {
   const media = loaded && loaded.id === imageId ? loaded : null
   const [gs, setGs] = useState<GraphicsSettings>({ tags: [], credits: [], logo: 'mark', fallbackPhotoId: null })
   const [tab, setTab] = useState<ShapeKey>('wide')
+  // "Type your own" chosen but nothing typed yet (an empty credit is stored as none).
+  const [typing, setTyping] = useState<Partial<Record<ShapeKey, boolean>>>({})
   const [shot, setShot] = useState<{ tab: ShapeKey; url: string } | null>(null)
 
   useEffect(() => { fetch('/api/globals/photoGraphics?depth=0', { credentials: 'include' }).then((r) => r.json()).then((d) => setGs(toGraphicsSettings(d))).catch(() => {}) }, [])
@@ -82,10 +84,14 @@ export function PhotoSuiteField({ path }: { path: string }) {
               <SpotPicker name="Tag" value={g.tag.spot} onChange={(s) => patch(tab, { graphics: { ...g, tag: { ...g.tag, spot: s } } })} />
             </fieldset>
             <fieldset className="photo-suite__group"><legend>Credit</legend>
-              <select value={g.credit.presetId ?? (g.credit.text ? '__typed' : '')} onChange={(e) => patch(tab, { graphics: { ...g, credit: { ...g.credit, presetId: e.target.value && e.target.value !== '__typed' ? e.target.value : null, text: e.target.value === '__typed' ? g.credit.text ?? '' : null } } })}>
+              <select aria-label="Credit" value={g.credit.presetId ?? (g.credit.text || typing[tab] ? '__typed' : '')} onChange={(e) => {
+                const own = e.target.value === '__typed'
+                setTyping((t) => ({ ...t, [tab]: own }))
+                patch(tab, { graphics: { ...g, credit: { ...g.credit, presetId: e.target.value && !own ? e.target.value : null, text: own ? g.credit.text : null } } })
+              }}>
                 <option value="">None</option>{gs.credits.map((c) => <option key={c.id} value={c.id}>{c.text}</option>)}<option value="__typed">Type your own</option>
               </select>
-              {g.credit.presetId == null && g.credit.text != null ? <input aria-label="Credit text" maxLength={60} value={g.credit.text} onChange={(e) => patch(tab, { graphics: { ...g, credit: { ...g.credit, text: e.target.value } } })} /> : null}
+              {g.credit.presetId == null && (g.credit.text != null || typing[tab]) ? <input aria-label="Credit text" placeholder="e.g. Photo: Jane Doe" autoFocus={!g.credit.text} maxLength={60} value={g.credit.text ?? ''} onChange={(e) => patch(tab, { graphics: { ...g, credit: { ...g.credit, text: e.target.value } } })} /> : null}
               <SpotPicker name="Credit" value={g.credit.spot} onChange={(s) => patch(tab, { graphics: { ...g, credit: { ...g.credit, spot: s } } })} />
             </fieldset>
             <fieldset className="photo-suite__group"><legend>CCM logo</legend>

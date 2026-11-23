@@ -53,6 +53,10 @@ describe('settings', () => {
     expect(ps.square.graphics.credit.text).toHaveLength(60)
     expect(ps.square.crop.x + ps.square.crop.w).toBeLessThanOrEqual(1 + 1e-9)
   })
+  it('a typed credit keeps its spaces while being typed (trimmed only when drawn)', () => {
+    expect(normalizePhotoShapes({ wide: { graphics: { credit: { text: 'Photo: ' } } } }, img).wide.graphics.credit.text).toBe('Photo: ')
+    expect(normalizePhotoShapes({ wide: { graphics: { credit: { text: '   ' } } } }, img).wide.graphics.credit.text).toBeNull()
+  })
   it('no photo yet: crops are the whole frame', () => {
     expect(normalizePhotoShapes(undefined, null).wide.crop).toEqual({ x: 0, y: 0, w: 1, h: 1 })
   })

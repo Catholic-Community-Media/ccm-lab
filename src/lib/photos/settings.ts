@@ -11,9 +11,10 @@ export const defaultGraphics = (): ShapeGraphics => ({ tag: { id: null, spot: 't
 
 function graphics(raw: unknown): ShapeGraphics {
   const g = obj(raw), d = defaultGraphics(), t = obj(g.tag), c = obj(g.credit), l = obj(g.logo)
+  // A typed credit stays untrimmed so a space typed mid-word sticks; creditText trims when drawing.
   return {
     tag: { id: str(t.id), spot: spot(t.spot, d.tag.spot) },
-    credit: { presetId: str(c.presetId), text: str(c.text)?.slice(0, LIMITS.credit) ?? null, spot: spot(c.spot, d.credit.spot) },
+    credit: { presetId: str(c.presetId), text: typeof c.text === 'string' && c.text.trim() ? c.text.slice(0, LIMITS.credit) : null, spot: spot(c.spot, d.credit.spot) },
     logo: { on: l.on === true, spot: spot(l.spot, d.logo.spot) },
   }
 }
