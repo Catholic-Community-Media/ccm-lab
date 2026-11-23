@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { TIME_OPTIONS, formatChicagoTime } from '@/lib/schedule/chicago'
 import { TIER_LABEL, type Drive, type Match, type PledgeStateName, type Shoutout } from '@/lib/pledge/types'
+import { confetti } from '@/lib/pledge/confetti'
 import './pledge.css'
 
 type Props = { canRun: boolean; drives: { id: number; name: string }[]; drive: Drive | null; state: PledgeStateName; status: string; liveOverridden: boolean; driveOverridden: boolean
@@ -9,6 +10,8 @@ type Props = { canRun: boolean; drives: { id: number; name: string }[]; drive: D
 const money = (n: number) => `$${n.toLocaleString('en-US')}`
 const when = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', weekday: 'short', hour: 'numeric', minute: '2-digit' })
 const reload = () => window.location.reload()
+/** Celebrate, then reload once the confetti has fallen. */
+const celebrate = (big = false) => { confetti(big); setTimeout(reload, big ? 3800 : 1800) }
 
 async function post(url: string, body: unknown): Promise<string | null> {
   const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify(body) })
@@ -38,7 +41,7 @@ export function PledgeDashboard(p: Props) {
     <>
       {error ? <p className="pledge-admin__error" role="alert">{error}</p> : null}
       <section className={`pledge-admin__strip pledge-admin__strip--${p.state}`} aria-label="Pledge status">
-        <p className="pledge-admin__status" data-testid="pledge-status">{p.status}</p>
+        <p className="pledge-admin__status" data-testid="pledge-status">{p.state === 'live' ? <span className="pledge-admin__pulse" aria-hidden="true" /> : null}{p.status}</p>
         {/* Live and drive controls: admins and editors only (the endpoints refuse anyone else too). */}
         {d && p.canRun ? (
           <div className="pledge-admin__controls">
@@ -112,8 +115,8 @@ function Numbers({ drive, onError }: { drive: Drive; onError: (e: string | null)
   const save = async () => {
     setSaving(true)
     const e = await patch(`/api/pledgeDrives/${drive.id}`, { total: v.total, giftCount: v.giftCount, goal: v.goal, clubs: drive.clubs.map((c, i) => ({ id: c.id, name: c.name, zeffyUrl: c.zeffyUrl, newMembers: v.clubs[i] })) })
-    setSaving(false)
-    if (e) onError(e); else reload()
+    // Reaching the goal gets the big burst. The button stays disabled until the reload.
+    if (e) { setSaving(false); onError(e) } else celebrate(drive.total < v.goal && v.total >= v.goal)
   }
   const field = (label: string, value: number, set: (n: number) => void, id: string) => (
     <label className="pledge-admin__field" htmlFor={id}>{label}<input id={id} type="number" min={0} inputMode="numeric" value={value} onChange={(e) => set(Math.max(0, Number(e.target.value) || 0))} /></label>
@@ -147,12 +150,14 @@ function Shoutouts({ driveId, initial, clubs, onError }: { driveId: number; init
   }, [driveId])
   const setStatus = async (id: number, status: 'approved' | 'hidden') => {
     const e = await patch(`/api/pledgeShoutouts/${id}`, { status })
-    if (e) onError(e); else setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
+    if (e) return onError(e)
+    setRows((rs) => rs.map((r) => (r.id === id ? { ...r, status } : r)))
+    if (status === 'approved') confetti()
   }
   const add = async () => {
     const r = await fetch('/api/pledgeShoutouts', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...form, club: form.club || null, note: form.note || null, drive: driveId }) })
     if (!r.ok) return onError('That shout-out didn’t save. A first name is required.')
-    reload()
+    celebrate()
   }
   const list = rows.filter((r) => r.status === show)
   const newCount = rows.filter((r) => r.status === 'new').length

@@ -18,7 +18,7 @@ export function PledgeBanner({ giveHref }: { giveHref: string }) {
     <>
       <div className={`pledge-banner pledge-banner--${p.state}`} role="region" aria-label="Pledge drive" data-testid="pledge-banner">
         <p>
-          {p.state === 'live' ? <span className="pledge-banner__live">Live now</span> : null}
+          {p.state === 'live' ? <span className="pledge-banner__live"><span className="pledge-pulse" aria-hidden="true" />Live now</span> : null}
           <strong>{d.name} Pledge Drive</strong> · {money(d.total)} of {money(d.goal)}
         </p>
         <div className="pledge-banner__bar" aria-hidden="true"><div style={{ inlineSize: `${percent(d.total, d.goal)}%` }} /></div>

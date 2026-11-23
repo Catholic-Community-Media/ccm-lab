@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
+import { confetti } from '@/lib/pledge/confetti'
 import { ANON_LABEL, SENT, TIER_LABEL, TIERS } from '@/lib/pledge/types'
 
 const BLANK = { firstName: '', place: '', tier: 'none', club: '', anonymous: false, note: '' }
@@ -31,7 +32,7 @@ export function VolunteerForm({ unlocked: initial, clubs: initialClubs }: { unlo
     setBusy(false)
     if (r.status === 401) { setUnlocked(false); return setErrors({ _form: j.error ?? 'Enter the passcode again.' }) }
     if (!r.ok) return setErrors(j.errors ?? { _form: j.error ?? 'Try again.' })
-    setSent(true); setF(BLANK); started.current = Date.now()
+    setSent(true); setF(BLANK); started.current = Date.now(); confetti()
   }
 
   if (!unlocked) return (
