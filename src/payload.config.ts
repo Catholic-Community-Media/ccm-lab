@@ -89,6 +89,7 @@ export default buildConfig({
         showPages: { Component: '/components/admin/showPages/ShowPagesView#ShowPagesView', path: '/show-pages' },
         formResponses: { Component: '/components/admin/forms/ResponsesView#ResponsesView', path: '/forms/responses' },
         prayer: { Component: '/components/admin/prayer/PrayerView#PrayerView', path: '/prayer', exact: true },
+        pledge: { Component: '/components/admin/pledge/PledgeView#PledgeView', path: '/pledge', exact: true },
         events: { Component: '/components/admin/events/EventsView#EventsView', path: '/events', exact: true },
         wire: { Component: '/components/admin/news/WireView#WireView', path: '/wire', exact: true },
         prayerPrint: { Component: '/components/admin/prayer/PrayerPrintView#PrayerPrintView', path: '/prayer/print', exact: true },
