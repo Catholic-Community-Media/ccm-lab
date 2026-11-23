@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { versionMedia } from '@/lib/media/version'
 
 export const Media: CollectionConfig = {
   slug: 'media',
@@ -6,6 +7,8 @@ export const Media: CollectionConfig = {
   access: {
     read: () => true,
   },
+  // Addresses carry the last save (?v=…) so a replaced photo is never stuck in a cache.
+  hooks: { afterRead: [({ doc }) => versionMedia(doc)] },
   fields: [
     {
       name: 'alt',
