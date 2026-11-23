@@ -31,9 +31,12 @@ const drive = existing
   : await payload.create({ collection: 'pledgeDrives', data: base as never, overrideAccess: true, depth: 0 })
 if (!existing) {
   await payload.create({ collection: 'pledgeMatches', overrideAccess: true, data: { drive: drive.id, sponsor: 'Knights of Columbus', amount: 5000, start: iso, end: new Date(now + 2 * 3600_000).toISOString() } as never })
-  for (const s of [{ firstName: 'Maria', place: 'St. Mary, New Roads', tier: '365', club: 'Coffee Club', anonymous: false }, { firstName: 'SecretName', place: 'Baton Rouge', tier: '1000', anonymous: true }]) {
-    await payload.create({ collection: 'pledgeShoutouts', overrideAccess: true, data: { ...s, drive: drive.id, status: 'approved', approvedAt: iso } as never })
-  }
+}
+// Shout-outs created without a signed-in user arrive as New (the hook), so approve each one after creating it.
+for (const s of [{ firstName: 'Maria', place: 'St. Mary, New Roads', tier: '365', club: 'Coffee Club', anonymous: false }, { firstName: 'SecretName', place: 'Baton Rouge', tier: '1000', anonymous: true }]) {
+  const have = await payload.find({ collection: 'pledgeShoutouts', where: { and: [{ drive: { equals: drive.id } }, { firstName: { equals: s.firstName } }] }, limit: 1, overrideAccess: true, depth: 0 })
+  const doc = have.docs[0] ?? await payload.create({ collection: 'pledgeShoutouts', overrideAccess: true, depth: 0, data: { ...s, drive: drive.id } as never })
+  if (doc.status !== 'approved') await payload.update({ collection: 'pledgeShoutouts', id: doc.id, overrideAccess: true, depth: 0, data: { status: 'approved' } })
 }
 console.log(`pledge test drive ${drive.id}: ${state}`)
 process.exit(0)
