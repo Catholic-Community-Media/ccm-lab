@@ -52,5 +52,7 @@
 .pledge-pulse { position: relative; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.45em; border-radius: 50%; background: currentColor; vertical-align: 0.05em; }
 .pledge-pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: pledge-pulse 1.6s ease-out infinite; }
 @keyframes pledge-pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
-.pledge-hero__onair-live { display: inline-flex; align-items: center; padding: 0 var(--space-3); border-radius: 999px; background: var(--color-live); color: var(--color-live-contrast); }
+/* The live pill swaps the On air pill's still dot for the pulsing one. */
+.home-hero__onair.pledge-hero__onair--live::before { content: none; }
+.pledge-hero__onair--live .pledge-pulse { margin-inline-end: 0; }
 @media (prefers-reduced-motion: reduce) { .pledge-pulse::after { animation: none; } }

@@ -42,7 +42,7 @@ export function PledgeHero({ p, giveHref }: { p: PledgePublic; giveHref: string 
   if (p.state === 'live') return (
     <section className="pledge-hero pledge-hero--live" aria-labelledby="pledge-hero-title" data-testid="pledge-hero-live">
       <div className="pledge-hero__video">
-        <p className="home-hero__onair"><span className="pledge-hero__onair-live"><span className="pledge-pulse" aria-hidden="true" />Live pledge drive</span></p>
+        <p className="home-hero__onair pledge-hero__onair--live"><span className="pledge-pulse" aria-hidden="true" />Live pledge drive</p>
         <h1 id="pledge-hero-title" className="pledge-hero__sr">{d.name} Pledge Drive — live</h1>
         <div className="embed embed--video"><iframe src={LIGHTCAST_LIVE_SRC} title="Pledge drive live" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen loading="eager" referrerPolicy="no-referrer-when-downgrade" /></div>
         <div className="pledge-hero__actions">{call}{d.zeffyPath ? null : give}</div>
