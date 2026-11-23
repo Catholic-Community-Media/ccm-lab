@@ -37,6 +37,7 @@ import * as migration_20261119_191951_user_photo from './20261119_191951_user_ph
 import * as migration_20261119_203412_overflow_stream from './20261119_203412_overflow_stream';
 import * as migration_20261119_222700_local_observances from './20261119_222700_local_observances';
 import * as migration_20261123_153050_pledge_drive from './20261123_153050_pledge_drive';
+import * as migration_20261123_231109_photo_suite from './20261123_231109_photo_suite';
 
 export const migrations = [
   {
@@ -232,6 +233,11 @@ export const migrations = [
   {
     up: migration_20261123_153050_pledge_drive.up,
     down: migration_20261123_153050_pledge_drive.down,
-    name: '20261123_153050_pledge_drive'
+    name: '20261123_153050_pledge_drive',
+  },
+  {
+    up: migration_20261123_231109_photo_suite.up,
+    down: migration_20261123_231109_photo_suite.down,
+    name: '20261123_231109_photo_suite'
   },
 ];
