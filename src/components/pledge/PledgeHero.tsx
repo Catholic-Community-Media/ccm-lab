@@ -63,10 +63,11 @@ export function PledgeHero({ p, giveHref }: { p: PledgePublic; giveHref: string 
           <span className="home-hero__disc" aria-hidden="true"><Icon name={playing ? 'pause' : 'play'} /></span>
           <span className="home-hero__label">{playing ? 'Pause live radio' : 'Play live radio'}</span>
         </button>
-        {call}
+        {d.zeffyPath ? null : call}
         <DriveBox p={p} />
       </div>
-      {d.zeffyPath ? <div className="pledge-hero__zeffy"><ZeffyOnTap path={d.zeffyPath} title={`${d.name} donation form`} /></div> : give}
+      {/* Same layout as live: Zeffy form with Call under it, filling to the Drive box bottom. */}
+      {d.zeffyPath ? <div className="pledge-hero__side"><div className="pledge-hero__zeffy"><ZeffyOnTap path={d.zeffyPath} title={`${d.name} donation form`} /></div>{call}</div> : give}
     </section>
   )
 }
