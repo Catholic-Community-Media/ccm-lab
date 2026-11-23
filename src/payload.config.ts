@@ -42,6 +42,7 @@ import { EwtnSchedule } from './globals/EwtnSchedule'
 import { StaffPage } from './globals/StaffPage'
 import { FooterTop } from './globals/FooterTop'
 import { PrayerSettings } from './globals/PrayerSettings'
+import { PhotoGraphics } from './globals/PhotoGraphics'
 import { EventSettings } from './globals/EventSettings'
 import { heartbeatTask } from './jobs/heartbeat'
 import { fetchEpisodesTask } from './jobs/fetchEpisodes'
@@ -100,7 +101,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories, LocalObservances, PledgeDrives, PledgeShoutouts, PledgeMatches],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings, PhotoGraphics],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask, newsTask, pledgeTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint, litRangeEndpoint, pledgePublicEndpoint, pledgeLiveEndpoint, pledgeDriveEndpoint, pledgeMatchEndpoint, pledgeNewDriveEndpoint, pledgeUnlockEndpoint, pledgeVolunteerShoutoutEndpoint],
   email: emailAdapterFromEnv(process.env),

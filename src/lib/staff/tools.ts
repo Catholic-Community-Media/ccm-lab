@@ -18,6 +18,7 @@ export const TOOLS = {
   showPages: { label: 'Show pages', hint: 'Add photos, videos or buttons to a show’s page', href: '/admin/show-pages', roles: EDITORS },
   announcement: { label: 'Announcement bar', hint: 'A notice above the footer on every page', href: '/admin/page-editor?zone=footer-top&from=home', roles: EDITORS },
   photos: { label: 'Photos & files', hint: 'Images and PDFs used on the site', href: '/admin/collections/media', roles: STAFF },
+  photoGraphics: { label: 'Photo graphics', hint: 'Tags, credits, logo and fallback photo for news photos', href: '/admin/globals/photoGraphics', roles: ADMINS, sub: true },
   forms: { label: 'Forms', hint: 'Build forms and choose who gets them', href: '/admin/collections/forms', roles: EDITORS },
   responses: { label: 'Form responses', hint: 'Everything people have sent through the forms', href: '/admin/forms/responses', roles: EDITORS },
   prayer: { label: 'Prayer intentions', hint: 'Approve names, print or email the list', href: '/admin/prayer', roles: EDITORS },

@@ -148,6 +148,7 @@ export interface Config {
     footerTop: FooterTop;
     prayerSettings: PrayerSetting;
     eventSettings: EventSetting;
+    photoGraphics: PhotoGraphic;
   };
   globalsSelect: {
     labStatus: LabStatusSelect<false> | LabStatusSelect<true>;
@@ -160,6 +161,7 @@ export interface Config {
     footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
     prayerSettings: PrayerSettingsSelect<false> | PrayerSettingsSelect<true>;
     eventSettings: EventSettingsSelect<false> | EventSettingsSelect<true>;
+    photoGraphics: PhotoGraphicsSelect<false> | PhotoGraphicsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -3526,6 +3528,36 @@ export interface EventSetting {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photoGraphics".
+ */
+export interface PhotoGraphic {
+  id: number;
+  /**
+   * e.g. Breaking, Live, Update. Shown in capitals.
+   */
+  tags?:
+    | {
+        text: string;
+        color: 'red' | 'navy' | 'gold' | 'blue';
+        id?: string | null;
+      }[]
+    | null;
+  credits?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  logo?: ('mark' | 'horizontal') | null;
+  /**
+   * Used when a story has no photo, or a photo can’t be read.
+   */
+  fallbackPhoto?: (number | null) | Media;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "labStatus_select".
  */
 export interface LabStatusSelect<T extends boolean = true> {
@@ -3727,6 +3759,30 @@ export interface EventSettingsSelect<T extends boolean = true> {
         email?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "photoGraphics_select".
+ */
+export interface PhotoGraphicsSelect<T extends boolean = true> {
+  tags?:
+    | T
+    | {
+        text?: T;
+        color?: T;
+        id?: T;
+      };
+  credits?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  logo?: T;
+  fallbackPhoto?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
