@@ -6,9 +6,9 @@ const base = { pages: [], oneOffs: [], ewtn: null, today: '2026-11-18', now: Dat
 
 describe('Prayer in the staff admin', () => {
   it('editors see prayer in Forms & prayer; volunteers do not', () => {
-    const s = buildStaffNav('editor').find((x) => x.label === 'Forms & prayer')
+    const s = buildStaffNav('editor').find((x) => x.label === 'Forms, prayer & pledge')
     expect(s?.links.filter((l) => l.id.startsWith('prayer')).map((l) => [l.label, l.href])).toEqual([['Prayer intentions', '/admin/prayer'], ['Prayer settings', '/admin/globals/prayerSettings']])
-    expect(buildStaffNav('volunteer').some((x) => x.label === 'Forms & prayer')).toBe(false)
+    expect(buildStaffNav('volunteer').some((x) => x.label === 'Forms, prayer & pledge')).toBe(false)
   })
   it('Needs attention: to approve, failed emails, no recipients', () => {
     const rows = buildNeedsAttention({ ...base, prayer: { toApprove: 3, failed: 1, noRecipients: true } })

@@ -1,4 +1,4 @@
-import { canUse, TOOLS, type Tool, type ToolId } from './tools'
+import { canUse, TOOLS, type StaffFlags, type Tool, type ToolId } from './tools'
 
 export type NavIcon = 'website' | 'radio' | 'news' | 'forms' | 'admin'
 export type NavLink = { id: ToolId; label: string; href: string; sub: boolean }
@@ -10,16 +10,16 @@ const SECTIONS: { label: string | null; icon: NavIcon | null; tools: ToolId[] }[
   { label: 'Website', icon: 'website', tools: ['pagePicker', 'menuPages', 'showPages', 'announcement', 'photos', 'people', 'staffSections', 'staffPage'] },
   { label: 'Radio', icon: 'radio', tools: ['schedule', 'oneOffChanges', 'ewtnImport', 'shows'] },
   { label: 'News & events', icon: 'news', tools: ['newsStories', 'wire', 'newsFeeds', 'newsSections', 'eventsCalendar', 'eventSettings', 'localFeasts'] },
-  { label: 'Forms & prayer', icon: 'forms', tools: ['forms', 'responses', 'prayer', 'prayerSettings'] },
+  { label: 'Forms, prayer & pledge', icon: 'forms', tools: ['forms', 'responses', 'prayer', 'prayerSettings', 'pledge'] },
   { label: 'Admin', icon: 'admin', tools: ['users', 'siteSettings', 'markets', 'labStatus', 'networks', 'episodes', 'rawPages', 'rawMenuLinks', 'rawSystemPages'] },
 ]
 
 /** The whole sidebar for a role. Hiding is not security: every route stays reachable and access rules are unchanged. */
-export function buildStaffNav(role: string | null | undefined): NavSection[] {
+export function buildStaffNav(role: string | null | undefined, flags: StaffFlags = {}): NavSection[] {
   return SECTIONS.map((s) => ({
     label: s.label,
     icon: s.icon,
-    links: s.tools.filter((id) => canUse(role, id)).map((id) => {
+    links: s.tools.filter((id) => canUse(role, id, flags)).map((id) => {
       const t: Tool = TOOLS[id]
       return { id, label: t.label, href: t.href, sub: t.sub === true }
     }),

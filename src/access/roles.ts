@@ -12,4 +12,8 @@ export function hasRole(user: MaybeUser, ...roles: Role[]): boolean {
 export const isAdmin: Access = ({ req }) => hasRole(req.user as MaybeUser, 'admin')
 export const isEditorOrAdmin: Access = ({ req }) => hasRole(req.user as MaybeUser, 'admin', 'editor')
 export const isLoggedIn: Access = ({ req }) => !!req.user
+type PledgeUser = { role?: Role | string | null; pledgeAccess?: boolean | null } | null | undefined
+/** Pledge drive access is a per-person toggle (Christopher, 2026-11-23): admins and editors always; anyone else when the checkbox is on. */
+export const canPledge = (user: PledgeUser): boolean => hasRole(user, 'admin', 'editor') || user?.pledgeAccess === true
+export const isPledgeStaff: Access = ({ req }) => canPledge(req.user as PledgeUser)
 export const adminFieldOnly: FieldAccess = ({ req }) => hasRole(req.user as MaybeUser, 'admin')

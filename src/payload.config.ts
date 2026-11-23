@@ -30,6 +30,9 @@ import { NewsFeeds } from './collections/NewsFeeds'
 import { WireItems } from './collections/WireItems'
 import { NewsStories } from './collections/NewsStories'
 import { LocalObservances } from './collections/LocalObservances'
+import { PledgeDrives } from './collections/PledgeDrives'
+import { PledgeShoutouts } from './collections/PledgeShoutouts'
+import { PledgeMatches } from './collections/PledgeMatches'
 import { LabStatus } from './globals/LabStatus'
 import { Markets } from './globals/Markets'
 import { SiteSettings } from './globals/SiteSettings'
@@ -93,7 +96,7 @@ export default buildConfig({
       beforeNavLinks: ['/components/admin/nav/StaffNavLinks#StaffNavLinks'],
     },
   },
-  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories, LocalObservances],
+  collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories, LocalObservances, PledgeDrives, PledgeShoutouts, PledgeMatches],
   globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask, newsTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
   endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint, litRangeEndpoint],

@@ -48,5 +48,10 @@ export const Users: CollectionConfig = {
       options: ROLES.map((r) => ({ label: r[0].toUpperCase() + r.slice(1), value: r })),
       access: { create: adminFieldOnly, update: adminFieldOnly },
     },
+    {
+      name: 'pledgeAccess', label: 'Pledge drive access', type: 'checkbox', defaultValue: false, saveToJWT: true,
+      admin: { description: 'Lets this person run the pledge drive dashboard. Admins and editors always have it.' },
+      access: { create: adminFieldOnly, update: adminFieldOnly },
+    },
   ],
 }

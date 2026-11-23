@@ -88,6 +88,9 @@ export interface Config {
     wireItems: WireItem;
     newsStories: NewsStory;
     localObservances: LocalObservance;
+    pledgeDrives: PledgeDrive;
+    pledgeShoutouts: PledgeShoutout;
+    pledgeMatches: PledgeMatch;
     forms: Form;
     'form-submissions': FormSubmission;
     'payload-kv': PayloadKv;
@@ -119,6 +122,9 @@ export interface Config {
     wireItems: WireItemsSelect<false> | WireItemsSelect<true>;
     newsStories: NewsStoriesSelect<false> | NewsStoriesSelect<true>;
     localObservances: LocalObservancesSelect<false> | LocalObservancesSelect<true>;
+    pledgeDrives: PledgeDrivesSelect<false> | PledgeDrivesSelect<true>;
+    pledgeShoutouts: PledgeShoutoutsSelect<false> | PledgeShoutoutsSelect<true>;
+    pledgeMatches: PledgeMatchesSelect<false> | PledgeMatchesSelect<true>;
     forms: FormsSelect<false> | FormsSelect<true>;
     'form-submissions': FormSubmissionsSelect<false> | FormSubmissionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -208,6 +214,10 @@ export interface User {
    */
   photo?: (number | null) | Media;
   role: 'admin' | 'editor' | 'events' | 'contributor' | 'volunteer';
+  /**
+   * Lets this person run the pledge drive dashboard. Admins and editors always have it.
+   */
+  pledgeAccess?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1600,6 +1610,502 @@ export interface LocalObservance {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeDrives".
+ */
+export interface PledgeDrive {
+  id: number;
+  /**
+   * e.g. Fall 2027
+   */
+  name: string;
+  startDate: string;
+  endDate: string;
+  goal: number;
+  total?: number | null;
+  giftCount?: number | null;
+  /**
+   * Shown on the pledge page. Leave empty to use the site’s Give now button.
+   */
+  zeffyUrl?: string | null;
+  clubs?:
+    | {
+        name: string;
+        zeffyUrl?: string | null;
+        newMembers?: number | null;
+        id?: string | null;
+      }[]
+    | null;
+  liveBlock: {
+    start:
+      | '00:00'
+      | '00:15'
+      | '00:30'
+      | '00:45'
+      | '01:00'
+      | '01:15'
+      | '01:30'
+      | '01:45'
+      | '02:00'
+      | '02:15'
+      | '02:30'
+      | '02:45'
+      | '03:00'
+      | '03:15'
+      | '03:30'
+      | '03:45'
+      | '04:00'
+      | '04:15'
+      | '04:30'
+      | '04:45'
+      | '05:00'
+      | '05:15'
+      | '05:30'
+      | '05:45'
+      | '06:00'
+      | '06:15'
+      | '06:30'
+      | '06:45'
+      | '07:00'
+      | '07:15'
+      | '07:30'
+      | '07:45'
+      | '08:00'
+      | '08:15'
+      | '08:30'
+      | '08:45'
+      | '09:00'
+      | '09:15'
+      | '09:30'
+      | '09:45'
+      | '10:00'
+      | '10:15'
+      | '10:30'
+      | '10:45'
+      | '11:00'
+      | '11:15'
+      | '11:30'
+      | '11:45'
+      | '12:00'
+      | '12:15'
+      | '12:30'
+      | '12:45'
+      | '13:00'
+      | '13:15'
+      | '13:30'
+      | '13:45'
+      | '14:00'
+      | '14:15'
+      | '14:30'
+      | '14:45'
+      | '15:00'
+      | '15:15'
+      | '15:30'
+      | '15:45'
+      | '16:00'
+      | '16:15'
+      | '16:30'
+      | '16:45'
+      | '17:00'
+      | '17:15'
+      | '17:30'
+      | '17:45'
+      | '18:00'
+      | '18:15'
+      | '18:30'
+      | '18:45'
+      | '19:00'
+      | '19:15'
+      | '19:30'
+      | '19:45'
+      | '20:00'
+      | '20:15'
+      | '20:30'
+      | '20:45'
+      | '21:00'
+      | '21:15'
+      | '21:30'
+      | '21:45'
+      | '22:00'
+      | '22:15'
+      | '22:30'
+      | '22:45'
+      | '23:00'
+      | '23:15'
+      | '23:30'
+      | '23:45'
+      | '24:00';
+    end:
+      | '00:00'
+      | '00:15'
+      | '00:30'
+      | '00:45'
+      | '01:00'
+      | '01:15'
+      | '01:30'
+      | '01:45'
+      | '02:00'
+      | '02:15'
+      | '02:30'
+      | '02:45'
+      | '03:00'
+      | '03:15'
+      | '03:30'
+      | '03:45'
+      | '04:00'
+      | '04:15'
+      | '04:30'
+      | '04:45'
+      | '05:00'
+      | '05:15'
+      | '05:30'
+      | '05:45'
+      | '06:00'
+      | '06:15'
+      | '06:30'
+      | '06:45'
+      | '07:00'
+      | '07:15'
+      | '07:30'
+      | '07:45'
+      | '08:00'
+      | '08:15'
+      | '08:30'
+      | '08:45'
+      | '09:00'
+      | '09:15'
+      | '09:30'
+      | '09:45'
+      | '10:00'
+      | '10:15'
+      | '10:30'
+      | '10:45'
+      | '11:00'
+      | '11:15'
+      | '11:30'
+      | '11:45'
+      | '12:00'
+      | '12:15'
+      | '12:30'
+      | '12:45'
+      | '13:00'
+      | '13:15'
+      | '13:30'
+      | '13:45'
+      | '14:00'
+      | '14:15'
+      | '14:30'
+      | '14:45'
+      | '15:00'
+      | '15:15'
+      | '15:30'
+      | '15:45'
+      | '16:00'
+      | '16:15'
+      | '16:30'
+      | '16:45'
+      | '17:00'
+      | '17:15'
+      | '17:30'
+      | '17:45'
+      | '18:00'
+      | '18:15'
+      | '18:30'
+      | '18:45'
+      | '19:00'
+      | '19:15'
+      | '19:30'
+      | '19:45'
+      | '20:00'
+      | '20:15'
+      | '20:30'
+      | '20:45'
+      | '21:00'
+      | '21:15'
+      | '21:30'
+      | '21:45'
+      | '22:00'
+      | '22:15'
+      | '22:30'
+      | '22:45'
+      | '23:00'
+      | '23:15'
+      | '23:30'
+      | '23:45'
+      | '24:00';
+  };
+  /**
+   * Add a day to give it its own segments. A day with no segments has no live pledge time.
+   */
+  dayOverrides?:
+    | {
+        date: string;
+        segments?:
+          | {
+              start:
+                | '00:00'
+                | '00:15'
+                | '00:30'
+                | '00:45'
+                | '01:00'
+                | '01:15'
+                | '01:30'
+                | '01:45'
+                | '02:00'
+                | '02:15'
+                | '02:30'
+                | '02:45'
+                | '03:00'
+                | '03:15'
+                | '03:30'
+                | '03:45'
+                | '04:00'
+                | '04:15'
+                | '04:30'
+                | '04:45'
+                | '05:00'
+                | '05:15'
+                | '05:30'
+                | '05:45'
+                | '06:00'
+                | '06:15'
+                | '06:30'
+                | '06:45'
+                | '07:00'
+                | '07:15'
+                | '07:30'
+                | '07:45'
+                | '08:00'
+                | '08:15'
+                | '08:30'
+                | '08:45'
+                | '09:00'
+                | '09:15'
+                | '09:30'
+                | '09:45'
+                | '10:00'
+                | '10:15'
+                | '10:30'
+                | '10:45'
+                | '11:00'
+                | '11:15'
+                | '11:30'
+                | '11:45'
+                | '12:00'
+                | '12:15'
+                | '12:30'
+                | '12:45'
+                | '13:00'
+                | '13:15'
+                | '13:30'
+                | '13:45'
+                | '14:00'
+                | '14:15'
+                | '14:30'
+                | '14:45'
+                | '15:00'
+                | '15:15'
+                | '15:30'
+                | '15:45'
+                | '16:00'
+                | '16:15'
+                | '16:30'
+                | '16:45'
+                | '17:00'
+                | '17:15'
+                | '17:30'
+                | '17:45'
+                | '18:00'
+                | '18:15'
+                | '18:30'
+                | '18:45'
+                | '19:00'
+                | '19:15'
+                | '19:30'
+                | '19:45'
+                | '20:00'
+                | '20:15'
+                | '20:30'
+                | '20:45'
+                | '21:00'
+                | '21:15'
+                | '21:30'
+                | '21:45'
+                | '22:00'
+                | '22:15'
+                | '22:30'
+                | '22:45'
+                | '23:00'
+                | '23:15'
+                | '23:30'
+                | '23:45'
+                | '24:00';
+              end:
+                | '00:00'
+                | '00:15'
+                | '00:30'
+                | '00:45'
+                | '01:00'
+                | '01:15'
+                | '01:30'
+                | '01:45'
+                | '02:00'
+                | '02:15'
+                | '02:30'
+                | '02:45'
+                | '03:00'
+                | '03:15'
+                | '03:30'
+                | '03:45'
+                | '04:00'
+                | '04:15'
+                | '04:30'
+                | '04:45'
+                | '05:00'
+                | '05:15'
+                | '05:30'
+                | '05:45'
+                | '06:00'
+                | '06:15'
+                | '06:30'
+                | '06:45'
+                | '07:00'
+                | '07:15'
+                | '07:30'
+                | '07:45'
+                | '08:00'
+                | '08:15'
+                | '08:30'
+                | '08:45'
+                | '09:00'
+                | '09:15'
+                | '09:30'
+                | '09:45'
+                | '10:00'
+                | '10:15'
+                | '10:30'
+                | '10:45'
+                | '11:00'
+                | '11:15'
+                | '11:30'
+                | '11:45'
+                | '12:00'
+                | '12:15'
+                | '12:30'
+                | '12:45'
+                | '13:00'
+                | '13:15'
+                | '13:30'
+                | '13:45'
+                | '14:00'
+                | '14:15'
+                | '14:30'
+                | '14:45'
+                | '15:00'
+                | '15:15'
+                | '15:30'
+                | '15:45'
+                | '16:00'
+                | '16:15'
+                | '16:30'
+                | '16:45'
+                | '17:00'
+                | '17:15'
+                | '17:30'
+                | '17:45'
+                | '18:00'
+                | '18:15'
+                | '18:30'
+                | '18:45'
+                | '19:00'
+                | '19:15'
+                | '19:30'
+                | '19:45'
+                | '20:00'
+                | '20:15'
+                | '20:30'
+                | '20:45'
+                | '21:00'
+                | '21:15'
+                | '21:30'
+                | '21:45'
+                | '22:00'
+                | '22:15'
+                | '22:30'
+                | '22:45'
+                | '23:00'
+                | '23:15'
+                | '23:30'
+                | '23:45'
+                | '24:00';
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  phoneBr?: string | null;
+  phoneNola?: string | null;
+  /**
+   * Set or change the passcode for /pledge/shoutout. Leave blank to keep the current one. A new passcode signs everyone out.
+   */
+  volunteerPasscode?: string | null;
+  passcodeHash?: string | null;
+  thankYou?: ('auto' | 'on' | 'off') | null;
+  thankYouDays?: number | null;
+  driveOverride?: ('auto' | 'off') | null;
+  driveOverrideAt?: string | null;
+  driveOverrideBy?: string | null;
+  liveOverride?: ('auto' | 'live' | 'off') | null;
+  liveUntil?: string | null;
+  liveOverrideAt?: string | null;
+  liveOverrideBy?: string | null;
+  numbersUpdatedAt?: string | null;
+  numbersUpdatedBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeShoutouts".
+ */
+export interface PledgeShoutout {
+  id: number;
+  drive: number | PledgeDrive;
+  firstName: string;
+  place?: string | null;
+  tier: 'none' | '100' | '365' | '500' | '1000';
+  club?: string | null;
+  note?: string | null;
+  anonymous?: boolean | null;
+  status: 'new' | 'approved' | 'hidden';
+  approvedBy?: (number | null) | User;
+  approvedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeMatches".
+ */
+export interface PledgeMatch {
+  id: number;
+  drive: number | PledgeDrive;
+  /**
+   * e.g. Knights of Columbus Council 1234
+   */
+  sponsor: string;
+  amount: number;
+  start: string;
+  end: string;
+  override?: ('auto' | 'on' | 'off') | null;
+  overrideUntil?: string | null;
+  overrideAt?: string | null;
+  overrideBy?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "form-submissions".
  */
 export interface FormSubmission {
@@ -1840,6 +2346,18 @@ export interface PayloadLockedDocument {
         value: number | LocalObservance;
       } | null)
     | ({
+        relationTo: 'pledgeDrives';
+        value: number | PledgeDrive;
+      } | null)
+    | ({
+        relationTo: 'pledgeShoutouts';
+        value: number | PledgeShoutout;
+      } | null)
+    | ({
+        relationTo: 'pledgeMatches';
+        value: number | PledgeMatch;
+      } | null)
+    | ({
         relationTo: 'forms';
         value: number | Form;
       } | null)
@@ -1897,6 +2415,7 @@ export interface UsersSelect<T extends boolean = true> {
   name?: T;
   photo?: T;
   role?: T;
+  pledgeAccess?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -2387,6 +2906,98 @@ export interface LocalObservancesSelect<T extends boolean = true> {
   color?: T;
   note?: T;
   active?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeDrives_select".
+ */
+export interface PledgeDrivesSelect<T extends boolean = true> {
+  name?: T;
+  startDate?: T;
+  endDate?: T;
+  goal?: T;
+  total?: T;
+  giftCount?: T;
+  zeffyUrl?: T;
+  clubs?:
+    | T
+    | {
+        name?: T;
+        zeffyUrl?: T;
+        newMembers?: T;
+        id?: T;
+      };
+  liveBlock?:
+    | T
+    | {
+        start?: T;
+        end?: T;
+      };
+  dayOverrides?:
+    | T
+    | {
+        date?: T;
+        segments?:
+          | T
+          | {
+              start?: T;
+              end?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  phoneBr?: T;
+  phoneNola?: T;
+  volunteerPasscode?: T;
+  passcodeHash?: T;
+  thankYou?: T;
+  thankYouDays?: T;
+  driveOverride?: T;
+  driveOverrideAt?: T;
+  driveOverrideBy?: T;
+  liveOverride?: T;
+  liveUntil?: T;
+  liveOverrideAt?: T;
+  liveOverrideBy?: T;
+  numbersUpdatedAt?: T;
+  numbersUpdatedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeShoutouts_select".
+ */
+export interface PledgeShoutoutsSelect<T extends boolean = true> {
+  drive?: T;
+  firstName?: T;
+  place?: T;
+  tier?: T;
+  club?: T;
+  note?: T;
+  anonymous?: T;
+  status?: T;
+  approvedBy?: T;
+  approvedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "pledgeMatches_select".
+ */
+export interface PledgeMatchesSelect<T extends boolean = true> {
+  drive?: T;
+  sponsor?: T;
+  amount?: T;
+  start?: T;
+  end?: T;
+  override?: T;
+  overrideUntil?: T;
+  overrideAt?: T;
+  overrideBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

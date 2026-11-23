@@ -51,7 +51,8 @@ export type StaffHome = { firstName: string; tiles: HomeTiles; attention: Attent
 /** Everything Home shows, from parallel queries. Needs attention and Recently edited are for editors and admins only. */
 export async function getStaffHome(payload: Payload, user: StaffUser, now = Date.now()): Promise<StaffHome> {
   const firstName = firstNameOf(user)
-  if (!hasRole(user, 'admin', 'editor')) return { firstName, tiles: homeTiles(user.role, { announcementOn: false, changesThisWeek: 0 }), attention: null, recent: null }
+  const flags = { pledgeAccess: (user as { pledgeAccess?: boolean | null }).pledgeAccess }
+  if (!hasRole(user, 'admin', 'editor')) return { firstName, tiles: homeTiles(user.role, { announcementOn: false, changesThisWeek: 0 }, flags), attention: null, recent: null }
   const today = chicagoParts(now).ymd
   const since = `${today}T00:00:00.000Z`
   const withForms = canUse(user.role, 'responses')
@@ -103,7 +104,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   const oneOffs = overrides.docs as unknown as OneOff[]
   return {
     firstName,
-    tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }),
+    tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }, flags),
     attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, events, news, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
     recent: buildRecentlyEdited(log, user.id, now),
   }

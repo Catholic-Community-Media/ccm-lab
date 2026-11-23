@@ -10,7 +10,7 @@ describe('buildStaffNav', () => {
       ['Website', ['Page editor', 'Menu & pages', 'Show pages', 'Announcement bar', 'Photos & files', 'Staff list', '  Staff sections', '  Staff page heading']],
       ['Radio', ['Schedule', '  Special programming', '  EWTN import', 'Shows']],
       ['News & events', ['News stories', 'Wire', 'Events calendar', '  Event submissions settings', 'Local feasts']],
-      ['Forms & prayer', ['Forms', 'Form responses', 'Prayer intentions', '  Prayer settings']],
+      ['Forms, prayer & pledge', ['Forms', 'Form responses', 'Prayer intentions', '  Prayer settings', 'Pledge drive']],
     ])
     expect(buildStaffNav('editor').map((s) => s.icon)).toEqual([null, 'website', 'radio', 'news', 'forms'])
   })
