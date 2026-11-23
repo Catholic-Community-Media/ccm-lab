@@ -27,7 +27,7 @@ test.describe('pledge drive · live', () => {
     await expect(page.getByTestId('pledge-hero-live')).toBeVisible()
     await expect(page.getByTestId('pledge-banner')).toBeVisible()
     await expect(page.getByTestId('drive-box')).toBeVisible()
-    await expect(page.getByTestId('pledge-match')).toContainText('Knights of Columbus')
+    await expect(page.getByTestId('pledge-match')).toContainText('will match every gift up to')
     await expect(page.getByRole('heading', { name: 'New club members this drive' })).toBeVisible()
     await page.getByRole('button', { name: 'Join Coffee Club' }).click()
     await expect(page.getByRole('dialog', { name: 'Join Coffee Club' }).locator('iframe')).toHaveAttribute('src', /zeffy\.com/)
