@@ -1,7 +1,9 @@
 import { hasRole, type Role } from '@/access/roles'
 import { SPECIAL } from '@/lib/schedule/labels'
 
-export type Tool = { label: string; hint: string; href: string; roles: readonly Role[]; sub?: boolean }
+export type Tool = { label: string; hint: string; href: string; roles: readonly Role[]; sub?: boolean; flag?: 'pledgeAccess' }
+/** Per-person switches that add a tool on top of the role (Pledge drive access, 2026-11-23). */
+export type StaffFlags = { pledgeAccess?: boolean | null }
 const STAFF: readonly Role[] = ['admin', 'editor', 'events', 'contributor', 'volunteer']
 const EDITORS: readonly Role[] = ['admin', 'editor']
 const ADMINS: readonly Role[] = ['admin']
@@ -20,6 +22,7 @@ export const TOOLS = {
   responses: { label: 'Form responses', hint: 'Everything people have sent through the forms', href: '/admin/forms/responses', roles: EDITORS },
   prayer: { label: 'Prayer intentions', hint: 'Approve names, print or email the list', href: '/admin/prayer', roles: EDITORS },
   prayerSettings: { label: 'Prayer settings', hint: 'Who gets prayer emails, and when', href: '/admin/globals/prayerSettings', roles: EDITORS, sub: true },
+  pledge: { label: 'Pledge drive', hint: 'Go live, update the thermometer, approve shout-outs', href: '/admin/pledge', roles: EDITORS, flag: 'pledgeAccess' },
   eventsCalendar: { label: 'Events calendar', hint: 'Community and CCM events — drag to move', href: '/admin/events', roles: WRITERS },
   eventSettings: { label: 'Event submissions settings', hint: 'Who gets the Submit an event emails', href: '/admin/globals/eventSettings', roles: EVENTS, sub: true },
   localFeasts: { label: 'Local feasts', hint: 'Province and diocese feasts on Today in the Church', href: '/admin/collections/localObservances', roles: EDITORS },
@@ -48,15 +51,18 @@ export type ToolId = keyof typeof TOOLS
 
 export const ADMIN_TOOL_IDS: readonly ToolId[] = ['users', 'siteSettings', 'markets', 'labStatus', 'networks', 'episodes', 'rawPages', 'rawMenuLinks', 'rawSystemPages']
 
-export const canUse = (role: string | null | undefined, id: ToolId): boolean => hasRole({ role }, ...TOOLS[id].roles)
+export const canUse = (role: string | null | undefined, id: ToolId, flags: StaffFlags = {}): boolean => {
+  const t: Tool = TOOLS[id]
+  return hasRole({ role }, ...t.roles) || (!!t.flag && flags[t.flag] === true)
+}
 
 export type Tile = { id: ToolId; label: string; hint: string; href: string; badge?: string }
 export type HomeTiles = { primary: Tile | null; main: Tile[]; small: Tile[]; admin: Tile[] }
 
 /** Home's tiles for a role (tiles it can't use are left out), with live hints. */
-export function homeTiles(role: string | null | undefined, hints: { announcementOn: boolean; changesThisWeek: number }): HomeTiles {
+export function homeTiles(role: string | null | undefined, hints: { announcementOn: boolean; changesThisWeek: number }, flags: StaffFlags = {}): HomeTiles {
   const tile = (id: ToolId, extra: Partial<Tile> = {}): Tile | null =>
-    canUse(role, id) ? { id, label: TOOLS[id].label, hint: TOOLS[id].hint, href: TOOLS[id].href, ...extra } : null
+    canUse(role, id, flags) ? { id, label: TOOLS[id].label, hint: TOOLS[id].hint, href: TOOLS[id].href, ...extra } : null
   const keep = (ts: (Tile | null)[]) => ts.filter((t): t is Tile => t !== null)
   const n = hints.changesThisWeek
   return {
@@ -68,6 +74,7 @@ export function homeTiles(role: string | null | undefined, hints: { announcement
       tile('announcement', { badge: hints.announcementOn ? 'On' : 'Off' }),
       tile('eventsCalendar', { label: 'Events calendar' }),
       tile('newsStories'),
+      tile('pledge'),
     ]),
     small: keep([tile('people', { label: 'Staff list', hint: 'Who’s on staff and how they’re grouped' }), tile('photos')]),
     admin: keep(ADMIN_TOOL_IDS.map((id) => tile(id))),

@@ -5,7 +5,8 @@ import { EmbedFacade } from '@/components/EmbedFacade'
 import { formatChicagoTime } from '@/lib/schedule/chicago'
 import { useOnNow } from '@/lib/schedule/useOnNow'
 
-const SRC = 'https://www.lightcast.com/embed/player.php?id=53390&type=live'
+export const LIGHTCAST_LIVE_SRC = 'https://www.lightcast.com/embed/player.php?id=53390&type=live'
+const SRC = LIGHTCAST_LIVE_SRC
 
 /** Spec §6b: while the schedule says Wake Up! video is live, load Lightcast's own live player directly; otherwise the facade. */
 export function WakeUpLive() {

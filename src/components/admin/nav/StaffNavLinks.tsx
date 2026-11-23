@@ -9,7 +9,8 @@ import '../news/story-body.css'
 
 /** admin.components.beforeNavLinks: the whole sidebar, by role (spec §8). Home, then five colour-coded groups that open and close. */
 export function StaffNavLinks({ user }: ServerProps) {
-  const sections = buildStaffNav((user as { role?: string | null } | null | undefined)?.role)
+  const u = user as { role?: string | null; pledgeAccess?: boolean | null } | null | undefined
+  const sections = buildStaffNav(u?.role, { pledgeAccess: u?.pledgeAccess })
   return (
     <nav className={`ccm-nav ${fontVariables}`} aria-label="Staff tools">
       {sections.map((s) =>

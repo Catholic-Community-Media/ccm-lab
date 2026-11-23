@@ -1,0 +1,56 @@
+/* Pledge drive (Plan 15): banner, ticker, home hero, Drive box. Tokens only (style guard). White text only on navy/red. */
+.pledge-banner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-2) var(--space-4); background: var(--color-brand); color: var(--color-brand-contrast); }
+.pledge-banner p { margin: 0; }
+.pledge-banner__live { display: inline-block; margin-inline-end: var(--space-2); padding: 0 var(--space-2); border-radius: 999px; background: var(--color-live); color: var(--color-live-contrast); font-size: var(--step--1); font-weight: 800; text-transform: uppercase; }
+.pledge-banner__bar { flex: 1 1 8rem; min-inline-size: 6rem; block-size: 0.6rem; border-radius: 999px; background: var(--on-navy-tint-strong); overflow: hidden; }
+.pledge-banner__bar > div { block-size: 100%; background: var(--color-give); }
+.pledge-banner__give { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4); border-radius: 999px; background: var(--color-give); color: var(--color-give-contrast); font-weight: 800; text-decoration: none; }
+.pledge-banner--thanks { justify-content: center; text-align: center; }
+@media (max-width: 47.99rem) { .pledge-banner { position: sticky; top: var(--header-h); z-index: 20; } }
+
+.pledge-ticker { overflow: hidden; border-block-end: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); }
+.pledge-ticker__track { display: flex; gap: var(--space-5); width: max-content; margin: 0; padding: var(--space-2) var(--space-4); list-style: none; animation: pledge-ticker 60s linear infinite; }
+.pledge-ticker__item { white-space: nowrap; }
+.pledge-ticker__gap { inline-size: var(--space-6); }
+@keyframes pledge-ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .pledge-ticker__track { flex-wrap: wrap; width: auto; animation: none; } .pledge-ticker__track [aria-hidden='true'] { display: none; } }
+.pledge-tier { display: inline-block; margin-inline-start: var(--space-2); padding: 0 var(--space-2); border-radius: 999px; background: var(--color-give); color: var(--color-give-contrast); font-size: var(--step--1); font-weight: 800; }
+
+.pledge-hero { display: grid; gap: var(--space-5); padding: var(--space-5); background: var(--color-brand); color: var(--color-brand-contrast); border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+@media (min-width: 56rem) { .pledge-hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding: var(--space-6); } }
+.pledge-hero h1 { margin: 0; font-size: var(--step-4); line-height: 1.05; }
+.pledge-hero__video, .pledge-hero__radio { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
+.pledge-hero__video .embed { inline-size: 100%; }
+.pledge-hero__actions { display: grid; gap: var(--space-3); inline-size: 100%; }
+@media (min-width: 36rem) { .pledge-hero__actions { grid-template-columns: 1fr 1fr; } }
+.pledge-hero__call { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 var(--space-4); border-radius: var(--radius-md); background: var(--color-live); color: var(--color-live-contrast); font-weight: 800; font-size: var(--step-1); text-decoration: none; }
+.pledge-hero__side { display: flex; flex-direction: column; align-self: start; gap: var(--space-3); min-width: 0; }
+.pledge-hero__zeffy { min-width: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
+.pledge-hero__next { margin: 0; font-size: var(--step-1); font-weight: 700; }
+.pledge-hero__total { margin: 0; font-size: var(--step-2); }
+.pledge-hero--thanks { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.pledge-hero__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.pledge-box { display: flex; flex-direction: column; gap: var(--space-2); inline-size: 100%; padding: var(--space-4); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
+.pledge-thermo { block-size: 1.25rem; border-radius: 999px; background: var(--color-surface-2); border: 1px solid var(--color-border); overflow: hidden; }
+.pledge-thermo__fill { block-size: 100%; background: var(--color-give); }
+.pledge-box__total, .pledge-box__match { margin: 0; }
+.pledge-box__total strong { font-size: var(--step-2); }
+.pledge-box__match { padding: var(--space-2) var(--space-3); border-inline-start: 4px solid var(--color-give); background: var(--color-surface-2); }
+.pledge-clubs__title { margin: var(--space-2) 0 0; font-size: var(--step-0); }
+.pledge-clubs ul { margin: 0; padding: 0; list-style: none; }
+.pledge-clubs__row { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); border-block-end: 1px solid var(--color-border); }
+.pledge-clubs__count { min-inline-size: 2.5ch; font-size: var(--step-1); font-weight: 800; text-align: end; }
+.pledge-clubs__name { flex: 1; }
+.pledge-join { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-inline-start: 2px solid var(--color-border); border-radius: 0 999px 999px 0; background: var(--color-brand); color: var(--color-brand-contrast); font: inherit; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+.pledge-join:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.pledge-dialog { width: min(40rem, 100% - 2rem); height: min(90vh, 60rem); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); }
+.pledge-dialog iframe { width: 100%; height: 100%; border: 0; }
+.pledge-dialog__close { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); min-width: 2.75rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: var(--color-brand); color: var(--color-brand-contrast); font: inherit; font-weight: 800; cursor: pointer; }
+.pledge-hero__facade { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; inline-size: 100%; border: 0; border-radius: var(--radius-md); background: var(--color-give); color: var(--color-give-contrast); font: inherit; font-weight: 800; font-size: var(--step-1); cursor: pointer; }
+
+/* Live light: a pulsing dot in the text colour (white on red/navy). Still for reduced motion. */
+.pledge-pulse { position: relative; display: inline-block; inline-size: 0.6em; block-size: 0.6em; margin-inline-end: 0.45em; border-radius: 50%; background: currentColor; vertical-align: 0.05em; }
+.pledge-pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: pledge-pulse 1.6s ease-out infinite; }
+@keyframes pledge-pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pledge-pulse::after { animation: none; } }

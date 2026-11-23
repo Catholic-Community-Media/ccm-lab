@@ -30,6 +30,10 @@ describe('isExemptPath', () => {
     (p) => expect(isExemptPath(p)).toBe(true),
   )
   it.each(['/', '/listen', '/player', '/administrator', '/branding', '/events', '/events/submit', '/events.ics/x'])('gates %s', (p) => expect(isExemptPath(p)).toBe(false))
+  it('exempts the volunteer shout-out page, not the rest of /pledge', () => {
+    expect(isExemptPath('/pledge/shoutout')).toBe(true)
+    expect(isExemptPath('/pledge')).toBe(false)
+  })
   it('exempts /favicon.ico only, not other /favicon paths', () => {
     expect(isExemptPath('/favicon.ico')).toBe(true)
     expect(isExemptPath('/favicon-anything')).toBe(false)

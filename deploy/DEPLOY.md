@@ -89,6 +89,7 @@ back automatically. If a bad migration ran, use `npx payload migrate:down` again
    - `prayer`: each-new emails and the daily digest; at least every 30 minutes (Plan 10, below).
    - `events`: email retry, annual events reverting to Draft, 90-day submitted-file purge; every 30 minutes (Plan 11, below).
    - `news`: fetches news feeds; every 30 minutes (Plan 12).
+   - cron-pledge: POST /api/lab/cron?task=pledge every 30 min (clears yesterday's pledge overrides).
 6. After the switch, check each task logs a 200 once (Netlify function logs), as the lab's `cron.log` shows today.
 
 ## Plan 7b: page layouts

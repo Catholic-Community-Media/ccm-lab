@@ -1,0 +1,41 @@
+/* Pledge dashboard (Plan 15). Every rule sits under .pledge-admin (tests/unit/adminCssScope.test.ts). Desktop first; buttons ≥ 44px.
+   White text only on navy/red; dark ink on gold/grey. */
+.pledge-admin { --pl-ink: var(--cs-ink, #0b1220); --pl-muted: var(--cs-muted, #4a5a73); --pl-line: var(--cs-line, #c3d4ea); --pl-surface: var(--cs-surface, #ffffff); --pl-navy: var(--cs-navy, #1f2f66); --pl-on-navy: #ffffff; --pl-red: #c8102e; --pl-on-red: #ffffff; --pl-gold: #ffbd00; --pl-on-gold: #0b1220; --pl-grey: #d5dbe5; --pl-on-grey: #0b1220; --pl-live-wash: #fde8eb; --pl-off-wash: #eef5ff;
+  color: var(--pl-ink); }
+html[data-theme='dark'] .pledge-admin { --pl-ink: #e8eef8; --pl-muted: #b4c0d4; --pl-line: #34405a; --pl-surface: #161c2a; --pl-navy: #a9b8ec; --pl-on-navy: #0b1220; --pl-red: #ff9a9e; --pl-on-red: #0b1220; --pl-gold: #ffbd00; --pl-on-gold: #0b1220; --pl-grey: #aab4c6; --pl-on-grey: #0b1220; --pl-live-wash: #3a1a20; --pl-off-wash: #0e1420; }
+.pledge-admin .pledge-admin__error { margin: 0 0 12px; color: var(--pl-red); font-weight: 700; }
+.pledge-admin .pledge-admin__strip { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; margin-bottom: 16px; padding: 14px 16px; border: 2px solid var(--pl-line); border-radius: 10px; background: var(--pl-off-wash); }
+.pledge-admin .pledge-admin__strip--live { border-color: var(--pl-red); background: var(--pl-live-wash); }
+.pledge-admin .pledge-admin__status { margin: 0; font-size: 22px; font-weight: 800; }
+.pledge-admin .pledge-admin__controls { display: flex; flex-wrap: wrap; gap: 12px 24px; }
+.pledge-admin .pledge-admin__group, .pledge-admin .pledge-admin__extend, .pledge-admin .pledge-admin__confirm, .pledge-admin .pledge-admin__row-actions, .pledge-admin .pledge-admin__tabs { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pledge-admin .pledge-admin__extend select, .pledge-admin .pledge-admin__field input, .pledge-admin .pledge-admin__field select { min-height: 44px; padding: 0 10px; border: 2px solid var(--pl-line); border-radius: 8px; background: var(--pl-surface); color: var(--pl-ink); font: inherit; }
+.pledge-admin .pledge-admin__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 2px solid var(--pl-navy); border-radius: 8px; background: var(--pl-navy); color: var(--pl-on-navy); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.pledge-admin .pledge-admin__btn--live { background: var(--pl-red); border-color: var(--pl-red); color: var(--pl-on-red); }
+.pledge-admin .pledge-admin__btn--danger { background: var(--pl-red); border-color: var(--pl-red); color: var(--pl-on-red); }
+.pledge-admin .pledge-admin__btn--ghost { background: transparent; color: var(--pl-ink); border-color: var(--pl-line); }
+.pledge-admin .pledge-admin__btn--ghost[aria-pressed='true'] { border-color: var(--pl-navy); }
+.pledge-admin .pledge-admin__btn:disabled { opacity: 0.6; cursor: default; }
+.pledge-admin *:focus-visible { outline: 3px solid var(--cs-focus, #d13239); outline-offset: 2px; }
+.pledge-admin .pledge-admin__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pledge-admin .pledge-admin__panel { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; border: 1px solid var(--pl-line); border-radius: 10px; background: var(--pl-surface); }
+.pledge-admin .pledge-admin__panel h2 { margin: 0; font-size: 20px; }
+.pledge-admin .pledge-admin__fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: 12px; width: 100%; }
+.pledge-admin .pledge-admin__field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; font-size: 14px; }
+.pledge-admin .pledge-admin__field input[type='number'] { font-size: 22px; font-weight: 800; }
+.pledge-admin .pledge-admin__check { display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 700; }
+.pledge-admin .pledge-admin__list { width: 100%; margin: 0; padding: 0; list-style: none; }
+.pledge-admin .pledge-admin__list li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 0; border-bottom: 1px solid var(--pl-line); }
+.pledge-admin .pledge-admin__list li.pledge-admin__on { font-weight: 700; }
+.pledge-admin .pledge-admin__row-actions { margin-left: auto; }
+.pledge-admin .pledge-admin__note { flex-basis: 100%; margin: 0; color: var(--pl-muted); font-style: italic; }
+.pledge-admin .pledge-admin__chip { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--pl-grey); color: var(--pl-on-grey); font-size: 13px; font-weight: 800; }
+.pledge-admin .pledge-admin__chip--gold { background: var(--pl-gold); color: var(--pl-on-gold); }
+.pledge-admin .pledge-admin__muted { margin: 0; color: var(--pl-muted); }
+.pledge-admin .pledge-admin__link { color: var(--pl-navy); font-weight: 700; }
+.pledge-admin .pledge-admin__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pledge-admin .pledge-admin__status { display: flex; align-items: center; }
+.pledge-admin .pledge-admin__pulse { position: relative; flex: none; width: 14px; height: 14px; margin-right: 12px; border-radius: 50%; background: var(--pl-red); }
+.pledge-admin .pledge-admin__pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--pl-red); animation: pledge-admin-pulse 1.6s ease-out infinite; }
+@keyframes pledge-admin-pulse { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pledge-admin .pledge-admin__pulse::after { animation: none; } }
