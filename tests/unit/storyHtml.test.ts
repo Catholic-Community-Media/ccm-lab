@@ -13,7 +13,8 @@ describe('storyHtml', () => {
     expect(html).toContain(`<figure class="story-photo story-photo--square">`)
     expect(html).toContain(`src="/api/news-image/7/inline-abc?v=${Date.parse(ctx.storyUpdatedAt)}-${Date.parse('2026-11-20T10:00:00.000Z')}"`)
     expect(html).toContain('alt="Bishop"')
-    expect(html).toContain('<figcaption>Ordination Mass · CCM Photo</figcaption>')
+    expect(html).toContain('<span class="news-photo-credit news-photo-at--bottom-left">CCM Photo</span>')
+    expect(html).toContain('<figcaption>Ordination Mass</figcaption>')
   })
   it('caption text is escaped', () => {
     const body = root([{ type: 'block', version: 2, format: '', fields: { id: 'x', blockType: 'storyPhoto', photo: { id: 3, alt: '', updatedAt: '' }, shape: 'wide', caption: '<script>', credit: '' } }])

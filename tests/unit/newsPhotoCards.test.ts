@@ -8,7 +8,7 @@ const story = { id: 7, updatedAt: '2026-11-23T19:00:00.000Z', image: media, phot
 describe('storyPhotoInfo', () => {
   it('Wide clean for the site, tag/credit as data, social falls back to Wide with graphics', () => {
     const v = `${Date.parse(story.updatedAt)}-${Date.parse(media.updatedAt)}`
-    expect(storyPhotoInfo(story as never, settings)).toEqual({ wide: `/api/news-image/7/wide?v=${v}`, social: `/api/news-image/7/wide?v=${v}&g=1`, tag: { text: 'BREAKING', tone: 'red' }, credit: 'Courtesy CNS Photo' })
+    expect(storyPhotoInfo(story as never, settings)).toEqual({ wide: `/api/news-image/7/wide?v=${v}`, social: `/api/news-image/7/wide?v=${v}&g=1`, tag: { text: 'BREAKING', tone: 'red', spot: 'top-left' }, credit: { text: 'Courtesy CNS Photo', spot: 'bottom-left' } })
   })
   it('no photo → the Wide address still (fallback image is served there); no tag/credit when unset', () => {
     expect(storyPhotoInfo({ ...story, image: null, photoShapes: null } as never, settings)).toMatchObject({ tag: null, credit: null })

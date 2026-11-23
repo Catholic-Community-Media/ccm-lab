@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { hostOf, newsTime } from '@/lib/news/format'
 import type { NewsCard } from '@/lib/news/types'
 import { FallbackImg } from './FallbackImg'
+import { PhotoOverlay } from './PhotoOverlay'
 import { ReflectionTile } from './ReflectionTile'
 import './news-card.css'
 
@@ -21,8 +22,7 @@ export function NewsCardView({ card: c, size, now, headingLevel = 3 }: { card: N
     <article className={`news-card news-card--${size}${c.kind === 'story' ? ' news-card--ccm' : ''}`}>
       <div className="news-card__media">
         {c.image ? <FallbackImg src={c.image} alt={c.imageAlt} /> : c.reflection ? <ReflectionTile ymd={c.reflection.date} citation={c.reflection.citation} lit={c.reflection.lit} /> : null}
-        {c.tag ? <span className={`news-photo-tag news-photo-tag--${c.tag.tone}`}>{c.tag.text}</span> : null}
-        {c.credit ? <span className="news-photo-credit">{c.credit}</span> : null}
+        <PhotoOverlay tag={c.tag} credit={c.credit} />
       </div>
       <div className="news-card__body">
         <H className="news-card__title">{link}</H>

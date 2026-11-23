@@ -3,6 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { NewsCardView } from '@/components/news/NewsCard'
+import { PhotoOverlay } from '@/components/news/PhotoOverlay'
 import { ShareButton } from '@/components/share/ShareButton'
 import '@/components/news/news-card.css'
 import { longNewsDate, renderTime } from '@/lib/news/format'
@@ -69,9 +70,8 @@ export default async function NewsSlugPage({ params, searchParams }: Props) {
           <figure className="news-story__img news-story__photo">
             <div className="news-story__photo-frame">
               <Image src={s.image.url} alt={s.image.alt} width={s.image.width ?? 1600} height={s.image.height ?? 900} sizes="(min-width: 60rem) 52rem, 100vw" priority />
-              {s.image.tag ? <span className={`news-photo-tag news-photo-tag--${s.image.tag.tone}`}>{s.image.tag.text}</span> : null}
+              <PhotoOverlay tag={s.image.tag} credit={s.image.credit} />
             </div>
-            {s.image.credit ? <figcaption className="news-story__photo-credit">{s.image.credit}</figcaption> : null}
           </figure>
         ) : null}
         {s.bodyHtml ? <div className="prose news-story__body" dangerouslySetInnerHTML={{ __html: s.bodyHtml }} /> : <p className="news-story__lead">{s.summary}</p>}

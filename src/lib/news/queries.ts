@@ -109,7 +109,7 @@ export const getSectionPage = unstable_cache(async (slug: string, page: number) 
 export type StoryPage = {
   id: number; headline: string; summary: string; slug: string; bodyHtml: string; byline: string; publishedAt: string
   /** News: always the Wide shape (the fallback covers a missing photo); reflections: their photo or null. social = og:image with graphics (news only). */
-  image: { url: string; alt: string; width: number | null; height: number | null; social: string | null; tag: StoryPhotoInfo['tag']; credit: string | null } | null
+  image: { url: string; alt: string; width: number | null; height: number | null; social: string | null; tag: StoryPhotoInfo['tag']; credit: StoryPhotoInfo['credit'] } | null
   basedOn: { title: string; link: string; source: string } | null
   reflection: { date: string; citation: string; lit?: { name: string; color: LitColor } | null } | null
 }

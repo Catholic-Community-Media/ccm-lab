@@ -38,9 +38,15 @@
 .reflection-tile__citation { margin-top: 0.35em; font-size: 0.85em; font-weight: 700; opacity: 0.9; }
 
 /* Plan 16: the story's tag and credit, drawn by the page over the clean Wide photo. */
-.news-photo-tag { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); padding: 0.1em var(--space-2); border-radius: var(--radius-sm); font-family: var(--font-heading); font-size: var(--step--1); font-weight: 800; letter-spacing: 0.04em; }
+.news-photo-tag { position: absolute; padding: 0.1em var(--space-2); border-radius: var(--radius-sm); font-family: var(--font-heading); font-size: var(--step--1); font-weight: 800; letter-spacing: 0.04em; }
 .news-photo-tag--red { background: var(--color-live); color: var(--color-live-contrast); }
 .news-photo-tag--navy { background: var(--color-brand); color: var(--color-brand-contrast); }
 .news-photo-tag--gold { background: var(--color-give); color: var(--color-give-contrast); }
 .news-photo-tag--blue { background: var(--c-sky); color: var(--color-give-contrast); }
-.news-photo-credit { position: absolute; inset-block-end: var(--space-1); inset-inline-start: var(--space-2); max-inline-size: calc(100% - var(--space-4)); overflow: hidden; padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--scrim); color: var(--color-brand-contrast); font-size: var(--step--1); text-overflow: ellipsis; white-space: nowrap; }
+.news-photo-credit { position: absolute; max-inline-size: calc(100% - var(--space-4)); overflow: hidden; padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--scrim); color: var(--color-brand-contrast); font-size: var(--step--1); text-overflow: ellipsis; white-space: nowrap; }
+/* The six spots (same names as the Photo shapes editor). */
+.news-photo-at--top-left, .news-photo-at--top-center, .news-photo-at--top-right { inset-block-start: var(--space-2); }
+.news-photo-at--bottom-left, .news-photo-at--bottom-center, .news-photo-at--bottom-right { inset-block-end: var(--space-2); }
+.news-photo-at--top-left, .news-photo-at--bottom-left { inset-inline-start: var(--space-2); }
+.news-photo-at--top-right, .news-photo-at--bottom-right { inset-inline-end: var(--space-2); }
+.news-photo-at--top-center, .news-photo-at--bottom-center { inset-inline-start: 50%; transform: translateX(-50%); }

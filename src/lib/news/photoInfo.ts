@@ -1,21 +1,24 @@
 import { creditText, tagOf, type GraphicsSettings } from '@/lib/photos/graphicsSettings'
 import { normalizePhotoShapes } from '@/lib/photos/settings'
-import type { TagColor } from '@/lib/photos/shapes'
+import type { Spot, TagColor } from '@/lib/photos/shapes'
 import { imageVersion, newsImagePath } from '@/lib/photos/version'
 
-export type StoryPhotoInfo = { wide: string; social: string; tag: { text: string; tone: TagColor } | null; credit: string | null }
+export type PhotoTag = { text: string; tone: TagColor; spot: Spot }
+export type PhotoCredit = { text: string; spot: Spot }
+export type StoryPhotoInfo = { wide: string; social: string; tag: PhotoTag | null; credit: PhotoCredit | null }
 
 /** Wide (clean) for the site, Social (or Wide) with graphics for link previews; tag + credit for the page to draw (Plan 16 §6). */
 export function storyPhotoInfo(d: { id: number; updatedAt: string; image?: unknown; photoShapes?: unknown }, s: GraphicsSettings): StoryPhotoInfo {
   const img = d.image && typeof d.image === 'object' ? (d.image as { width?: number | null; height?: number | null; focalX?: number | null; focalY?: number | null; updatedAt?: string | null }) : null
   const ps = normalizePhotoShapes(d.photoShapes, img?.width && img.height ? { width: img.width, height: img.height, focalX: img.focalX, focalY: img.focalY } : null)
   const v = imageVersion(d.updatedAt, img?.updatedAt)
-  const tag = tagOf(ps.wide.graphics.tag, s)
+  const g = ps.wide.graphics, tag = tagOf(g.tag, s), credit = creditText(g.credit, s)
   return {
     wide: newsImagePath(d.id, 'wide', v),
     social: newsImagePath(d.id, ps.social.on ? 'social' : 'wide', v, { g: true }),
-    tag: tag ? { text: tag.text, tone: s.tags.find((x) => x.id === ps.wide.graphics.tag.id)!.color } : null,
-    credit: creditText(ps.wide.graphics.credit, s),
+    // Drawn by the page over the clean Wide photo, in the spots chosen for Wide.
+    tag: tag ? { text: tag.text, tone: s.tags.find((x) => x.id === g.tag.id)!.color, spot: g.tag.spot } : null,
+    credit: credit ? { text: credit, spot: g.credit.spot } : null,
   }
 }
 
