@@ -1550,6 +1550,15 @@ export interface NewsStory {
    */
   summary?: string | null;
   image?: (number | null) | Media;
+  photoShapes?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * Shown as “By …”. Empty uses the author’s name.
    */
@@ -2885,6 +2894,7 @@ export interface NewsStoriesSelect<T extends boolean = true> {
   citation?: T;
   summary?: T;
   image?: T;
+  photoShapes?: T;
   byline?: T;
   body?: T;
   status?: T;

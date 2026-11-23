@@ -1,0 +1,34 @@
+/* News photo shapes editor (Plan 16). Every rule sits under .photo-suite (tests/unit/adminCssScope.test.ts). */
+.photo-suite { --ps-ink: #0b1220; --ps-muted: #4a5a73; --ps-line: #c3d4ea; --ps-surface: #ffffff; --ps-navy: #3954a5; --ps-on-navy: #ffffff; --ps-red: #d13239;
+  margin: 12px 0 24px; padding: 16px; border: 1px solid var(--ps-line); border-radius: 10px; background: var(--ps-surface); color: var(--ps-ink); }
+html[data-theme='dark'] .photo-suite { --ps-ink: #e8eef8; --ps-muted: #b4c0d4; --ps-line: #34405a; --ps-surface: #161c2a; --ps-navy: #a9b8ec; --ps-on-navy: #0b1220; --ps-red: #ff9a9e; }
+.photo-suite .photo-suite__title { margin: 0 0 12px; font-size: 18px; }
+.photo-suite .photo-suite__tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.photo-suite .photo-suite__tab-wrap { display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; border: 1px solid var(--ps-line); border-radius: 8px; }
+.photo-suite .photo-suite__tab { min-height: 44px; padding: 0 14px; border: 0; background: transparent; color: var(--ps-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.photo-suite .photo-suite__tab[aria-selected='true'] { box-shadow: inset 0 -3px 0 var(--ps-navy); }
+.photo-suite .photo-suite__body { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .photo-suite .photo-suite__body { grid-template-columns: 1fr; } }
+.photo-suite .photo-suite__stage { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #000; touch-action: none; user-select: none; }
+.photo-suite .photo-suite__stage img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.55; }
+.photo-suite .photo-suite__frame { position: absolute; box-shadow: 0 0 0 2px #ffffff, 0 0 0 9999px rgb(0 0 0 / 0.35); cursor: move; outline: none; }
+.photo-suite .photo-suite__frame:focus-visible { box-shadow: 0 0 0 3px #ffbd00, 0 0 0 9999px rgb(0 0 0 / 0.35); }
+.photo-suite .photo-suite__zoom { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 700; }
+.photo-suite .photo-suite__zoom input { flex: 1; min-height: 44px; }
+.photo-suite .photo-suite__warn { margin: 0 0 8px; color: var(--ps-red); font-weight: 700; }
+.photo-suite .photo-suite__side { display: flex; flex-direction: column; gap: 12px; }
+.photo-suite .photo-suite__group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 12px 12px; border: 1px solid var(--ps-line); border-radius: 8px; }
+.photo-suite .photo-suite__group legend { font-weight: 700; }
+.photo-suite .photo-suite__group select, .photo-suite .photo-suite__group input:not([type]) { min-height: 44px; padding: 0 10px; border: 2px solid var(--ps-line); border-radius: 8px; background: var(--ps-surface); color: var(--ps-ink); font: inherit; }
+.photo-suite .photo-suite__spots { display: grid; grid-template-columns: repeat(3, 22px); gap: 4px; }
+.photo-suite .photo-suite__spot { display: grid; place-items: center; width: 22px; height: 16px; border: 1px solid var(--ps-line); border-radius: 3px; cursor: pointer; }
+.photo-suite .photo-suite__spot input { width: 10px; height: 10px; margin: 0; accent-color: var(--ps-navy); }
+.photo-suite .photo-suite__check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.photo-suite .photo-suite__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--ps-navy); border-radius: 8px; background: var(--ps-navy); color: var(--ps-on-navy); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
+.photo-suite .photo-suite__btn--ghost { background: transparent; color: var(--ps-ink); border-color: var(--ps-line); }
+.photo-suite .photo-suite__preview { margin: 0; }
+.photo-suite .photo-suite__preview img { display: block; max-width: 100%; max-height: 320px; border-radius: 6px; }
+.photo-suite .photo-suite__actions { display: flex; flex-direction: column; gap: 8px; }
+.photo-suite .photo-suite__action { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.photo-suite .photo-suite__muted { margin: 0; color: var(--ps-muted); }
+.photo-suite .photo-suite__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

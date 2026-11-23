@@ -4,6 +4,7 @@ import { safeRevalidateTag } from '@/lib/revalidate'
 import { uniqueStorySlug } from '@/lib/news/slug'
 import { allowedStoryStatus, isNewsWriter, publisherField, storyRead, storyUpdate } from '@/lib/news/storyAccess'
 import { defaultReflectionTitle, ymdOfStored } from '@/lib/news/reflection'
+import { photoShapesOnChange } from '@/lib/photos/onChange'
 import { LIMITS, NEWS_TAG, STORY_STATUSES, type StoryStatus } from '@/lib/news/types'
 
 type Sib = { siblingData: Record<string, unknown> }
@@ -47,7 +48,15 @@ export const NewsStories: CollectionConfig = {
       if ((data.status ?? originalDoc?.status) === 'published' && !(data.publishAt ?? originalDoc?.publishAt)) data.publishAt = new Date().toISOString()
       if (!data.slug && !originalDoc?.slug) data.slug = await uniqueStorySlug(String(data.headline ?? originalDoc?.headline ?? ''), req, originalDoc?.id)
       return data
-    }],
+    },
+    // Plan 16: a changed photo starts from the last story that used it, else drops the old crops.
+    async ({ data, originalDoc, req }) => photoShapesOnChange({ data, originalDoc, findPrevious: async (mediaId) => {
+      const r = await req.payload.find({ collection: 'newsStories', overrideAccess: true, req, depth: 0, limit: 1, sort: '-updatedAt', where: { and: [
+        { image: { equals: mediaId } }, { photoShapes: { exists: true } }, ...(originalDoc?.id ? [{ id: { not_equals: originalDoc.id } }] : []),
+      ] } })
+      return (r.docs[0] as { photoShapes?: unknown } | undefined)?.photoShapes ?? null
+    } }),
+    ],
     afterChange: [revalidate],
     afterDelete: [revalidate],
   },
@@ -62,6 +71,7 @@ export const NewsStories: CollectionConfig = {
     { name: 'summary', type: 'textarea', maxLength: LIMITS.summary, admin: { description: 'One or two sentences for cards and sharing. Reflections: optional (the start of the reflection is used).' },
       validate: (v: unknown, { siblingData }: Sib) => isReflection(siblingData) || !!String(v ?? '').trim() || 'Add a summary.' },
     { name: 'image', type: 'upload', relationTo: 'media' },
+    { name: 'photoShapes', label: 'Photo shapes', type: 'json', admin: { components: { Field: '/components/admin/news/PhotoSuiteField#PhotoSuiteField' } } },
     { name: 'byline', type: 'text', admin: { description: 'Shown as “By …”. Empty uses the author’s name.' } },
     // A document-style writing space: a fixed formatting toolbar above a bordered page (styles: components/admin/news/story-body.css).
     { name: 'body', label: 'Story', type: 'richText', editor: lexicalEditor({ features: ({ defaultFeatures }) => [...defaultFeatures, FixedToolbarFeature()] }),
