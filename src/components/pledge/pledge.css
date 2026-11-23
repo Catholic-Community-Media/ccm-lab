@@ -20,11 +20,13 @@
 @media (min-width: 56rem) { .pledge-hero { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); padding: var(--space-6); } }
 .pledge-hero h1 { margin: 0; font-size: var(--step-4); line-height: 1.05; }
 .pledge-hero__video, .pledge-hero__radio { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3); min-width: 0; }
-.pledge-hero__video .embed { inline-size: 100%; }
+.pledge-hero__video .embed { inline-size: 100%; margin-block: 0; }
 .pledge-hero__actions { display: grid; gap: var(--space-3); inline-size: 100%; }
 @media (min-width: 36rem) { .pledge-hero__actions { grid-template-columns: 1fr 1fr; } }
 .pledge-hero__call { display: flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 var(--space-4); border-radius: var(--radius-md); background: var(--color-live); color: var(--color-live-contrast); font-weight: 800; font-size: var(--step-1); text-decoration: none; }
-.pledge-hero__side { display: flex; flex-direction: column; align-self: start; gap: var(--space-3); min-width: 0; }
+.pledge-hero__side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+/* Call fills the rest of the side column, so its bottom lines up with the Drive box. */
+.pledge-hero__side .pledge-hero__call { flex: 1 1 auto; }
 .pledge-hero__zeffy { min-width: 0; padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text); }
 .pledge-hero__next { margin: 0; font-size: var(--step-1); font-weight: 700; }
 .pledge-hero__total { margin: 0; font-size: var(--step-2); }
@@ -39,10 +41,14 @@
 .pledge-box__match { padding: var(--space-2) var(--space-3); border-inline-start: 4px solid var(--color-give); background: var(--color-surface-2); }
 .pledge-clubs__title { margin: var(--space-2) 0 0; font-size: var(--step-0); }
 .pledge-clubs ul { margin: 0; padding: 0; list-style: none; }
-.pledge-clubs__row { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); border-block-end: 1px solid var(--color-border); }
+.pledge-clubs__row { display: flex; align-items: center; gap: var(--space-2); padding-block: var(--space-1); padding-inline-start: var(--space-2); border-block-end: 1px solid var(--color-border); }
+/* Light club tints, in order: gold, red, blue (Christopher, 2026-11-23). */
+.pledge-clubs__row:nth-child(3n + 1) { background: linear-gradient(90deg, color-mix(in srgb, var(--color-give) 22%, transparent), transparent 85%); }
+.pledge-clubs__row:nth-child(3n + 2) { background: linear-gradient(90deg, color-mix(in srgb, var(--color-live) 14%, transparent), transparent 85%); }
+.pledge-clubs__row:nth-child(3n + 3) { background: linear-gradient(90deg, color-mix(in srgb, var(--c-sky) 28%, transparent), transparent 85%); }
 .pledge-clubs__count { min-inline-size: 2.5ch; font-size: var(--step-1); font-weight: 800; text-align: end; }
 .pledge-clubs__name { flex: 1; }
-.pledge-join { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-inline-start: 2px solid var(--color-border); border-radius: 0 999px 999px 0; background: var(--color-brand); color: var(--color-brand-contrast); font: inherit; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
+.pledge-join { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-3); border: 0; border-inline-start: 2px solid var(--color-border); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; background: var(--color-brand); color: var(--color-brand-contrast); font: inherit; font-weight: 800; letter-spacing: 0.06em; cursor: pointer; }
 .pledge-join:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
 .pledge-dialog { width: min(40rem, 100% - 2rem); height: min(90vh, 60rem); padding: 0; border: 0; border-radius: var(--radius-lg); background: var(--color-surface); color: var(--color-text); }
 .pledge-dialog iframe { width: 100%; height: 100%; border: 0; }
