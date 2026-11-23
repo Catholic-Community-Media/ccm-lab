@@ -19,6 +19,7 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      { pathname: '/api/news-image/**' },
     ],
   },
   async headers() {
