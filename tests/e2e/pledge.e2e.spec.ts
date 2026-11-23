@@ -42,7 +42,7 @@ test.describe('pledge drive · live', () => {
     await page.goto('/pledge/shoutout')
     await page.getByLabel('Passcode').fill('nope')
     await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(page.getByRole('alert')).toHaveText('That passcode isn’t right.')
+    await expect(page.locator('.vol__error')).toHaveText('That passcode isn’t right.')
     await page.getByLabel('Passcode').fill('lab-pledge-test')
     await page.getByRole('button', { name: 'Continue' }).click()
     await expect(page.getByLabel('First name')).toBeVisible()
