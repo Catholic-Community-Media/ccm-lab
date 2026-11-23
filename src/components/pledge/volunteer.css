@@ -1,0 +1,19 @@
+/* Volunteer shout-out page (Plan 15). Phone first; tokens only. */
+.vol { padding-block: var(--space-4) var(--section-gap); max-width: var(--w-reading); }
+.vol__form { display: flex; flex-direction: column; gap: var(--space-3); }
+.vol__field { display: flex; flex-direction: column; gap: var(--space-1); font-weight: 700; }
+.vol__field input, .vol__field select, .vol__field textarea { min-height: 3rem; padding: var(--space-2) var(--space-3); border: 2px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-text); font: inherit; font-size: var(--step-1); }
+.vol__tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: var(--space-2); margin: 0; padding: 0; border: 0; }
+.vol__tiers legend { margin-bottom: var(--space-1); font-weight: 700; }
+.vol__tier { position: relative; }
+.vol__tier input { position: absolute; opacity: 0; }
+.vol__tier span { display: grid; place-items: center; min-height: 3rem; padding: var(--space-2); border: 2px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface); text-align: center; font-weight: 700; }
+.vol__tier input:checked + span { border-color: var(--color-brand); background: var(--color-brand); color: var(--color-brand-contrast); }
+.vol__tier input:focus-visible + span { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.vol__check { display: flex; align-items: center; gap: var(--space-2); min-height: 2.75rem; font-weight: 700; }
+.vol__check input { width: 1.5rem; height: 1.5rem; }
+.vol__submit { min-height: 3.25rem; font-size: var(--step-1); }
+.vol__error { margin: 0; color: var(--color-live); font-weight: 700; }
+.vol__sent { display: flex; flex-direction: column; gap: var(--space-3); font-size: var(--step-2); font-weight: 800; }
+.vol__empty { font-size: var(--step-1); }
+.vol__hp { position: absolute; left: -10000px; width: 1px; height: 1px; }
