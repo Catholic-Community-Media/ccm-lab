@@ -1,11 +1,8 @@
 import type { GlobalConfig } from 'payload'
-import { BoldFeature, FixedToolbarFeature, ItalicFeature, LinkFeature, ParagraphFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { SITE_CHROME_TAG } from '@/lib/siteChromeTag'
-
-/** Footer text: bold, italic, links and line breaks (Shift+Enter) only. */
-const footerEditor = lexicalEditor({ features: [ParagraphFeature(), BoldFeature(), ItalicFeature(), LinkFeature({ enabledCollections: ['pages', 'systemPages'] }), FixedToolbarFeature()] })
+import { simpleTextEditor } from '@/lib/richText/simpleEditor'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'siteSettings',
@@ -49,8 +46,8 @@ export const SiteSettings: GlobalConfig = {
           label: 'Footer',
           fields: [
             { name: 'footerBoardNote', type: 'ui', admin: { components: { Field: '/components/admin/FooterBoardNote#FooterBoardNote' } } },
-            { name: 'footerMission', label: 'Mission statement', type: 'richText', editor: footerEditor },
-            { name: 'nonprofitNote', label: '501(c)(3) statement', type: 'richText', editor: footerEditor },
+            { name: 'footerMission', label: 'Mission statement', type: 'richText', editor: simpleTextEditor },
+            { name: 'nonprofitNote', label: '501(c)(3) statement', type: 'richText', editor: simpleTextEditor },
             // Replaced by footerMission (Plan 17): no longer edited, read only until the mission is set. Kept so no column changes type.
             { name: 'footerNote', type: 'textarea', admin: { hidden: true } },
             {
