@@ -1,5 +1,6 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
+import { textToLexical } from '@/lib/richText/textToLexical'
 
 const ECATHOLIC = 'https://catholiccommunityradio.org'
 
@@ -28,8 +29,10 @@ await payload.updateGlobal({
     contactEmail: 'info@catholiccommunityradio.org',
     contactPhone: '(225) 448-3754',
     contactAddress: '11924 Sunray Avenue\nBaton Rouge, LA 70816',
-    footerNote:
+    footerMission: textToLexical(
       'Catholic Community Media is a 501(c)(3) media apostolate operating within the Archdiocese of New Orleans, the Diocese of Baton Rouge, and the Diocese of Houma-Thibodaux. We are dedicated to bringing the Gospel of Jesus Christ to terrestrial broadcasting and the digital continent.',
+    ),
+    nonprofitNote: textToLexical('Catholic Community Radio is a 501(c)(3) nonprofit organization. Gifts are tax-deductible to the extent allowed by law.'),
     ein: '16-1769732',
     fccPublicFiles: [
       { label: 'WPYR', href: 'https://publicfiles.fcc.gov/am-profile/wpyr' },

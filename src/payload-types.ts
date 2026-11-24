@@ -3304,6 +3304,36 @@ export interface SiteSetting {
   appAndroidUrl?: string | null;
   appRokuUrl?: string | null;
   appFireTvUrl?: string | null;
+  footerMission?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  nonprofitNote?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
   footerNote?: string | null;
   /**
    * Use the white transparent PNG; the footer is navy.
@@ -3646,6 +3676,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   appAndroidUrl?: T;
   appRokuUrl?: T;
   appFireTvUrl?: T;
+  footerMission?: T;
+  nonprofitNote?: T;
   footerNote?: T;
   affiliateBadge?: T;
   affiliateHref?: T;
