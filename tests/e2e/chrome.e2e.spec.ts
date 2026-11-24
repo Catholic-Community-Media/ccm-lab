@@ -90,8 +90,8 @@ test('footer lists radio frequencies and the station legal details', async ({ pa
   await expect(badge).toBeVisible()
   await expect.poll(() => badge.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth)).toBeGreaterThan(0)
   await expect(radio.getByRole('link', { name: 'We are an EWTN Radio Affiliate' })).toHaveAttribute('href', /ewtn\.com/)
-  await expect(footer.getByRole('link', { name: 'WPYR', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
-  await expect(footer.getByRole('link', { name: 'WQNO', exact: true })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+  await expect(footer.getByRole('link', { name: /^WPYR\b/ })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
+  await expect(footer.getByRole('link', { name: /^WQNO\b/ })).toHaveAttribute('href', /publicfiles\.fcc\.gov/)
 })
 
 test('footer link columns come from the board: In menu and Hidden pages show, Off pages do not', async ({ page }) => {

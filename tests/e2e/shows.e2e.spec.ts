@@ -43,8 +43,8 @@ test('the rosary page highlights today’s mysteries and loads Lightcast only on
 
 test('Wake Up! show page: airtimes, 3 latest episodes and the Podbean archive link', async ({ page }) => {
   await page.goto('/shows/wake-up')
-  await expect(page.getByRole('heading', { name: 'Hear it on Catholic Community Media' })).toBeVisible()
-  await expect(page.locator('.show__airtimes').first()).toContainText('Mon–Fri · 7:00 AM')
+  // Plan 17: Wake Up! is a Local Program page, so its airtimes sit in the hero.
+  await expect(page.getByRole('list', { name: 'When it airs' })).toContainText('Mon–Fri · 7:00 AM')
   await expect(page.locator('section[aria-labelledby="eps-h"] li.episode')).toHaveCount(3)
   await expect(page.getByRole('link', { name: /Full archive on Podbean/ })).toBeVisible()
   expect((await new AxeBuilder({ page }).analyze()).violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? ''))).toEqual([])
