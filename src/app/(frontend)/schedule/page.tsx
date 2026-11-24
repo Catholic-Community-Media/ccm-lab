@@ -1,4 +1,5 @@
 import { getMarkets } from '@/lib/getMarkets'
+import { OnAirMarker } from '@/components/schedule/OnAirMarker'
 import { Legend, WeekGrid } from '@/components/schedule/WeekGrid'
 import { addDays, chicagoToday, chicagoWallToUtc } from '@/lib/schedule/chicago'
 import { getGuideData } from '@/lib/schedule/guideQuery'
@@ -40,6 +41,7 @@ export default async function SchedulePage({ searchParams }: { searchParams: Pro
         <p className="muted">All times Central. {name} programming for the next seven days.</p>
         <Legend />
         <WeekGrid days={days} />
+        <OnAirMarker scope=".schedule__day" />
       </div>
       <ProgramGuide
         grid={buildWeekGrid(guide.segments)}
