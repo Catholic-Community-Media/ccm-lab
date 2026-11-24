@@ -71,6 +71,9 @@
   --shadow-player: 0 -2px 12px rgb(0 0 0 / 0.2);
   --shadow-sheet: 0 1rem 2.5rem rgb(11 18 32 / 0.4);
   --scrim: rgb(11 18 32 / 0.5);
+  /* Local Program hero scrim: navy #1f2f66 (the Headline band), same in dark mode. */
+  --hero-scrim-strong: rgb(31 47 102 / 0.92);
+  --hero-scrim: rgb(31 47 102 / 0.55);
   /* Editor-only warning note: dark ink on an amber tint in both modes. */
   --warn-edge: #b7791f;
   --warn-bg: #fffbeb;

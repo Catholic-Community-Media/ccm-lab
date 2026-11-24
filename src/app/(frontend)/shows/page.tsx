@@ -17,7 +17,7 @@ export default async function ShowsPage() {
               <Card
                 href={`/shows/${s.slug}`}
                 media={s.artworkUrl ? { src: s.artworkUrl, alt: '' } : null}
-                ratio="square"
+                ratio={s.artworkShape === 'wide' ? 'media' : 'square'}
                 title={s.name}
                 level={2}
                 chip={s.producedBy !== 'ccm' ? <Chip kind="category">National</Chip> : undefined}

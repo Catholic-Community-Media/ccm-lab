@@ -2,25 +2,8 @@ import 'server-only'
 import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
-import { cleanEwtnRecent } from './ewtnRecent'
+import { toShow } from './toShow'
 import { EPISODES_TAG, SHOWS_TAG, type EpisodeView, type NetworkSummary, type ShowSummary } from './types'
-
-function toNetwork(n: any): NetworkSummary | undefined {
-  if (!n || typeof n !== 'object' || !n.name || !n.slug) return undefined
-  return { name: n.name, slug: n.slug, attributionName: n.attributionName || undefined, website: n.website || undefined }
-}
-
-function toShow(d: any): ShowSummary {
-  return {
-    id: d.id, name: d.name, slug: d.slug, producedBy: d.producedBy ?? 'ccm', network: toNetwork(d.network), onDemandSource: d.onDemandSource,
-    description: d.description || undefined, hosts: d.hosts || undefined,
-    artworkUrl: (typeof d.artwork === 'object' && d.artwork?.url) || d.artworkUrl || undefined,
-    externalUrl: d.externalUrl || undefined, lightcastVodId: d.lightcastVodId || undefined,
-    callIn: d.callIn || undefined, ewtnSlug: d.ewtnSlug || undefined, youtubePlaylistId: d.youtubePlaylistId || undefined,
-    ewtnRecent: cleanEwtnRecent(d.ewtnRecent),
-    mysteries: (d.mysteries ?? []).map((m: any) => ({ set: m.set, lightcastItemId: m.lightcastItemId, audioUrl: m.audioUrl || undefined })),
-  }
-}
 
 export const getVisibleShows = unstable_cache(
   async (): Promise<ShowSummary[]> => {

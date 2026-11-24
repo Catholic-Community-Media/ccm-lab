@@ -313,13 +313,29 @@ export interface Show {
    */
   callIn?: string | null;
   /**
-   * Square. Overrides the feed artwork.
+   * Square or 16:9 — set Artwork shape. Overrides the feed artwork.
    */
   artwork?: (number | null) | Media;
   /**
    * From the feed (set by the episodes job)
    */
   artworkUrl?: string | null;
+  /**
+   * EWTN art is usually Wide.
+   */
+  artworkShape: 'square' | 'wide';
+  /**
+   * Local Program: banner hero with a player (flagship shows).
+   */
+  pageStyle: 'standard' | 'local';
+  /**
+   * Wide photo behind the title. Empty uses the artwork.
+   */
+  heroBanner?: (number | null) | Media;
+  /**
+   * Uses the YouTube playlist ID or Lightcast VOD ID below.
+   */
+  heroPlayer?: ('youtube' | 'lightcast' | 'none') | null;
   /**
    * Which provider. Pick one or add a new one.
    */
@@ -2515,6 +2531,10 @@ export interface ShowsSelect<T extends boolean = true> {
   callIn?: T;
   artwork?: T;
   artworkUrl?: T;
+  artworkShape?: T;
+  pageStyle?: T;
+  heroBanner?: T;
+  heroPlayer?: T;
   network?: T;
   airtimes?:
     | T

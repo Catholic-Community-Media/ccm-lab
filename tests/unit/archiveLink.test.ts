@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { archiveLink } from '@/lib/shows/archiveLink'
 import type { ShowSummary } from '@/lib/episodes/types'
 
-const base: ShowSummary = { id: 1, name: 'X', slug: 'x', producedBy: 'ccm', onDemandSource: 'none', mysteries: [], ewtnRecent: [] }
+const base: ShowSummary = { id: 1, name: 'X', slug: 'x', producedBy: 'ccm', onDemandSource: 'none', mysteries: [], ewtnRecent: [], artworkShape: 'square', pageStyle: 'standard', heroPlayer: 'none' }
 
 describe('archiveLink', () => {
   it('prefers the EWTN show page', () => {
