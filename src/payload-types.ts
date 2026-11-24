@@ -146,6 +146,7 @@ export interface Config {
     ewtnSchedule: EwtnSchedule;
     staffPage: StaffPage;
     footerTop: FooterTop;
+    announcement: Announcement;
     prayerSettings: PrayerSetting;
     eventSettings: EventSetting;
     photoGraphics: PhotoGraphic;
@@ -159,6 +160,7 @@ export interface Config {
     ewtnSchedule: EwtnScheduleSelect<false> | EwtnScheduleSelect<true>;
     staffPage: StaffPageSelect<false> | StaffPageSelect<true>;
     footerTop: FooterTopSelect<false> | FooterTopSelect<true>;
+    announcement: AnnouncementSelect<false> | AnnouncementSelect<true>;
     prayerSettings: PrayerSettingsSelect<false> | PrayerSettingsSelect<true>;
     eventSettings: EventSettingsSelect<false> | EventSettingsSelect<true>;
     photoGraphics: PhotoGraphicsSelect<false> | PhotoGraphicsSelect<true>;
@@ -3487,6 +3489,59 @@ export interface FooterTop {
   createdAt?: string | null;
 }
 /**
+ * Shows under the header on every page.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcement".
+ */
+export interface Announcement {
+  id: number;
+  enabled?: boolean | null;
+  text?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  icon:
+    | 'none'
+    | 'info'
+    | 'alert'
+    | 'calendar'
+    | 'clock'
+    | 'radio'
+    | 'watch'
+    | 'mic'
+    | 'heart'
+    | 'church'
+    | 'weather'
+    | 'megaphone'
+    | 'bell'
+    | 'phone'
+    | 'celebrate';
+  tone: 'info' | 'urgent';
+  /**
+   * Leave empty to show until you turn it off.
+   */
+  startsAt?: string | null;
+  /**
+   * Leave empty to show until you turn it off.
+   */
+  endsAt?: string | null;
+  hideDuringPledge?: boolean | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Who gets prayer intentions by email, and when. Intentions are deleted after 90 days; copies already emailed are not affected.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3780,6 +3835,22 @@ export interface StaffPageSelect<T extends boolean = true> {
  */
 export interface FooterTopSelect<T extends boolean = true> {
   layout?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "announcement_select".
+ */
+export interface AnnouncementSelect<T extends boolean = true> {
+  enabled?: T;
+  text?: T;
+  icon?: T;
+  tone?: T;
+  startsAt?: T;
+  endsAt?: T;
+  hideDuringPledge?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
