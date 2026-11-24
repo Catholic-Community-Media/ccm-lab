@@ -63,15 +63,15 @@ export function MobileMenu({ chrome, menu }: { chrome: SiteChrome; menu: PublicM
               ) : null}
               <SheetNav columns={menu.columns} give={sheetGive(menu, give)} onNavigate={close} />
               <div className="sheet__quick">
-                <ChromeLink link={listen} className="sheet__q sheet__q--listen" onClick={close}>
+                <ChromeLink link={listen} className="sheet__q sheet__q--listen" onClick={close} noExtIcon>
                   <Icon name="play" />
                   {listen.label}
                 </ChromeLink>
-                <ChromeLink link={watch} className="sheet__q sheet__q--watch" onClick={close}>
+                <ChromeLink link={watch} className="sheet__q sheet__q--watch" onClick={close} noExtIcon>
                   <Icon name="tv" />
                   {watch.label}
                 </ChromeLink>
-                <ChromeLink link={give} className="sheet__q sheet__q--give" onClick={close}>
+                <ChromeLink link={give} className="sheet__q sheet__q--give" onClick={close} noExtIcon>
                   <Icon name="heart" />
                   {give.label}
                 </ChromeLink>

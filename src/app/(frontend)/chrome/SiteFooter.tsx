@@ -32,7 +32,7 @@ export function SiteFooter({ chrome, markets, links }: { chrome: SiteChrome; mar
           ) : null}
 
           <div className="site-footer__give">
-            <ChromeLink link={chrome.quick.give} />
+            <ChromeLink link={chrome.quick.give} noExtIcon />
             {contact.phone ? (
               <a className="site-footer__phone" href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>
                 <Icon name="phone" />

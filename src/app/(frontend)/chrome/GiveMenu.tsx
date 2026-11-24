@@ -60,7 +60,7 @@ export function GiveMenu({ give, items }: { give: NavLink; items: MenuItem[] | n
   }, [open, close])
   useEffect(() => () => clearTimeout(timer.current), [])
 
-  if (!others.length) return <ChromeLink link={give} className="btn btn--give site-header__give" />
+  if (!others.length) return <ChromeLink link={give} className="btn btn--give site-header__give" noExtIcon />
 
   const toggle = (e: React.MouseEvent<HTMLButtonElement>) => {
     clearTimeout(timer.current)
@@ -102,7 +102,7 @@ export function GiveMenu({ give, items }: { give: NavLink; items: MenuItem[] | n
 
   return (
     <div className="give" ref={rootRef} data-open={open || undefined} onPointerEnter={onEnter} onPointerLeave={onLeave} onBlur={onBlur}>
-      <ChromeLink link={give} className="btn btn--give site-header__give give__main" />
+      <ChromeLink link={give} className="btn btn--give site-header__give give__main" noExtIcon />
       <button
         ref={chevRef} type="button" className="btn btn--give give__chev"
         aria-label="More ways to give" aria-expanded={open} aria-controls={panelId}
