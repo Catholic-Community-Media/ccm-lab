@@ -245,6 +245,10 @@
   content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--on-navy-line);
 }
 .player .player__split :focus-visible { outline: 3px solid var(--color-player-focus); outline-offset: -4px; }
+/* Phones: Give is in the header, so the bar drops Donate (Christopher, 2026-11-24). The pop-out player keeps it. */
+@media (max-width: 767px) { .player--bar .player__donate { display: none; } }
+/* Phones hide Pop out, so Get app is the first visible half: no divider on its left edge. */
+@media (max-width: 600px) { .player .player__split .player__pill + .player__pill::before { display: none; } }
 
 /* Get app card: a popover above the player bar. */
 .getapp {

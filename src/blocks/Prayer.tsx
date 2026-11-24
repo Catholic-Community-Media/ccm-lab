@@ -90,7 +90,7 @@ function PrayerForm() {
         ) : null}
         <p className="blk-prayer__note">Your request itself is never shown on the website. Names appear after our staff review them.</p>
       </div>
-      <button type="submit" className="blk-form__send" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send'}</button>
+      <button type="submit" className="blk-form__send ui-btn ui-btn--primary" disabled={state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send Intention'}</button>
     </form>
   )
 }
