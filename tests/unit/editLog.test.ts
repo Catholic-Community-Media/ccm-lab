@@ -63,7 +63,6 @@ describe('editEntry', () => {
     expect(editEntry({ kind: 'page', id: 3 }, { publish: false, autosave: true }, 7, 'Our Story')).toMatchObject({ action: 'autosave' })
     expect(editEntry({ kind: 'page', id: 3 }, { publish: true, autosave: false }, 7, 'Our Story')).toMatchObject({ action: 'publish' })
     expect(editEntry({ kind: 'show', id: 5 }, { publish: true, autosave: false }, 7, 'Wake Up!')).toEqual({ user: 7, target: 'show', targetId: 5, label: 'Wake Up!', action: 'publish' })
-    expect(editEntry({ kind: 'footerTop' }, { publish: true, autosave: false }, 7, 'ignored')).toEqual({ user: 7, target: 'announcement', targetId: null, label: 'Announcement bar', action: 'publish' })
   })
   it('keys targets the same way everywhere', () => {
     expect(editKey('page', 3)).toBe('page:3')

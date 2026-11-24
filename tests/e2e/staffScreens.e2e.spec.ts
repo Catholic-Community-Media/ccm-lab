@@ -108,15 +108,15 @@ test.describe('staff screens (signed in)', () => {
     await page.getByRole('link', { name: 'Back to the page' }).click()
     await expect(page).toHaveURL(/\/our-story$/)
 
-    // Show page and announcement bar headers; an unknown `from` goes Home.
+    // Show page header; an unknown `from` goes Home. The board's announcement button opens the Announcement bar form.
     await page.goto(`/admin/page-editor?show=${show.id}&from=https://evil.example`)
     await expect(page.getByRole('heading', { level: 1, name: `Show page · ${show.name}` })).toBeVisible()
     await expect(page.getByText('Changes go live when you Publish.', { exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Back to Home' })).toHaveAttribute('href', '/admin')
     await page.goto('/admin/site')
     await page.getByRole('link', { name: 'Edit announcement bar' }).click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Announcement bar' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Back to Menu & pages' })).toBeVisible()
+    await expect(page).toHaveURL(/\/admin\/globals\/announcement$/)
+    await expect(page.getByLabel('Show announcement')).toBeVisible()
   })
 
   test('picker: ArrowDown on empty results does not lose the highlight once results return', async ({ page, context, baseURL }) => {

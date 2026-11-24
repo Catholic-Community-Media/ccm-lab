@@ -34,8 +34,8 @@ export async function loadEditLog(payload: Payload, limit: number): Promise<Edit
 }
 
 export async function loadAnnouncementOn(payload: Payload): Promise<boolean> {
-  const g = (await payload.findGlobal({ slug: 'footerTop', depth: 0, overrideAccess: true })) as { layout?: { content?: unknown[] } | null }
-  return Array.isArray(g?.layout?.content) && g.layout.content.length > 0
+  const g = (await payload.findGlobal({ slug: 'announcement', depth: 0, overrideAccess: true })) as { enabled?: boolean | null }
+  return g?.enabled === true
 }
 
 /** Drafts made by contributors (not public submissions), for event staff to review. */

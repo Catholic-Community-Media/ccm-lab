@@ -54,16 +54,14 @@ describe('buildBlocksConfig', () => {
     expect(editor.components.Embed?.permissions).toMatchObject({ insert: false, edit: false })
     expect(buildBlocksConfig({ role: 'public' }).components.Embed).toBeDefined()
   })
-  it('Sections is the first tray category (Headline, Cards, Text + image, Columns); footer and show zones drop only People and Side menu', () => {
+  it('Sections is the first tray category (Headline, Cards, Text + image, Columns); the show zone drops People, Side menu and Form', () => {
     const c = buildBlocksConfig({ role: 'editor' })
     expect(Object.keys(c.categories!)[0]).toBe('sections')
     expect(c.categories?.sections).toEqual({ title: 'Sections', components: ['Headline', 'Cards', 'TextImage', 'Columns'] })
-    for (const zone of ['footer-top', 'show'] as const) {
-      const z = buildBlocksConfig({ role: 'editor', zone })
-      expect(z.categories?.sections?.components).toContain('Headline')
-      expect(z.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents'])
-      expect(z.components.People).toBeUndefined()
-    }
+    const z = buildBlocksConfig({ role: 'editor', zone: 'show' })
+    expect(z.categories?.sections?.components).toContain('Headline')
+    expect(z.categories?.core?.components).toEqual(['Text', 'Image', 'Buttons', 'Links', 'Documents'])
+    expect(z.components.People).toBeUndefined()
   })
   it('Headline: image, contentEditable title, short line, button, Short/Tall and Left/Centre; always full width (no Size field)', () => {
     const h = buildBlocksConfig({ role: 'editor' }).components.Headline
@@ -99,26 +97,22 @@ describe('buildBlocksConfig', () => {
 })
 
 describe('Today in the Church module', () => {
-  it('is offered on pages and show pages, never in the footer top', () => {
+  it('is offered on pages and show pages', () => {
     const show = buildBlocksConfig({ role: 'editor', zone: 'show' })
     expect(show.components.TodayInTheChurch).toBeDefined()
     expect(show.categories?.catholic?.components).toEqual(['Donate', 'TodayInTheChurch'])
-    const footer = buildBlocksConfig({ role: 'editor', zone: 'footer-top' })
-    expect(footer.components.TodayInTheChurch).toBeUndefined()
-    expect(footer.categories?.catholic?.components).toEqual(['Donate'])
+    expect(buildBlocksConfig({ role: 'editor' }).components.TodayInTheChurch).toBeDefined()
   })
 })
 
 describe('Form module', () => {
-  it('is offered on pages only (not footer-top or show zones) and never in Columns', () => {
+  it('is offered on pages only (not show pages) and never in Columns', () => {
     const c = buildBlocksConfig({ role: 'editor' })
     expect(c.components.Form).toBeDefined()
     expect(c.categories?.core?.components).toContain('Form')
     expect(COLUMN_BLOCKS).not.toContain('Form')
-    for (const zone of ['footer-top', 'show'] as const) {
-      const z = buildBlocksConfig({ role: 'editor', zone })
-      expect(z.components.Form).toBeUndefined()
-      expect(z.categories?.core?.components).not.toContain('Form')
-    }
+    const z = buildBlocksConfig({ role: 'editor', zone: 'show' })
+    expect(z.components.Form).toBeUndefined()
+    expect(z.categories?.core?.components).not.toContain('Form')
   })
 })

@@ -149,7 +149,7 @@ describe('saving Columns through the page hook', () => {
 describe('Columns in the editor config', () => {
   it('SLOT_FIELDS matches the slot fields of every config (all roles and zones), so no tree walk misses a slot', () => {
     for (const role of ['admin', 'editor', 'public'] as const) {
-      for (const zone of ['page', 'footer-top', 'show'] as const) {
+      for (const zone of ['page', 'show'] as const) {
         const c = buildBlocksConfig({ role, zone })
         const found: Record<string, string[]> = {}
         for (const [name, comp] of Object.entries(c.components)) {
@@ -161,7 +161,7 @@ describe('Columns in the editor config', () => {
     }
   })
   it('sits in Sections after Headline, Cards and Text + image (all zones), with preset layouts and slots limited to the column allowlist', () => {
-    for (const zone of ['page', 'footer-top', 'show'] as const) {
+    for (const zone of ['page', 'show'] as const) {
       const c = buildBlocksConfig({ role: 'editor', zone })
       expect(c.categories?.sections?.components).toEqual(['Headline', 'Cards', 'TextImage', 'Columns'])
       const f = c.components.Columns.fields!

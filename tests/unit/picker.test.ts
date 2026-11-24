@@ -34,7 +34,7 @@ describe('buildPickerGroups', () => {
     expect(story).toMatchObject({ address: '/our-story', chip: { label: 'Live · draft changes', tone: 'draft' }, edited: 'edited 1 h ago by Andy', href: '/admin/page-editor?page=2&from=picker' })
     expect(groups[0].rows[0].edited).toBe('edited 3 h ago')
     expect(groups[4].rows.map((r) => [r.title, r.href])).toEqual([['Called', '/admin/page-editor?show=20&from=picker'], ['Wake Up!', '/admin/page-editor?show=21&from=picker']])
-    expect(groups[5].rows[0]).toMatchObject({ title: 'Announcement bar', chip: { label: 'On', tone: 'live' }, href: '/admin/page-editor?zone=footer-top&from=picker' })
+    expect(groups[5].rows[0]).toMatchObject({ title: 'Announcement bar', chip: { label: 'On', tone: 'live' }, href: '/admin/globals/announcement', address: 'Under the header on every page' })
   })
   it('filters by name or address as you type, dropping empty groups', () => {
     expect(filterPicker(groups, '').length).toBe(groups.length)

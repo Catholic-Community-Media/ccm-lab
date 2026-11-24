@@ -1,5 +1,6 @@
 import { editKey, type EditLogRow } from '@/lib/editLog/record'
 import { editorHref } from './editorNav'
+import { ANNOUNCEMENT_HREF } from './tools'
 import { firstNameOf, relativeTime } from './time'
 
 export type LastEdit = { at: string; by: string }
@@ -15,7 +16,7 @@ function whoOf(user: EditLogRow['user'], me: number | string): string {
 }
 
 function hrefOf(r: EditLogRow): string | null {
-  if (r.target === 'announcement') return editorHref({ kind: 'footerTop' }, 'home')
+  if (r.target === 'announcement') return ANNOUNCEMENT_HREF
   if (r.targetId == null) return null
   return editorHref({ kind: r.target, id: r.targetId }, 'home')
 }

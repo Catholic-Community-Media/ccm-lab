@@ -103,8 +103,8 @@
 /* Editor-only note while a module is unusable (amber outline, dark ink on a light tint in both themes). */
 .blk-warning { margin: 0; padding: var(--space-3, 12px) var(--space-4, 16px); border: 2px solid var(--warn-edge); border-radius: var(--radius-md); background: var(--warn-bg); color: var(--color-ink); font-weight: 600; }
 
-/* Inside a left-aligned column (show page extras, the footer strip) normal and wide modules start at the column's left edge instead of centring. */
-.show__extras .blk, .footer-top .blk { margin-inline: 0; }
+/* Inside a left-aligned column (show page extras) normal and wide modules start at the column's left edge instead of centring. */
+.show__extras .blk { margin-inline: 0; }
 .show__extras .blk:not(.blk--full) { margin-bottom: 0; } /* .show section adds its own bottom margin; the flex gap spaces modules */
 
 /* Rich-text brand colours: classes only (sanitizeRichHtml keeps exactly these), values from tokens.css. Inside a highlight

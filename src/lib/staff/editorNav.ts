@@ -7,7 +7,7 @@ export const parseFrom = (v: unknown): From => (typeof v === 'string' && (FROM_V
 
 /** The target goes first (`?page=3&from=…`). */
 export function editorHref(t: EditorTarget, from: From): string {
-  const q = t.kind === 'page' ? `page=${t.id}` : t.kind === 'show' ? `show=${t.id}` : 'zone=footer-top'
+  const q = t.kind === 'page' ? `page=${t.id}` : `show=${t.id}`
   return `/admin/page-editor?${q}&from=${from}`
 }
 
@@ -24,7 +24,7 @@ export function backLink(from: From, t: EditorTarget, viewHref: string | null): 
 }
 
 export const editorTitle = (t: EditorTarget, name: string): string =>
-  t.kind === 'page' ? `Page · ${name}` : t.kind === 'show' ? `Show page · ${name}` : 'Announcement bar'
+  t.kind === 'page' ? `Page · ${name}` : `Show page · ${name}`
 
 export const editorHint = (t: EditorTarget): string =>
   t.kind === 'page' ? 'Changes go live when you Publish. Save draft keeps them private.' : 'Changes go live when you Publish.'

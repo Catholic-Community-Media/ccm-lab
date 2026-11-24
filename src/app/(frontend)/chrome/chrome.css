@@ -54,8 +54,6 @@
 .sheet__q--give { background: var(--color-give); color: var(--color-give-contrast); }
 
 /* Footer */
-.footer-top { padding: var(--space-5) var(--space-4); background: var(--color-surface-2); }
-.footer-top > * { max-width: 72rem; margin-inline: auto; } /* same column as .page, so modules line up with the page above */
 .site-footer {
   margin-top: var(--space-6);
   padding: var(--space-6) var(--space-4) var(--space-5);

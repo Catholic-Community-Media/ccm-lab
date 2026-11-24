@@ -18,7 +18,7 @@ function LoadError({ message, back }: { message: string; back: BackLink }) {
   )
 }
 
-/** Full-screen module editor: /admin/page-editor?page=<id>, ?show=<show id> or ?zone=footer-top, plus &from=<where Back goes>. */
+/** Full-screen module editor: /admin/page-editor?page=<id> or ?show=<show id>, plus &from=<where Back goes>. */
 export async function PageEditorView({ initPageResult, searchParams }: AdminViewServerProps) {
   const { req } = initPageResult
   if (!req.user) redirect('/admin/login')
@@ -30,14 +30,6 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
   const previewCss = PREVIEW_CSS
   const header = (target: EditorTarget, name: string, viewHref: string | null) => ({ title: editorTitle(target, name), hint: editorHint(target), back: backLink(from, target, viewHref) })
 
-  if (sp.zone === 'footer-top') {
-    const target = { kind: 'footerTop' } as const
-    const g = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req }).catch(() => null)) as { layout?: unknown; updatedAt?: string } | null
-    const gv = g?.layout ? validateLayout(g.layout) : null
-    const h = header(target, '', '/')
-    if (gv && !gv.ok) return <LoadError message={gv.error} back={h.back} />
-    return <PageEditor target={target} {...h} viewHref="/" status="published" role={role} initial={gv?.ok ? gv.layout : emptyLayout()} previewCss={previewCss} version={g?.updatedAt ?? 'new'} />
-  }
   if (sp.show !== undefined) {
     const showId = Number(sp.show)
     if (!Number.isInteger(showId) || showId <= 0) redirect('/admin/show-pages')

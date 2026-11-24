@@ -119,7 +119,7 @@ for (const market of ['br', 'nola'] as const) {
     await page.goto(`/schedule?market=${market}`) // By day: printing still gives the grid
     await page.emulateMedia({ media: 'print' })
     await page.setViewportSize(LETTER)
-    for (const sel of ['.site-header', '.footer-top', '.site-footer', 'section.player', '.schedule > h1', '.schedule__controls', '.schedule__day', '.guide__actions', '.guide__lede']) {
+    for (const sel of ['.site-header', '.site-footer', 'section.player', '.schedule > h1', '.schedule__controls', '.schedule__day', '.guide__actions', '.guide__lede']) {
       await expect(page.locator(sel).first(), sel).toBeHidden()
     }
     const logo = page.locator('img.guide__logo')

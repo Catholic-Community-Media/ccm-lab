@@ -2,7 +2,6 @@
 import { Fragment, useState } from 'react'
 import { MAX_FOOTER_COLUMNS } from '@/lib/site/boardOps'
 import { refKey, type FooterColumn } from '@/lib/site/menuTree'
-import { editorHref } from '@/lib/staff/editorNav'
 import { useBoard } from './boardContext'
 import { BoardCard } from './BoardCard'
 import { RenameInput } from './RenameInput'
@@ -58,9 +57,9 @@ export function BoardFooter({ footer }: { footer: FooterColumn[] }) {
       <div className="foot__head">
         <h2 className="quick__title">Footer</h2>
         <p className="hint">Links in the site footer. In menu and Hidden pages both show here; Off pages don’t.</p>
-        {/* A full page load on purpose: the page editor is a separate full-screen view (Puck shouldn't share the board's state). */}
+        {/* A full page load on purpose: the Announcement bar form is a Payload screen outside the board. */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a className="btn btn--ghost" href={editorHref({ kind: 'footerTop' }, 'board')}>Edit announcement bar</a>
+        <a className="btn btn--ghost" href="/admin/globals/announcement">Edit announcement bar</a>
       </div>
       <div className="foot__cols">
         {footer.map((col, i) => <FooterCol key={col.id} col={col} index={i} count={footer.length} />)}
