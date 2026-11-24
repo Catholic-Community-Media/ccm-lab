@@ -29,6 +29,10 @@
 .news-story__meta { margin: 0 0 var(--space-5); color: var(--color-text-muted); font-weight: 700; }
 .news-story__img { margin: 0 0 var(--space-5); }
 .news-story__img img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+/* Plan 16: Wide photo with the story's tag and credit on it; Share at the top and the end. */
+.news-story__photo-frame { position: relative; }
+.news-story__top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.news-story__share { margin-block-start: var(--space-5); }
 .news-story__lead { font-size: var(--step-1); }
 .news-credit { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--color-border); color: var(--color-text-muted); }
 .news-credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
@@ -37,3 +41,12 @@
 .reflection-citation { margin: 0 0 var(--space-5); }
 .reflection-citation a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand-text); font-weight: 700; }
 .news-story__img .reflection-tile { border-radius: var(--radius-md); font-size: var(--step-1); }
+
+/* Plan 16: Story photo blocks and brand highlights inside a story. */
+.news-story__body .story-photo { margin: var(--space-5) 0; }
+.news-story__body .story-photo img { display: block; inline-size: 100%; block-size: auto; border-radius: var(--radius-md); }
+.news-story__body .story-photo--square { max-inline-size: 32rem; margin-inline: auto; }
+.news-story__body .story-photo__frame { position: relative; }
+.news-story__body .story-photo figcaption { margin-block-start: var(--space-2); color: var(--color-text-muted); font-size: var(--step--1); }
+.news-story__body mark.hl-gold { background: var(--rt-hl-gold); color: var(--rt-hl-gold-ink); padding: 0 0.1em; border-radius: var(--radius-sm); }
+.news-story__body mark.hl-sky { background: var(--rt-hl-sky); color: var(--rt-hl-sky-ink); padding: 0 0.1em; border-radius: var(--radius-sm); }

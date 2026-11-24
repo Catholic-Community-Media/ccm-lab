@@ -13,6 +13,7 @@ const WRAPPERS: Record<string, string> = {
   'src/components/admin/events/events-admin.css': 'events-admin',
   'src/components/admin/news/wire.css': 'wire',
   'src/components/admin/news/story-body.css': 'news-body',
+  'src/components/admin/news/photo-suite.css': 'photo-suite',
   'src/components/admin/account/avatar.css': 'staff-avatar',
   'src/components/admin/nav/nav.css': 'ccm-nav',
   'src/components/admin/brand/brand.css': 'ccm-brand',

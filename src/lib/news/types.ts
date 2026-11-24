@@ -1,4 +1,5 @@
 import type { LitColor } from '@/lib/liturgy/types'
+import type { PhotoCredit, PhotoTag } from './photoInfo'
 export const NEWS_TAG = 'news'
 export const CCM_SECTION_SLUG = 'from-ccm'
 export const LIMITS = { title: 200, summary: 400, name: 120 } as const
@@ -18,4 +19,7 @@ export type NewsCard = {
   /** null for feed items */
   storyType: 'news' | 'reflection' | null
   reflection: { date: string; citation: string; lit?: { name: string; color: LitColor } | null } | null
+  /** Plan 16: the story's tag and credit, drawn over the photo by the page (null for feed items and reflections). */
+  tag: PhotoTag | null
+  credit: PhotoCredit | null
 }

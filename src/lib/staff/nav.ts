@@ -7,7 +7,7 @@ export type NavSection = { label: string | null; icon: NavIcon | null; links: Na
 /** Five groups (Christopher, 2026-11-19: fewer groups, icons, colour). Sub-items (tool.sub) sit under the item before them. */
 const SECTIONS: { label: string | null; icon: NavIcon | null; tools: ToolId[] }[] = [
   { label: null, icon: null, tools: ['home'] },
-  { label: 'Website', icon: 'website', tools: ['pagePicker', 'menuPages', 'showPages', 'announcement', 'photos', 'people', 'staffSections', 'staffPage'] },
+  { label: 'Website', icon: 'website', tools: ['pagePicker', 'menuPages', 'showPages', 'announcement', 'photos', 'photoGraphics', 'people', 'staffSections', 'staffPage'] },
   { label: 'Radio', icon: 'radio', tools: ['schedule', 'oneOffChanges', 'ewtnImport', 'shows'] },
   { label: 'News & events', icon: 'news', tools: ['newsStories', 'wire', 'newsFeeds', 'newsSections', 'eventsCalendar', 'eventSettings', 'localFeasts'] },
   { label: 'Forms, prayer & pledge', icon: 'forms', tools: ['forms', 'responses', 'prayer', 'prayerSettings', 'pledge'] },
