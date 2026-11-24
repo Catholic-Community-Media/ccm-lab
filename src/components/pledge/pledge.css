@@ -7,6 +7,8 @@
 .pledge-banner__give { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 var(--space-4); border-radius: 999px; background: var(--color-give); color: var(--color-give-contrast); font-weight: 800; text-decoration: none; }
 .pledge-banner--thanks { justify-content: center; text-align: center; }
 @media (max-width: 47.99rem) { .pledge-banner { position: sticky; top: var(--header-h); z-index: 20; } }
+/* Both strips showing (staff unticked Hide during pledge drive): the announcement already sits in the sticky header, so the pledge banner scrolls. */
+@media (max-width: 47.99rem) { .site-header:has(.announce) ~ .pledge-banner { position: static; } }
 
 .pledge-ticker { overflow: hidden; border-block-end: 1px solid var(--color-border); background: var(--color-surface-2); color: var(--color-text); }
 .pledge-ticker__track { display: flex; gap: var(--space-5); width: max-content; margin: 0; padding: var(--space-2) var(--space-4); list-style: none; animation: pledge-ticker 60s linear infinite; }
