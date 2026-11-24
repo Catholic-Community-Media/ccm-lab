@@ -64,24 +64,24 @@ export default async function ShowPage({ params }: Props) {
   return (
     <main className="show">
       {local ? (
-      <LocalProgramHero kicker={attribution ?? 'Local program'} title={show.name} hosts={show.hosts} description={show.description} banner={show.heroBannerUrl ?? show.artworkUrl} player={heroPlayerEmbed(show)}>
-        {airLines.length ? <ul className="local-hero__air" aria-label="When it airs">{airLines.map((a) => <li key={a}>{a}</li>)}</ul> : null}
-        {show.callIn ? <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p> : null}
-      </LocalProgramHero>
+        <LocalProgramHero kicker={attribution ?? 'Local program'} title={show.name} hosts={show.hosts} description={show.description} banner={show.heroBannerUrl ?? show.artworkUrl} player={heroPlayerEmbed(show)}>
+          {airLines.length ? <ul className="local-hero__air" aria-label="When it airs">{airLines.map((a) => <li key={a}>{a}</li>)}</ul> : null}
+          {show.callIn ? <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p> : null}
+        </LocalProgramHero>
       ) : (
-      <PageHero
-        kicker={attribution ?? 'Show'}
-        title={show.name}
-        aside={show.artworkUrl ? <Image className={`show__art${wide ? ' show__art--wide' : ''}`} src={show.artworkUrl} alt="" width={wide ? 400 : 256} height={wide ? 225 : 256} priority /> : undefined}
-        intro={
-          show.hosts || show.description ? (
-            <>
-              {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
-              {show.description ? <p>{show.description}</p> : null}
-            </>
-          ) : undefined
-        }
-      />
+        <PageHero
+          kicker={attribution ?? 'Show'}
+          title={show.name}
+          aside={show.artworkUrl ? <Image className={`show__art${wide ? ' show__art--wide' : ''}`} src={show.artworkUrl} alt="" width={wide ? 400 : 256} height={wide ? 225 : 256} priority /> : undefined}
+          intro={
+            show.hosts || show.description ? (
+              <>
+                {show.hosts ? <p className="show__hosts">{show.hosts}</p> : null}
+                {show.description ? <p>{show.description}</p> : null}
+              </>
+            ) : undefined
+          }
+        />
       )}
       <Container>
       {!local && airtimes.length ? (
