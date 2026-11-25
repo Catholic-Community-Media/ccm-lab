@@ -65,6 +65,8 @@
 :root {
   --on-navy-tint: rgb(255 255 255 / 0.12);
   --on-navy-tint-strong: rgb(255 255 255 / 0.22);
+  /* Hover tint on gold fills (announcement bar), same in both modes. */
+  --on-gold-tint: rgb(11 18 32 / 0.12);
   --on-navy-line: rgb(255 255 255 / 0.25);
   --on-navy-border: rgb(255 255 255 / 0.6);
   --on-navy-soft-text: rgb(255 255 255 / 0.85);

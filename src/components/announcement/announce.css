@@ -1,6 +1,10 @@
 /* Announcement bar (Plan 18): bottom row of the sticky header, as tall as its text. */
-.announce { color: var(--color-brand-contrast); background: var(--color-brand); }
+.announce { --announce-focus: var(--color-player-focus); color: var(--color-brand-contrast); background: var(--color-brand); }
 .announce--urgent { color: var(--color-live-contrast); background: var(--color-live); }
+.announce--gold { color: var(--color-give-contrast); background: var(--color-give); }
+.announce--season { color: var(--on-season-accent); background: var(--season-accent); }
+/* Gold, and liturgical white (shown as gold), carry dark ink: ink focus ring and an ink hover tint. */
+.announce[data-ink='dark'] { --announce-focus: var(--color-ink); }
 .announce__inner { max-width: 90rem; margin: 0 auto; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4); display: flex; align-items: center; gap: var(--space-2); }
 .announce__icon { width: 1.25rem; height: 1.25rem; flex: none; }
 .announce__text { flex: 1; min-width: 0; font-size: var(--step--1); font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
@@ -9,7 +13,8 @@
 .announce__text a { color: inherit; text-decoration: underline; }
 .announce__more, .announce__close { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-width: 2.75rem; min-height: 2.75rem; padding: 0 var(--space-2); border: 0; border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: var(--step--1); font-weight: 700; cursor: pointer; }
 .announce__more:hover, .announce__close:hover { background: var(--on-navy-tint); }
-.announce__more:focus-visible, .announce__close:focus-visible, .announce__text a:focus-visible { outline: 3px solid var(--color-player-focus); outline-offset: 2px; }
+.announce[data-ink='dark'] :is(.announce__more, .announce__close):hover { background: var(--on-gold-tint); }
+.announce__more:focus-visible, .announce__close:focus-visible, .announce__text a:focus-visible { outline: 3px solid var(--announce-focus); outline-offset: 2px; }
 .announce__close svg { width: 1.25rem; height: 1.25rem; }
 .announce__chev { width: 1rem; height: 1rem; transition: transform 0.2s; }
 .announce[data-open] .announce__chev { transform: rotate(180deg); }

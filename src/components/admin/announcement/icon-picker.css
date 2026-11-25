@@ -13,3 +13,6 @@ html[data-theme='dark'] .icon-pick { --ip-ink: #e8eef8; --ip-muted: #b4c0d4; --i
 .icon-pick .icon-pick__svg { width: 24px; height: 24px; }
 .icon-pick .icon-pick__none { font-size: 20px; line-height: 24px; color: inherit; }
 .icon-pick .icon-pick__label { font-size: 13px; font-weight: 600; }
+.icon-pick .icon-pick__swatch { display: grid; place-items: center; width: 100%; max-width: 4.5rem; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); font-size: 13px; font-weight: 700; }
+.icon-pick .icon-pick__hint { margin: 8px 0 0; color: var(--ip-muted); font-size: 13px; }
+.icon-pick.icon-pick--tones .icon-pick__grid { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }

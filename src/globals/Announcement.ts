@@ -1,6 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { ANNOUNCEMENT_ICONS } from '@/lib/announcement/iconOptions'
+import { ANNOUNCEMENT_TONES } from '@/lib/announcement/toneOptions'
 import { ANNOUNCEMENT_TAG } from '@/lib/announcement/types'
 import { ANNOUNCEMENT_LABEL, recordEdit, type EditLogPayload } from '@/lib/editLog/record'
 import { safeRevalidateTag } from '@/lib/revalidate'
@@ -28,7 +29,8 @@ export const Announcement: GlobalConfig = {
     { name: 'text', label: 'Text', type: 'richText', editor: simpleTextEditor, validate: validateAnnouncementText as never },
     { name: 'icon', label: 'Icon', type: 'select', required: true, defaultValue: 'none', options: ANNOUNCEMENT_ICONS.map((i) => ({ label: i.label, value: i.value })),
       admin: { components: { Field: '/components/admin/announcement/IconPickerField#IconPickerField' } } },
-    { name: 'tone', label: 'Style', type: 'select', required: true, defaultValue: 'info', options: [{ label: 'Info', value: 'info' }, { label: 'Urgent', value: 'urgent' }], admin: { width: '50%' } },
+    { name: 'tone', label: 'Style', type: 'select', required: true, defaultValue: 'info', options: ANNOUNCEMENT_TONES.map((t) => ({ label: t.label, value: t.value })),
+      admin: { components: { Field: '/components/admin/announcement/ToneSwatchField#ToneSwatchField' } } },
     { type: 'row', fields: [
       { name: 'startsAt', label: 'Starts', type: 'date', admin: { width: '50%', date: when, description: 'Leave empty to show until you turn it off.' } },
       { name: 'endsAt', label: 'Ends', type: 'date', validate: validateEnds as never, admin: { width: '50%', date: when, description: 'Leave empty to show until you turn it off.' } },

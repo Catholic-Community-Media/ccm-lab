@@ -3528,7 +3528,7 @@ export interface Announcement {
     | 'bell'
     | 'phone'
     | 'celebrate';
-  tone: 'info' | 'urgent';
+  tone: 'info' | 'urgent' | 'gold' | 'violet' | 'rose' | 'green' | 'liturgical';
   /**
    * Leave empty to show until you turn it off.
    */

@@ -5,6 +5,7 @@ import { usePledge } from '@/components/pledge/PledgeProvider'
 import { readDismissed, subscribeDismissed, writeDismissed } from '@/lib/announcement/dismiss'
 import type { AnnouncementPublic } from '@/lib/announcement/types'
 import { announcementVisible, pledgeShowing } from '@/lib/announcement/visible'
+import { SEASON_COLORS, seasonVars } from '@/lib/liturgy/colors'
 import { ANNOUNCEMENT_ICON_COMPONENTS } from './icons'
 import './announce.css'
 
@@ -49,8 +50,9 @@ export function AnnouncementBar({ initial, renderedAt }: { initial: Announcement
 
   if (!a || !visible) return null
   const Icon = a.icon === 'none' ? null : ANNOUNCEMENT_ICON_COMPONENTS[a.icon]
+  const darkInk = a.tone === 'gold' || (a.season !== null && SEASON_COLORS[a.season].on !== '#ffffff')
   return (
-    <section className={`announce announce--${a.tone}`} aria-label="Announcement" data-open={open ? 'true' : undefined}>
+    <section className={`announce announce--${a.tone}`} style={a.season ? seasonVars(a.season) : undefined} data-ink={darkInk ? 'dark' : undefined} aria-label="Announcement" data-open={open ? 'true' : undefined}>
       <div className="announce__inner">
         {Icon ? <Icon className="announce__icon" aria-hidden="true" focusable="false" /> : null}
         <div ref={textRef} id={textId} className="announce__text" dangerouslySetInnerHTML={{ __html: a.html }} />

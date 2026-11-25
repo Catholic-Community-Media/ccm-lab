@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { AnnouncementBar } from '@/components/announcement/AnnouncementBar'
 import type { AnnouncementPublic } from '@/lib/announcement/types'
 
-const a: AnnouncementPublic = { html: '<p>Office closed Friday. <a href="/schedule">Schedule</a></p>', icon: 'calendar', tone: 'urgent', startsAt: null, endsAt: null, hideDuringPledge: true, key: 'k' }
+const a: AnnouncementPublic = { html: '<p>Office closed Friday. <a href="/schedule">Schedule</a></p>', icon: 'calendar', tone: 'urgent', season: null, startsAt: null, endsAt: null, hideDuringPledge: true, key: 'k' }
 const now = Date.parse('2026-11-25T15:00:00Z')
 
 describe('AnnouncementBar', () => {
@@ -23,5 +23,13 @@ describe('AnnouncementBar', () => {
   })
   it('no icon when None', () => {
     expect(renderToStaticMarkup(createElement(AnnouncementBar, { initial: { ...a, icon: 'none' }, renderedAt: now }))).not.toContain('announce__icon')
+  })
+  it('liturgical colors paint from the season tokens; gold and white get dark ink', () => {
+    const violet = renderToStaticMarkup(createElement(AnnouncementBar, { initial: { ...a, tone: 'season', season: 'violet' }, renderedAt: now }))
+    expect(violet).toContain('announce--season')
+    expect(violet).toContain('--season-accent:#5b2c8f')
+    expect(violet).not.toContain('data-ink')
+    expect(renderToStaticMarkup(createElement(AnnouncementBar, { initial: { ...a, tone: 'season', season: 'white' }, renderedAt: now }))).toContain('data-ink="dark"')
+    expect(renderToStaticMarkup(createElement(AnnouncementBar, { initial: { ...a, tone: 'gold' }, renderedAt: now }))).toContain('data-ink="dark"')
   })
 })

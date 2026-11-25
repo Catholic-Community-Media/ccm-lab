@@ -53,12 +53,30 @@ describe('icons', () => {
 describe('toAnnouncementPublic', () => {
   const g = { enabled: true, text: textToLexical('Office closed Friday.'), icon: 'calendar', tone: 'urgent', startsAt: null, endsAt: '2026-11-28T06:00:00.000Z', hideDuringPledge: false }
   it('builds the public payload', () => {
-    expect(toAnnouncementPublic(g)).toMatchObject({ html: '<p>Office closed Friday.</p>', icon: 'calendar', tone: 'urgent', startsAt: null, endsAt: '2026-11-28T06:00:00.000Z', hideDuringPledge: false })
+    expect(toAnnouncementPublic(g)).toMatchObject({ html: '<p>Office closed Friday.</p>', icon: 'calendar', tone: 'urgent', season: null, startsAt: null, endsAt: '2026-11-28T06:00:00.000Z', hideDuringPledge: false })
   })
   it('is null when off or empty; unknown icon/tone fall back', () => {
     expect(toAnnouncementPublic({ ...g, enabled: false })).toBeNull()
     expect(toAnnouncementPublic({ ...g, text: textToLexical(' ') })).toBeNull()
-    expect(toAnnouncementPublic({ ...g, icon: 'rocket', tone: 'x' })).toMatchObject({ icon: 'none', tone: 'info' })
+    expect(toAnnouncementPublic({ ...g, icon: 'rocket', tone: 'x' })).toMatchObject({ icon: 'none', tone: 'info', season: null })
     expect(toAnnouncementPublic(null)).toBeNull()
+  })
+})
+
+describe('styles', () => {
+  const g = { enabled: true, text: textToLexical('Advent Lessons and Carols'), icon: 'none', tone: 'info' }
+  it('brand fills: Info, Urgent, Gold', () => {
+    for (const tone of ['info', 'urgent', 'gold']) expect(toAnnouncementPublic({ ...g, tone })).toMatchObject({ tone, season: null })
+  })
+  it('Violet, Rose and Green are liturgical colors', () => {
+    for (const c of ['violet', 'rose', 'green']) expect(toAnnouncementPublic({ ...g, tone: c })).toMatchObject({ tone: 'season', season: c })
+  })
+  it("Today's liturgical color follows the calendar, and falls back to Info when the day is unknown", () => {
+    expect(toAnnouncementPublic({ ...g, tone: 'liturgical' }, 'rose')).toMatchObject({ tone: 'season', season: 'rose' })
+    expect(toAnnouncementPublic({ ...g, tone: 'liturgical' }, 'white')).toMatchObject({ tone: 'season', season: 'white' })
+    expect(toAnnouncementPublic({ ...g, tone: 'liturgical' }, null)).toMatchObject({ tone: 'info', season: null })
+  })
+  it('the dismiss key follows the chosen style, not the day, so a reader who closed it is not shown it again at midnight', () => {
+    expect(toAnnouncementPublic({ ...g, tone: 'liturgical' }, 'violet')!.key).toBe(toAnnouncementPublic({ ...g, tone: 'liturgical' }, 'rose')!.key)
   })
 })
