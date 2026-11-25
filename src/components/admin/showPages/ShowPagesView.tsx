@@ -11,7 +11,7 @@ export async function ShowPagesView({ initPageResult }: AdminViewServerProps) {
   if (!hasRole(req.user as never, 'admin', 'editor')) redirect('/admin')
   const rows = await getShowPages(req.payload, req.user.id)
   return (
-    <ScreenFrame title="Show pages" hint="Add photos, videos or buttons to a show’s page. The show’s details (feed, artwork, hosts) stay in Shows.">
+    <ScreenFrame title="Show pages" hint="Edit page adds photos, videos or buttons below a show’s header. Header changes the banner, player, artwork and hosts (the show’s settings).">
       <ul className="cs__list" aria-label="Shows">
         {rows.map((r) => (
           <li key={r.id} className="cs__row">
@@ -22,6 +22,7 @@ export async function ShowPagesView({ initPageResult }: AdminViewServerProps) {
               <span className="cs__sub">/shows/{r.slug}{r.edited ? ` · ${r.edited}` : ''}</span>
             </span>
             <span className={`cs__chip cs__chip--${r.status === 'Has extras' ? 'live' : 'off'}`}>{r.status}</span>
+            <a className="cs__btn cs__btn--ghost" href={`/admin/collections/shows/${r.id}`} aria-label={`Header and show details: ${r.name}`}>Header</a>
             <a className="cs__btn" href={r.href} aria-label={`Edit page: ${r.name}`}>Edit page</a>
           </li>
         ))}

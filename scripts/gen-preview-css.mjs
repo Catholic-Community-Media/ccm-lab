@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-export const SOURCES = ['src/styles/tokens.css', 'src/styles/base.css', 'src/blocks/blocks.css', 'src/components/embed.css']
+export const SOURCES = ['src/styles/tokens.css', 'src/styles/base.css', 'src/blocks/blocks.css', 'src/components/embed.css', 'src/styles/editorShowHeader.css']
 export const OUT = 'src/components/admin/pageEditor/previewCss.generated.ts'
 export function render() {
   const css = SOURCES.map((f) => readFileSync(path.join(root, f), 'utf8')).join('\n')

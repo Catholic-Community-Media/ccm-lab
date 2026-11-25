@@ -9,9 +9,11 @@ import { TrayItem } from '@/blocks/trayIcons'
 import { buildBlocksConfig, type BlocksRole } from '@/blocks/config'
 import { layoutJson, savedAgo } from '@/lib/blocks/autosave'
 import type { PageLayout } from '@/lib/blocks/layout'
+import type { ShowHeaderPreview } from '@/lib/shows/headerPreview'
 import { STALE_MESSAGE } from '@/lib/site/staleSave'
 import { EditorActions, type SaveMessage } from './EditorActions'
 import { HistoryPanel } from './HistoryPanel'
+import { ShowHeaderBand } from './ShowHeaderBand'
 import { saveLayout, SaveError, type EditorTarget } from './editorApi'
 import { useAutosave } from './useAutosave'
 import { useInitialUi, VIEWPORTS } from './previewLayout'
@@ -20,6 +22,8 @@ import './pageEditor.css'
 type Props = {
   target: EditorTarget; title: string; hint: string; back: BackLink; viewHref: string | null; status: 'draft' | 'published'
   state?: string | null; role: Exclude<BlocksRole, 'public'>; initial: PageLayout; version: string; previewCss: string
+  /** Show pages: the header from the show's settings, shown read-only above the modules. */
+  showHeader?: ShowHeaderPreview | null
 }
 
 // Puck's `overrides` must keep the SAME component identity across renders: a fresh function component each render makes React
@@ -28,6 +32,7 @@ type Props = {
 const HeaderContext = createContext<ReactNode>(null)
 const HeaderSlot = () => <>{useContext(HeaderContext)}</>
 const PreviewCssContext = createContext('')
+const ShowHeaderContext = createContext<ShowHeaderPreview | null>(null)
 /** Puts the public site's next/font on the preview document: the variable classes, plus the matching @font-face and class rules copied from this (admin) document. */
 function useSiteFonts(doc: Document | undefined) {
   useLayoutEffect(() => {
@@ -51,7 +56,8 @@ function useSiteFonts(doc: Document | undefined) {
 }
 function PreviewFrame({ children, document: doc }: { children: ReactNode; document?: Document }) {
   useSiteFonts(doc)
-  return <><style>{useContext(PreviewCssContext)}</style>{children}</>
+  const showHeader = useContext(ShowHeaderContext)
+  return <><style>{useContext(PreviewCssContext)}</style>{showHeader ? <ShowHeaderBand h={showHeader} /> : null}{children}</>
 }
 const TopContext = createContext<ReactNode>(null)
 /** Puck's `header` override: our bar (Back, what is being edited, the hint) above Puck's own header. */
@@ -153,6 +159,7 @@ export function PageEditor(p: Props) {
       <style>{RICH_PANEL_CSS}</style>
       <TopContext.Provider value={<EditorTop title={p.title} hint={p.hint} back={p.back} />}>
       <PreviewCssContext.Provider value={p.previewCss}>
+      <ShowHeaderContext.Provider value={p.showHeader ?? null}>
         <HeaderContext.Provider value={(
           <EditorActions target={p.target} state={p.state} viewHref={p.viewHref} published={published}
             busy={busy} stale={stale} message={message} status={status} puckRef={puck}
@@ -168,6 +175,7 @@ export function PageEditor(p: Props) {
             overrides={OVERRIDES}
           /> : null}
         </HeaderContext.Provider>
+      </ShowHeaderContext.Provider>
       </PreviewCssContext.Provider>
       </TopContext.Provider>
       {historyOpen && p.target.kind === 'page' ? (

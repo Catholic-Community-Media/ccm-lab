@@ -2,6 +2,8 @@ import type { AdminViewServerProps } from 'payload'
 import { redirect } from 'next/navigation'
 import { hasRole } from '@/access/roles'
 import { emptyLayout, validateLayout } from '@/lib/blocks/layout'
+import { toShow } from '@/lib/episodes/toShow'
+import { showHeaderPreview } from '@/lib/shows/headerPreview'
 import { backLink, editorHint, editorTitle, parseFrom, type BackLink } from '@/lib/staff/editorNav'
 import type { EditorTarget } from './editorApi'
 import { PageEditor } from './PageEditor'
@@ -33,8 +35,10 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
   if (sp.show !== undefined) {
     const showId = Number(sp.show)
     if (!Number.isInteger(showId) || showId <= 0) redirect('/admin/show-pages')
-    const show = (await req.payload.findByID({ collection: 'shows', id: showId, depth: 0, req }).catch(() => null)) as { name: string; slug: string } | null
-    if (!show) redirect('/admin/show-pages')
+    // depth 1 for the banner and network; read fresh (not the public cache) so a just-saved header shows here at once.
+    const doc = await req.payload.findByID({ collection: 'shows', id: showId, depth: 1, req }).catch(() => null)
+    if (!doc) redirect('/admin/show-pages')
+    const show = toShow(doc)
     const target = { kind: 'show', id: showId } as const
     const viewHref = `/shows/${show.slug}`
     const found = await req.payload.find({ collection: 'showExtras', where: { show: { equals: showId } }, limit: 1, depth: 0, pagination: false, req }).catch(() => null)
@@ -42,7 +46,7 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
     const ev = ex?.layout ? validateLayout(ex.layout) : null
     const h = header(target, show.name, viewHref)
     if (ev && !ev.ok) return <LoadError message={ev.error} back={h.back} />
-    return <PageEditor target={target} {...h} viewHref={viewHref} status="published" role={role} initial={ev?.ok ? ev.layout : emptyLayout()} previewCss={previewCss} version={ex?.updatedAt ?? 'new'} />
+    return <PageEditor target={target} {...h} viewHref={viewHref} status="published" role={role} initial={ev?.ok ? ev.layout : emptyLayout()} previewCss={previewCss} version={ex?.updatedAt ?? 'new'} showHeader={showHeaderPreview(show)} />
   }
   const id = Number(sp.page)
   if (!Number.isInteger(id) || id <= 0) redirect('/admin/pages-picker')
