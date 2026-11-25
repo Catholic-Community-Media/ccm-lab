@@ -9,6 +9,12 @@ import { validateEwtnSlug } from '@/lib/shows/ewtnShowPage'
 import { airtimeFields } from './scheduleFields'
 import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
 import { PRODUCED_BY_OPTIONS, networkFor } from '@/lib/shows/producedBy'
+import { toPlaylistId } from '@/lib/blocks/embeds'
+
+/** Staff paste the playlist's link; only its ID is stored. */
+export const normalizePlaylistField = ({ value }: { value?: unknown }) => (typeof value === 'string' && value.trim() ? (toPlaylistId(value) ?? value.trim()) : value)
+export const validatePlaylistField = (v: unknown) =>
+  typeof v !== 'string' || !v.trim() || toPlaylistId(v) ? true : 'That link has no playlist in it. Open the playlist on YouTube and copy its link (it contains “list=”).'
 
 const isEwtn = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'ewtn'
 const isOther = (_: unknown, s: { producedBy?: string }) => s?.producedBy === 'other'
@@ -83,7 +89,9 @@ export const Shows: CollectionConfig = {
         { name: 'audioUrl', type: 'text', admin: { description: 'Only if Lightcast provides a playable audio URL (spike 4)' } },
       ],
     },
-    { name: 'youtubePlaylistId', type: 'text' },
+    { name: 'youtubePlaylistId', label: 'YouTube playlist', type: 'text', validate: validatePlaylistField as never,
+      hooks: { beforeChange: [normalizePlaylistField] },
+      admin: { description: 'Paste the playlist’s link (or its ID). Used by the Local Program hero player and YouTube episodes.' } },
     { name: 'aliases', type: 'array', admin: { description: 'Names used in the EWTN schedule (Plan 5)' }, fields: [{ name: 'alias', type: 'text', required: true }] },
     { name: 'lastFetchedAt', type: 'date', admin: { readOnly: true, date: { pickerAppearance: 'dayAndTime' } } },
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },

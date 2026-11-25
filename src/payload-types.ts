@@ -602,6 +602,9 @@ export interface Show {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Paste the playlist’s link (or its ID). Used by the Local Program hero player and YouTube episodes.
+   */
   youtubePlaylistId?: string | null;
   /**
    * Names used in the EWTN schedule (Plan 5)

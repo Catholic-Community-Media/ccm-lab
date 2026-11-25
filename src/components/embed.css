@@ -6,9 +6,16 @@
 .embed--audio { height: 26rem; }
 @media (min-width: 48rem) { .embed--audio { height: 22rem; } }
 .embed__facade {
+  position: relative; isolation: isolate; overflow: hidden;
   width: 100%; height: 100%; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-3);
   padding: var(--space-4); background: var(--color-brand) center / cover; color: var(--color-brand-contrast); border: 0; font: inherit; font-weight: 700; text-align: center; cursor: pointer;
 }
 .embed__play { flex: none; width: 4rem; height: auto; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: var(--c-sky); color: var(--color-ink); }
 .embed__play svg { width: 1.75rem; height: 1.75rem; }
-.embed__facade > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.embed__label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* With a still: the picture at full strength (like YouTube's thumbnail), play button centred, label on a shade at the bottom. */
+.embed__still { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.embed__facade--still::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 55%, var(--scrim)); }
+.embed__facade--still .embed__label { position: absolute; left: var(--space-4); right: var(--space-4); bottom: var(--space-3); text-align: left; color: var(--color-brand-contrast); text-shadow: 0 1px 3px var(--scrim); }
+.embed__facade--still:hover .embed__play, .embed__facade--still:focus-visible .embed__play { transform: scale(1.08); }
+.embed__play { transition: transform 0.15s; }

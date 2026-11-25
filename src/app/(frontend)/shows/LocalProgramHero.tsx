@@ -2,7 +2,7 @@ import Image from 'next/image'
 import type { ReactNode } from 'react'
 import { EmbedFacade } from '@/components/EmbedFacade'
 
-type Props = { kicker: string; title: string; hosts?: string; description?: string; banner?: string; player: { src: string; title: string; label: string } | null; children?: ReactNode }
+type Props = { kicker: string; title: string; hosts?: string; description?: string; banner?: string; player: { src: string; title: string; label: string; poster?: string[] } | null; children?: ReactNode }
 
 /** Flagship local show opener: full-bleed banner under a navy scrim, text left, click-to-load player right (stacks on phones). */
 export function LocalProgramHero({ kicker, title, hosts, description, banner, player, children }: Props) {
@@ -17,7 +17,7 @@ export function LocalProgramHero({ kicker, title, hosts, description, banner, pl
           {description ? <p className="local-hero__desc">{description}</p> : null}
           {children}
         </div>
-        {player ? <div className="local-hero__player"><EmbedFacade src={player.src} title={player.title} label={player.label} /></div> : null}
+        {player ? <div className="local-hero__player"><EmbedFacade src={player.src} title={player.title} label={player.label} poster={player.poster} /></div> : null}
       </div>
     </header>
   )

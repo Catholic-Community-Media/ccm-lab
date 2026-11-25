@@ -7,6 +7,7 @@ import { EditThisPage } from '@/components/EditThisPage'
 import { getShowExtras } from '@/lib/shows/extras'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { heroPlayerEmbed } from '@/lib/shows/heroPlayer'
+import { heroPoster } from '@/lib/shows/heroPoster'
 import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
 import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
 import { archiveLink } from '@/lib/shows/archiveLink'
@@ -59,12 +60,14 @@ export default async function ShowPage({ params }: Props) {
   const vod = show.onDemandSource === 'lightcast' && !rosary && !!show.lightcastVodId
   const showEpisodes = (episodes?.length ?? 0) > 0 || ewtnEpisodes.length > 0
   const local = show.pageStyle === 'local'
+  const heroPlayer = local ? heroPlayerEmbed(show) : null
+  const heroStill = heroPlayer ? await heroPoster(show) : []
   const wide = show.artworkShape === 'wide'
   const airLines = airtimes.flatMap((g) => g.lines.map((l) => `${g.market ? `${MARKET_LABEL[g.market]} · ` : ''}${l.days} · ${l.time}${l.encore ? ' (Encore)' : ''}`))
   return (
     <main className="show">
       {local ? (
-        <LocalProgramHero kicker={attribution ?? 'Local program'} title={show.name} hosts={show.hosts} description={show.description} banner={show.heroBannerUrl ?? show.artworkUrl} player={heroPlayerEmbed(show)}>
+        <LocalProgramHero kicker={attribution ?? 'Local program'} title={show.name} hosts={show.hosts} description={show.description} banner={show.heroBannerUrl ?? show.artworkUrl} player={heroPlayer ? { ...heroPlayer, poster: heroStill } : null}>
           {airLines.length ? <ul className="local-hero__air" aria-label="When it airs">{airLines.map((a) => <li key={a}>{a}</li>)}</ul> : null}
           {show.callIn ? <p className="show__callin">Call in live: <a href={telHref(show.callIn)}>{show.callIn}</a></p> : null}
         </LocalProgramHero>

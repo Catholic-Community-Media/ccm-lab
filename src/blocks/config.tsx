@@ -20,6 +20,7 @@ import { SideNavBlock } from './SideNav'
 import { TextBlock } from './Text'
 import { TextImageBlock } from './TextImage'
 import { VideoBlock } from './VideoEmbed'
+import { VideoPreview } from './VideoPreview'
 import { widthField } from './Block'
 import { RichTextInlineToolbar, RichTextToolbar } from './RichTextToolbar'
 import { RICH_EXTENSIONS, richSelector } from './richExtensions'
@@ -241,13 +242,13 @@ export function buildBlocksConfig({ role, zone = 'page' }: { role: BlocksRole; z
       label: 'YouTube video or playlist',
       fields: { url: { type: 'text', label: 'YouTube link (a video or a playlist)' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
       defaultProps: { url: '', title: '', width: 'normal' },
-      render: ({ url, title, width, puck }) => <VideoBlock provider="youtube" url={url} title={title} width={width} editing={puck?.isEditing} />,
+      render: ({ url, title, width, poster, puck }) => puck?.isEditing ? <VideoPreview provider="youtube" url={url} title={title} width={width} /> : <VideoBlock provider="youtube" url={url} title={title} width={width} poster={poster} />,
     },
     Vimeo: {
       label: 'Vimeo video',
       fields: { url: { type: 'text', label: 'Vimeo link' }, title: { type: 'text', label: 'Title (for screen readers)' }, width: widthField },
       defaultProps: { url: '', title: '', width: 'normal' },
-      render: ({ url, title, width, puck }) => <VideoBlock provider="vimeo" url={url} title={title} width={width} editing={puck?.isEditing} />,
+      render: ({ url, title, width, poster, puck }) => puck?.isEditing ? <VideoPreview provider="vimeo" url={url} title={title} width={width} /> : <VideoBlock provider="vimeo" url={url} title={title} width={width} poster={poster} />,
     },
     LatestVideos: {
       label: 'Latest videos',

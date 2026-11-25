@@ -11,6 +11,13 @@ export function youtubePlaylistId(input: string): string | null {
   return list && LIST_ID.test(list) ? list : null
 }
 
+/** A playlist as staff paste it (a YouTube link carrying `list=`, or the bare ID) → the ID, or null. */
+export function toPlaylistId(input: unknown): string | null {
+  const s = typeof input === 'string' ? input.trim() : ''
+  if (!s) return null
+  return youtubePlaylistId(s) ?? (LIST_ID.test(s) ? s : null)
+}
+
 export function youtubeEmbed(input: string): string | null {
   const s = input.trim()
   if (YT_ID.test(s)) return `https://www.youtube-nocookie.com/embed/${s}`

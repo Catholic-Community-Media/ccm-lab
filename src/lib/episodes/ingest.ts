@@ -1,3 +1,4 @@
+import { toPlaylistId } from '@/lib/blocks/embeds'
 import type { Payload } from 'payload'
 import { parsePodcastRss } from './parsePodcast'
 import { parseYouTubePlaylistItems } from './parseYouTube'
@@ -20,10 +21,11 @@ async function parsedFor(show: any, deps: IngestDeps): Promise<{ episodes: Parse
     const feed = parsePodcastRss(await getText(deps, show.podcastRssUrl))
     return { episodes: feed.episodes, artworkUrl: feed.artworkUrl }
   }
-  if (show.onDemandSource === 'youtube' && show.youtubePlaylistId) {
+  const listId = toPlaylistId(show.youtubePlaylistId)
+  if (show.onDemandSource === 'youtube' && listId) {
     if (!deps.youtubeKey) return null // no key: skip quietly (Watch page links to the channel)
     const url = new URL('https://www.googleapis.com/youtube/v3/playlistItems')
-    url.search = new URLSearchParams({ part: 'snippet', maxResults: '25', playlistId: show.youtubePlaylistId, key: deps.youtubeKey }).toString()
+    url.search = new URLSearchParams({ part: 'snippet', maxResults: '25', playlistId: listId, key: deps.youtubeKey }).toString()
     return { episodes: parseYouTubePlaylistItems(JSON.parse(await getText(deps, url.toString()))) }
   }
   return null
