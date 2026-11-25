@@ -1,3 +1,4 @@
+import { toPlaylistId } from '@/lib/blocks/embeds'
 import { cleanEwtnRecent } from './ewtnRecent'
 import type { NetworkSummary, ShowSummary } from './types'
 
@@ -13,7 +14,7 @@ export function toShow(d: any): ShowSummary {
     description: d.description || undefined, hosts: d.hosts || undefined,
     artworkUrl: (typeof d.artwork === 'object' && d.artwork?.url) || d.artworkUrl || undefined,
     externalUrl: d.externalUrl || undefined, lightcastVodId: d.lightcastVodId || undefined,
-    callIn: d.callIn || undefined, ewtnSlug: d.ewtnSlug || undefined, youtubePlaylistId: d.youtubePlaylistId || undefined,
+    callIn: d.callIn || undefined, ewtnSlug: d.ewtnSlug || undefined, youtubePlaylistId: toPlaylistId(d.youtubePlaylistId) ?? undefined,
     ewtnRecent: cleanEwtnRecent(d.ewtnRecent),
     artworkShape: d.artworkShape === 'wide' ? 'wide' : 'square',
     pageStyle: d.pageStyle === 'local' ? 'local' : 'standard',

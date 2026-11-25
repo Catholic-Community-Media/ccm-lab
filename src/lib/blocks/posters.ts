@@ -1,5 +1,5 @@
 import type { FeedVideo } from './youtubeFeed'
-import { youtubePlaylistId } from './embeds'
+import { toPlaylistId } from './embeds'
 
 const YT_ID = /^[A-Za-z0-9_-]{11}$/
 
@@ -37,7 +37,7 @@ export function videoPoster(provider: 'youtube' | 'vimeo', url: string, ctx: Pos
   }
   const vid = youtubeVideoId(url)
   if (vid) return youtubeThumbs(vid)
-  const list = youtubePlaylistId(url) ?? (/^[A-Za-z0-9_-]{10,64}$/.test(url.trim()) ? url.trim() : null)
+  const list = toPlaylistId(url)
   const newest = list ? ctx.videos?.[list]?.[0] : undefined
   return newest ? youtubeThumbs(newest.videoId) : []
 }
