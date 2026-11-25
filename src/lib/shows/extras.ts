@@ -3,8 +3,9 @@ import { unstable_cache } from 'next/cache'
 import { getPayload } from 'payload'
 import config from '@payload-config'
 import { SHOW_EXTRAS_TAG } from '@/collections/ShowExtras'
-import { hasTodayBlock, hydrateLayout, playlistIds } from '@/lib/blocks/hydrate'
+import { hasTodayBlock, hydrateLayout, playlistIds, vimeoIds } from '@/lib/blocks/hydrate'
 import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
+import { getVimeoThumbs } from '@/lib/blocks/vimeoThumb'
 import { getPlaylistVideos, type FeedVideo } from '@/lib/blocks/youtubeFeed'
 
 const readExtras = unstable_cache(async (showId: number | string): Promise<PageLayout | null> => {
@@ -20,13 +21,16 @@ export async function getShowExtras(showId: number | string): Promise<PageLayout
   try {
     const stored = await readExtras(showId)
     if (!stored) return null
-    // People and Side menu aren't offered here (no page context). Latest videos and Today in the Church need data.
+    // People and Side menu aren't offered here (no page context). Latest videos, video stills and Today in the Church need data.
     const lists = playlistIds(stored)
+    const vids = vimeoIds(stored)
     const wantsToday = hasTodayBlock(stored)
-    if (!lists.length && !wantsToday) return stored
-    const videos: Record<string, FeedVideo[]> = Object.fromEntries(await Promise.all(lists.map(async (id) => [id, await getPlaylistVideos(id)] as const)))
-    const today = wantsToday ? await (await import('@/lib/liturgy/queries')).getToday() : null
-    return hydrateLayout(stored, { staff: [], sideNav: null, videos, today })
+    const [videos, vimeo, today] = await Promise.all([
+      Promise.all(lists.map(async (id) => [id, await getPlaylistVideos(id)] as const)).then((p) => Object.fromEntries(p) as Record<string, FeedVideo[]>),
+      getVimeoThumbs(vids),
+      wantsToday ? import('@/lib/liturgy/queries').then((m) => m.getToday()) : null,
+    ])
+    return hydrateLayout(stored, { staff: [], sideNav: null, videos, vimeo, today })
   } catch (err) {
     console.error('[showExtras] skipped:', err instanceof Error ? err.message : err)
     return null

@@ -1,6 +1,7 @@
 import type { StaffSection } from '@/lib/staff/directory'
 import type { SideNav } from '@/lib/site/sideNav'
 import { youtubePlaylistId } from './embeds'
+import { videoPoster, vimeoId, youtubeVideoId } from './posters'
 import { mapBlocks, type PageLayout } from './layout'
 import type { FeedVideo } from './youtubeFeed'
 import type { PublicForm } from '@/lib/forms/types'
@@ -48,14 +49,26 @@ export function hasTodayBlock(layout: PageLayout): boolean {
   return found
 }
 
-/** Playlist ids used by the LatestVideos modules of a layout (for the caller to fetch). */
+/** Playlist ids a layout needs fetched: Latest videos modules, and YouTube modules showing a whole playlist (for its still). */
 export function playlistIds(layout: PageLayout): string[] {
   const ids = new Set<string>()
   mapBlocks(layout, (b) => {
-    if (b.type === 'LatestVideos') {
-      const id = youtubePlaylistId(String(b.props.url ?? ''))
+    const url = String(b.props.url ?? '')
+    if (b.type === 'LatestVideos' || (b.type === 'YouTube' && !youtubeVideoId(url))) {
+      const id = youtubePlaylistId(url)
       if (id) ids.add(id)
     }
+    return b
+  })
+  return [...ids]
+}
+
+/** Vimeo video ids used by Vimeo modules (for the caller to look up their stills). */
+export function vimeoIds(layout: PageLayout): string[] {
+  const ids = new Set<string>()
+  mapBlocks(layout, (b) => {
+    const id = b.type === 'Vimeo' ? vimeoId(String(b.props.url ?? '')) : null
+    if (id) ids.add(id)
     return b
   })
   return [...ids]
@@ -73,7 +86,7 @@ export function formIds(layout: PageLayout): number[] {
 }
 
 /** Fills server-side data into modules that need it before rendering (pure: callers fetch the data). */
-export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; forms?: Record<number, PublicForm>; upcoming?: Record<string, unknown[]>; news?: Record<string, NewsCard[]>; today?: DayInfo | null }): PageLayout {
+export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff: StaffSection[]; sideNav: SideNav | null; videos?: Record<string, FeedVideo[]>; vimeo?: Record<string, string>; forms?: Record<number, PublicForm>; upcoming?: Record<string, unknown[]>; news?: Record<string, NewsCard[]>; today?: DayInfo | null }): PageLayout {
   return mapBlocks(layout, (b) => {
     if (b.type === 'People') {
       const pick = b.props.section as { id?: number | string } | null | undefined
@@ -84,6 +97,10 @@ export function hydrateLayout(layout: PageLayout, ctx: { pageKey?: string; staff
     if (b.type === 'LatestVideos') {
       const id = youtubePlaylistId(String(b.props.url ?? ''))
       return { ...b, props: { ...b.props, videos: (id && ctx.videos?.[id]) || [] } }
+    }
+    if (b.type === 'YouTube' || b.type === 'Vimeo') {
+      const poster = videoPoster(b.type === 'YouTube' ? 'youtube' : 'vimeo', String(b.props.url ?? ''), { videos: ctx.videos, vimeo: ctx.vimeo })
+      return { ...b, props: { ...b.props, poster } }
     }
     if (b.type === 'Form') {
       const id = (b.props.form as { id?: number } | null | undefined)?.id

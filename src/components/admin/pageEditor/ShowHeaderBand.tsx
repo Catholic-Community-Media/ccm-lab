@@ -1,3 +1,4 @@
+import { EmbedFacade } from '@/components/EmbedFacade'
 import type { ShowHeaderPreview } from '@/lib/shows/headerPreview'
 
 /**
@@ -16,7 +17,7 @@ export function ShowHeaderBand({ h }: { h: ShowHeaderPreview }) {
           {h.hosts ? <p className="pe-showhead__hosts">{h.hosts}</p> : null}
           {h.description ? <p className="pe-showhead__desc">{h.description}</p> : null}
         </div>
-        {h.player ? <div className="pe-showhead__player"><span aria-hidden="true">▶</span> {h.player} player</div> : null}
+        {h.player ? <div className="pe-showhead__player"><EmbedFacade src={h.player.src} title={h.player.title} label={h.player.label} poster={h.player.poster} /></div> : null}
       </div>
       <div className="pe-showhead__bar">
         <span>{h.warning ?? 'This header comes from the show’s settings, not from modules.'}</span>

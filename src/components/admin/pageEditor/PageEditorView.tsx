@@ -4,6 +4,7 @@ import { hasRole } from '@/access/roles'
 import { emptyLayout, validateLayout } from '@/lib/blocks/layout'
 import { toShow } from '@/lib/episodes/toShow'
 import { showHeaderPreview } from '@/lib/shows/headerPreview'
+import { heroPoster } from '@/lib/shows/heroPoster'
 import { backLink, editorHint, editorTitle, parseFrom, type BackLink } from '@/lib/staff/editorNav'
 import type { EditorTarget } from './editorApi'
 import { PageEditor } from './PageEditor'
@@ -46,7 +47,7 @@ export async function PageEditorView({ initPageResult, searchParams }: AdminView
     const ev = ex?.layout ? validateLayout(ex.layout) : null
     const h = header(target, show.name, viewHref)
     if (ev && !ev.ok) return <LoadError message={ev.error} back={h.back} />
-    return <PageEditor target={target} {...h} viewHref={viewHref} status="published" role={role} initial={ev?.ok ? ev.layout : emptyLayout()} previewCss={previewCss} version={ex?.updatedAt ?? 'new'} showHeader={showHeaderPreview(show)} />
+    return <PageEditor target={target} {...h} viewHref={viewHref} status="published" role={role} initial={ev?.ok ? ev.layout : emptyLayout()} previewCss={previewCss} version={ex?.updatedAt ?? 'new'} showHeader={showHeaderPreview(show, show.pageStyle === 'local' ? await heroPoster(show) : [])} />
   }
   const id = Number(sp.page)
   if (!Number.isInteger(id) || id <= 0) redirect('/admin/pages-picker')

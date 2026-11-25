@@ -8,8 +8,9 @@ describe('showHeaderPreview', () => {
   it('Local Program: banner (artwork when empty), text, player, and the show form link', () => {
     expect(showHeaderPreview(base)).toEqual({ style: 'local', kicker: 'Local program', title: 'Wake Up!', hosts: 'Jen & Ryan', description: 'Mornings on CCM.', banner: '/a.png', player: null, warning: null, editHref: '/admin/collections/shows/1' })
     expect(showHeaderPreview({ ...base, heroBannerUrl: '/b.jpg' }).banner).toBe('/b.jpg')
-    expect(showHeaderPreview({ ...base, heroPlayer: 'youtube', youtubePlaylistId: 'PL1' }).player).toBe('YouTube playlist')
-    expect(showHeaderPreview({ ...base, heroPlayer: 'lightcast', lightcastVodId: '9' }).player).toBe('Lightcast')
+    expect(showHeaderPreview({ ...base, heroPlayer: 'youtube', youtubePlaylistId: 'PL1' }, ['/still.jpg']).player).toMatchObject({ label: 'Watch Wake Up!', poster: ['/still.jpg'] })
+    expect(showHeaderPreview({ ...base, heroPlayer: 'youtube', youtubePlaylistId: 'PL1' }).player!.src).toContain('videoseries?list=PL1')
+    expect(showHeaderPreview({ ...base, heroPlayer: 'lightcast', lightcastVodId: '9' }).player!.src).toContain('lightcast.com')
   })
   it('warns when the chosen hero player has no ID to play', () => {
     expect(showHeaderPreview({ ...base, heroPlayer: 'youtube' })).toMatchObject({ player: null, warning: 'Hero player is YouTube playlist, but the YouTube playlist ID is empty.' })
