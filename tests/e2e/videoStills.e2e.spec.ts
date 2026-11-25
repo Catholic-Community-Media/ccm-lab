@@ -16,3 +16,14 @@ test('video modules show the video still, and clicking it loads the player', asy
   await box.getByRole('button').click()
   await expect(box.locator('iframe')).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/0ae-9wI0QB8/)
 })
+
+test('WakeUp Local Program hero: playlist still, plays on click', async ({ page }) => {
+  await page.goto('/shows/wake-up')
+  const hero = page.locator('.local-hero__player')
+  const still = hero.locator('img.embed__still')
+  await expect(still).toBeVisible()
+  await expect.poll(() => still.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(120)
+  await page.locator('.local-hero').screenshot({ path: '.superpowers/sdd/hero-still.png' })
+  await hero.getByRole('button').click()
+  await expect(hero.locator('iframe')).toHaveAttribute('src', /videoseries\?list=PLdAeng5vRaznD8feRglv6-Y8K-dTSAlcE&/)
+})
