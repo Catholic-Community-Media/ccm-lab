@@ -26,10 +26,9 @@ export const Announcement: GlobalConfig = {
   fields: [
     { name: 'enabled', label: 'Show announcement', type: 'checkbox', defaultValue: false },
     { name: 'text', label: 'Text', type: 'richText', editor: simpleTextEditor, validate: validateAnnouncementText as never },
-    { type: 'row', fields: [
-      { name: 'icon', label: 'Icon', type: 'select', required: true, defaultValue: 'none', options: ANNOUNCEMENT_ICONS.map((i) => ({ label: i.label, value: i.value })), admin: { width: '50%' } },
-      { name: 'tone', label: 'Style', type: 'select', required: true, defaultValue: 'info', options: [{ label: 'Info', value: 'info' }, { label: 'Urgent', value: 'urgent' }], admin: { width: '50%' } },
-    ] },
+    { name: 'icon', label: 'Icon', type: 'select', required: true, defaultValue: 'none', options: ANNOUNCEMENT_ICONS.map((i) => ({ label: i.label, value: i.value })),
+      admin: { components: { Field: '/components/admin/announcement/IconPickerField#IconPickerField' } } },
+    { name: 'tone', label: 'Style', type: 'select', required: true, defaultValue: 'info', options: [{ label: 'Info', value: 'info' }, { label: 'Urgent', value: 'urgent' }], admin: { width: '50%' } },
     { type: 'row', fields: [
       { name: 'startsAt', label: 'Starts', type: 'date', admin: { width: '50%', date: when, description: 'Leave empty to show until you turn it off.' } },
       { name: 'endsAt', label: 'Ends', type: 'date', validate: validateEnds as never, admin: { width: '50%', date: when, description: 'Leave empty to show until you turn it off.' } },

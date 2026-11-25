@@ -18,6 +18,7 @@ const WRAPPERS: Record<string, string> = {
   'src/components/admin/nav/nav.css': 'ccm-nav',
   'src/components/admin/brand/brand.css': 'ccm-brand',
   'src/components/admin/schedule/scheduleEditor.css': 'sched-edit',
+  'src/components/admin/announcement/icon-picker.css': 'icon-pick',
 }
 /** Files allowed an intentional :root token block (none today). */
 const ROOT_OK = new Set<string>()
