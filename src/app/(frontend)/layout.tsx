@@ -13,7 +13,6 @@ import { getPledgePublic } from '@/lib/pledge/queries'
 import { getSiteChrome } from '@/lib/siteChrome'
 import { getPublicMenu } from '@/lib/site/queries'
 import { withGiveButton } from '@/lib/siteChromeModel'
-import { FooterTop } from './chrome/FooterTop'
 import { SiteFooter } from './chrome/SiteFooter'
 import { SiteHeader } from './chrome/SiteHeader'
 
@@ -35,7 +34,6 @@ export default async function FrontendLayout({ children }: { children: React.Rea
             <SiteHeader chrome={chrome} menu={menu} />
             <PledgeBanner giveHref={chrome.quick.give.href} />
             {children}
-            <FooterTop />
             <SiteFooter chrome={chrome} markets={markets} links={menu.footer} />
             <PlayerBar apps={chrome.apps} />
           </PledgeProvider>

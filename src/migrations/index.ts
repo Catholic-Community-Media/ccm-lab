@@ -39,6 +39,8 @@ import * as migration_20261119_222700_local_observances from './20261119_222700_
 import * as migration_20261123_153050_pledge_drive from './20261123_153050_pledge_drive';
 import * as migration_20261123_231109_photo_suite from './20261123_231109_photo_suite';
 import * as migration_20261124_173135_design_pass_2 from './20261124_173135_design_pass_2';
+import * as migration_20261124_222951_announcement_bar from './20261124_222951_announcement_bar';
+import * as migration_20261125_031149_announcement_styles from './20261125_031149_announcement_styles';
 
 export const migrations = [
   {
@@ -244,6 +246,16 @@ export const migrations = [
   {
     up: migration_20261124_173135_design_pass_2.up,
     down: migration_20261124_173135_design_pass_2.down,
-    name: '20261124_173135_design_pass_2'
+    name: '20261124_173135_design_pass_2',
+  },
+  {
+    up: migration_20261124_222951_announcement_bar.up,
+    down: migration_20261124_222951_announcement_bar.down,
+    name: '20261124_222951_announcement_bar',
+  },
+  {
+    up: migration_20261125_031149_announcement_styles.up,
+    down: migration_20261125_031149_announcement_styles.down,
+    name: '20261125_031149_announcement_styles'
   },
 ];

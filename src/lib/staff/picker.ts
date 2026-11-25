@@ -1,6 +1,7 @@
 import { editKey } from '@/lib/editLog/record'
 import type { CardRef, MenuTree } from '@/lib/site/menuTree'
 import { editorHref } from './editorNav'
+import { ANNOUNCEMENT_HREF } from './tools'
 import { chipFor, type Chip, type PageStatus } from './pageStatus'
 import { editedText, type LastEdit } from './recent'
 
@@ -56,9 +57,9 @@ export function buildPickerGroups(i: { tree: MenuTree; pages: PageStatus[]; show
   groups.push({
     id: 'announcement', title: 'Announcement bar',
     rows: [{
-      key: 'announcement', title: 'Announcement bar', address: 'Above the footer on every page', indent: false,
+      key: 'announcement', title: 'Announcement bar', address: 'Under the header on every page', indent: false,
       chip: i.announcementOn ? { label: 'On', tone: 'live' } : { label: 'Off', tone: 'off' },
-      edited: editedText(i.edits.get('announcement'), null, i.now), href: editorHref({ kind: 'footerTop' }, 'picker'),
+      edited: editedText(i.edits.get('announcement'), null, i.now), href: ANNOUNCEMENT_HREF,
     }],
   })
   return groups

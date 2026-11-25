@@ -26,12 +26,11 @@ export type EditLogRow = {
 export const editKey = (target: EditTarget, targetId: number | string | null | undefined): string =>
   target === 'announcement' ? 'announcement' : `${target}:${targetId}`
 
-type SaveTarget = { kind: 'page' | 'show'; id: number } | { kind: 'footerTop' }
+type SaveTarget = { kind: 'page' | 'show'; id: number }
 
-/** The log entry for one page-editor save. Show pages and the announcement bar only publish. */
+/** The log entry for one page-editor save (pages and show pages). Show pages only publish. */
 export function editEntry(target: SaveTarget, flags: { publish: boolean; autosave: boolean }, user: number | string, label: string): EditEntry {
   const action: EditAction = flags.publish ? 'publish' : flags.autosave ? 'autosave' : 'draft'
-  if (target.kind === 'footerTop') return { user, target: 'announcement', targetId: null, label: ANNOUNCEMENT_LABEL, action }
   return { user, target: target.kind, targetId: target.id, label, action }
 }
 

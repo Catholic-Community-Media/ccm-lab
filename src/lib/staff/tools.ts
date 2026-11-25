@@ -10,13 +10,16 @@ const ADMINS: readonly Role[] = ['admin']
 const EVENTS: readonly Role[] = ['admin', 'editor', 'events']
 const WRITERS: readonly Role[] = ['admin', 'editor', 'events', 'contributor']
 
+/** The Announcement bar form (Plan 18; the global's own admin screen). */
+export const ANNOUNCEMENT_HREF = '/admin/globals/announcement'
+
 /** Every tool's one name (spec §3), its hint and where it lives. Home tiles and the sidebar both read this. */
 export const TOOLS = {
   home: { label: 'Home', hint: '', href: '/admin', roles: STAFF },
   pagePicker: { label: 'Page editor', hint: 'Change what’s on a page', href: '/admin/pages-picker', roles: EDITORS },
   menuPages: { label: 'Menu & pages', hint: 'Add pages, put them in the menu, hide or show them', href: '/admin/site', roles: EDITORS },
   showPages: { label: 'Show pages', hint: 'Add photos, videos or buttons to a show’s page', href: '/admin/show-pages', roles: EDITORS },
-  announcement: { label: 'Announcement bar', hint: 'A notice above the footer on every page', href: '/admin/page-editor?zone=footer-top&from=home', roles: EDITORS },
+  announcement: { label: 'Announcement bar', hint: 'A notice under the header on every page', href: ANNOUNCEMENT_HREF, roles: EDITORS },
   photos: { label: 'Photos & files', hint: 'Images and PDFs used on the site', href: '/admin/collections/media', roles: STAFF },
   photoGraphics: { label: 'Photo graphics', hint: 'Tags, credits, logo and fallback photo for news photos', href: '/admin/globals/photoGraphics', roles: ADMINS, sub: true },
   forms: { label: 'Forms', hint: 'Build forms and choose who gets them', href: '/admin/collections/forms', roles: EDITORS },

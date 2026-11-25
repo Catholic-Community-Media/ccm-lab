@@ -37,6 +37,8 @@ import { TextStateFeatureClient as TextStateFeatureClient_e70f5e05f09f93e00b997e
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FooterBoardNote as FooterBoardNote_c603ade7009cdb43b6e484e958e2bce4 } from '../../../components/admin/FooterBoardNote'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
+import { IconPickerField as IconPickerField_48991416fa813c13af0067764318adac } from '../../../components/admin/announcement/IconPickerField'
+import { ToneSwatchField as ToneSwatchField_1a6e18b32e31dbbdb0a04faf8d6a1e15 } from '../../../components/admin/announcement/ToneSwatchField'
 import { StaffAvatar as StaffAvatar_dc2ba3b39acd2ee2f123b4fd1bf8e180 } from '../../../components/admin/account/StaffAvatar'
 import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
 import { Icon as Icon_7437ce0231b5e4cebe7d43c1ff8171d3 } from '../../../components/admin/brand/Logo'
@@ -98,6 +100,8 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/components/admin/FooterBoardNote#FooterBoardNote": FooterBoardNote_c603ade7009cdb43b6e484e958e2bce4,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
+  "/components/admin/announcement/IconPickerField#IconPickerField": IconPickerField_48991416fa813c13af0067764318adac,
+  "/components/admin/announcement/ToneSwatchField#ToneSwatchField": ToneSwatchField_1a6e18b32e31dbbdb0a04faf8d6a1e15,
   "/components/admin/account/StaffAvatar#StaffAvatar": StaffAvatar_dc2ba3b39acd2ee2f123b4fd1bf8e180,
   "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,
   "/components/admin/brand/Logo#Icon": Icon_7437ce0231b5e4cebe7d43c1ff8171d3,

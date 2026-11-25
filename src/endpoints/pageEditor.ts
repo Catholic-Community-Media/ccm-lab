@@ -3,15 +3,15 @@ import { hasRole } from '@/access/roles'
 import { validateLayout, type PageLayout } from '@/lib/blocks/layout'
 import type { PageWriteContext } from '@/lib/blocks/pageLayoutHook'
 import { isStale, STALE_MESSAGE } from '@/lib/site/staleSave'
-import { ANNOUNCEMENT_LABEL, editEntry, recordEdit, type EditLogPayload } from '@/lib/editLog/record'
+import { editEntry, recordEdit, type EditLogPayload } from '@/lib/editLog/record'
 
-type Target = { kind: 'page'; id: number } | { kind: 'footerTop' } | { kind: 'show'; id: number }
+type Target = { kind: 'page'; id: number } | { kind: 'show'; id: number }
 type Plan = { ok: true; target: Target; layout: PageLayout; base: string; publish: boolean; autosave: boolean } | { ok: false; error: string }
 
 export function planEditorSave(input: unknown): Plan {
   const b = (input ?? {}) as Record<string, unknown>
   const t = b.target as { kind?: string; id?: unknown } | undefined
-  const target: Target | null = t?.kind === 'page' && typeof t.id === 'number' ? { kind: 'page', id: t.id } : t?.kind === 'footerTop' ? { kind: 'footerTop' } : t?.kind === 'show' && typeof t.id === 'number' ? { kind: 'show', id: t.id } : null
+  const target: Target | null = t?.kind === 'page' && typeof t.id === 'number' ? { kind: 'page', id: t.id } : t?.kind === 'show' && typeof t.id === 'number' ? { kind: 'show', id: t.id } : null
   if (!target) return { ok: false, error: 'Nothing to save' }
   if (typeof b.base !== 'string' || !b.base) return { ok: false, error: STALE_MESSAGE }
   const v = validateLayout(b.layout)
@@ -92,11 +92,7 @@ export const pageEditorSaveEndpoint: Endpoint = {
         await logEdit(req, plan, show.name)
         return Response.json({ ok: true, version: saved.updatedAt })
       }
-      const current = (await req.payload.findGlobal({ slug: 'footerTop', depth: 0, req, overrideAccess: false })) as { updatedAt?: string }
-      if (isStale(plan.base, current?.updatedAt)) return Response.json({ error: STALE_MESSAGE, stale: true }, { status: 409 })
-      const saved = (await req.payload.updateGlobal({ slug: 'footerTop', data: { layout: plan.layout } as never, req, overrideAccess: false })) as { updatedAt: string }
-      await logEdit(req, plan, ANNOUNCEMENT_LABEL)
-      return Response.json({ ok: true, version: saved.updatedAt })
+      return Response.json({ error: 'Nothing to save' }, { status: 400 })
     } catch (err) {
       return Response.json({ error: errorText(err) }, { status: 400 })
     }

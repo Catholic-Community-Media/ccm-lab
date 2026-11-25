@@ -131,7 +131,7 @@ describe('Recently edited', () => {
     expect(rows.map((r) => [r.title, r.who, r.verb, r.when, r.href])).toEqual([
       ['Our Story', 'you', 'published', '1 h ago', '/admin/page-editor?page=3&from=home'],
       ['Wake Up! (show page)', 'Andy', 'saved a draft', '2 h ago', '/admin/page-editor?show=5&from=home'],
-      ['Announcement bar', 'someone', 'published', '3 h ago', '/admin/page-editor?zone=footer-top&from=home'],
+      ['Announcement bar', 'someone', 'published', '3 h ago', '/admin/globals/announcement'],
       ['Other (show page)', 'you', 'autosaved', '4 h ago', '/admin/page-editor?show=6&from=home'],
     ])
     expect(buildRecentlyEdited(Array.from({ length: 12 }, (_, i) => row(i + 1, { targetId: i + 1 })), 7, NOW)).toHaveLength(8)

@@ -1,0 +1,18 @@
+/* Announcement bar icon tiles (Plan 18). Every rule sits under .icon-pick (tests/unit/adminCssScope.test.ts). */
+.icon-pick { --ip-ink: #0b1220; --ip-muted: #4a5a73; --ip-line: #c3d4ea; --ip-surface: #ffffff; --ip-sel-bg: #3954a5; --ip-sel-ink: #ffffff; --ip-focus: #d13239;
+  margin: 0 0 24px; padding: 0; border: 0; min-width: 0; color: var(--ip-ink); }
+html[data-theme='dark'] .icon-pick { --ip-ink: #e8eef8; --ip-muted: #b4c0d4; --ip-line: #34405a; --ip-surface: #161c2a; --ip-sel-bg: #a9b8ec; --ip-sel-ink: #0b1220; --ip-focus: #ffbd00; }
+.icon-pick .icon-pick__legend { margin-bottom: 8px; padding: 0; font-weight: 600; }
+.icon-pick .icon-pick__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr)); gap: 8px; }
+.icon-pick .icon-pick__tile { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 8px 4px;
+  border: 2px solid var(--ip-line); border-radius: 8px; background: var(--ip-surface); color: var(--ip-ink); cursor: pointer; text-align: center; }
+.icon-pick .icon-pick__tile:hover { border-color: var(--ip-sel-bg); }
+.icon-pick .icon-pick__tile[data-checked] { border-color: var(--ip-sel-bg); background: var(--ip-sel-bg); color: var(--ip-sel-ink); }
+.icon-pick .icon-pick__tile input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.icon-pick .icon-pick__tile:has(input:focus-visible) { outline: 3px solid var(--ip-focus); outline-offset: 2px; }
+.icon-pick .icon-pick__svg { width: 24px; height: 24px; }
+.icon-pick .icon-pick__none { font-size: 20px; line-height: 24px; color: inherit; }
+.icon-pick .icon-pick__label { font-size: 13px; font-weight: 600; }
+.icon-pick .icon-pick__swatch { display: grid; place-items: center; width: 100%; max-width: 4.5rem; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15); font-size: 13px; font-weight: 700; }
+.icon-pick .icon-pick__hint { margin: 8px 0 0; color: var(--ip-muted); font-size: 13px; }
+.icon-pick.icon-pick--tones .icon-pick__grid { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }

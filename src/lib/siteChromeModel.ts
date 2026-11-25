@@ -1,7 +1,4 @@
-import { convertLexicalToHTML, LinkHTMLConverter } from '@payloadcms/richtext-lexical/html'
-import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
-import { pageLinkHref } from '@/lib/blocks/fromLexical'
-import { sanitizeRichHtml } from '@/lib/blocks/sanitize'
+import { richHtml } from '@/lib/richText/toHtml'
 import { textToLexical } from '@/lib/richText/textToLexical'
 import type { MenuItem } from '@/lib/site/publicMenu'
 export type NavLink = { label: string; href: string; external: boolean }
@@ -47,15 +44,6 @@ function toAffiliate(media: unknown, href: unknown): SiteChrome['affiliate'] {
   if (!m || typeof m !== 'object' || !m.url || !m.width || !m.height) return null
   const link = typeof href === 'string' ? toLink({ label: 'x', href }) : null
   return { src: m.url, alt: m.alt || 'We are an EWTN Radio Affiliate', width: m.width, height: m.height, href: link?.href }
-}
-
-const isLexical = (v: unknown): v is { root: { children?: unknown[] } } => !!v && typeof v === 'object' && 'root' in v
-/** Footer rich text → safe HTML ('' when empty). Internal links need the global read at depth ≥ 1 (findGlobal's default is 2). */
-function richHtml(v: unknown): string {
-  if (!isLexical(v) || !v.root.children?.length) return ''
-  const html = sanitizeRichHtml(convertLexicalToHTML({ data: v as unknown as SerializedEditorState, disableContainer: true,
-    converters: ({ defaultConverters }) => ({ ...defaultConverters, ...LinkHTMLConverter({ internalDocToHref: pageLinkHref }) }) }))
-  return html.replace(/<[^>]+>/g, '').trim() ? html : ''
 }
 
 export function normalizeSiteChrome(settings: unknown, navigation: unknown): SiteChrome {

@@ -41,6 +41,8 @@ import { SiteMenu } from './globals/SiteMenu'
 import { EwtnSchedule } from './globals/EwtnSchedule'
 import { StaffPage } from './globals/StaffPage'
 import { FooterTop } from './globals/FooterTop'
+import { Announcement } from './globals/Announcement'
+import { announcementPublicEndpoint } from './endpoints/announcement'
 import { PrayerSettings } from './globals/PrayerSettings'
 import { newsImageEndpoint, newsImagePreviewEndpoint } from './endpoints/newsImage'
 import { PhotoGraphics } from './globals/PhotoGraphics'
@@ -102,9 +104,9 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Shows, ShowExtras, Networks, Episodes, ScheduleOverrides, Pages, MenuLinks, SystemPages, Staff, StaffSections, EditLog, Intentions, Events, EventFiles, NewsSections, NewsFeeds, WireItems, NewsStories, LocalObservances, PledgeDrives, PledgeShoutouts, PledgeMatches],
-  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, PrayerSettings, EventSettings, PhotoGraphics],
+  globals: [LabStatus, Markets, SiteSettings, Navigation, SiteMenu, EwtnSchedule, StaffPage, FooterTop, Announcement, PrayerSettings, EventSettings, PhotoGraphics],
   jobs: { tasks: [heartbeatTask, fetchEpisodesTask, importEwtnTask, formEmailRetryTask, purgeFormResponsesTask, prayerTask, eventsTask, newsTask, pledgeTask], access: { run: ({ req }) => hasRole(req.user, 'admin'), queue: ({ req }) => hasRole(req.user, 'admin'), cancel: ({ req }) => hasRole(req.user, 'admin') } },
-  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint, litRangeEndpoint, pledgePublicEndpoint, pledgeLiveEndpoint, pledgeDriveEndpoint, pledgeMatchEndpoint, pledgeNewDriveEndpoint, pledgeUnlockEndpoint, pledgeVolunteerShoutoutEndpoint, newsImagePreviewEndpoint, newsImageEndpoint],
+  endpoints: [cronEndpoint, scheduleEndpoint, importEwtnNowEndpoint, siteMenuTreeEndpoint, siteMenuCreateCardEndpoint, securePageUnlockEndpoint, pageEditorSaveEndpoint, formSubmitEndpoint, formResponsesXlsxEndpoint, airtimeEndpoint, prayerSubmitEndpoint, prayerRecentEndpoint, prayerXlsxEndpoint, prayerEmailListEndpoint, eventSubmitEndpoint, eventRangeEndpoint, eventIcsEndpoint, eventAdminRangeEndpoint, eventQuickEndpoint, eventMoveEndpoint, eventDeleteEndpoint, eventUseImageEndpoint, wireActionEndpoint, wireStoryEndpoint, litRangeEndpoint, pledgePublicEndpoint, pledgeLiveEndpoint, pledgeDriveEndpoint, pledgeMatchEndpoint, pledgeNewDriveEndpoint, pledgeUnlockEndpoint, pledgeVolunteerShoutoutEndpoint, newsImagePreviewEndpoint, newsImageEndpoint, announcementPublicEndpoint],
   email: emailAdapterFromEnv(process.env),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

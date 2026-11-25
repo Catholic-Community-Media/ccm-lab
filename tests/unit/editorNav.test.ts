@@ -6,8 +6,7 @@ describe('editor links', () => {
   it('builds editor hrefs that keep the target first (existing links and tests match ?page=<id>)', () => {
     expect(editorHref({ kind: 'page', id: 3 }, 'picker')).toBe('/admin/page-editor?page=3&from=picker')
     expect(editorHref({ kind: 'show', id: 5 }, 'shows')).toBe('/admin/page-editor?show=5&from=shows')
-    expect(editorHref({ kind: 'footerTop' }, 'home')).toBe('/admin/page-editor?zone=footer-top&from=home')
-    expect(TOOLS.announcement.href).toBe(editorHref({ kind: 'footerTop' }, 'home'))
+    expect(TOOLS.announcement.href).toBe('/admin/globals/announcement')
   })
   it('accepts only known from values (default Home)', () => {
     expect(parseFrom('picker')).toBe('picker')
@@ -24,16 +23,13 @@ describe('editor links', () => {
     expect(backLink('shows', show, null)).toEqual({ href: '/admin/show-pages', label: 'Back to Show pages' })
     expect(backLink('form', page, null)).toEqual({ href: '/admin/collections/pages/3', label: 'Back to the page settings' })
     expect(backLink('form', show, null)).toEqual({ href: '/admin/collections/shows/5', label: 'Back to the show settings' })
-    expect(backLink('form', { kind: 'footerTop' }, '/')).toEqual({ href: '/admin', label: 'Back to Home' })
     expect(backLink('public', page, '/our-story')).toEqual({ href: '/our-story', label: 'Back to the page' })
     expect(backLink('public', page, null)).toEqual({ href: '/admin', label: 'Back to Home' })
   })
   it('names what is being edited, with the right hint', () => {
     expect(editorTitle({ kind: 'page', id: 3 }, 'Our Story')).toBe('Page · Our Story')
     expect(editorTitle({ kind: 'show', id: 5 }, 'Wake Up!')).toBe('Show page · Wake Up!')
-    expect(editorTitle({ kind: 'footerTop' }, '')).toBe('Announcement bar')
     expect(editorHint({ kind: 'page', id: 3 })).toBe('Changes go live when you Publish. Save draft keeps them private.')
     expect(editorHint({ kind: 'show', id: 5 })).toBe('Changes go live when you Publish.')
-    expect(editorHint({ kind: 'footerTop' })).toBe('Changes go live when you Publish.')
   })
 })
