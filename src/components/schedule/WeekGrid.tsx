@@ -15,7 +15,7 @@ export function ScheduleItem({ s, editLinks, market, editableIds }: { s: Segment
   const editable = editLinks && s.source === 'local' && s.refId && (!editableIds || editableIds.includes(s.refId))
   const editOverride = editLinks && s.source === 'override' && s.refId ? `/admin/collections/scheduleOverrides/${s.refId}` : undefined
   return (
-    <li className="sched__item" data-source={s.source}>
+    <li className="sched__item" data-source={s.source} data-start={s.start} data-end={s.end}>
       <time dateTime={s.start}>{time}</time>
       <span className="sched__title">
         {editable ? <button type="button" className="sched__edit" data-airtime={s.refId}>{s.title}</button> : editOverride ? <a href={editOverride}>{s.title}</a> : title}

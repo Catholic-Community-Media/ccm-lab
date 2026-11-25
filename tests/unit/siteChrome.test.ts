@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { normalizeSiteChrome, withGiveButton } from '@/lib/siteChromeModel'
+import { textToLexical } from '@/lib/richText/textToLexical'
 
 describe('normalizeSiteChrome', () => {
   it('applies safe defaults for empty globals', () => {
@@ -58,6 +59,16 @@ describe('normalizeSiteChrome', () => {
     expect(c.ein).toBe('')
     expect(c.fccPublicFiles).toEqual([])
     expect(c.legalLinks).toEqual([])
+    expect(c.footerMissionHtml).toBe('')
+    expect(c.nonprofitHtml).toBe('')
+  })
+  it('renders the mission and 501(c)(3) statements to sanitized HTML', () => {
+    const c = normalizeSiteChrome({ footerMission: textToLexical('We serve.\nDaily.'), nonprofitNote: textToLexical('Gifts are <b>tax</b>-deductible.') }, {})
+    expect(c.footerMissionHtml).toBe('<p>We serve.<br />Daily.</p>')
+    expect(c.nonprofitHtml).toContain('&lt;b&gt;tax&lt;/b&gt;')
+  })
+  it('falls back to the old plain footerNote until the mission is set', () => {
+    expect(normalizeSiteChrome({ footerNote: 'Old note' }, {}).footerMissionHtml).toBe('<p>Old note</p>')
   })
 
   it('exposes the affiliate badge only when the upload is populated', () => {

@@ -3,6 +3,7 @@ import { EMAIL_RE } from '@/lib/forms/validate'
 import { US_STATES } from '@/lib/forms/limits'
 import { httpUrl } from './register'
 import { LIMITS, SPONSORS } from './types'
+import { textToLexical } from '@/lib/richText/textToLexical'
 
 const YMD = /^\d{4}-\d{2}-\d{2}$/
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -17,12 +18,7 @@ export const MSG = {
 const s = (v: unknown) => (typeof v === 'string' ? v.replace(/\r\n?/g, '\n').trim() : '')
 const iso = (ymd: string, min: number) => new Date(chicagoWallToUtc(ymd, min)).toISOString()
 
-export function textToLexical(text: string) {
-  const node = { format: '', indent: 0, version: 1, direction: 'ltr' as const }
-  const paras = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean)
-  return { root: { type: 'root', ...node, children: paras.map((p) => ({ type: 'paragraph', ...node, textFormat: 0, textStyle: '',
-    children: p.split('\n').flatMap((line, i) => [...(i ? [{ type: 'linebreak', version: 1 }] : []), { type: 'text', text: line, format: 0, detail: 0, mode: 'normal', style: '', version: 1 }]) })) } }
-}
+export { textToLexical }
 
 /** Public Submit an event form → a draft Community event (spec §6). Field names match the form inputs. */
 export function validateSubmission(raw: unknown, today: string) {

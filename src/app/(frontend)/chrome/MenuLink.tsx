@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
+import { Icon } from '@/components/icons'
 import type { MenuItem } from '@/lib/site/publicMenu'
 
 export const isCurrentPath = (href: string, external: boolean, path: string) =>
@@ -13,7 +14,7 @@ type Props = {
   onClick?: () => void
 }
 
-/** Internal links use next/link (the persistent player survives navigation); new-tab links open safely. */
+/** Internal links use next/link (the persistent player survives navigation); new-tab links open safely; off-site links get the outbound icon. */
 export function MenuLink({ item, className, children, current, onClick }: Props) {
   if (item.external || item.newTab) {
     return (
@@ -24,6 +25,7 @@ export function MenuLink({ item, className, children, current, onClick }: Props)
         {...(item.newTab ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
         {children}
+        {item.external ? <Icon name="popout" className="icon ext-icon" /> : null}
         {item.newTab ? <span className="visually-hidden"> (opens in a new tab)</span> : null}
       </a>
     )

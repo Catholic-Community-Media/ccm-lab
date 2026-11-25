@@ -38,6 +38,7 @@ import * as migration_20261119_203412_overflow_stream from './20261119_203412_ov
 import * as migration_20261119_222700_local_observances from './20261119_222700_local_observances';
 import * as migration_20261123_153050_pledge_drive from './20261123_153050_pledge_drive';
 import * as migration_20261123_231109_photo_suite from './20261123_231109_photo_suite';
+import * as migration_20261124_173135_design_pass_2 from './20261124_173135_design_pass_2';
 
 export const migrations = [
   {
@@ -238,6 +239,11 @@ export const migrations = [
   {
     up: migration_20261123_231109_photo_suite.up,
     down: migration_20261123_231109_photo_suite.down,
-    name: '20261123_231109_photo_suite'
+    name: '20261123_231109_photo_suite',
+  },
+  {
+    up: migration_20261124_173135_design_pass_2.up,
+    down: migration_20261124_173135_design_pass_2.down,
+    name: '20261124_173135_design_pass_2'
   },
 ];

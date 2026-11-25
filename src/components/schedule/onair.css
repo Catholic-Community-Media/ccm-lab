@@ -1,0 +1,4 @@
+/* The schedule item airing now: a slowly pulsing red edge (solid under reduced motion). Extra .sched__day beats the per-source edge colours. */
+.sched__day .sched__item[data-onair] { border-left-color: var(--color-live); box-shadow: inset 4px 0 0 var(--color-live); animation: sched-onair 2.4s ease-in-out infinite; }
+@keyframes sched-onair { 0%, 100% { box-shadow: inset 4px 0 0 var(--color-live); } 50% { box-shadow: inset 4px 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .sched__day .sched__item[data-onair] { animation: none; } }

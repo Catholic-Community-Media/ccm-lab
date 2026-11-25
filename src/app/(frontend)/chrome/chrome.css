@@ -104,10 +104,17 @@
   display: grid; gap: var(--space-3); padding-top: var(--space-4);
   border-top: 1px solid var(--on-navy-line); font-size: var(--step--1);
 }
-.site-footer__mission { max-width: 60rem; font-size: var(--step-0); }
+.site-footer__mission, .site-footer__nonprofit { max-width: 60rem; }
+.site-footer__mission { font-size: var(--step-0); }
+.site-footer__mission p, .site-footer__nonprofit p { margin: 0 0 var(--space-2); }
+.site-footer__mission > :last-child, .site-footer__nonprofit > :last-child { margin-bottom: 0; }
+.site-footer__mission a, .site-footer__nonprofit a { text-decoration: underline; }
 .site-footer__fineprint { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--space-4); margin: 0; padding: 0; list-style: none; }
 .site-footer__fineprint li { display: flex; align-items: center; min-height: 2.75rem; }
 .site-footer__fineprint a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.site-footer__fineprint .site-footer__fcc { gap: var(--space-2); flex-wrap: wrap; }
+.site-footer__fcclist { display: flex; flex-wrap: wrap; align-items: center; margin: 0; padding: 0; list-style: none; }
+.site-footer__fcclist li + li::before { content: '·'; padding-inline: var(--space-2); }
 
 @media (min-width: 768px) {
   .site-header__inner { padding: 0 var(--space-5); gap: var(--space-3); }
@@ -135,3 +142,6 @@
 @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
   .site-header__logos img, .site-header__inner { transition: none; }
 }
+
+/* Off-site links (menus, footer): small outbound icon after the label. */
+.ext-icon { display: inline-block; width: 0.8em; height: 0.8em; margin-inline-start: 0.3em; vertical-align: -0.05em; flex: none; opacity: 0.8; }

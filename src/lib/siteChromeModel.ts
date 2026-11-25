@@ -1,3 +1,8 @@
+import { convertLexicalToHTML, LinkHTMLConverter } from '@payloadcms/richtext-lexical/html'
+import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
+import { pageLinkHref } from '@/lib/blocks/fromLexical'
+import { sanitizeRichHtml } from '@/lib/blocks/sanitize'
+import { textToLexical } from '@/lib/richText/textToLexical'
 import type { MenuItem } from '@/lib/site/publicMenu'
 export type NavLink = { label: string; href: string; external: boolean }
 export type SiteChrome = {
@@ -5,7 +10,9 @@ export type SiteChrome = {
   legalName: string
   primary: NavLink[]
   quick: { listen: NavLink; watch: NavLink; give: NavLink }
-  footerNote: string
+  /** Mission and 501(c)(3) statements (Site settings → Footer) as sanitized HTML; '' when empty. */
+  footerMissionHtml: string
+  nonprofitHtml: string
   socials: { platform: 'facebook' | 'instagram' | 'x' | 'youtube' | 'email'; url: string }[]
   contact: { email?: string; phone?: string; address?: string }
   ein: string
@@ -18,7 +25,7 @@ export type SiteChrome = {
 
 export type AppLinks = { ios?: string; android?: string; roku?: string; fireTv?: string }
 
-export const SITE_CHROME_TAG = 'site-chrome'
+export { SITE_CHROME_TAG } from './siteChromeTag'
 
 type RawLink = { label?: string | null; href?: string | null }
 
@@ -42,6 +49,15 @@ function toAffiliate(media: unknown, href: unknown): SiteChrome['affiliate'] {
   return { src: m.url, alt: m.alt || 'We are an EWTN Radio Affiliate', width: m.width, height: m.height, href: link?.href }
 }
 
+const isLexical = (v: unknown): v is { root: { children?: unknown[] } } => !!v && typeof v === 'object' && 'root' in v
+/** Footer rich text → safe HTML ('' when empty). Internal links need the global read at depth ≥ 1 (findGlobal's default is 2). */
+function richHtml(v: unknown): string {
+  if (!isLexical(v) || !v.root.children?.length) return ''
+  const html = sanitizeRichHtml(convertLexicalToHTML({ data: v as unknown as SerializedEditorState, disableContainer: true,
+    converters: ({ defaultConverters }) => ({ ...defaultConverters, ...LinkHTMLConverter({ internalDocToHref: pageLinkHref }) }) }))
+  return html.replace(/<[^>]+>/g, '').trim() ? html : ''
+}
+
 export function normalizeSiteChrome(settings: unknown, navigation: unknown): SiteChrome {
   const s = (settings ?? {}) as Record<string, any>
   const n = (navigation ?? {}) as Record<string, any>
@@ -57,7 +73,9 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
       // Give's target is set in Menu & pages (see withGiveButton); quickGiveHref is no longer read.
       give: { label: 'Give', href: '/donate', external: false },
     },
-    footerNote: s.footerNote || '',
+    // footerNote (plain textarea) was replaced by footerMission in Plan 17; read it only until the mission is set.
+    footerMissionHtml: richHtml(s.footerMission) || (typeof s.footerNote === 'string' && s.footerNote.trim() ? richHtml(textToLexical(s.footerNote)) : ''),
+    nonprofitHtml: richHtml(s.nonprofitNote),
     socials: (s.socials ?? [])
       .filter((x: any) => x?.platform && /^https?:\/\/|^mailto:/i.test(x?.url ?? ''))
       .map((x: any) => ({ platform: x.platform, url: x.url })),

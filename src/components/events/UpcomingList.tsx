@@ -1,5 +1,6 @@
 import { whereShort } from '@/lib/events/where'
 import Link from 'next/link'
+import { SectionHeader } from '@/components/ui'
 import { formatWhen } from '@/app/(frontend)/events/format'
 import type { PublicEvent } from '@/lib/events/publicEvent'
 import { COPY, type Occurrence } from '@/lib/events/types'
@@ -7,14 +8,14 @@ import './upcoming.css'
 
 export type UpcomingItem = { event: PublicEvent; occ: Occurrence; featured: boolean }
 
-/** Featured events as cards, the rest as rows, then a link to the calendar. Renders nothing when empty. */
+/** Header with a View calendar link, then featured events as cards and the rest as rows. Renders nothing when empty. */
 export function UpcomingList({ items, title }: { items: UpcomingItem[]; title?: string }) {
   if (!items.length) return null
   const featured = items.filter((i) => i.featured)
   const rest = items.filter((i) => !i.featured)
   return (
     <section className="upev" aria-label={title || 'Upcoming events'}>
-      {title ? <h2 className="upev__title">{title}</h2> : null}
+      <SectionHeader title={title || 'Upcoming events'} moreHref="/events" moreLabel="View calendar" />
       {featured.length ? (
         <ul className="upev__cards">
           {featured.map(({ event: e, occ }) => (
@@ -45,7 +46,6 @@ export function UpcomingList({ items, title }: { items: UpcomingItem[]; title?: 
           ))}
         </ul>
       ) : null}
-      <p className="upev__all"><Link href="/events">See the calendar</Link></p>
     </section>
   )
 }

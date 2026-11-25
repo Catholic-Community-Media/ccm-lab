@@ -35,6 +35,7 @@ import { BlocksFeatureClient as BlocksFeatureClient_e70f5e05f09f93e00b997edb1ef0
 import { StoryPhotoCropField as StoryPhotoCropField_f19e1990362e1f008cf9803b28f54c63 } from '../../../components/admin/news/StoryPhotoCropField'
 import { TextStateFeatureClient as TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { FooterBoardNote as FooterBoardNote_c603ade7009cdb43b6e484e958e2bce4 } from '../../../components/admin/FooterBoardNote'
 import { ImportEwtnButton as ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355 } from '../../../components/admin/ImportEwtnButton'
 import { StaffAvatar as StaffAvatar_dc2ba3b39acd2ee2f123b4fd1bf8e180 } from '../../../components/admin/account/StaffAvatar'
 import { StaffNav as StaffNav_0a71d122d7c9f3511c680f2401014758 } from '../../../components/admin/nav/StaffNav'
@@ -95,6 +96,7 @@ export const importMap = {
   "/components/admin/news/StoryPhotoCropField#StoryPhotoCropField": StoryPhotoCropField_f19e1990362e1f008cf9803b28f54c63,
   "@payloadcms/richtext-lexical/client#TextStateFeatureClient": TextStateFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "/components/admin/FooterBoardNote#FooterBoardNote": FooterBoardNote_c603ade7009cdb43b6e484e958e2bce4,
   "/components/admin/ImportEwtnButton#ImportEwtnButton": ImportEwtnButton_cb62ec1ac00a68d56b7e014ce6336355,
   "/components/admin/account/StaffAvatar#StaffAvatar": StaffAvatar_dc2ba3b39acd2ee2f123b4fd1bf8e180,
   "/components/admin/nav/StaffNav#StaffNav": StaffNav_0a71d122d7c9f3511c680f2401014758,

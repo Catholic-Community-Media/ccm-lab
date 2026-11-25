@@ -32,7 +32,7 @@ export function SiteFooter({ chrome, markets, links }: { chrome: SiteChrome; mar
           ) : null}
 
           <div className="site-footer__give">
-            <ChromeLink link={chrome.quick.give} />
+            <ChromeLink link={chrome.quick.give} noExtIcon />
             {contact.phone ? (
               <a className="site-footer__phone" href={`tel:${contact.phone.replace(/[^\d+]/g, '')}`}>
                 <Icon name="phone" />
@@ -91,21 +91,23 @@ export function SiteFooter({ chrome, markets, links }: { chrome: SiteChrome; mar
         ) : null}
 
         <div className="site-footer__legal">
-          {chrome.footerNote ? <p className="site-footer__mission">{chrome.footerNote}</p> : null}
+          {chrome.footerMissionHtml ? <div className="site-footer__mission" dangerouslySetInnerHTML={{ __html: chrome.footerMissionHtml }} /> : null}
+          {chrome.nonprofitHtml ? <div className="site-footer__nonprofit" dangerouslySetInnerHTML={{ __html: chrome.nonprofitHtml }} /> : null}
           <ul className="site-footer__fineprint">
             <li>
               © {year} {chrome.legalName}
             </li>
             {chrome.ein ? <li>EIN {chrome.ein}</li> : null}
             {chrome.fccPublicFiles.length ? (
-              <li>
-                FCC Public File:{' '}
-                {chrome.fccPublicFiles.map((l, i) => (
-                  <span key={l.href}>
-                    {i ? ' · ' : ''}
-                    <ChromeLink link={l} />
-                  </span>
-                ))}
+              <li className="site-footer__fcc">
+                <span>FCC Public File:</span>
+                <ul className="site-footer__fcclist">
+                  {chrome.fccPublicFiles.map((l) => (
+                    <li key={l.href}>
+                      <ChromeLink link={l} />
+                    </li>
+                  ))}
+                </ul>
               </li>
             ) : null}
             {chrome.legalLinks.map((l) => (

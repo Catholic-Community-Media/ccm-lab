@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
-import { SITE_CHROME_TAG } from '@/lib/siteChromeModel'
+import { SITE_CHROME_TAG } from '@/lib/siteChromeTag'
 
 const linkFields = [
   { name: 'label', type: 'text' as const, required: true },
