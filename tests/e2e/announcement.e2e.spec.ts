@@ -67,3 +67,23 @@ test.describe('announcement · past / off', () => {
     await expect(strip(page)).toHaveCount(0)
   })
 })
+
+// More styles: ANNOUNCE_STATE=gold|violet|liturgical.
+const STYLE: Record<string, { cls: RegExp; text: string }> = {
+  gold: { cls: /announce--gold/, text: 'The fall drive reached its goal.' },
+  violet: { cls: /announce--season/, text: 'Advent Lessons and Carols' },
+  liturgical: { cls: /announce--season/, text: 'Pray with us' },
+}
+test.describe('announcement · styles', () => {
+  test.skip(!(STATE in STYLE), 'seed gold, violet or liturgical first')
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`${STATE} fill, axe clean (${scheme})`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.goto('/')
+      await expect(strip(page)).toContainText(STYLE[STATE].text)
+      await expect(strip(page)).toHaveClass(STYLE[STATE].cls)
+      expect(await seriousIn(page)).toEqual([])
+      await strip(page).screenshot({ path: `.superpowers/sdd/p18-style-${STATE}-${scheme}.png` })
+    })
+  }
+})
