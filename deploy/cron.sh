@@ -1,4 +1,4 @@
-#!/bin/zsh
+#!/usr/bin/env bash
 # Scheduled jobs for the MoonUnitAlpha lab (same calls as netlify/functions/cron-*.mts).
 # Run by launchd every 30 minutes; exits non-zero if any task isn't 2xx so failures show in logs/cron.log.
 set -u

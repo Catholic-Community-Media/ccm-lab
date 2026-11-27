@@ -1,0 +1,19 @@
+[Unit]
+Description=CCM website (Next.js + Payload)
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+User=ccm
+WorkingDirectory=/srv/ccm/app
+# Secrets are NOT here: Next loads /srv/ccm/app/.env.production (chmod 600, never committed).
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--no-deprecation
+Environment=PATH=/opt/node22/bin:/usr/bin:/bin
+ExecStart=/opt/node22/bin/node node_modules/next/dist/bin/next start -p 4177 -H 127.0.0.1
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

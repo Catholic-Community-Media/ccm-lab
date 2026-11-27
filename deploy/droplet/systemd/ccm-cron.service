@@ -1,0 +1,10 @@
+[Unit]
+Description=CCM scheduled jobs (deploy/cron.sh)
+After=ccm-web.service
+
+[Service]
+Type=oneshot
+User=ccm
+Environment=CCM_LAB_DIR=/srv/ccm/app
+Environment=PATH=/usr/bin:/bin
+ExecStart=/srv/ccm/app/deploy/cron.sh
