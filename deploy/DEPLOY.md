@@ -2,11 +2,11 @@
 
 The lab runs on **MoonUnitAlpha** (macOS, Apple Silicon) at **http://10.10.2.249:4177**, reachable on the
 Rectory network only. Netlify is locked out until December and staff don't need the lab before then.
-Neon (production branch) and R2 are unchanged.
+R2 is unchanged. The database is **Postgres 18 on MoonUnitAlpha** (not Neon), see "Lab database" below.
 
 MoonUnitAlpha facts:
 
-- **launchd, not systemd.** Agents: `com.cdecker.ccm-lab` (server) and `com.cdecker.ccm-lab-cron` (jobs every 30 min).
+- **launchd, not systemd.** Agents: `com.cdecker.ccm-lab` (server), `com.cdecker.ccm-lab-cron` (jobs every 30 min), `com.cdecker.ccm-pg` (Postgres) and `com.cdecker.ccm-backup` (nightly backup).
 - SSH alias `moonunitalpha`, user `decker`. Homebrew isn't on PATH in non-interactive SSH; scripts prefix `/opt/homebrew/bin`.
 - **Batch remote commands into one SSH session.** Rapid back-to-back connections trip sshd's penalty lockout
   (wait a few minutes if it happens; don't retry fast).
@@ -33,6 +33,20 @@ MoonUnitAlpha facts:
    launch agents.
 4. Verify from Prometheus: http://10.10.2.249:4177/ shows the lab gate, the passcode works, `/admin` login works
    over http, and after 30 minutes `logs/cron.log` shows `cron heartbeat: 200`.
+
+## Lab database (Postgres 18 on MoonUnitAlpha)
+
+Moved off Neon to stay inside Neon's free tier until the droplet (see the droplet migration plan).
+
+- Binaries: Postgres.app's bundle, `/Applications/Postgres.app/Contents/Versions/18/bin`, run headless by launch agent
+  `com.cdecker.ccm-pg` (127.0.0.1:5432, data `~/apps/pg18-data`, log `logs/pg.log`). Don't open the Postgres.app GUI,
+  and never `brew install` Postgres here.
+- Database `ccm_lab`, role `ccm` (password in `~/apps/.ccm-db-password`, 600); `.env.production` `DATABASE_URI` points at it.
+  The host user has trust access over the socket: `psql -h /tmp ccm_lab`.
+- Setup (idempotent): `ssh moonunitalpha 'zsh -s' < deploy/moonunitalpha/setup-pg.sh`. One-time Neon import:
+  `deploy/moonunitalpha/import-neon.sh` (refuses if the lab is already off Neon or `ccm_lab` isn't empty).
+- Backups: launch agent `com.cdecker.ccm-backup` runs `deploy/droplet/backup-db.mjs` at 2:30 AM → R2
+  `ccm-lab-backups/db/` (14-day rule), log `logs/backup.log`. Restore: `pg_restore --clean --if-exists --no-owner --role=ccm -d ccm_lab <dump>`.
 
 ## Redeploy
 

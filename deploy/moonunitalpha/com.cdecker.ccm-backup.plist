@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.cdecker.ccm-backup</string>
+    <!-- Nightly pg_dump → R2 (deploy/droplet/backup-db.mjs). Interim, until the droplet takes over. -->
+    <key>ProgramArguments</key>
+    <array>
+        <string>/Users/decker/apps/node22/bin/node</string>
+        <string>deploy/droplet/backup-db.mjs</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/Users/decker/apps/ccm-lab</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/decker/apps/node22/bin:/Applications/Postgres.app/Contents/Versions/18/bin:/usr/bin:/bin</string>
+        <key>BACKUP_FILE</key>
+        <string>/Users/decker/apps/ccm-lab/logs/latest.dump</string>
+    </dict>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>2</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/decker/apps/ccm-lab/logs/backup.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/decker/apps/ccm-lab/logs/backup.log</string>
+</dict>
+</plist>

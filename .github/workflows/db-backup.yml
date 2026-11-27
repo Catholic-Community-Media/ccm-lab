@@ -1,7 +1,7 @@
 name: db-backup
+# Neon is no longer production (lab DB moved to MoonUnitAlpha 2026-11; nightly backups run there). Manual only
+# until the Neon project is deleted.
 on:
-  schedule:
-    - cron: '0 8 * * *' # 2–3 AM Central
   workflow_dispatch: {}
 
 permissions:
