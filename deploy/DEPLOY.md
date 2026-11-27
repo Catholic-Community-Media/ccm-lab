@@ -78,6 +78,22 @@ The site board refuses stale saves: `PUT /api/site-menu/tree` must send the `bas
 `git checkout <sha>` then `deploy/deploy.sh` (a detached HEAD is fine; the tree must be clean). Migrations don't roll
 back automatically. If a bad migration ran, use `npx payload migrate:down` against production deliberately.
 
+## Local databases and migration dry runs (no Neon)
+
+Dev uses Postgres 18 on Prometheus (`brew services start postgresql@18`, database `ccm_dev`, `.env`
+`DATABASE_URI=postgres://localhost:5432/ccm_dev`). It stays push-mode: schema changes land the next time `next dev` starts.
+
+Dry-run a new migration against a throwaway local copy of the lab data instead of a Neon branch (once the lab database
+is on MoonUnitAlpha):
+
+```
+P=$(brew --prefix postgresql@18)/bin
+ssh moonunitalpha 'export PATH=/Applications/Postgres.app/Contents/Versions/18/bin:/usr/bin:/bin; pg_dump -h /tmp -Fc --no-owner ccm_lab' > /tmp/lab.dump
+$P/dropdb --if-exists ccm_migtest && $P/createdb ccm_migtest && $P/pg_restore --no-owner -d ccm_migtest /tmp/lab.dump
+DATABASE_URI=postgres://localhost:5432/ccm_migtest NODE_ENV=production npx payload migrate
+$P/dropdb ccm_migtest && rm /tmp/lab.dump
+```
+
 ## Back to Netlify in December
 
 1. `ssh moonunitalpha 'launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab; launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab-cron'`
