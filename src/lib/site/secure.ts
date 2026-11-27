@@ -55,8 +55,14 @@ export function clearRateLimit(key: string): void {
   attempts.delete(key)
 }
 
-/** Best guess at the caller's address behind Netlify or another proxy. */
+/** Best guess at the caller's address behind Cloudflare (droplet), Netlify or another proxy. */
 export function clientIp(req: { headers: { get(name: string): string | null } }): string {
   const h = (n: string) => req.headers.get(n)?.trim()
-  return h('x-nf-client-connection-ip') || h('x-real-ip') || h('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown'
+  return (
+    h('cf-connecting-ip') ||
+    h('x-nf-client-connection-ip') ||
+    h('x-real-ip') ||
+    h('x-forwarded-for')?.split(',')[0]?.trim() ||
+    'unknown'
+  )
 }

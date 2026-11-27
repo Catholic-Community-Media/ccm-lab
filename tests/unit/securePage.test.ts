@@ -50,4 +50,7 @@ describe('clientIp', () => {
     expect(clientIp(req({ 'x-forwarded-for': '3.3.3.3, 4.4.4.4' }))).toBe('3.3.3.3')
     expect(clientIp(req({}))).toBe('unknown')
   })
+  it('prefers Cloudflare’s cf-connecting-ip (droplet behind cloudflared)', () => {
+    expect(clientIp(req({ 'cf-connecting-ip': '9.9.9.9', 'x-real-ip': '2.2.2.2', 'x-forwarded-for': '127.0.0.1' }))).toBe('9.9.9.9')
+  })
 })
