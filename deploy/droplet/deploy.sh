@@ -40,9 +40,10 @@ NODE_ENV=production npm run build
 #    Never upload .env* (the build copy's .env.production.local points at the tunnel port).
 # (First deploy: the units aren't installed yet, so there is nothing to stop.)
 ssh "$HOST" 'if systemctl cat ccm-web.service >/dev/null 2>&1; then sudo systemctl stop ccm-web.service; fi'
+# Excludes are anchored (/…): Turbopack's .next/node_modules holds symlinks the server needs (pino, pg, graphql…).
 rsync -a --delete --stats \
-  --exclude node_modules --exclude '.env*' --exclude .lock-hash --exclude .next/cache \
-  --exclude tests --exclude logs --exclude .superpowers \
+  --exclude /node_modules --exclude '/.env*' --exclude /.lock-hash --exclude /.next/cache \
+  --exclude /tests --exclude /logs --exclude /.superpowers \
   ./ "$HOST:/srv/ccm/app/"
 
 # 4. Install linux-x64 runtime packages (sharp etc.) only when the lockfile changed, then start + health check.
@@ -68,5 +69,11 @@ for i in {1..30}; do
 done
 echo "lab-access: $CODE"
 [[ "$CODE" == 200 ]]
+# /lab-access never loads Payload; these do (admin + DB), so a broken build can't pass.
+for P in /admin/login /api/pledge; do
+  C=$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:4177$P" || true)
+  echo "$P: $C"
+  [[ "$C" == 200 ]] || { journalctl -u ccm-web -n 20 --no-pager >&2 || true; exit 1; }
+done
 echo "Deployed $(cat DEPLOYED_COMMIT)"
 REMOTE
