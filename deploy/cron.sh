@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Scheduled jobs for the MoonUnitAlpha lab (same calls as netlify/functions/cron-*.mts).
+# Scheduled jobs for the site (MoonUnitAlpha lab: launchd; droplet: ccm-cron.timer).
 # Run by launchd every 30 minutes; exits non-zero if any task isn't 2xx so failures show in logs/cron.log.
 set -u
 APP="${CCM_LAB_DIR:-$HOME/apps/ccm-lab}"

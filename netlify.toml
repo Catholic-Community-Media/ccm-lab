@@ -1,6 +1,0 @@
-[build]
-  command = "npm run ci"
-  publish = ".next"
-
-[build.environment]
-  NODE_VERSION = "22"

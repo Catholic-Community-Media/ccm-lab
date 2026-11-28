@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- Replaces netlify/functions/cron-heartbeat.mts while the lab runs on MoonUnitAlpha. -->
+    <!-- Runs deploy/cron.sh every 30 minutes while the lab runs on MoonUnitAlpha. -->
     <key>Label</key>
     <string>com.cdecker.ccm-lab-cron</string>
     <key>ProgramArguments</key>

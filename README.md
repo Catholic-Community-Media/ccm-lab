@@ -1,6 +1,6 @@
 # CCM Lab
 
-Catholic Community Media website lab: Next.js + Payload 3 CMS, Neon Postgres, Cloudflare R2 media storage, deployed on Netlify.
+Catholic Community Media website lab: Next.js + Payload 3 CMS, Postgres 18, Cloudflare R2 media storage. Hosted on a DigitalOcean droplet behind a Cloudflare Tunnel (`https://lab.ccradio.site`); built on Prometheus and uploaded.
 
 ## Local setup
 
@@ -8,7 +8,10 @@ Catholic Community Media website lab: Next.js + Payload 3 CMS, Neon Postgres, Cl
 nvm use
 npm ci
 cp .env.example .env   # then fill in the values
+brew install postgresql@18 && brew services start postgresql@18 && "$(brew --prefix postgresql@18)/bin/createdb" ccm_dev
 ```
+
+Dev uses local Postgres (`DATABASE_URI=postgres://localhost:5432/ccm_dev`); the schema is pushed on `next dev` start.
 
 ## Scripts
 
@@ -33,6 +36,7 @@ Specs and plans live in `~/Projects/superpowers-docs`.
 - Playwright reuses a running dev server, so stop yours before `npm run test:e2e`, or the `LAB_PASSCODE=test-pass` override is ignored.
 - Projects: chromium and webkit (desktop), mobile-chrome and mobile-safari (files named `*.mobile.e2e.spec.ts`).
 
-## Lab host (until December)
+## Hosting
 
-The lab runs on MoonUnitAlpha at http://10.10.2.249:4177 (Rectory network only) while Netlify is locked out. Deploy with `deploy/deploy.sh`; first install, logs, rollback and the move back to Netlify are in [`deploy/DEPLOY.md`](deploy/DEPLOY.md).
+- **Droplet** (DigitalOcean, `ccm-web-1`): `https://lab.ccradio.site` via Cloudflare Tunnel. Deploy with `deploy/droplet/deploy.sh`; setup, backups, restore and cutover in [`deploy/droplet/README.md`](deploy/droplet/README.md). Staging until the cutover.
+- **MoonUnitAlpha lab** (until the cutover): http://10.10.2.249:4177 (Rectory network only), Postgres 18 on the host. Deploy with `deploy/deploy.sh`; see [`deploy/DEPLOY.md`](deploy/DEPLOY.md).

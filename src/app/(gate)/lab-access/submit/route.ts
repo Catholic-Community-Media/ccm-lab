@@ -2,8 +2,8 @@ import { NextResponse } from 'next/server'
 import { LAB_COOKIE, LAB_COOKIE_MAX_AGE, passcodeToken, safeNextPath } from '@/lib/labGate'
 import { cookieSecure } from '@/lib/cookieSecure'
 
-// Relative Location so the visitor stays on the host they used: behind Netlify, req.url carries the
-// internal branch-deploy host (main--ccm-lab.netlify.app), which would move them off the canonical URL.
+// Relative Location so the visitor stays on the host they used: behind the Cloudflare Tunnel, req.url carries the
+// origin host (localhost:4177), which would move them off the public URL.
 function relativeRedirect(location: string) {
   return new NextResponse(null, { status: 303, headers: { Location: location } })
 }

@@ -1,7 +1,8 @@
-# CCM lab on MoonUnitAlpha (until Netlify is back in December)
+# CCM lab on MoonUnitAlpha (until the droplet cutover)
 
 The lab runs on **MoonUnitAlpha** (macOS, Apple Silicon) at **http://10.10.2.249:4177**, reachable on the
-Rectory network only. Netlify is locked out until December and staff don't need the lab before then.
+Rectory network only. It is the working copy staff edit until the cutover to the DigitalOcean droplet
+(`https://lab.ccradio.site`, currently a staging copy; see [`droplet/README.md`](droplet/README.md)). Netlify is retired.
 R2 is unchanged. The database is **Postgres 18 on MoonUnitAlpha** (not Neon), see "Lab database" below.
 
 MoonUnitAlpha facts:
@@ -75,7 +76,7 @@ The e2e suite also needs the test menu board (pages Our Story / Thank You / Draf
 
 Admin edits don't need this; they refresh the site straight away.
 
-`importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. On Netlify the function runs hourly 07:00–12:00 UTC (1/2–6/7 AM Central); early runs are no-ops until due, later ones retry a failure. The lab's launchd cron still calls it every 30 min, where that is free. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.
+`importEwtn` runs from the same 30-minute cron; it imports once after 2:00 AM CT and retries every 30 min after a failure. To force a re-import: `npx payload run scripts/reset-ewtn-import.ts` on the host, then `deploy/cron.sh`.
 
 ## Site board saves
 
@@ -108,19 +109,12 @@ DATABASE_URI=postgres://localhost:5432/ccm_migtest NODE_ENV=production npx paylo
 $P/dropdb ccm_migtest && rm /tmp/lab.dump
 ```
 
-## Back to Netlify in December
+## Cutover to the droplet
 
-1. `ssh moonunitalpha 'launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab; launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab-cron'`
-2. Push `main`; Netlify's build runs migrations as before. Production data stays on Neon, so nothing moves.
-3. `COOKIE_SECURE` is never set on Netlify (it stays https with Secure cookies).
-4. `fetchEpisodes` and Netlify limits: on a first import or backfill the job can exceed Netlify's function limits (about 50 s for 100 episode creates; steady state is about 2.5 s). A Background Function that merely calls `/api/lab/cron` would still hit the synchronous endpoint's request timeout. So in December either run the job inside a Netlify Background Function (calling `payload.jobs` directly) or change the endpoint to queue the job and return immediately. The lab (launchd, no time limit) does the initial import, so production starts populated.
-5. Scheduled functions for the tasks the lab's 30-minute cron runs today (each calls `/api/lab/cron?task=…` with the jobs secret; without them these silently stop on Netlify):
-   - `formEmailRetry`: re-sends failed form emails (Forms, below).
-   - `prayer`: each-new emails and the daily digest; at least every 30 minutes (Plan 10, below).
-   - `events`: email retry, annual events reverting to Draft, 90-day submitted-file purge; every 30 minutes (Plan 11, below).
-   - `news`: fetches news feeds; every 30 minutes (Plan 12).
-   - cron-pledge: POST /api/lab/cron?task=pledge every 30 min (clears yesterday's pledge overrides).
-6. After the switch, check each task logs a 200 once (Netlify function logs), as the lab's `cron.log` shows today.
+See [`droplet/README.md`](droplet/README.md) ("Cutover"). The droplet runs every job this lab's 30-minute cron runs
+(`deploy/cron.sh`: heartbeat, fetchEpisodes, importEwtn, formEmailRetry, purgeFormResponses, prayer, events, news, pledge).
+After cutover, stop this host's agents: `launchctl bootout gui/$(id -u)/com.cdecker.ccm-lab`, `…ccm-lab-cron`,
+`…ccm-backup` (keep `…ccm-pg` and `ccm_lab` for 14 days as a fallback).
 
 ## Plan 7b: page layouts
 
@@ -133,7 +127,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - Email: on the host run `scripts/set-smtp-env.sh ~/apps/ccm-lab/.env.production http://moonunitalpha.local:4177` (it prompts for the website@ app password), then restart `com.cdecker.ccm-lab`. Without it, form emails are logged and marked "not set up".
 - Staff then add **Recipients** to both forms and place `/underwriting` and `/contact` on Menu & pages (and add any old eCatholic addresses as aliases on those pages). Until recipients are added, Home shows "has no recipients" under Needs attention.
 - `deploy/cron.sh` now also runs `formEmailRetry`.
-- **December carry-forward:** production on Netlify has no retry until a Netlify scheduled function (`cron-formEmailRetry`, calling `retryFormEmails`) is added; without it a failed form email is never re-sent.
 - Before launch: send one real submission and check in Gmail that Reply all goes only to the recipients and **Reply to <name>** addresses the submitter.
 
 ## Plan 10 — prayer intentions
@@ -145,7 +138,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - Email needs the same SMTP setup as Forms (`scripts/set-smtp-env.sh`). With **Pause all** on, or SMTP unset, nothing is sent.
 - `SITE_URL` must be set in the host `.env.production` (the site argument of `scripts/set-smtp-env.sh`); without it the emails have no Approve button and nobody can approve intentions from them.
 - The daily list goes out at the first 30-minute cron run after the set time, so a "5:00 AM" list arrives between 5:00 and 5:30.
-- **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=prayer` (it must run at least every 30 minutes); until then no prayer emails go out there.
 
 ## Plan 11 — events calendar
 
@@ -157,7 +149,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - Submitted images/flyers are stored in R2 under `event-files/` and are staff-only (served through Payload's access-checked file route). **Use this image** copies one into Photos & files.
 - FullCalendar 6.1.22 standard (MIT) packages only. Premium isn't used; if it's ever wanted, the non-profit licence key `CC-Attribution-NonCommercial-NoDerivatives` needs no application (spec §2).
 - Email uses the same SMTP setup and `SITE_URL` as Forms; without `SITE_URL` the email has no **Review the draft** button.
-- **December carry-forward:** production on Netlify needs a scheduled function calling `/api/lab/cron?task=events` (every 30 minutes); until then annual events don't revert and failed submission emails aren't retried there.
 
 ## Plan 12 — news and Gospel reflections
 
@@ -167,7 +158,6 @@ After deploying Plan 7b run `npx payload run src/seed/convertContent.ts` on the 
 - **Adding a feed:** News feeds → Create (admins). Feed address must be an `https://` RSS or Atom feed. Pick its section; optionally limit it with categories/keywords. The next cron run fills it; the feed's **Status** box shows the last success or error. A feed failing for over a day shows on admins' Home under Needs attention.
 - The Diocese of Baton Rouge feed is behind Cloudflare bot protection (`HTTP 403 (blocked)`); we don't try to get around it. Its section stays hidden until it has stories.
 - Feed stories are summary + link out only (never the article text); pictures are hot-linked from the partner. `/news/feed.xml` and `/reflections/feed.xml` (CCM's own stories) are **not** behind the lab passcode, like `/events.ics`.
-- **December carry-forward:** a Netlify scheduled function for `/api/lab/cron?task=news` (listed under "Back to Netlify in December").
 
 ## Plan 13 — Today in the Church
 

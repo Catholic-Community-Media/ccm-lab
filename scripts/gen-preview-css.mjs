@@ -1,4 +1,4 @@
-// Bundles the public site's CSS into a TS string so the editor preview needs no runtime reads of src/ (absent on Netlify).
+// Bundles the public site's CSS into a TS string so the editor preview needs no runtime reads of src/.
 // Run by predev/prebuild; tests/unit asserts the committed output is current.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
