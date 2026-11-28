@@ -23,6 +23,7 @@ ufw allow OpenSSH && ufw --force enable
 
 # Deploy user, same authorized key as root.
 id ccm >/dev/null 2>&1 || adduser --disabled-password --gecos '' ccm
+usermod -aG systemd-journal ccm   # lets deploys/health checks read the site's logs
 install -d -m 700 -o ccm -g ccm /home/ccm/.ssh
 install -m 600 -o ccm -g ccm /root/.ssh/authorized_keys /home/ccm/.ssh/authorized_keys
 install -d -o ccm -g ccm /srv/ccm /srv/ccm/app /srv/ccm/backups
