@@ -65,9 +65,9 @@ Gotchas learned the hard way:
    two hosts don't write same-named dumps.
 7. Tell staff to use `https://lab.ccradio.site`. Keep MoonUnitAlpha's `com.cdecker.ccm-pg` and `ccm_lab` for 14 days as a fallback.
 
-**Email must work first:** DigitalOcean blocks outbound SMTP 25/465/587, so Gmail (`smtp.gmail.com:587`,
-`src/lib/forms/plugin.ts`) times out on the droplet. A support ticket asking to unblock 587 was filed 2026-11-27. If it's
-declined, the fallback is the plan's Task 6b (Gmail API over HTTPS). Test with
+**Email:** DigitalOcean blocks outbound SMTP on new accounts by default. A support ticket got it unblocked for this
+account (2026-11-29), so Gmail (`smtp.gmail.com:587`, `src/lib/forms/plugin.ts`) works. A rebuilt or new droplet in the same
+account should be fine; a new account needs the ticket again. Check with
 `ssh ccm-droplet 'timeout 6 bash -c "</dev/tcp/smtp.gmail.com/587" && echo open'`.
 
 ## Seeding
