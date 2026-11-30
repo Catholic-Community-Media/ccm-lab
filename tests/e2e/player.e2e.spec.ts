@@ -18,8 +18,12 @@ test('live audio keeps playing across client-side navigation', async ({ page }) 
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => !a.paused && a.currentTime > 0.5)).toBe(true)
   const instance = await audio.getAttribute('data-instance')
 
-  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Shows', exact: true }).click()
-  await expect(page).toHaveURL(/\/shows$/)
+  // Any internal link will do: a top-level Main-nav page if the menu has one, else the footer (lab menus vary).
+  await page
+    .locator('nav[aria-label="Main"] a.mm-link[href^="/"]:not([href="/"]), footer.site-footer a[href^="/"]:not([href="/"]):not([target])')
+    .first()
+    .click()
+  await expect.poll(() => new URL(page.url()).pathname).not.toBe('/')
 
   expect(await audio.getAttribute('data-instance')).toBe(instance)
   const t1 = await audio.evaluate((a: HTMLAudioElement) => a.currentTime)

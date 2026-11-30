@@ -44,7 +44,7 @@
     "fast-xml-parser": "^5.12.0",
     "graphql": "^16.8.1",
     "lucide-react": "1.79.0",
-    "next": "16.3.3",
+    "next": "16.4.6",
     "opentype.js": "2.0.0",
     "payload": "3.93.0",
     "qrcode": "1.5.4",
@@ -53,7 +53,7 @@
     "romcal": "3.0.0-dev.140",
     "sanitize-html": "2.18.2",
     "server-only": "^0.0.1",
-    "sharp": "0.35.4"
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
@@ -65,7 +65,7 @@
     "@types/react-dom": "19.2.3",
     "@types/sanitize-html": "2.16.2",
     "eslint": "^9.16.0",
-    "eslint-config-next": "16.3.3",
+    "eslint-config-next": "16.4.6",
     "prettier": "^3.4.2",
     "tsx": "4.23.15",
     "typescript": "5.7.3",
