@@ -12,7 +12,7 @@ import { getPublicMenu } from '@/lib/site/queries'
 import { getSiteChrome } from '@/lib/siteChrome'
 import { withGiveButton } from '@/lib/siteChromeModel'
 import { AppCard } from './home/AppCard'
-import { HomeHero } from './home/HomeHero'
+import { HomeHero, type ShowArt } from './home/HomeHero'
 import { MusicFeature } from './home/MusicFeature'
 import { Newsletter } from './home/Newsletter'
 import { OnNowStack } from './home/OnNowStack'
@@ -25,21 +25,37 @@ export const revalidate = 3600
 const NEWSLETTER_HREF = 'https://eepurl.com/iibh1L'
 const dayFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', month: 'long', day: 'numeric', year: 'numeric' })
 
+/** Artwork of every visible show, by slug, so the hero can show the program on air. */
+async function getShowArt(payload: Awaited<ReturnType<typeof getPayload>>): Promise<Record<string, ShowArt>> {
+  const { docs } = await payload.find({
+    collection: 'shows', depth: 1, limit: 500, pagination: false,
+    where: { and: [{ visible: { equals: true } }, { artwork: { exists: true } }] },
+    select: { slug: true, artwork: true, artworkShape: true },
+  })
+  const art: Record<string, ShowArt> = {}
+  for (const d of docs) {
+    const url = typeof d.artwork === 'object' ? d.artwork?.url : undefined
+    if (d.slug && url) art[d.slug] = { src: url, wide: d.artworkShape === 'wide' }
+  }
+  return art
+}
+
 /** Home, per the Penpot "Home · Desktop 1440" board: hero → Today (on now | liturgy) → events | news → prayer → newsletter → episodes + app. */
 export default async function HomePage() {
   const payload = await getPayload({ config })
-  const [status, chrome, menu, episodes, today, news] = await Promise.all([
+  const [status, chrome, menu, episodes, today, news, showArt] = await Promise.all([
     payload.findGlobal({ slug: 'labStatus' }),
     getSiteChrome(),
     getPublicMenu(),
     getEpisodes({ limit: 4 }),
     getToday(),
     getLatest(3, null),
+    getShowArt(payload),
   ])
   return (
     <main>
       <Container className="home">
-        <HomeHero giveHref={withGiveButton(chrome, menu.give.main).quick.give.href} />
+        <HomeHero giveHref={withGiveButton(chrome, menu.give.main).quick.give.href} copy={chrome.hero} showArt={showArt} />
 
         <section className="home-today" aria-labelledby="home-today-title">
           <h2 id="home-today-title" className="home-today__title">Today · {dayFmt.format(new Date())}</h2>

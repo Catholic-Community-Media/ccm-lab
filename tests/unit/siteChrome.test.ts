@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeSiteChrome, withGiveButton } from '@/lib/siteChromeModel'
+import { HERO_DEFAULTS, normalizeSiteChrome, withGiveButton } from '@/lib/siteChromeModel'
 import { textToLexical } from '@/lib/richText/textToLexical'
 
 describe('normalizeSiteChrome', () => {
@@ -10,6 +10,12 @@ describe('normalizeSiteChrome', () => {
     expect(c.primary).toEqual([])
     expect(c.quick.listen).toEqual({ label: 'Listen', href: '/listen', external: false })
     expect(c.quick.give.label).toBe('Give')
+  })
+
+  it('home hero wording: set fields are trimmed, blank ones fall back to the defaults', () => {
+    expect(normalizeSiteChrome(null, null).hero).toEqual(HERO_DEFAULTS)
+    const c = normalizeSiteChrome({ heroKicker: '  Live now ', heroHeadline: '   ', heroGiveNote: 'Give through Zeffy' }, null)
+    expect(c.hero).toEqual({ kicker: 'Live now', headline: HERO_DEFAULTS.headline, giveNote: 'Give through Zeffy' })
   })
 
   it('marks absolute http(s) links external and drops incomplete rows', () => {

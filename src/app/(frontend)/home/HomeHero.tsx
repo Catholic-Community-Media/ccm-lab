@@ -7,24 +7,29 @@ import { MarketToggle } from '@/player/MarketToggle'
 import { usePlayer } from '@/player/PlayerProvider'
 import { PledgeHero } from '@/components/pledge/PledgeHero'
 import { usePledge } from '@/components/pledge/PledgeProvider'
+import type { HeroCopy } from '@/lib/siteChromeModel'
 import { WakeUpLive } from '../watch/WakeUpLive'
+
+export type ShowArt = { src: string; wide: boolean }
 
 const timeFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour: 'numeric', minute: '2-digit' })
 
 /** Home hero (Penpot "Home · Desktop 1440", spec §6b Option B): on-air card with the station switch, Play live radio and Give now; Wake Up! video takes the art slot while it airs. */
-export function HomeHero({ giveHref }: { giveHref: string }) {
+export function HomeHero({ giveHref, copy, showArt }: { giveHref: string; copy: HeroCopy; showArt: Record<string, ShowArt> }) {
   const { state, market, toggle, playLive } = usePlayer()
   const { current } = useOnNow(market?.key)
   const playing = isActive(state) && state.source?.kind === 'live'
   const pledge = usePledge()
+  // The show on air's artwork (Shows → Artwork); the CCM logo when it has none.
+  const art = current?.showSlug ? showArt[current.showSlug] : undefined
   // A pledge drive takes the hero over (spec §5); hooks above stay unconditional.
   if (pledge && pledge.state !== 'off' && pledge.drive) return <PledgeHero p={pledge} giveHref={giveHref} />
   return (
     <section className="home-hero" aria-labelledby="home-hero-title">
       <div className="home-hero__text">
-        <p className="home-hero__onair">On air</p>
+        <p className="home-hero__onair">{copy.kicker}</p>
         <MarketToggle radioOnly />
-        <h1 id="home-hero-title">Catholic radio, on air now.</h1>
+        <h1 id="home-hero-title">{copy.headline}</h1>
         {current && (
           <p className="home-hero__meta">
             {current.title}
@@ -43,7 +48,7 @@ export function HomeHero({ giveHref }: { giveHref: string }) {
             <span className="home-hero__disc" aria-hidden="true"><Icon name="heart" /></span>
             <span className="home-hero__label">
               Give now
-              <small>Secure gift through Zeffy</small>
+              <small>{copy.giveNote}</small>
             </span>
           </Link>
         </div>
@@ -53,7 +58,13 @@ export function HomeHero({ giveHref }: { giveHref: string }) {
           <WakeUpLive />
         ) : (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src="/icons/ccr-logo-blue-bg-512x512.png" alt="" width={512} height={512} />
+          <img
+            key={art?.src ?? 'logo'}
+            className={art?.wide ? 'home-hero__show home-hero__show--wide' : art ? 'home-hero__show' : undefined}
+            src={art?.src ?? '/icons/ccr-logo-blue-bg-512x512.png'}
+            alt={art && current ? `${current.title} show art` : ''}
+            width={art?.wide ? 1900 : 512} height={art?.wide ? 700 : 512}
+          />
         )}
       </div>
     </section>

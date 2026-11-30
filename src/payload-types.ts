@@ -3309,6 +3309,9 @@ export interface SiteSetting {
   appAndroidUrl?: string | null;
   appRokuUrl?: string | null;
   appFireTvUrl?: string | null;
+  heroKicker?: string | null;
+  heroHeadline?: string | null;
+  heroGiveNote?: string | null;
   footerMission?: {
     root: {
       type: string;
@@ -3734,6 +3737,9 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   appAndroidUrl?: T;
   appRokuUrl?: T;
   appFireTvUrl?: T;
+  heroKicker?: T;
+  heroHeadline?: T;
+  heroGiveNote?: T;
   footerMission?: T;
   nonprofitNote?: T;
   footerNote?: T;

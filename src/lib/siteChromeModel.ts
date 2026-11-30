@@ -18,7 +18,13 @@ export type SiteChrome = {
   affiliate: { src: string; alt: string; width: number; height: number; href?: string } | null
   /** CCM app store links (Site settings); empty ones are left out. */
   apps: AppLinks
+  /** Home hero wording (Site settings → Home page); blank fields fall back to HERO_DEFAULTS. */
+  hero: HeroCopy
 }
+
+export type HeroCopy = { kicker: string; headline: string; giveNote: string }
+export const HERO_DEFAULTS: HeroCopy = { kicker: 'On air', headline: 'Catholic radio, on air now.', giveNote: 'Secure gift through Zeffy' }
+const orDefault = (v: unknown, fallback: string) => (typeof v === 'string' && v.trim() ? v.trim() : fallback)
 
 export type AppLinks = { ios?: string; android?: string; roku?: string; fireTv?: string }
 
@@ -77,6 +83,11 @@ export function normalizeSiteChrome(settings: unknown, navigation: unknown): Sit
       android: s.appAndroidUrl || undefined,
       roku: s.appRokuUrl || undefined,
       fireTv: s.appFireTvUrl || undefined,
+    },
+    hero: {
+      kicker: orDefault(s.heroKicker, HERO_DEFAULTS.kicker),
+      headline: orDefault(s.heroHeadline, HERO_DEFAULTS.headline),
+      giveNote: orDefault(s.heroGiveNote, HERO_DEFAULTS.giveNote),
     },
   }
 }

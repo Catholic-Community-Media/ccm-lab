@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { isEditorOrAdmin } from '@/access/roles'
 import { safeRevalidateTag } from '@/lib/revalidate'
 import { SITE_CHROME_TAG } from '@/lib/siteChromeTag'
+import { HERO_DEFAULTS } from '@/lib/siteChromeModel'
 import { simpleTextEditor } from '@/lib/richText/simpleEditor'
 
 export const SiteSettings: GlobalConfig = {
@@ -40,6 +41,15 @@ export const SiteSettings: GlobalConfig = {
                 { name: 'appFireTvUrl', label: 'Fire TV', type: 'text' },
               ],
             },
+          ],
+        },
+        {
+          label: 'Home page',
+          description: 'The hero at the top of the home page. Leave a field blank to use the default wording. The picture on the right is the artwork of the show on air (set on the show; the CCM logo when it has none).',
+          fields: [
+            { name: 'heroKicker', label: 'Small heading', type: 'text', maxLength: 40, admin: { placeholder: HERO_DEFAULTS.kicker } },
+            { name: 'heroHeadline', label: 'Headline', type: 'text', maxLength: 90, admin: { placeholder: HERO_DEFAULTS.headline } },
+            { name: 'heroGiveNote', label: 'Line under "Give now"', type: 'text', maxLength: 60, admin: { placeholder: HERO_DEFAULTS.giveNote } },
           ],
         },
         {

@@ -32,6 +32,7 @@
 .home-hero__label { display: flex; flex-direction: column; font-family: var(--font-heading); font-size: var(--step-1); font-weight: 800; line-height: 1.15; }
 .home-hero__label small { font-family: var(--font-body); font-size: var(--step--1); font-weight: 600; }
 .home-hero__art img { display: block; width: 100%; max-width: 22rem; margin-inline: auto; border-radius: var(--radius-lg); }
+.home-hero__art img.home-hero__show--wide { max-width: 34rem; height: auto; }
 .home-hero__art .watch__section { margin: 0; }
 .home-hero__art .ui-section { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .home-hero__art .watch__onair { display: none; }
