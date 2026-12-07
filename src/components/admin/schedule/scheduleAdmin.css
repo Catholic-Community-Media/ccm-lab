@@ -53,4 +53,8 @@ html[data-theme='dark'] .sched-admin {
 .sched-admin .sched__title { font-weight: 600; }
 .sched-admin .sched__host { font-size: 0.8125rem; }
 .sched-admin .sched__item .sched__edit { min-height: 24px; padding: 0; text-align: left; font-weight: 700; }
-.sched-admin .sched__override { margin-left: 8px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-decoration: none; }
+.sched-admin .sched__item { position: relative; }
+.sched-admin .sched__item:has(.sched__override) { padding-right: 4.75rem; }
+/* Quiet corner link on EWTN rows; full strength when the row is hovered or the link is focused. */
+.sched-admin .sched__override { position: absolute; top: 8px; right: 8px; margin: 0; min-height: 24px; padding: 0 6px; border-radius: var(--radius-sm); color: var(--color-text-muted); font-size: 0.75rem; font-weight: 700; text-decoration: underline; opacity: 0.75; }
+.sched-admin .sched__item:hover .sched__override, .sched-admin .sched__override:focus-visible { opacity: 1; color: var(--color-text); background: var(--color-surface); }
