@@ -16,9 +16,9 @@ import { withGiveButton } from '@/lib/siteChromeModel'
 import { SiteFooter } from './chrome/SiteFooter'
 import { SiteHeader } from './chrome/SiteHeader'
 
+// No robots meta here: one ISR render serves every host, so src/proxy.ts sends noindex per host instead.
 export const metadata = {
-  title: 'Catholic Community Media — Lab',
-  robots: { index: false, follow: false },
+  title: 'Catholic Community Media',
 }
 
 export const revalidate = 3600

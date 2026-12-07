@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isExemptPath, isLabAuthorized, passcodeToken, safeNextPath } from '@/lib/labGate'
+import { isExemptPath, isLabAuthorized, isPublicHost, passcodeToken, safeNextPath } from '@/lib/labGate'
 
 describe('passcodeToken', () => {
   it('is stable and case/whitespace-insensitive', async () => {
@@ -66,5 +66,24 @@ describe('safeNextPath', () => {
   })
   it('round-trips query and hash', () => {
     expect(safeNextPath('/listen?x=1#top')).toBe('/listen?x=1#top')
+  })
+})
+
+describe('isPublicHost', () => {
+  const list = 'catholiccommunityradio.org, WWW.catholiccommunityradio.org'
+  it('matches a listed host, ignoring case and port', () => {
+    expect(isPublicHost('catholiccommunityradio.org', list)).toBe(true)
+    expect(isPublicHost('www.CatholicCommunityRadio.org:443', list)).toBe(true)
+  })
+  it('keeps every other host behind the gate', () => {
+    expect(isPublicHost('lab.ccradio.site', list)).toBe(false)
+    expect(isPublicHost('evil.catholiccommunityradio.org', list)).toBe(false)
+    expect(isPublicHost('catholiccommunityradio.org.evil.example', list)).toBe(false)
+  })
+  it('fails closed with no host or no list', () => {
+    expect(isPublicHost(null, list)).toBe(false)
+    expect(isPublicHost('catholiccommunityradio.org', undefined)).toBe(false)
+    expect(isPublicHost('catholiccommunityradio.org', '')).toBe(false)
+    expect(isPublicHost('', ' , ')).toBe(false)
   })
 })

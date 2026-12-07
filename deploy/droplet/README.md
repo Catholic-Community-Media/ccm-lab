@@ -65,7 +65,26 @@ Gotchas learned the hard way:
    two hosts don't write same-named dumps.
 7. Tell staff to use `https://lab.ccradio.site`. Keep MoonUnitAlpha's `com.cdecker.ccm-pg` and `ccm_lab` for 14 days as a fallback.
 
-**Email:** DigitalOcean blocks outbound SMTP on new accounts by default. A support ticket got it unblocked for this
+## Go live (catholiccommunityradio.org → droplet)
+
+Prerequisites (done ahead, no visible change): the catholiccommunityradio.org zone is **Active** on Cloudflare with
+every name.com record copied (Google MX/SPF/DKIM/DMARC, verifications, `mail`/`calendar`/`drive`/`sites` →
+ghs.googlehosted.com), still pointing apex/www at eCatholic, and `PUBLIC_HOSTS=catholiccommunityradio.org,www.catholiccommunityradio.org`
+is in the droplet's `.env.production` (requests with those Host headers skip the lab gate and noindex; see `src/proxy.ts`).
+Pre-check on the droplet: `curl -sI -H 'Host: catholiccommunityradio.org' http://127.0.0.1:4177/ | grep -iE '^HTTP|robots'`
+→ 200 and no X-Robots-Tag.
+
+1. Cloudflare DNS: delete the apex `A` and the `www` CNAME (eCatholic). Zero Trust → Tunnels → `ccm-droplet` → add
+   published applications `catholiccommunityradio.org` and `www.catholiccommunityradio.org` → `http://localhost:4177`.
+   (Rollback: delete them and re-add the eCatholic records from the zone notes.)
+2. Rules → Redirect Rules: `www.catholiccommunityradio.org/*` → `https://catholiccommunityradio.org/${1}` (301, keep query).
+3. Set `SITE_URL` and `NEXT_PUBLIC_SITE_URL` to `https://catholiccommunityradio.org` in **both** the droplet's
+   `/srv/ccm/app/.env.production` and Prometheus's `.env.droplet.local` (NEXT_PUBLIC_* is baked in at build), then
+   `deploy/droplet/deploy.sh`.
+4. Check: home page, `/robots.txt` (Allow + sitemap), `/sitemap.xml` uses the new domain, admin login, a Contact form
+   email, an old eCatholic link (`/pages/<id>/<slug>` → 308). lab.ccradio.site keeps working, gated, on the same data.
+
+ outbound SMTP on new accounts by default. A support ticket got it unblocked for this
 account (2026-11-29), so Gmail (`smtp.gmail.com:587`, `src/lib/forms/plugin.ts`) works. A rebuilt or new droplet in the same
 account should be fine; a new account needs the ticket again. Check with
 `ssh ccm-droplet 'timeout 6 bash -c "</dev/tcp/smtp.gmail.com/587" && echo open'`.

@@ -15,6 +15,13 @@ export async function isLabAuthorized(cookie: string | undefined, passcode: stri
   return cookie === (await passcodeToken(passcode))
 }
 
+/** Hosts in PUBLIC_HOSTS (comma-separated) skip the lab gate and noindex: the production domain(s) at launch. */
+export function isPublicHost(host: string | null | undefined, list: string | undefined): boolean {
+  const name = host?.trim().toLowerCase().replace(/:\d+$/, '')
+  if (!name || !list) return false
+  return list.split(',').some((h) => h.trim().toLowerCase() === name)
+}
+
 const EXEMPT = [/^\/admin(\/|$)/, /^\/api(\/|$)/, /^\/_next\//, /^\/lab-access(\/|$)/, /^\/robots\.txt$/, /^\/favicon\.ico$/, /^\/test-fixtures\//, /^\/brand\//, /^\/events\.ics$/, /^\/news\/feed\.xml$/, /^\/reflections\/feed\.xml$/, /^\/pledge\/shoutout$/]
 
 export function isExemptPath(pathname: string): boolean {
