@@ -25,6 +25,17 @@ export const getShowBySlug = unstable_cache(
   { tags: [SHOWS_TAG], revalidate: 3600 },
 )
 
+/** A show that exists but is hidden (staff or the off-air sync); its address goes to /shows instead of a 404. */
+export const isHiddenShow = unstable_cache(
+  async (slug: string): Promise<boolean> => {
+    const payload = await getPayload({ config })
+    const r = await payload.count({ collection: 'shows', overrideAccess: true, where: { and: [{ slug: { equals: slug } }, { visible: { equals: false } }] } })
+    return r.totalDocs > 0
+  },
+  ['show-hidden'],
+  { tags: [SHOWS_TAG], revalidate: 3600 },
+)
+
 export const getEpisodes = unstable_cache(
   async ({ showSlug, limit, videoOnly }: { showSlug?: string; limit: number; videoOnly?: boolean }): Promise<EpisodeView[]> => {
     const payload = await getPayload({ config })

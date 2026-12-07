@@ -42,6 +42,7 @@ import * as migration_20261124_173135_design_pass_2 from './20261124_173135_desi
 import * as migration_20261124_222951_announcement_bar from './20261124_222951_announcement_bar';
 import * as migration_20261125_031149_announcement_styles from './20261125_031149_announcement_styles';
 import * as migration_20261130_223206_home_hero_copy from './20261130_223206_home_hero_copy';
+import * as migration_20261207_184616_off_air_shows from './20261207_184616_off_air_shows';
 
 export const migrations = [
   {
@@ -262,6 +263,11 @@ export const migrations = [
   {
     up: migration_20261130_223206_home_hero_copy.up,
     down: migration_20261130_223206_home_hero_copy.down,
-    name: '20261130_223206_home_hero_copy'
+    name: '20261130_223206_home_hero_copy',
+  },
+  {
+    up: migration_20261207_184616_off_air_shows.up,
+    down: migration_20261207_184616_off_air_shows.down,
+    name: '20261207_184616_off_air_shows'
   },
 ];

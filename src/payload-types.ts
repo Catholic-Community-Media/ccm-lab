@@ -305,9 +305,19 @@ export interface Show {
    */
   producedBy: 'ccm' | 'ewtn' | 'other';
   /**
-   * Untick to hide a show that isn’t live yet
+   * Untick to hide a show that isn’t live yet. A hidden show’s address goes to the Shows page.
    */
   visible?: boolean | null;
+  /**
+   * Otherwise the page hides itself after 14 days off EWTN’s schedule (e.g. Advent programming) and comes back when EWTN airs it again.
+   */
+  keepWhenOffAir?: boolean | null;
+  lastOnEwtnAt?: string | null;
+  /**
+   * Left EWTN’s schedule. The page comes back by itself when EWTN airs it again. Tick Visible to show it now.
+   */
+  offAirSince?: string | null;
+  backOnAirAt?: string | null;
   hosts?: string | null;
   description?: string | null;
   /**
@@ -2531,6 +2541,10 @@ export interface ShowsSelect<T extends boolean = true> {
   slug?: T;
   producedBy?: T;
   visible?: T;
+  keepWhenOffAir?: T;
+  lastOnEwtnAt?: T;
+  offAirSince?: T;
+  backOnAirAt?: T;
   hosts?: T;
   description?: T;
   callIn?: T;
@@ -3451,6 +3465,10 @@ export interface EwtnSchedule {
   lastError?: string | null;
   consecutiveFailures?: number | null;
   entryCount?: number | null;
+  /**
+   * Last import found this many shows to hide at once and hid none (looks like a schedule problem). 0 when fine.
+   */
+  offAirHeldBack?: number | null;
   entries?:
     | {
         [k: string]: unknown;
@@ -3823,6 +3841,7 @@ export interface EwtnScheduleSelect<T extends boolean = true> {
   lastError?: T;
   consecutiveFailures?: T;
   entryCount?: T;
+  offAirHeldBack?: T;
   entries?: T;
   updatedAt?: T;
   createdAt?: T;

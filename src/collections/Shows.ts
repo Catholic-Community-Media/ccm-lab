@@ -10,6 +10,7 @@ import { airtimeFields } from './scheduleFields'
 import { airtimeOverlapHook } from '@/lib/schedule/airtimeOverlapHook'
 import { PRODUCED_BY_OPTIONS, networkFor } from '@/lib/shows/producedBy'
 import { toPlaylistId } from '@/lib/blocks/embeds'
+import { OFF_AIR_DAYS } from '@/lib/shows/offAir'
 
 /** Staff paste the playlist's link; only its ID is stored. */
 export const normalizePlaylistField = ({ value }: { value?: unknown }) => (typeof value === 'string' && value.trim() ? (toPlaylistId(value) ?? value.trim()) : value)
@@ -34,7 +35,17 @@ export const Shows: CollectionConfig = {
       name: 'producedBy', type: 'select', label: 'Produced by', required: true, options: PRODUCED_BY_OPTIONS.map((o) => ({ ...o })),
       admin: { description: 'CCM, EWTN, or another provider (pick the network below).' },
     },
-    { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet' } },
+    { name: 'visible', type: 'checkbox', defaultValue: true, admin: { description: 'Untick to hide a show that isn’t live yet. A hidden show’s address goes to the Shows page.' } },
+    {
+      name: 'keepWhenOffAir', type: 'checkbox', label: 'Keep visible when it leaves EWTN’s schedule', defaultValue: false,
+      admin: { condition: (_: unknown, s: { producedBy?: string }) => s?.producedBy !== 'ccm',
+        description: `Otherwise the page hides itself after ${OFF_AIR_DAYS} days off EWTN’s schedule (e.g. Advent programming) and comes back when EWTN airs it again.` },
+    },
+    // Set only by the nightly EWTN sync (src/lib/shows/offAir.ts).
+    { name: 'lastOnEwtnAt', type: 'date', label: 'Last on EWTN’s schedule', admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d?.lastOnEwtnAt, date: { pickerAppearance: 'dayOnly' } } },
+    { name: 'offAirSince', type: 'date', label: 'Hidden automatically (off air)', admin: { position: 'sidebar', readOnly: true, condition: (d) => !!d?.offAirSince, date: { pickerAppearance: 'dayOnly' },
+      description: 'Left EWTN’s schedule. The page comes back by itself when EWTN airs it again. Tick Visible to show it now.' } },
+    { name: 'backOnAirAt', type: 'date', admin: { hidden: true } },
     { name: 'hosts', type: 'text' },
     { name: 'description', type: 'textarea' },
     { name: 'callIn', type: 'text', label: 'Call-in number', admin: { description: 'Live call-in shows only, e.g. 833-288-EWTN (3986)' } },
@@ -97,7 +108,14 @@ export const Shows: CollectionConfig = {
     { name: 'lastError', type: 'text', access: { read: ({ req }) => !!req.user }, admin: { readOnly: true } },
   ],
   hooks: {
-    beforeChange: [airtimeOverlapHook],
+    beforeChange: [airtimeOverlapHook, ({ data, originalDoc, context }) => {
+      // Staff changing Visible by hand takes the show out of the sync's off-air hide/restore (the sync passes context.offAirSync).
+      if (context?.offAirSync || !originalDoc || data.visible === undefined || data.visible === originalDoc.visible) return data
+      data.offAirSince = null
+      // Re-showing a show the sync hid gives it a fresh 14 days; tick "Keep visible…" to keep it up for good.
+      if (data.visible && originalDoc.offAirSince) data.lastOnEwtnAt = new Date().toISOString()
+      return data
+    }],
     afterChange: [async ({ doc, req }) => {
       safeRevalidateTag(SHOWS_TAG); safeRevalidateTag(EPISODES_TAG); safeRevalidateTag(SCHEDULE_TAG)
       try { await syncShowPage(req.payload, doc.id, { req }) } catch (e) { req.payload.logger.error(`systemPages sync failed for show ${doc.id}: ${e instanceof Error ? e.message : e}`) }

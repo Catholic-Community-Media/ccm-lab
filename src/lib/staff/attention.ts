@@ -18,6 +18,12 @@ export type PrayerAttention = { toApprove: number; failed: number; noRecipients:
 export type EventAttention = { submitted: number; contributed?: number; needsDate: { id: number; title: string }[] }
 export type NewsAttention = { ready: number; failingFeeds: { id: number; name: string; error: string; lastSuccessAt?: string | null }[] }
 export type NewShow = { id: number; name: string; producedBy?: string | null; createdAt: string }
+/** Shows the nightly EWTN sync hid (off air) or brought back (src/lib/shows/offAir.ts); `at` is when. */
+export type OffAirShowRow = { id: number; name: string; at: string }
+export type OffAirAttention = { hidden: OffAirShowRow[]; back: OffAirShowRow[]; heldBack: number }
+const OFF_AIR_RECENT_MS = 30 * 86_400_000
+const BACK_ON_AIR_MS = 7 * 86_400_000
+
 export type AttentionRow = { key: string; title: string; detail: string; href: string }
 
 /** The last import attempt failed (an attempt after the last success, with an error). */
@@ -28,10 +34,11 @@ const newest = (a: PageStatus, b: PageStatus) => b.updatedAt.localeCompare(a.upd
 /**
  * Most urgent first: a failed EWTN import, then rule order 1 → 3 (spec §4), newest page / soonest change first within a rule. Capped at 6.
  */
-export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; events?: EventAttention; news?: NewsAttention; newShows?: NewShow[]; today: string; now: number }): AttentionRow[] {
+export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[]; ewtn: EwtnStatus | null; forms?: FormAttention; prayer?: PrayerAttention; events?: EventAttention; news?: NewsAttention; newShows?: NewShow[]; offAir?: OffAirAttention; today: string; now: number }): AttentionRow[] {
   const rows: AttentionRow[] = []
   // A failed EWTN import affects the whole schedule, so it always comes first (it must never fall off the cap).
   if (i.ewtn && ewtnFailed(i.ewtn)) rows.push({ key: 'ewtn', title: 'The EWTN import failed', detail: i.ewtn.lastError ?? '', href: '/admin/globals/ewtnSchedule' })
+  if (i.offAir?.heldBack) rows.push({ key: 'offairheld', title: `Off-air check held back (${i.offAir.heldBack} shows)`, detail: 'Last night’s EWTN sync found that many shows missing at once, so it hid none. Check the EWTN import.', href: '/admin/globals/ewtnSchedule' })
   for (const f of i.forms?.failed ?? []) rows.push({ key: `formfail:${f.id}`, title: `Form email failed: ${f.formTitle} #${f.id}`, detail: 'Nobody was emailed about this one — open it to follow up.', href: responsesHref(f.formId, f.id) })
   for (const f of i.forms?.noRecipients ?? []) rows.push({ key: `formnorecip:${f.id}`, title: `${f.title} has no recipients`, detail: 'Submissions are saved but nobody is emailed. Add recipients to the form.', href: `/admin/collections/forms/${f.id}` })
   const pr = i.prayer
@@ -47,6 +54,12 @@ export function buildNeedsAttention(i: { pages: PageStatus[]; oneOffs: OneOff[];
   // A feed is "failing" once it hasn't worked for a day (one bad fetch is normal).
   for (const f of (nw?.failingFeeds ?? []).filter((f) => !f.lastSuccessAt || i.now - Date.parse(f.lastSuccessAt) > 86_400_000)) {
     rows.push({ key: `newsfeed:${f.id}`, title: `News feed failing: ${f.name}`, detail: f.error, href: `/admin/collections/newsFeeds/${f.id}` })
+  }
+  for (const s of (i.offAir?.hidden ?? []).filter((s) => i.now - Date.parse(s.at) <= OFF_AIR_RECENT_MS)) {
+    rows.push({ key: `offair:${s.id}`, title: `Hidden, off EWTN’s schedule: ${s.name}`, detail: 'Its page comes back by itself when EWTN airs it again. Tick Visible to show it now.', href: `/admin/collections/shows/${s.id}` })
+  }
+  for (const s of (i.offAir?.back ?? []).filter((s) => i.now - Date.parse(s.at) <= BACK_ON_AIR_MS)) {
+    rows.push({ key: `backonair:${s.id}`, title: `Back on air: ${s.name}`, detail: 'EWTN is airing it again, so its page is visible again. Check it’s up to date.', href: `/admin/collections/shows/${s.id}` })
   }
   for (const p of i.pages.filter((p) => p.draftChanges).sort(newest)) {
     rows.push({ key: `draft:${p.id}`, title: `${p.name} — unpublished changes`, detail: `Saved ${relativeTime(p.updatedAt, i.now)}. Publish when it’s ready.`, href: editorHref({ kind: 'page', id: p.id }, 'home') })

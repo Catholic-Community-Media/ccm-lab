@@ -19,6 +19,7 @@ export const EwtnSchedule: GlobalConfig = {
     { name: 'lastError', type: 'text', admin: ro },
     { name: 'consecutiveFailures', type: 'number', defaultValue: 0, admin: ro },
     { name: 'entryCount', type: 'number', admin: ro },
+    { name: 'offAirHeldBack', type: 'number', label: 'Off-air hides held back', admin: { ...ro, description: 'Last import found this many shows to hide at once and hid none (looks like a schedule problem). 0 when fine.' } },
     { name: 'entries', type: 'json', admin: { ...ro, hidden: true } },
   ],
 }

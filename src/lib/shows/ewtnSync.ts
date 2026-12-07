@@ -4,6 +4,7 @@ import type { EwtnEntry, ShowRef } from '@/lib/schedule/types'
 import { EWTN_SHOWS_URL, ewtnShowUrl, parseEwtnDirectory, parseEwtnShowPage } from './ewtnShowPage'
 import { isEwtnShow } from './network'
 import { planStubs } from './stubs'
+import { planOffAir, type OffAirShow } from './offAir'
 
 const REFRESH_MS = 20 * 3600_000
 const get = async (url: string, fetchImpl: typeof fetch) => {
@@ -95,4 +96,30 @@ export async function fillFromEwtn(payload: Payload, id: number | string, fetchI
   filled.push('episodes')
   await payload.update({ collection: 'shows', id, data: data as never })
   return { filled }
+}
+
+/** After each import: stamp shows seen on EWTN's schedule, hide ones long gone, restore ones the sync hid that are back. */
+export async function syncOffAir(payload: Payload, entries: EwtnEntry[], now = Date.now()): Promise<{ hidden: number; restored: number; heldBack: number }> {
+  const { docs } = await payload.find({ collection: 'shows', limit: 1000, depth: 0, pagination: false, overrideAccess: true })
+  const shows: OffAirShow[] = (docs as any[]).map((s) => ({
+    id: s.id, name: s.name, aliases: (s.aliases ?? []).map((a: any) => a.alias).filter(Boolean), visible: !!s.visible, producedBy: s.producedBy,
+    hasAirtimes: (s.airtimes ?? []).length > 0, keepWhenOffAir: !!s.keepWhenOffAir, lastOnEwtnAt: s.lastOnEwtnAt ?? null, offAirSince: s.offAirSince ?? null,
+  }))
+  const plan = planOffAir(shows, entries, now)
+  const iso = new Date(now).toISOString()
+  const last = new Map(shows.map((s) => [s.id, s.lastOnEwtnAt]))
+  const update = (id: number, data: Record<string, unknown>) =>
+    payload.update({ collection: 'shows', id, data: data as never, overrideAccess: true, context: { offAirSync: true } })
+      .catch((err) => payload.logger.warn({ err, show: id }, 'off-air update failed; continuing'))
+  const restore = new Set(plan.restore)
+  for (const id of plan.seen) {
+    if (restore.has(id)) await update(id, { visible: true, offAirSince: null, backOnAirAt: iso, lastOnEwtnAt: iso })
+    else if (now - Date.parse(last.get(id) ?? '1970-01-01') >= 20 * 3600_000) await update(id, { lastOnEwtnAt: iso })
+  }
+  for (const id of plan.startClock) await update(id, { lastOnEwtnAt: iso })
+  for (const id of plan.hide) await update(id, { visible: false, offAirSince: iso })
+  if (plan.heldBack) payload.logger.error({ heldBack: plan.heldBack }, 'off-air: too many shows to hide at once; hid none')
+  await payload.updateGlobal({ slug: 'ewtnSchedule', data: { offAirHeldBack: plan.heldBack } as never })
+  payload.logger.info({ hidden: plan.hide.length, restored: plan.restore.length, heldBack: plan.heldBack }, 'off-air sync done')
+  return { hidden: plan.hide.length, restored: plan.restore.length, heldBack: plan.heldBack }
 }

@@ -4,7 +4,7 @@ import { hasRole } from '@/access/roles'
 import { EVENT_STAFF } from '@/lib/events/types'
 import type { EditLogRow } from '@/lib/editLog/record'
 import { chicagoParts } from '@/lib/schedule/chicago'
-import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OneOff, type PrayerAttention, type EventAttention, type NewsAttention } from './attention'
+import { buildNeedsAttention, changesThisWeek, type AttentionRow, type EwtnStatus, type FormAttention, type NewShow, type OffAirAttention, type OffAirShowRow, type OneOff, type PrayerAttention, type EventAttention, type NewsAttention } from './attention'
 import { pageStatuses, type PageStatus } from './pageStatus'
 import { buildRecentlyEdited, type RecentRow } from './recent'
 import type { PrayerSettings } from '@/lib/prayer/types'
@@ -46,6 +46,18 @@ async function countContributedEvents(payload: Payload): Promise<number> {
   return (await payload.count({ collection: 'events', overrideAccess: true, where: { and: [{ status: { equals: 'draft' } }, { source: { equals: 'staff' } }, { createdBy: { in: ids } }] } })).totalDocs
 }
 
+/** Shows the EWTN sync hid in the last 30 days (still hidden) or brought back in the last week. */
+async function loadOffAir(payload: Payload, heldBack: number, now: number): Promise<OffAirAttention> {
+  const q = { depth: 0, limit: 20, overrideAccess: true, select: { name: true, offAirSince: true, backOnAirAt: true } as never }
+  const [hidden, back] = await Promise.all([
+    payload.find({ collection: 'shows', sort: '-offAirSince', ...q, where: { and: [{ visible: { equals: false } }, { offAirSince: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] } }),
+    payload.find({ collection: 'shows', sort: '-backOnAirAt', ...q, where: { and: [{ visible: { equals: true } }, { backOnAirAt: { greater_than: new Date(now - 7 * 86_400_000).toISOString() } }] } }),
+  ])
+  const rows = (docs: unknown[], key: 'offAirSince' | 'backOnAirAt'): OffAirShowRow[] =>
+    (docs as { id: number; name: string; offAirSince?: string; backOnAirAt?: string }[]).map((d) => ({ id: d.id, name: d.name, at: d[key] ?? '' }))
+  return { hidden: rows(hidden.docs, 'offAirSince'), back: rows(back.docs, 'backOnAirAt'), heldBack }
+}
+
 export type StaffHome = { firstName: string; tiles: HomeTiles; attention: AttentionRow[] | null; recent: RecentRow[] | null }
 
 /** Everything Home shows, from parallel queries. Needs attention and Recently edited are for editors and admins only. */
@@ -61,7 +73,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
   const [pages, overrides, ewtn, announcementOn, log, failedSubs, formDocs, newShowRes, prayerNew, prayerFailed, prayerSettings, eventsSubmitted, eventsNeedDate, eventsContributed, newsReady, newsFeeds] = await Promise.all([
     loadPageStatuses(payload),
     payload.find({ collection: 'scheduleOverrides', where: { or: [{ date: { greater_than_equal: since } }, { endDate: { greater_than_equal: since } }] }, sort: 'date', limit: 200, depth: 0, overrideAccess: true }),
-    payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true } }),
+    payload.findGlobal({ slug: 'ewtnSchedule', depth: 0, overrideAccess: true, select: { importedAt: true, lastAttemptAt: true, lastError: true, offAirHeldBack: true } as never }),
     loadAnnouncementOn(payload),
     loadEditLog(payload, 200),
     withForms
@@ -70,7 +82,7 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
       : null,
     withForms ? payload.find({ collection: 'forms', depth: 0, limit: 100, overrideAccess: true, select: { title: true, recipients: true } }) : null,
     payload.find({ collection: 'shows', depth: 0, limit: 50, sort: '-createdAt', overrideAccess: true, select: { name: true, producedBy: true, createdAt: true } as never,
-      where: { and: [{ visible: { equals: false } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] } }),
+      where: { and: [{ visible: { equals: false } }, { offAirSince: { exists: false } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] } }),
     withPrayer ? payload.count({ collection: 'intentions', where: { and: [{ status: { equals: 'new' } }, { createdAt: { greater_than: new Date(now - 30 * 86_400_000).toISOString() } }] }, overrideAccess: true }) : null,
     withPrayer
       ? payload.count({ collection: 'intentions', overrideAccess: true,
@@ -102,10 +114,11 @@ export async function getStaffHome(payload: Payload, user: StaffUser, now = Date
       }
     : undefined
   const oneOffs = overrides.docs as unknown as OneOff[]
+  const offAir = await loadOffAir(payload, (ewtn as { offAirHeldBack?: number | null }).offAirHeldBack ?? 0, now)
   return {
     firstName,
     tiles: homeTiles(user.role, { announcementOn, changesThisWeek: changesThisWeek(oneOffs, today) }, flags),
-    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, events, news, newShows: newShowRes.docs as unknown as NewShow[], today, now }),
+    attention: buildNeedsAttention({ pages, oneOffs, ewtn: ewtn as EwtnStatus, forms, prayer, events, news, newShows: newShowRes.docs as unknown as NewShow[], offAir, today, now }),
     recent: buildRecentlyEdited(log, user.id, now),
   }
 }

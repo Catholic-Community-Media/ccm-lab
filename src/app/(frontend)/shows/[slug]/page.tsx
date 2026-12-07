@@ -1,14 +1,14 @@
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import { Button, Container, PageHero, SectionHeader } from '@/components/ui'
-import { notFound } from 'next/navigation'
+import { notFound, redirect } from 'next/navigation'
 import { LayoutView } from '@/blocks/LayoutView'
 import { EditThisPage } from '@/components/EditThisPage'
 import { getShowExtras } from '@/lib/shows/extras'
 import { EmbedFacade } from '@/components/EmbedFacade'
 import { heroPlayerEmbed } from '@/lib/shows/heroPlayer'
 import { heroPoster } from '@/lib/shows/heroPoster'
-import { getEpisodes, getShowBySlug, getVisibleShows } from '@/lib/episodes/queries'
+import { getEpisodes, getShowBySlug, getVisibleShows, isHiddenShow } from '@/lib/episodes/queries'
 import { getRegularAirtimes } from '@/lib/schedule/airtimesQuery'
 import { archiveLink } from '@/lib/shows/archiveLink'
 import { attributionLine, isEwtnShow } from '@/lib/shows/network'
@@ -44,7 +44,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ShowPage({ params }: Props) {
   const { slug } = await params
   const show = await getShowBySlug(slug)
-  if (!show) notFound()
+  if (!show) {
+    // Hidden (e.g. a seasonal EWTN program between seasons): temporary, since it may come back.
+    if (await isHiddenShow(slug)) redirect('/shows')
+    notFound()
+  }
   const hasEpisodes = show.onDemandSource === 'podbean' || show.onDemandSource === 'youtube'
   const [episodes, airtimes, allShows, extras] = await Promise.all([
     hasEpisodes ? getEpisodes({ showSlug: slug, limit: 3 }) : null,
