@@ -1,0 +1,56 @@
+/* Radio → Schedule in the admin. The grid (components/schedule) is shared with the public site and reads the site's
+   tokens, which the admin doesn't load: define them here, scoped to this screen, for Payload's light and dark themes.
+   Then make it easy to scan at a glance: bold fixed-width times, clear source colors, roomy controls. */
+.sched-admin {
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+  --radius-sm: 0.375rem; --radius-md: 0.75rem;
+  --step--1: 0.875rem; --step-0: 1.0625rem;
+  --font-heading: inherit;
+  --color-surface: #ffffff; --color-text: #0b1220; --color-text-muted: #4a5a73; --color-border: #c3d4ea;
+  --color-brand: #3954a5; --color-brand-contrast: #ffffff; --color-live: #d13239; --color-live-contrast: #ffffff; --color-focus: #1f2f66;
+  --type-ewtn-edge: #8a8f9c; --type-ewtn-bg: #f1f2f5; --type-local-edge: #299cd9; --type-local-bg: #e3f2fb;
+  --type-override-edge: #e8833a; --type-override-bg: #fcebdd; --chip-muted-bg: #5b6276;
+  --sa-today-bg: #eef2fb;
+  color: var(--color-text);
+}
+html[data-theme='dark'] .sched-admin {
+  --color-surface: #131d33; --color-text: #eef3fb; --color-text-muted: #b4c0d4; --color-border: #34405a;
+  --color-brand: #a9b8ec; --color-brand-contrast: #0b1220; --color-focus: #ffbd00;
+  --type-ewtn-bg: #1b2846; --type-local-bg: #16314a; --type-override-bg: #3d2716;
+  --sa-today-bg: #1a2a4d;
+}
+
+/* Toolbar: market switch, week navigation, actions. */
+.sched-admin__bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-4); margin: var(--space-3) 0 var(--space-2); }
+.sched-admin__seg { display: inline-flex; gap: 4px; padding: 4px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-surface); }
+.sched-admin__seg a { display: inline-flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 999px; color: var(--color-text); font-weight: 700; text-decoration: none; }
+.sched-admin__seg a:hover { background: var(--type-ewtn-bg); }
+.sched-admin__seg a[aria-current='page'] { background: var(--color-brand); color: var(--color-brand-contrast); }
+.sched-admin__weeknav { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.sched-admin__week { margin: 0; font-size: 1.125rem; font-weight: 700; }
+.sched-admin__actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
+.sched-admin__note { margin: 0 0 var(--space-2); color: var(--color-text-muted); font-size: var(--step--1); }
+.sched-admin .btn { margin: 0; }
+.sched-admin a:focus-visible, .sched-admin button:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+
+/* Key. */
+.sched-admin .sched__legend { gap: var(--space-2); margin: var(--space-2) 0 var(--space-4); font-size: var(--step--1); }
+.sched-admin .sched__legend li { display: inline-flex; align-items: center; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--type-ewtn-bg); font-weight: 700; }
+.sched-admin .sched__legend li[data-source='local'] { background: var(--type-local-bg); }
+.sched-admin .sched__legend li[data-source='override'] { background: var(--type-override-bg); }
+
+/* Day cards. */
+.sched-admin .sched__week { grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: var(--space-4); }
+.sched-admin .sched__day { padding: 0; overflow: hidden; border-color: var(--color-border); }
+.sched-admin .sched__day h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--color-border); font-size: 1rem; font-weight: 800; letter-spacing: 0.01em; }
+.sched-admin .sched__day[data-today] { outline: 3px solid var(--color-brand); outline-offset: -1px; }
+.sched-admin .sched__day[data-today] h2 { background: var(--sa-today-bg); }
+.sched-admin .sched__list { gap: 6px; padding: 10px; }
+
+/* Rows: time | title (+ host underneath). */
+.sched-admin .sched__item { grid-template-columns: 4.75rem 1fr; column-gap: 10px; row-gap: 2px; padding: 8px 10px; border-left-width: 5px; line-height: 1.3; }
+.sched-admin .sched__item time { font-size: 0.9375rem; font-weight: 800; }
+.sched-admin .sched__title { font-weight: 600; }
+.sched-admin .sched__host { font-size: 0.8125rem; }
+.sched-admin .sched__item .sched__edit { min-height: 24px; padding: 0; text-align: left; font-weight: 700; }
+.sched-admin .sched__override { margin-left: 8px; padding: 1px 8px; border: 1px solid currentColor; border-radius: 999px; font-size: 0.75rem; font-weight: 700; text-decoration: none; }

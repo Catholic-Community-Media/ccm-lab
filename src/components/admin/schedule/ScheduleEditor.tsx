@@ -7,14 +7,14 @@ import { PRODUCED_BY_OPTIONS } from '@/lib/shows/producedBy'
 import './scheduleEditor.css'
 
 export type EditableRow = { showId: number; showName: string; producedBy: string; base: string; airtime: Airtime }
-type Props = { rows: Record<string, EditableRow>; shows: { id: number; name: string }[]; networks: { id: number; name: string }[]; children: ReactNode }
+type Props = { rows: Record<string, EditableRow>; shows: { id: number; name: string }[]; networks: { id: number; name: string }[]; actions?: ReactNode; children: ReactNode }
 
 const DAYS = [['1', 'Mon'], ['2', 'Tue'], ['3', 'Wed'], ['4', 'Thu'], ['5', 'Fri'], ['6', 'Sat'], ['0', 'Sun']] as const
 const BLANK: Airtime = { days: [], start: '13:00', end: '14:00', market: 'both', live: false, video: false, pledgeSegment: false, encore: false }
 const NEW = 'new'
 type Mode = { kind: 'view'; rowId: string } | { kind: 'edit'; rowId: string } | { kind: 'add' } | null
 
-export function ScheduleEditor({ rows, shows, networks, children }: Props) {
+export function ScheduleEditor({ rows, shows, networks, actions, children }: Props) {
   const router = useRouter()
   const dlg = useRef<HTMLDialogElement>(null)
   const confirmDlg = useRef<HTMLDialogElement>(null)
@@ -79,7 +79,7 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
 
   return (
     <div className="sched-edit">
-      <p><button type="button" className="btn btn--style-primary" onClick={startAdd}>Add airtime</button></p>
+      <div className="sched-admin__actions"><button type="button" className="btn btn--style-primary btn--size-medium" onClick={startAdd}>Add airtime</button>{actions}</div>
       <div onClick={onCalendarClick}>{children}</div>
       <dialog ref={dlg} className="sched-edit__panel" aria-labelledby="sched-edit-title" onClose={() => setMode(null)}>
         <div className="sched-edit__body">
@@ -87,7 +87,7 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
             <>
               <h2 id="sched-edit-title">Airtime unavailable</h2>
               <p>This airtime was changed or removed. Close and look again.</p>
-              <div className="sched-edit__actions"><button type="button" className="btn btn--style-secondary" onClick={close}>Close</button></div>
+              <div className="sched-edit__actions"><button type="button" className="btn btn--style-secondary btn--size-medium" onClick={close}>Close</button></div>
             </>
           ) : null}
           {mode?.kind === 'view' && row ? (
@@ -97,10 +97,10 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
               <p>{DAYS.filter(([v]) => row.airtime.days.includes(v)).map(([, l]) => l).join(', ')} · {TIME_OPTIONS.find((t) => t.value === row.airtime.start)?.label}–{TIME_OPTIONS.find((t) => t.value === row.airtime.end)?.label} · {row.airtime.market === 'both' ? 'Both markets' : row.airtime.market === 'br' ? 'Baton Rouge' : 'New Orleans'}</p>
               <p className="sched-edit__meta">{[row.airtime.live && 'Live', row.airtime.video && 'Video', row.airtime.pledgeSegment && 'Pledge', row.airtime.encore && 'Encore'].filter(Boolean).join(' · ') || '—'}</p>
               <div className="sched-edit__actions">
-                <button type="button" className="btn btn--style-primary" onClick={startEdit}>Edit</button>
-                <button type="button" className="btn sched-edit__danger" onClick={() => { setDeleteError(null); confirmDlg.current?.showModal() }}>Delete this airtime</button>
-                <a className="btn btn--style-secondary" href={`/admin/collections/shows/${row.showId}`}>Open show</a>
-                <button type="button" className="btn btn--style-secondary" onClick={close}>Close</button>
+                <button type="button" className="btn btn--style-primary btn--size-medium" onClick={startEdit}>Edit</button>
+                <button type="button" className="btn sched-edit__danger btn--size-medium" onClick={() => { setDeleteError(null); confirmDlg.current?.showModal() }}>Delete this airtime</button>
+                <a className="btn btn--style-secondary btn--size-medium" href={`/admin/collections/shows/${row.showId}`}>Open show</a>
+                <button type="button" className="btn btn--style-secondary btn--size-medium" onClick={close}>Close</button>
               </div>
             </>
           ) : null}
@@ -153,8 +153,8 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
               </div>
               {error ? <p className="sched-edit__error" role="alert">{error}</p> : null}
               <div className="sched-edit__actions">
-                <button type="submit" className="btn btn--style-primary" disabled={busy || baseLoading}>{busy ? 'Saving…' : baseLoading && pickedBase?.status === 'loading' ? 'Loading…' : 'Save'}</button>
-                <button type="button" className="btn btn--style-secondary" onClick={close} disabled={busy}>Cancel</button>
+                <button type="submit" className="btn btn--style-primary btn--size-medium" disabled={busy || baseLoading}>{busy ? 'Saving…' : baseLoading && pickedBase?.status === 'loading' ? 'Loading…' : 'Save'}</button>
+                <button type="button" className="btn btn--style-secondary btn--size-medium" onClick={close} disabled={busy}>Cancel</button>
               </div>
             </form>
           ) : null}
@@ -166,8 +166,8 @@ export function ScheduleEditor({ rows, shows, networks, children }: Props) {
           <p>{row?.showName} stays; only this time is removed from the schedule.</p>
           {deleteError ? <p className="sched-edit__error" role="alert">{deleteError}</p> : null}
           <div className="sched-edit__actions">
-            <button type="button" className="btn btn--style-secondary" onClick={() => confirmDlg.current?.close()} disabled={busy}>Cancel</button>
-            <button type="button" className="btn sched-edit__danger" disabled={busy} onClick={() => row && mode && mode.kind !== 'add' && void send({ op: 'delete', showId: row.showId, base: row.base, rowId: mode.rowId }, setDeleteError)}>{busy ? 'Deleting…' : 'Delete'}</button>
+            <button type="button" className="btn btn--style-secondary btn--size-medium" onClick={() => confirmDlg.current?.close()} disabled={busy}>Cancel</button>
+            <button type="button" className="btn sched-edit__danger btn--size-medium" disabled={busy} onClick={() => row && mode && mode.kind !== 'add' && void send({ op: 'delete', showId: row.showId, base: row.base, rowId: mode.rowId }, setDeleteError)}>{busy ? 'Deleting…' : 'Delete'}</button>
           </div>
         </div>
       </dialog>
