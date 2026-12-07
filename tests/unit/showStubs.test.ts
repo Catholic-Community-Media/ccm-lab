@@ -25,3 +25,15 @@ describe('planStubs', () => {
     expect(planStubs([e('Holy Rosary')], [{ slug: 'holy-rosary', name: 'Holy Rosary', aliases: [], visible: false }], new Set(), dir)).toEqual([])
   })
 })
+
+describe('planStubs: one stub per show, whatever EWTN calls it', () => {
+  const at = (title: string) => ({ start: '2026-12-01T10:00:00Z', end: '2026-12-01T11:00:00Z', title })
+  it('collapses spellings that match the same show, naming it by the most used one and keeping the others as aliases', () => {
+    const entries = [at('Take 2 with Jerry & Debbie'), at('Take 2 with Jerry & Debbie'), at('Take 2 w/Jerry & Debbie'), at('The Son Rise Morning Show'), at('Son Rise Morning Show'), at('Son Rise Morning Show')]
+    const plans = planStubs(entries, [], new Set(), [])
+    expect(plans.map((p) => [p.name, p.aliases ?? []]).sort()).toEqual([
+      ['Son Rise Morning Show', ['The Son Rise Morning Show']],
+      ['Take 2 with Jerry & Debbie', ['Take 2 w/Jerry & Debbie']],
+    ])
+  })
+})

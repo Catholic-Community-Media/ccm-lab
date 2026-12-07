@@ -27,7 +27,8 @@ export async function ensureShowStubs(payload: Payload, entries: EwtnEntry[], fe
   let created = 0
   for (const p of plans) {
     try {
-      await payload.create({ collection: 'shows', data: { ...p, visible: false, producedBy: 'ewtn', onDemandSource: 'none' } as never })
+      const { aliases, ...rest } = p
+      await payload.create({ collection: 'shows', data: { ...rest, ...(aliases ? { aliases: aliases.map((alias) => ({ alias })) } : {}), visible: false, producedBy: 'ewtn', onDemandSource: 'none' } as never })
       created++
     } catch (err) {
       payload.logger.warn({ err, show: p.name }, 'show stub create failed; continuing')
