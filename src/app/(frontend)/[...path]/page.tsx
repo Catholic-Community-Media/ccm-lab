@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound, permanentRedirect, redirect } from 'next/navigation'
 import type { Media } from '@/payload-types'
 import { resolvePath } from '@/lib/site/aliasMap'
+import { resolveLegacyPath } from '@/lib/site/legacyPaths'
 import { getAliasMap, getPageByUrl } from '@/lib/site/queries'
 import { PageView } from '../pages/PageView'
 
@@ -42,7 +43,7 @@ export default async function CatchAll({ params }: Props) {
       return <PageView page={page} />
     }
   }
-  const target = resolvePath(await getAliasMap(), path)
+  const target = resolvePath(await getAliasMap(), path) ?? resolveLegacyPath(path)
   if (target) permanentRedirect(target)
   notFound()
 }

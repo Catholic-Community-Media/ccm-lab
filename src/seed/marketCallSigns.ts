@@ -1,7 +1,8 @@
 import { getPayload } from 'payload'
 import config from '@payload-config'
 
-// One-off, idempotent: show New Orleans' call sign like Baton Rouge's ("WQNO 690 AM"), per the eCatholic footer.
+// One-off, idempotent: show New Orleans' call signs like Baton Rouge's ("WQNO 690 AM"), per the eCatholic site.
+const RENAME: Record<string, string> = { '690 AM': 'WQNO 690 AM', '101.5 FM': 'K268DR 101.5 FM' }
 const payload = await getPayload({ config })
 const markets = (await payload.findGlobal({ slug: 'markets' })) as { items?: { key: string; frequencies?: { label: string }[] }[] }
 let changed = 0
@@ -11,9 +12,10 @@ const items = (markets.items ?? []).map((m) =>
     : {
         ...m,
         frequencies: (m.frequencies ?? []).map((f) => {
-          if (f.label.trim() !== '690 AM') return f
+          const to = RENAME[f.label.trim()]
+          if (!to) return f
           changed++
-          return { ...f, label: 'WQNO 690 AM' }
+          return { ...f, label: to }
         }),
       },
 )

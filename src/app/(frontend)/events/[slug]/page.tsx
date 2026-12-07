@@ -2,7 +2,8 @@ import { mapQuery, whereLines } from '@/lib/events/where'
 import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
-import { notFound, redirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
+import { isLegacyEventSlug } from '@/lib/site/legacyPaths'
 import { getEventBySlug } from '@/lib/events/queries'
 import { getPublicForms } from '@/lib/forms/queries'
 import { expand } from '@/lib/events/recur'
@@ -28,8 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EventPage({ params }: Props) {
-  const found = await getEventBySlug((await params).slug)
-  if (!found) notFound()
+  const { slug } = await params
+  const found = await getEventBySlug(slug)
+  if (!found) {
+    // Old eCatholic event links (all past) land on the calendar instead of a 404.
+    if (isLegacyEventSlug(slug)) permanentRedirect('/events')
+    notFound()
+  }
   const { event: e, upcoming } = found
   const img = e.image ? (
     <Image className="evpage__img" src={e.image.url} alt={e.image.alt} width={e.image.width ?? 1200} height={e.image.height ?? 800} sizes="(min-width: 60rem) 56rem, 100vw" priority />
