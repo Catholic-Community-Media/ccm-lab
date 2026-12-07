@@ -7,8 +7,10 @@ const EXACT: Record<string, string> = {
   'ambassador-1': '/ambassador',
   underwrite: '/underwriting',
   'saint-carlo-acutis-club': '/st-carlo-acutis-club',
+  carlo: '/st-carlo-acutis-club', // carlo.ccmedia.live short link
   'carlo-thanks': '/st-carlo-acutis-club',
   'fulton-sheen-circle': '/blessed-fulton-sheen-circle',
+  sheen: '/blessed-fulton-sheen-circle', // sheen.ccmedia.live short link
   'sheen-thanks': '/blessed-fulton-sheen-circle',
   programming: '/schedule',
   'baton-rouge': '/schedule?market=br',
@@ -17,6 +19,7 @@ const EXACT: Record<string, string> = {
   'cross-training': '/shows',
   'fr-mark-beard-homilies': '/shows',
   live: '/listen',
+  'listen-live': '/listen', // listen.ccradio.live short link
   overflow: '/listen',
   app: '/app-support',
   'bulletin-inserts': '/resources',
