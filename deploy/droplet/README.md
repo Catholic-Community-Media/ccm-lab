@@ -1,6 +1,7 @@
 # CCM site on the DigitalOcean droplet
 
-**Status:** staging since 2026-11-27. Staff still edit the MoonUnitAlpha lab (`deploy/DEPLOY.md`) until the cutover below.
+**Status:** the real lab since the cutover on 2026-12-11 (`https://lab.ccradio.site`); staff edit here. MoonUnitAlpha's
+`ccm_lab` and `com.cdecker.ccm-pg` are kept as a fallback until 2026-12-25; its app, cron and backup agents are stopped.
 Plan: `~/Projects/superpowers-docs/plans/2026-11-27-ccm-droplet-migration.md`.
 
 ## What runs where
